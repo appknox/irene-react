@@ -20,7 +20,7 @@
  * ['/dashboard/settings', '/dashboard/settings/*']
  * ```
  */
-export const REACT_OWNED_PATHS: readonly string[] = [];
+export const REACT_OWNED_PATHS: readonly string[] = ['/dashboard/reports', '/dashboard/reports/*'];
 
 /**
  * The Ember URL for a React path that Ember spells differently.

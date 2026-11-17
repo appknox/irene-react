@@ -1,0 +1,229 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
+
+import type {
+  ApiReportChart,
+  ApiReportRow,
+  ApiSavedReportColumn,
+  ApiSavedReportViewConfig,
+} from '@irene/api/services/saved-report';
+import { akMT } from '@irene/translations/intl';
+import { cn } from '@irene/ui/cn';
+
+import { buildChartDataset, type ChartDataset } from './chart-dataset';
+import { buildChartModel } from './chart-model';
+import { ChartEmpty, ChartFigures, ChartLegend, HiddenSeriesNote } from './chart-parts';
+import {
+  baseChartSettings,
+  resolveChartSettings,
+  toSavedChartSettings,
+  type ChartSettings,
+} from './chart-settings';
+import { ChartSvg } from './chart-svg';
+import { chartTitle } from './chart-title';
+import { ChartToolbar } from './chart-toolbar';
+import { CustomizePanel } from './customize-panel';
+
+type SavedChart = ApiSavedReportViewConfig['chart'];
+
+interface ChartAreaProps {
+  dataset: ChartDataset;
+  settings: ChartSettings;
+  isCustomizeOpen: boolean;
+  isEdited: boolean;
+  onPatch: (patch: Partial<ChartSettings>) => void;
+  onReset: () => void;
+  onCustomizeClose: () => void;
+}
+
+/** Each series' total over every category, for the legend and the Series tab. */
+const _seriesTotals = (dataset: ChartDataset) =>
+  Object.fromEntries(
+    dataset.series.map((series) => [
+      series.key,
+      dataset.items.reduce((sum, item) => sum + (item.values[series.key] ?? 0), 0),
+    ])
+  );
+
+/**
+ * The chart with its hidden-series note and the footer with the legend, and
+ * the Customize panel, which slides in from the right edge of the screen at
+ * its full height, as the design draws it. There is no backdrop: the chart
+ * stays in view and changes as the settings do.
+ */
+function ChartArea({ dataset, settings, isCustomizeOpen, ...props }: Readonly<ChartAreaProps>) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const model = buildChartModel(dataset, settings);
+  const totals = _seriesTotals(dataset);
+  const hiddenLabels = model.series.filter((series) => settings.hidden.includes(series.key)).map((series) => series.label);
+
+  /* The panel covers the Customize button, so focus moves into it as it opens. */
+  useEffect(() => {
+    if (isCustomizeOpen) {
+      closeRef.current?.focus({ preventScroll: true });
+    }
+  }, [isCustomizeOpen]);
+
+  const toggleSeries = (key: string) =>
+    props.onPatch({
+      hidden: settings.hidden.includes(key) ? settings.hidden.filter((entry) => entry !== key) : [...settings.hidden, key],
+    });
+
+  return (
+    <>
+      <div className="flex min-h-105 min-w-0 flex-col">
+        <div className="flex-1 px-4 pt-3 pb-3">
+          <ChartSvg model={model} settings={settings} />
+
+          {hiddenLabels.length > 0 && (
+            <HiddenSeriesNote labels={hiddenLabels} onShowAll={() => props.onPatch({ hidden: [] })} />
+          )}
+        </div>
+
+        <div
+          className="
+            flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border px-4
+            py-2.5
+          "
+          data-test-chart-footer
+        >
+          {settings.legend === 'on' && (
+            <ChartLegend series={model.series} hidden={settings.hidden} totals={totals} onToggle={toggleSeries} />
+          )}
+
+          <span className="ml-auto text-sm text-neutral-700">{akMT('reportModule.view.chartEveryRow')}</span>
+        </div>
+      </div>
+
+      {createPortal(
+        <div
+          inert={!isCustomizeOpen}
+          className={cn(
+            `
+              fixed inset-y-0 right-0 z-50 w-105 max-w-full border-l border-border duration-320
+              ease-[cubic-bezier(0.22,1,0.36,1)]
+              motion-reduce:transition-none
+            `,
+            /*
+              It shows at once on opening, so its close button can take focus, and hides once it
+              has slid away. The shadow goes with it, or it shows at the edge while it is away.
+            */
+            isCustomizeOpen
+              ? `
+                visible translate-x-0 shadow-[-12px_0_32px_rgba(0,0,0,0.12)]
+                transition-[translate,box-shadow]
+              `
+              : 'invisible translate-x-full transition-[translate,box-shadow,visibility]'
+          )}
+          /* Marks what this app renders outside its own element, which its stylesheet is confined to. */
+          data-slot="customize-chart-panel"
+        >
+        <CustomizePanel
+          ref={closeRef}
+          dataset={dataset}
+          model={model}
+          settings={settings}
+          totals={totals}
+          isEdited={props.isEdited}
+          onPatch={props.onPatch}
+          onReset={props.onReset}
+            onClose={props.onCustomizeClose}
+          />
+        </div>,
+        document.body
+      )}
+    </>
+  );
+}
+
+interface ChartViewProps {
+  chart: ApiReportChart;
+  rows: ApiReportRow[];
+  columns: ApiSavedReportColumn[];
+  /** The chart settings the view keeps; null while the chart is as the report drew it. */
+  saved: SavedChart;
+  onSavedChange: (next: SavedChart) => void;
+  isCustomizeOpen: boolean;
+  onCustomizeOpenChange: (open: boolean) => void;
+}
+
+/**
+ * The report's chart in a card of its own under the report card, as the design
+ * lays out a report's charts: the chart's name, Stacked bar, Grouped bar or
+ * Line on the left and Customize on the right, then the chart, drawn from every
+ * row whatever the table is filtered to, and its legend. Changes are saved
+ * with the view, so the report keeps them.
+ *
+ * @param props.chart - Luna's choice of chart.
+ * @param props.rows - Every row of the report.
+ * @param props.columns - The report's columns, for names.
+ * @param props.saved - The chart settings the view keeps.
+ * @param props.onSavedChange - Receives the settings to keep.
+ * @param props.isCustomizeOpen - Whether the Customize panel is open.
+ * @param props.onCustomizeOpenChange - Opens or closes it.
+ */
+export function ChartView(props: Readonly<ChartViewProps>) {
+  const { chart, rows, columns } = props;
+  const dataset = useMemo(() => buildChartDataset(chart, rows, columns), [chart, rows, columns]);
+  const base = baseChartSettings(dataset?.ordered ?? false);
+  const settings = resolveChartSettings(base, props.saved);
+  const hasData = Boolean(dataset?.items.some((item) => Object.values(item.values).some((value) => value !== 0)));
+  const type = settings.type === 'line' && !dataset?.ordered ? 'stacked' : settings.type;
+  const isEdited = JSON.stringify(settings) !== JSON.stringify(base);
+  const onPatch = (patch: Partial<ChartSettings>) => props.onSavedChange(toSavedChartSettings(base, { ...settings, ...patch }));
+
+  const body = () => {
+    if (chart.type === 'number') {
+      return (
+        <div className="p-4">
+          <ChartFigures chart={chart} rows={rows} columns={columns} />
+        </div>
+      );
+    }
+
+    if (!dataset || !hasData) {
+      return <ChartEmpty />;
+    }
+
+    return (
+      <ChartArea
+        dataset={dataset}
+        settings={settings}
+        isCustomizeOpen={props.isCustomizeOpen}
+        isEdited={isEdited}
+        onPatch={onPatch}
+        onReset={() => props.onSavedChange(null)}
+        onCustomizeClose={() => props.onCustomizeOpenChange(false)}
+      />
+    );
+  };
+
+  const title = chartTitle(chart, columns);
+
+  return (
+    <section
+      aria-label={title}
+      className="mt-4 rounded-sm border border-border bg-background"
+      data-test-report-chart-view
+    >
+      <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <h2 className="m-0 truncate text-base leading-5 font-bold text-foreground" title={title}>
+          {title}
+        </h2>
+      </div>
+
+      {chart.type !== 'number' && dataset && hasData && (
+        <ChartToolbar
+          type={type}
+          ordered={dataset.ordered}
+          isCustomizeOpen={props.isCustomizeOpen}
+          isEdited={isEdited}
+          onTypeChange={(next) => onPatch({ type: next })}
+          onCustomizeToggle={() => props.onCustomizeOpenChange(!props.isCustomizeOpen)}
+        />
+      )}
+
+      {body()}
+    </section>
+  );
+}
