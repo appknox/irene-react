@@ -53,7 +53,7 @@ export enum DateTimeFormat {
 
 /** The shapes a date or time is written in, named by what they are for. */
 export type DateTimeStyle =
-  'date' | 'mediumDate' | 'longDate' | 'time' | 'dateTime' | 'longDateTime';
+  'date' | 'mediumDate' | 'weekdayDate' | 'longDate' | 'time' | 'longTime' | 'dateTime' | 'longDateTime';
 
 /* Named styles over the tokens above, for callers that would rather say why than how. */
 const STYLE_TOKENS: Record<string, string> = {
@@ -63,17 +63,28 @@ const STYLE_TOKENS: Record<string, string> = {
   /** The month shortened, so 03/04 is never read the wrong way round: "Apr 3, 2026". */
   mediumDate: DateTimeFormat.ll,
 
+  /** The same with the day of the week, for lists where the day matters: "Fri, Apr 3, 2026". */
+  weekdayDate: `ddd, ${DateTimeFormat.ll}`,
+
   /** The month written out: "April 3, 2026". */
   longDate: DateTimeFormat.LL,
 
   /** The time of day, on the clock the language keeps: "8:02 PM", "20:02". */
   time: DateTimeFormat.LT,
 
+  /** The time of day to the second: "8:02:30 PM". */
+  longTime: DateTimeFormat.LTS,
+
   /** A date and the time of day: "04/03/2026 8:02 PM". */
   dateTime: `${DateTimeFormat.L} ${DateTimeFormat.LT}`,
 
   /** The month named, with the time: "April 3, 2026 8:02 PM". */
   longDateTime: DateTimeFormat.LLL,
+};
+
+/* Where a language places the parts differently: Japanese puts the day of the week after the date, "2026年4月3日(金)". */
+const LOCALE_STYLE_TOKENS: Partial<Record<string, Record<string, string>>> = {
+  ja: { weekdayDate: `${DateTimeFormat.ll}(ddd)` },
 };
 
 /** Anything the API might send for a moment in time. */
@@ -97,9 +108,10 @@ export function formatDateTime(
   }
 
   const date = dayjs(value);
-  const token = STYLE_TOKENS[format] ?? format;
+  const locale = getLocale();
+  const token = LOCALE_STYLE_TOKENS[locale]?.[format] ?? STYLE_TOKENS[format] ?? format;
 
-  return date.isValid() ? date.locale(getLocale()).format(token) : '';
+  return date.isValid() ? date.locale(locale).format(token) : '';
 }
 
 /**

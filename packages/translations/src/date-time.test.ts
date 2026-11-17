@@ -33,6 +33,14 @@ describe('formatDateTime', () => {
       expect(formatDateTime(APRIL_THIRD, 'longDate')).toBe('April 3, 2026');
     });
 
+    it('starts with the day of the week where a list asks for it', () => {
+      expect(formatDateTime(APRIL_THIRD, 'weekdayDate')).toBe('Fri, Apr 3, 2026');
+    });
+
+    it('writes the time to the second', () => {
+      expect(formatDateTime(APRIL_THIRD, 'longTime')).toBe('8:02:00 PM');
+    });
+
     it('takes a format token in place of a named style', () => {
       expect(formatDateTime(APRIL_THIRD, DateTimeFormat.LL)).toBe('April 3, 2026');
     });
@@ -67,6 +75,12 @@ describe('formatDateTime', () => {
       await setLocale('ja');
 
       expect(formatDateTime(APRIL_THIRD, 'mediumDate')).toBe('2026年4月3日');
+    });
+
+    it('puts the day of the week after the date, as the language does', async () => {
+      await setLocale('ja');
+
+      expect(formatDateTime(APRIL_THIRD, 'weekdayDate')).toBe('2026年4月3日(金)');
     });
 
     it('writes the time on the clock the language keeps', async () => {
