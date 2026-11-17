@@ -12,21 +12,40 @@ export interface ReportNavItem extends SideNavItemDefinition {
   to: ReportNavRoute;
 }
 
+/** What the organization has switched on within reporting. */
+export interface ReportNavAccess {
+  /** Whether saved reports are switched on for the organization. */
+  hasSavedReports: boolean;
+  /** How many reports the account has saved; shown beside the item when above zero. */
+  savedReportsCount: number;
+}
+
 /**
- * The reporting navigation, which is the same for every account that reaches it.
+ * The reporting navigation: Generate Report, and Saved reports when the
+ * organization has them switched on, with the account's count beside it.
  *
- * Reporting is sold as one thing: an account either has it or never sees this
- * navigation, so nothing here is gated.
- *
+ * @param access - What the organization has switched on within reporting.
  * @returns One entry per page reporting offers.
  */
-export function buildReportNavItems(): ReportNavItem[] {
-  return [
+export function buildReportNavItems(access: ReportNavAccess): ReportNavItem[] {
+  const items: Array<ReportNavItem | false> = [
     {
       id: 'generate-report',
       label: akMT('reportModule.generateReport'),
       icon: 'material-symbols:auto-awesome',
       to: '/dashboard/reports/generate',
+      /* A generated report opens on its own page, which still belongs to Generate. */
+      activeWhen: ['/dashboard/reports/preview/$reportRequestId'],
+    },
+
+    access.hasSavedReports && {
+      id: 'saved-reports',
+      label: akMT('reportModule.savedReports.title'),
+      icon: 'material-symbols:bookmark',
+      to: '/dashboard/reports/saved',
+      badge: access.savedReportsCount > 0 ? String(access.savedReportsCount) : undefined,
     },
   ];
+
+  return items.filter((item): item is ReportNavItem => item !== false);
 }

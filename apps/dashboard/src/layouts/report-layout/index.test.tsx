@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -8,6 +8,7 @@ import { akMT } from '@irene/translations/intl';
 import { buildSession } from '@tests/factories';
 import { mockOrganizationFeatures } from '@tests/organization';
 import { renderAtRoute } from '@tests/render';
+import { mockReporting } from '@tests/reports';
 
 const REPORTS = '/dashboard/reports';
 
@@ -20,11 +21,23 @@ describe('ReportLayout', () => {
   });
 
   it('opens on the page that generates a report, since reporting has no landing page', async () => {
+    mockReporting({ savedReports: false });
+
     await openReports();
 
     expect(
-      await screen.findByRole('heading', { name: akMT('reportModule.generateReport') })
+      await screen.findByRole('heading', { name: akMT('reportModule.describeTheReport') })
     ).toBeInTheDocument();
+  });
+
+  it('sends an organization without AI reporting home', async () => {
+    mockOrganizationFeatures({}, { reporting: false });
+
+    await openReports();
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-test-report-layout]')).not.toBeInTheDocument()
+    );
   });
 
   it('leads to the page reporting offers', async () => {
@@ -33,6 +46,42 @@ describe('ReportLayout', () => {
     const generate = await screen.findByRole('link', { name: akMT('reportModule.generateReport') });
 
     expect(generate).toHaveAttribute('href', '/dashboard/reports/generate');
+  });
+
+  it('leaves Saved reports out of the navigation while the organization does not have them', async () => {
+    mockReporting({ savedReports: false });
+
+    await openReports();
+
+    await screen.findByRole('link', { name: akMT('reportModule.generateReport') });
+
+    expect(
+      screen.queryByRole('link', { name: akMT('reportModule.savedReports.title') })
+    ).not.toBeInTheDocument();
+  });
+
+  it('leads to Saved reports where the organization has them', async () => {
+    mockReporting();
+
+    await openReports();
+
+    const saved = await screen.findByRole('link', {
+      name: akMT('reportModule.savedReports.title'),
+    });
+
+    expect(saved).toHaveAttribute('href', '/dashboard/reports/saved');
+  });
+
+  it('keeps no saved reports panel beside the page, since they have a page of their own', async () => {
+    mockReporting();
+
+    await openReports();
+
+    await screen.findByRole('link', { name: akMT('reportModule.generateReport') });
+
+    expect(
+      screen.queryByRole('complementary', { name: akMT('reportModule.savedReports.title') })
+    ).not.toBeInTheDocument();
   });
 
   it('leaves the dashboard items out, since they belong to another product', async () => {

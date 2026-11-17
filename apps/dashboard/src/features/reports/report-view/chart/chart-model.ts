@@ -1,0 +1,296 @@
+import { akMT } from '@irene/translations/intl';
+
+import type { ChartDataset, ChartItem, ChartSeries } from './chart-dataset';
+import type { ChartSettings, ChartType } from './chart-settings';
+
+/** A category with its index in the drawn order and its total over the shown series. */
+export interface ModelItem extends ChartItem {
+  idx: number;
+  total: number;
+}
+
+/** Everything the chart is drawn from once the settings are applied. */
+export interface ChartModel {
+  series: ChartSeries[];
+  visible: ChartSeries[];
+  type: ChartType;
+  stacked: boolean;
+  percent: boolean;
+  log: boolean;
+  items: ModelItem[];
+  allCount: number;
+  ticks: number[];
+  domainMax: number;
+  pos: (value: number) => number;
+  goal: number;
+  horizontal: boolean;
+  rangeError: boolean;
+  severityData: boolean;
+  fmt: (value: number) => string;
+  fmtAxis: (value: number) => string;
+  catTitle: string;
+  valTitle: string;
+  hasSub: boolean;
+}
+
+/**
+ * Round tick values from 0 to past max, about five of them, in steps of 1, 2
+ * or 5 times a power of ten, as the design spaces them.
+ *
+ * @param max - The largest value to cover.
+ * @returns The ticks, 0 first.
+ */
+export function niceTicks(max: number): number[] {
+  if (!(max > 0)) {
+    return [0, 1];
+  }
+
+  const rough = max / 5;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const ratio = rough / power;
+  const step = (ratio <= 1 ? 1 : ratio <= 2 ? 2 : ratio <= 5 ? 5 : 10) * power;
+  const ticks: number[] = [];
+
+  for (let tick = 0; tick <= Math.ceil(max / step) * step + 1e-9; tick += step) {
+    ticks.push(Math.round(tick * 1e6) / 1e6);
+  }
+
+  return ticks;
+}
+
+/**
+ * The number format the chart writes values in, from the Numbers settings:
+ * multiplier, compact K and M, decimal places, separators, prefix and suffix.
+ *
+ * @param settings - The chart settings.
+ * @param percent - Whether the axis shows shares, written as whole percentages.
+ * @returns The formatter.
+ */
+export function makeFormatter(settings: ChartSettings, percent: boolean) {
+  return (value: number) => {
+    if (percent) {
+      return `${Math.round(value)}%`;
+    }
+
+    let scaled = value * (Number(settings.multiply) || 1);
+    let unit = '';
+
+    if (settings.compact && Math.abs(scaled) >= 1e6) {
+      [scaled, unit] = [scaled / 1e6, 'M'];
+    } else if (settings.compact && Math.abs(scaled) >= 1e3) {
+      [scaled, unit] = [scaled / 1e3, 'K'];
+    }
+
+    const digits = settings.decimals === 'auto' ? Number(!Number.isInteger(scaled)) : Number(settings.decimals);
+
+    const text = scaled.toLocaleString('en-US', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+      useGrouping: settings.separators,
+    });
+
+    return `${settings.prefix}${text}${unit}${settings.suffix}`;
+  };
+}
+
+/**
+ * A label cut to max characters in the middle, so both ends stay readable:
+ * "com.demo…banking".
+ *
+ * @param text - The label.
+ * @param max - The most characters to keep, the ellipsis included.
+ * @returns The label, cut when it is longer.
+ */
+export function middleEllipsis(text: string, max: number): string {
+  if (text.length <= max) {
+    return text;
+  }
+
+  const kept = Math.max(2, max - 1);
+
+  return `${text.slice(0, Math.ceil(kept / 2))}…${text.slice(text.length - Math.floor(kept / 2))}`;
+}
+
+/** The categories in the order the settings ask for; data over time keeps its order. */
+const _sortItems = (items: ModelItem[], dataset: ChartDataset, settings: ChartSettings, visible: ChartSeries[]) => {
+  if (dataset.ordered || settings.sort === 'report') {
+    return items;
+  }
+
+  if (settings.sort === 'largest') {
+    return [...items].sort((a, b) => b.total - a.total);
+  }
+
+  if (settings.sort === 'smallest') {
+    return [...items].sort((a, b) => a.total - b.total);
+  }
+
+  if (!dataset.series[0]?.locked) {
+    return items;
+  }
+
+  /* Most critical first: by critical, then high, and so on. */
+  return [...items].sort((a, b) => {
+    for (const series of visible) {
+      const difference = (b.values[series.key] ?? 0) - (a.values[series.key] ?? 0);
+
+      if (difference) {
+        return difference;
+      }
+    }
+
+    return 0;
+  });
+};
+
+/** How many categories show: all for data over time, ten of a long list on Auto. */
+const _topCount = (dataset: ChartDataset, settings: ChartSettings, count: number) => {
+  if (dataset.ordered || settings.top === 'all') {
+    return Infinity;
+  }
+
+  if (settings.top === 'auto') {
+    return count > 12 ? 10 : Infinity;
+  }
+
+  return Number(settings.top);
+};
+
+/** The value axis: its ticks and where it ends, on a log scale or a linear one within the Range. */
+const _scale = (settings: ChartSettings, max: number, isLog: boolean) => {
+  const low = settings.min === '' ? null : Number(settings.min);
+  const high = settings.max === '' ? null : Number(settings.max);
+  const rangeError = low !== null && high !== null && high <= low;
+  const lo = !rangeError && low !== null && Number.isFinite(low) ? low : 0;
+  const hi = !rangeError && high !== null && Number.isFinite(high) && high > lo ? high : null;
+
+  if (isLog) {
+    const ticks = [0];
+    let power = 1;
+
+    while (power < (hi ?? Math.max(max, 1))) {
+      ticks.push(power);
+      power *= 10;
+    }
+
+    ticks.push(power);
+
+    return { ticks, lo, domainMax: hi ?? power, rangeError };
+  }
+
+  if (hi === null) {
+    const ticks = niceTicks(max);
+
+    return { ticks, lo, domainMax: ticks[ticks.length - 1] ?? 1, rangeError };
+  }
+
+  return { ticks: niceTicks(hi).filter((tick) => tick <= hi), lo, domainMax: hi, rangeError };
+};
+
+/**
+ * The chart once its settings are applied: the series shown, the categories in
+ * order and trimmed to the top, the value axis, the number format, and whether
+ * the bars lie down (more than eight categories, not over time).
+ *
+ * @param dataset - What the chart is drawn from.
+ * @param settings - The chart settings.
+ * @returns The model the chart draws.
+ */
+export function buildChartModel(dataset: ChartDataset, settings: ChartSettings): ChartModel {
+  const series = dataset.series.map((entry) => ({
+    ...entry,
+    color: entry.locked ? entry.color : (settings.colors[entry.key] ?? entry.color),
+    darkText: entry.locked ? entry.darkText : (readsDark(settings.colors[entry.key]) ?? entry.darkText),
+    label: entry.locked ? entry.label : (settings.names[entry.key] ?? entry.label),
+  }));
+
+  const visible = series.filter((entry) => !settings.hidden.includes(entry.key));
+  const type: ChartType = settings.type === 'line' && !dataset.ordered ? 'stacked' : settings.type;
+
+  const totalled = dataset.items.map((item, idx) => ({
+    ...item,
+    idx,
+    total: visible.reduce((sum, entry) => sum + (item.values[entry.key] ?? 0), 0),
+  }));
+
+  const sorted = _sortItems(totalled, dataset, settings, visible);
+  const items = sorted.slice(0, _topCount(dataset, settings, sorted.length));
+  const stacked = type === 'stacked';
+  const percent = stacked && settings.stack100;
+
+  const largest = percent
+    ? 100
+    : stacked
+      ? Math.max(0, ...items.map((item) => item.total))
+      : Math.max(0, ...items.flatMap((item) => visible.map((entry) => item.values[entry.key] ?? 0)));
+
+  const goal = (settings.goalOn && !percent && Number(settings.goalValue)) || 0;
+  const isLog = settings.log && !stacked;
+  const { ticks, lo, domainMax, rangeError } = _scale(settings, Math.max(largest, goal), isLog);
+
+  const pos = (value: number) => {
+    const clamped = Math.min(Math.max(value, lo), domainMax);
+
+    return isLog ? Math.log10(1 + clamped) / Math.log10(1 + domainMax) : (clamped - lo) / (domainMax - lo || 1);
+  };
+
+  return {
+    series,
+    visible,
+    type,
+    stacked,
+    percent,
+    log: isLog,
+    items,
+    allCount: sorted.length,
+    ticks,
+    domainMax,
+    pos,
+    goal,
+    horizontal: type !== 'line' && !dataset.ordered && items.length > 8,
+    rangeError,
+    severityData: Boolean(dataset.series[0]?.locked),
+    fmt: makeFormatter(settings, false),
+    fmtAxis: makeFormatter(settings, percent),
+    catTitle: settings.xTitle ?? dataset.xTitle,
+    valTitle: percent
+      ? akMT('reportModule.view.shareOf', { measure: (settings.yTitle ?? dataset.yTitle).toLowerCase() || '—' })
+      : (settings.yTitle ?? dataset.yTitle),
+    hasSub: dataset.items.some((item) => item.sub),
+  };
+}
+
+/* Relative luminance of a hex colour, for choosing the text that reads on it. */
+const _channel = (value: number) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+
+const _luminance = (hex: string) => {
+  const digits = /^#?([0-9a-f]{6})$/i.exec(hex.trim())?.[1];
+
+  if (!digits) {
+    return null;
+  }
+
+  const [r, g, b] = [0, 2, 4].map((at) => _channel(parseInt(digits.slice(at, at + 2), 16) / 255));
+
+  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+};
+
+const _contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+/**
+ * Whether dark text reads better than white on a colour, by contrast; null for
+ * a colour that is not a hex value (a theme variable keeps its own setting).
+ *
+ * @param color - The colour, as #rrggbb.
+ * @returns True for dark text, false for white, or null.
+ */
+export function readsDark(color: string | undefined): boolean | null {
+  const luminance = color ? _luminance(color) : null;
+
+  if (luminance === null) {
+    return null;
+  }
+
+  /* The dark text is the page's own, #171717. */
+  return _contrast(luminance, _luminance('#171717') ?? 0) > _contrast(luminance, 1);
+}

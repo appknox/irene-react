@@ -1,0 +1,71 @@
+import { akMT } from '@irene/translations/intl';
+
+import type { ChartHover } from './chart-category';
+import type { ChartRow } from './chart-layout';
+import type { ChartModel } from './chart-model';
+
+interface ChartTooltipProps {
+  hover: ChartHover;
+  row: ChartRow;
+  model: ChartModel;
+  width: number;
+}
+
+/**
+ * The dark card beside the pointer: the category, each shown series with its
+ * value (and its share of the bar when stacked, zeros included) and the
+ * total. It stays inside the chart's width.
+ *
+ * @param props.hover - Where the pointer is.
+ * @param props.row - The category it is on.
+ * @param props.model - The chart model.
+ * @param props.width - The chart's width.
+ */
+export function ChartTooltip({ hover, row, model, width }: Readonly<ChartTooltipProps>) {
+  const { item } = row;
+  const total = item.total || 1;
+
+  return (
+    <div
+      role="tooltip"
+      className="
+        pointer-events-none absolute z-30 w-57 rounded-sm bg-[#1c1f24] px-3.5 py-3 text-base
+        text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]
+      "
+      style={{ left: Math.min(Math.max(hover.x + 16, 0), width - 224), top: Math.max(hover.y - 20, 0) }}
+      data-test-chart-tooltip
+    >
+      <p className="m-0 font-bold">{item.label}</p>
+
+      {item.sub && <p className="m-0 text-neutral-300">{item.sub}</p>}
+
+      <ul className="m-0 mt-1.5 flex list-none flex-col gap-0.75 p-0">
+        {model.visible.map((series) => {
+          const value = item.values[series.key] ?? 0;
+
+          return (
+            <li key={series.key} className="flex items-center gap-2">
+              <span className="size-2.5 rounded-xs ring-1 ring-white/40" style={{ background: series.color }} />
+
+              <span className="flex-1">{series.label}</span>
+
+              <strong>{model.fmt(value)}</strong>
+
+              {model.stacked && (
+                <span className="w-9.5 text-right text-neutral-300">{Math.round((value / total) * 100)}%</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {model.stacked && (
+        <p className="m-0 mt-1.5 flex justify-between border-t border-neutral-600 pt-1.25">
+          <span>{akMT('reportModule.view.chartTotal')}</span>
+
+          <strong>{model.fmt(item.total)}</strong>
+        </p>
+      )}
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import * as React from 'react';
 
 import { AkIcon } from '@irene/ui/ak-icon';
 import { cn } from '@irene/ui/cn';
+import type { IconName } from '@irene/ui/icons/sets';
 
 function AkSelect({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
@@ -19,10 +20,13 @@ function AkSelectValue({ ...props }: React.ComponentProps<typeof SelectPrimitive
 function AkSelectTrigger({
   className,
   size = 'default',
+  caretIcon = 'material-symbols:arrow-drop-down',
   children,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   size?: 'sm' | 'default';
+  /** The icon at the end of the trigger; a drop-down triangle unless a design asks for another. */
+  caretIcon?: IconName;
 }) {
   return (
     <SelectPrimitive.Trigger
@@ -48,7 +52,7 @@ function AkSelectTrigger({
       {children}
       <SelectPrimitive.Icon asChild>
         {/* The caret takes the trigger's own colour, as the label does. */}
-        <AkIcon name="material-symbols:arrow-drop-down" className="size-6 text-current" />
+        <AkIcon name={caretIcon} className="size-6 text-current" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
