@@ -105,50 +105,53 @@ function AkTreeRow<TNode extends AkTreeNode>({
     <Fragment>
       <div
         className={cn(
-          'flex w-full items-center justify-between border border-border bg-background',
+          'flex w-full items-center border border-border bg-background',
           depth === 0 ? 'h-12 p-3.25' : 'p-2.75',
           /* A group below the root is set off, as irene tints its secondary rows. */
           depth > 0 && hasChildren && 'bg-background-subtle',
-          hasChildren && 'cursor-pointer',
+          /*
+            A box to tick brings its own padding, which is the space irene leaves after it;
+            the mark drawn in its place has none, so the row spaces it as irene's own stack
+            does, at 1em of the text.
+          */
+          !onCheck && 'gap-1.75',
           INDENTS[depth]
         )}
-        /* A group's row is the control that opens it, so it answers the keyboard too. */
-        role={hasChildren ? 'button' : undefined}
-        tabIndex={hasChildren ? 0 : undefined}
-        aria-expanded={hasChildren ? isOpen : undefined}
-        onClick={toggle}
-        onKeyDown={
-          toggle &&
-          ((event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              toggle();
-            }
-          })
-        }
         data-slot="tree-row"
         data-test-ak-tree-row={node.key}
       >
-        {/* No gap: the box brings its own padding, which is the space irene leaves here. */}
-        <div className="flex items-center">
-          <AkTreeMark
-            node={node}
-            isChecked={isChecked(node)}
-            isPartlyChecked={isPartlyChecked?.(node) ?? false}
-            onCheck={onCheck}
-            checkedLabel={checkedLabel}
-            uncheckedLabel={uncheckedLabel}
-          />
+        <AkTreeMark
+          node={node}
+          isChecked={isChecked(node)}
+          isPartlyChecked={isPartlyChecked?.(node) ?? false}
+          onCheck={onCheck}
+          checkedLabel={checkedLabel}
+          uncheckedLabel={uncheckedLabel}
+        />
 
-          {renderLabel(node)}
-        </div>
-
-        {hasChildren && (
-          <AkIcon
-            name="material-symbols:arrow-drop-down"
-            className={cn('size-6 text-secondary transition-transform', !isOpen && '-rotate-90')}
+        {/*
+          A group is opened by pressing its row, as irene opens one. The row is a control
+          in its own right rather than a listening box, so it answers the keyboard too —
+          and it begins after the box to tick, which is a control of its own.
+        */}
+        {toggle ? (
+          <button
+            type="button"
+            className="flex flex-1 cursor-pointer items-center justify-between"
+            aria-expanded={isOpen}
+            onClick={toggle}
             data-test-ak-tree-expander={node.key}
-          />
+          >
+            {renderLabel(node)}
+
+            <AkIcon
+              name="material-symbols:arrow-drop-down"
+              className={cn('size-6 text-secondary transition-transform', !isOpen && '-rotate-90')}
+              aria-hidden
+            />
+          </button>
+        ) : (
+          renderLabel(node)
         )}
       </div>
 

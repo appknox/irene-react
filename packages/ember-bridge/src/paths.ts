@@ -34,6 +34,13 @@ export const EMBER_PATHS = {
   '/dashboard/notifications': '/dashboard/notifications',
   '/dashboard/offensive-security': '/dashboard/offensive-security',
   '/dashboard/oidc': '/dashboard/oidc',
+
+  /*
+    The organization's pages are drawn by this app, but inside the other one: its routes
+    mount them as components. So the address stays the other app's, and a reader who opens
+    one here is handed over to it rather than served a second copy without its chrome.
+  */
+  '/dashboard/organization': '/dashboard/organization',
   '/dashboard/privacy-module': '/dashboard/privacy-module',
   '/dashboard/project': '/dashboard/project',
   '/dashboard/projects': '/dashboard/projects',

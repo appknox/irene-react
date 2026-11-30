@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { akMT } from '@irene/translations/intl';
 import { OrganizationSettingsWrapper } from '@/features/organization';
-import { ORGANIZATION_TABS } from '@/features/organization/layout/tabs';
+import { settingsCrumb } from '@/features/organization/layout/crumbs';
 
 /*
   The organization's settings, which its own tabs render inside.
@@ -14,7 +14,7 @@ export const Route = createFileRoute('/_authenticated/dashboard/organization_/se
   staticData: {
     pageTitle: () => akMT('settings'),
 
-    breadcrumb: () => ({ title: akMT('settings'), parent: ORGANIZATION_TABS.users }),
+    breadcrumb: settingsCrumb,
   },
 
   component: OrganizationSettingsWrapper,

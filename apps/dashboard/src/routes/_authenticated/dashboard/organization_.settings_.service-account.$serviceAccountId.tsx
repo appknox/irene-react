@@ -2,7 +2,8 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { akMT } from '@irene/translations/intl';
 import { OrganizationServiceAccountDetailsPage } from '@/features/organization';
-import { ORGANIZATION_SETTINGS_TABS } from '@/features/organization/layout/settings-tabs';
+import { serviceAccountDetailsCrumb } from '@/features/organization/layout/crumbs';
+import type { RouterPageTitleContext } from '@/router';
 
 /*
   One service account, which the list and the create screen both lead to.
@@ -15,10 +16,8 @@ export const Route = createFileRoute(
   staticData: {
     pageTitle: () => akMT('serviceAccountModule.detailsPageTitle'),
 
-    breadcrumb: () => ({
-      title: akMT('viewOrEdit'),
-      parent: ORGANIZATION_SETTINGS_TABS.serviceAccount,
-    }),
+    breadcrumb: (context: RouterPageTitleContext<'/dashboard/organization/settings/service-account/$serviceAccountId'>) =>
+      serviceAccountDetailsCrumb(context.params.serviceAccountId),
   },
 
   component: function ServiceAccountDetails() {

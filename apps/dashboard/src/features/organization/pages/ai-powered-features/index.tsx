@@ -39,6 +39,14 @@ export function OrganizationAiPoweredFeaturesPage() {
   /* Which feature is being asked about, and what the answer would make it. */
   const [asking, setAsking] = useState<{ key: AiFeatureKey; turningOn: boolean } | null>(null);
 
+  /*
+    Whether that question is on screen, which is held apart from the question itself. The
+    drawer slides out rather than being taken away, so it keeps its words and its control
+    for as long as it is still being drawn; dropping the question the moment it is
+    answered would cut that short.
+  */
+  const [isAsked, setIsAsked] = useState(false);
+
   const settings = useQuery(organizationAiFeatureSettingsOptions(organization.selected?.id));
 
   const turn = useMutation({
@@ -47,13 +55,13 @@ export function OrganizationAiPoweredFeaturesPage() {
 
     onSuccess: async (updated) => {
       akNotify.success(akMT('statusUpdatedSuccessfully'));
-      setAsking(null);
+      setIsAsked(false);
 
       queryClient.setQueryData(organizationKeys.aiFeatures(organization.selected?.id), updated);
     },
 
     onError: unlessRateLimited((error) => {
-      setAsking(null);
+      setIsAsked(false);
       akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'));
     }),
   });
@@ -79,6 +87,7 @@ export function OrganizationAiPoweredFeaturesPage() {
     }
 
     setAsking({ key: feature.key, turningOn: isOn });
+    setIsAsked(true);
   };
 
   const asked = features.find((feature) => feature.key === asking?.key);
@@ -162,8 +171,8 @@ export function OrganizationAiPoweredFeaturesPage() {
       {asked?.sections && asking && (
         <PoweredByAiDrawer
           sections={asked.sections}
-          open
-          onOpenChange={(isOpen) => !isOpen && setAsking(null)}
+          open={isAsked}
+          onOpenChange={(isOpen) => !isOpen && setIsAsked(false)}
           action={{
             label: asking.turningOn ? akMT('yesTurnOn') : akMT('yesTurnOff'),
             isWorking: turn.isPending,

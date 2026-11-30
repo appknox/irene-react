@@ -1,5 +1,3 @@
-import { Fragment } from 'react';
-
 import { akMT } from '@irene/translations/intl';
 import { AkCheckboxTree } from '@irene/ui/ak-checkbox-tree';
 import { AkIcon } from '@irene/ui/ak-icon';
@@ -19,8 +17,9 @@ function ScopeLabel({ node }: Readonly<{ node: ScopeNode }>) {
     );
   }
 
+  /* irene sets the scope, its access and the explanation 1em of the text apart. */
   return (
-    <Fragment>
+    <div className="flex items-center gap-1.75">
       <div className="flex items-center gap-1">
         <AkTypography tag="span" variant="h6" data-test-scope-label>
           {`${node.scopeLabel?.()}:`}
@@ -43,7 +42,7 @@ function ScopeLabel({ node }: Readonly<{ node: ScopeNode }>) {
           />
         </AkTooltip>
       )}
-    </Fragment>
+    </div>
   );
 }
 

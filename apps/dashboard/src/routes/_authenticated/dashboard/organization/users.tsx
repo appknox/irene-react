@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 
 import { akMT } from '@irene/translations/intl';
+import { organizationCrumb } from '@/features/organization/layout/crumbs';
 import { OrganizationUsersPage } from '@/features/organization';
 
 /*
@@ -23,9 +24,8 @@ export const Route = createFileRoute('/_authenticated/dashboard/organization/use
   staticData: {
     pageTitle: () => akMT('users'),
 
-    /* The root of the organization's trail: irene marks this crumb as the one above which
-       nothing is drawn, so it names no parent. */
-    breadcrumb: () => ({ title: akMT('organization') }),
+    /* The root of the organization's trail: landing here starts it again, as irene does. */
+    breadcrumb: () => organizationCrumb('users'),
   },
   validateSearch: searchSchema,
   component: OrganizationUsersPage,

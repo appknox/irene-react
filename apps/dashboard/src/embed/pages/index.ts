@@ -15,27 +15,18 @@ export type EmbeddablePage = LazyExoticComponent<ComponentType<Record<string, un
   say — gets a file of its own in this directory and is registered from there.
 */
 export const EMBEDDABLE_PAGES = {
-  /*
-    Every page of the organization, under one router: the three panes, the four
-    settings tabs and the two service account screens. The host mounts it on
-    each of the routes that serve those URLs and the screen opens at whichever
-    one the address names, so moving between any of them stays in the browser.
-  */
+  /* The organization's name, its tabs and the pane each tab names. */
   Organization: lazy(async () => ({
     default: (await import('./organization')).Organization,
   })),
 
   /*
-    The names the host used while these were three screens. They answer with the one screen
-    above, so a host still asking for them — a page held in a browser from before this
-    build, say — gets the page rather than nothing at all.
+    The organization's settings: the four tabs, and the two service account screens that
+    sit under them. The host serves those two from routes of their own and mounts this
+    screen on each, so it opens at whichever page the address names.
   */
   OrganizationSettings: lazy(async () => ({
-    default: (await import('./organization')).Organization,
-  })),
-
-  OrganizationServiceAccount: lazy(async () => ({
-    default: (await import('./organization')).Organization,
+    default: (await import('./organization-settings')).OrganizationSettings,
   })),
 } satisfies Record<string, EmbeddablePage>;
 
@@ -57,7 +48,6 @@ export type EmbeddablePageName = keyof typeof EMBEDDABLE_PAGES;
 const PAGE_SKELETONS: Partial<Record<EmbeddablePageName, ComponentType>> = {
   Organization: OrganizationScreenSkeleton,
   OrganizationSettings: OrganizationScreenSkeleton,
-  OrganizationServiceAccount: OrganizationScreenSkeleton,
 };
 
 /**

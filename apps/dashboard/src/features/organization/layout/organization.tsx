@@ -6,6 +6,7 @@ import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTabs, AkTabsBadge, AkTabsContent, AkTabsList, AkTabsTrigger } from '@irene/ui/ak-tabs';
 import type { IconName } from '@irene/ui/icons/sets';
 
+import { openThroughHost } from '@/embed/host-navigation';
 import { useOrganization } from '@/hooks/use-organization';
 
 import { OrganizationNameHeader } from './organization-name-header';
@@ -69,16 +70,23 @@ export function OrganizationLayout() {
       <div className="w-full">
         {/* irene sets the header off from the tabs with 1em above and below. */}
         <div className="py-3.5">
-          {/* irene puts the way through to the settings here, for an administrator. */}
+          {/*
+            irene puts the way through to the settings here, for an administrator. The
+            settings are a route of the host's own and a screen beside this one, so the
+            link is an anchor the host is asked to follow rather than one of these panes.
+          */}
           <OrganizationNameHeader
             action={() =>
               isAdmin && (
                 <AkButton asChild variant="outlined" data-test-org-settings-link>
-                  <Link to={ORGANIZATION_SETTINGS_TABS.settings}>
+                  <a
+                    href={ORGANIZATION_SETTINGS_TABS.settings}
+                    onClick={openThroughHost(ORGANIZATION_SETTINGS_TABS.settings)}
+                  >
                     <AkIcon name="material-symbols:settings" />
 
                     {akMT('organizationSettings')}
-                  </Link>
+                  </a>
                 </AkButton>
               )
             }

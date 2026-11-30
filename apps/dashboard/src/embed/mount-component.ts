@@ -11,6 +11,7 @@ import {
   type EmbeddablePageName,
 } from './pages';
 
+import { setHostNavigation } from './host-navigation';
 import { PageSkeleton } from './page-skeleton';
 import { EmbedProviders } from './providers';
 import { ReadySignal } from './ready-signal';
@@ -32,6 +33,16 @@ export interface ComponentMountOptions {
 
   /* Called once the page has content. Passing it means this app draws no placeholder. */
   onReady?: () => void;
+
+  /**
+   * Asks the host to open an address itself.
+   *
+   * A screen that spans several of the host's own routes calls this when it
+   * leaves the one it was mounted on, so the host transitions rather than
+   * being left behind on a route the reader is no longer reading — which is
+   * what keeps its own navigation, its titles and its breadcrumbs honest.
+   */
+  onNavigate?: (address: string) => void;
 }
 
 export interface MountedComponent {
@@ -82,6 +93,7 @@ export function mountIreneComponent(
 
   applyEmbedConfig(options.config);
   linkStylesheet(options.version);
+  setHostNavigation(options.onNavigate);
 
   element.dataset.reactRoot = '';
 

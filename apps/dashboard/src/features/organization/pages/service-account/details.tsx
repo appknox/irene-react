@@ -36,12 +36,13 @@ import { AccountOverviewSection } from './components/account-overview';
 import { ConfirmDrawer } from './components/confirm-drawer';
 import { ServiceAccountScreenSkeleton } from './components/screen-skeleton';
 import { SelectScopeSection } from './components/select-scope';
+import { SelectedProjectSection } from './components/selected-project';
 import { DEFAULT_EXPIRY_IN_DAYS, expiryDateIn } from './expiry';
 import { buildServiceAccountSchema, type ServiceAccountFormSchema } from './schemas/create';
 import { applyScopeChange, pickScopes, type ScopeNode } from './scopes';
 
 /** Which section of the account is open for changes, where one is. */
-type OpenSection = 'overview' | 'token' | 'scope' | null;
+type OpenSection = 'overview' | 'token' | 'scope' | 'projects' | null;
 
 /**
  * One service account: what it is, what it may do, and how long its key lasts.
@@ -269,6 +270,13 @@ export function OrganizationServiceAccountDetailsPage({
           onChange={(node: ScopeNode, isGranted: boolean) =>
             setScopeEdits((current) => applyScopeChange(current ?? account.data, node, isGranted))
           }
+        />
+
+        <SelectedProjectSection
+          serviceAccount={account.data}
+          isEditing={open === 'projects'}
+          onEdit={() => setOpen('projects')}
+          onClose={() => setOpen(null)}
         />
       </div>
 

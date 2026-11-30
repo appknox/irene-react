@@ -20,6 +20,9 @@ export interface EmbedComponentOptions {
 
   /** Called once the screen has content, so the caller can take its placeholder down. */
   onReady?: () => void;
+
+  /** Called when the screen opens an address this app serves from another of its routes. */
+  onNavigate?: (address: string) => void;
 }
 
 export interface EmbedMountedComponent {

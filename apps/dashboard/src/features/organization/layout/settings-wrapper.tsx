@@ -71,7 +71,7 @@ export function OrganizationSettingsWrapper() {
     >
       {/* Pinned, as irene pins both: the trail and the tabs stay while the tab scrolls. */}
       <div
-        className="sticky top-0 z-10 bg-background-subtle pt-3.5 pb-5.25"
+        className="sticky -top-1.75 z-10 bg-background-subtle pt-3.5 pb-5.25"
         data-test-organization-settings-breadcrumbs
       >
         <Breadcrumbs />
@@ -97,7 +97,7 @@ export function OrganizationSettingsWrapper() {
 
       <div className="mt-5.25 flex min-h-0 flex-1 flex-col">
         <AkTabs value={activeTab} activationMode="manual" className="gap-0">
-          <AkTabsList variant="shadow" className="sticky top-14 z-10 bg-background-subtle">
+          <AkTabsList variant="shadow" className="sticky top-10.5 z-10 bg-background-subtle">
             {tabs.map((tab) => (
               <AkTabsTrigger key={tab.to} value={tab.to} asChild>
                 <Link to={tab.to}>{tab.label}</Link>

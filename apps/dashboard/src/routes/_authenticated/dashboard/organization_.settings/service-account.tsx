@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { akMT } from '@irene/translations/intl';
 import { OrganizationServiceAccountPage } from '@/features/organization';
-import { ORGANIZATION_SETTINGS_TABS } from '@/features/organization/layout/settings-tabs';
+import { settingsTabCrumb } from '@/features/organization/layout/crumbs';
 
 /*
   The page and the two filters are kept in the address under the names irene's
@@ -23,10 +23,7 @@ export const Route = createFileRoute(
   staticData: {
     pageTitle: () => akMT('serviceAccount'),
 
-    breadcrumb: () => ({
-      title: akMT('serviceAccount'),
-      parent: ORGANIZATION_SETTINGS_TABS.settings,
-    }),
+    breadcrumb: () => settingsTabCrumb('service-account'),
   },
   validateSearch: searchSchema,
   component: OrganizationServiceAccountPage,

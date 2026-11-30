@@ -54,12 +54,20 @@ function AkSelectTrigger({
   );
 }
 
+/*
+  The list is a portal in the page but a child of the select in React's own tree, where
+  an event still travels. What happens in it would otherwise reach whatever the select
+  sits in: choosing an option inside a row that opens on a click would open that row too.
+  The click and the keys therefore stop here, once the list has done what it does with them.
+*/
 function AkSelectContent({
   className,
   children,
   position = 'popper',
   align = 'start',
   sideOffset = 4,
+  onClick,
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
@@ -88,6 +96,14 @@ function AkSelectContent({
         position={position}
         align={align}
         sideOffset={sideOffset}
+        onClick={(event) => {
+          onClick?.(event);
+          event.stopPropagation();
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          event.stopPropagation();
+        }}
         {...props}
       >
         <AkSelectScrollUpButton />

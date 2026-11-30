@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { akMT } from '@irene/translations/intl';
 import { OrganizationServiceAccountCreatePage } from '@/features/organization';
-import { ORGANIZATION_SETTINGS_TABS } from '@/features/organization/layout/settings-tabs';
+import { serviceAccountCreateCrumb } from '@/features/organization/layout/crumbs';
 
 /*
   The screen a service account is made on.
@@ -18,10 +18,7 @@ export const Route = createFileRoute(
   staticData: {
     pageTitle: () => akMT('serviceAccountModule.createPageTitle'),
 
-    breadcrumb: () => ({
-      title: akMT('create'),
-      parent: ORGANIZATION_SETTINGS_TABS.serviceAccount,
-    }),
+    breadcrumb: serviceAccountCreateCrumb,
   },
   /* The account a new one is copied from, under the name irene's route gives it. */
   validateSearch: z.object({ duplicate: z.number().optional().catch(undefined) }),

@@ -2569,7 +2569,9 @@
     "cliLabel": "CLI",
     "ownerLevelLabel": "Owner",
     "memberLevelLabel": "Member",
-    "duplicate": "Duplicate"
+    "duplicate": "Duplicate",
+    "forceUpdateToManageProjectsNote": "Select the specific projects below, then click Update to save this access change together with your project selection.",
+    "addProjectsFailedMsg": "{count, plural, one {# project could not be added} other {# projects could not be added}}. Please click Update to retry."
   },
   "screenshots": "Screenshots",
   "serviceNow": {

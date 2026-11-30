@@ -199,24 +199,22 @@ settings screen only ever renders the first, so only that half is ported —
 there is no project in scope here to override anything. The project half comes
 with the project settings page.
 
-### One router over the whole organization area
+### A screen per host route, and the host routes between them
 
-Every page under `/dashboard/organization` — the three organization panes, the
-four settings tabs, and the two service account screens — is a route of a single
-React screen, mounted by each of the Ember routes that serve those URLs. A
-reader moving from namespaces to users to the settings to the integrations stays
-in the browser the whole way: no document is fetched again.
+The organization area is two screens, each mounted on the route of irene's that
+serves it: the organization's own panes on `organization`, and the settings with
+their tabs on `organization-settings` — which also draws the two service account
+pages, since those are pages under the settings even though irene serves each
+from a route of its own.
 
-What that costs is that Ember's own routing does not follow along. It stays on
-whichever route the screen was mounted from, so the screen writes the address
-bar and the browser tab's name itself, and a reload lands on the URL shown —
-which Ember then matches, mounting the same screen at that page. The host's side
-navigation keeps whichever entry it highlighted on arrival.
-
-The earlier arrangement, a screen per host route, is what made crossing between
-them a document load. That is gone; the service account screens and the settings
-tabs link with `Link` again, and a breadcrumb follows the router unless the
-ledger says the other app still serves that address.
+Inside a screen, moving between the pages irene serves from that one route is
+the screen's business: the tabs are links its own router follows and the address
+bar is written to match, so nothing is fetched again. Crossing into another of
+irene's routes is handed back through `onNavigate`, and irene transitions there
+itself — a swap of its own template, not a document fetch. That is what keeps
+its side navigation lit on the right entry and its page titles right; a screen
+that spanned several of irene's routes and moved between them behind its back
+left all of that stale.
 
 ### The report type column is drawn differently from irene's
 

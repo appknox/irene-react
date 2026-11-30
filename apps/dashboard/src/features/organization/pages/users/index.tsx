@@ -54,8 +54,12 @@ export function OrganizationUsersPage() {
 
   const [urlState, changeUrlState] = useUrlState(MEMBERS_URL_STATE);
 
-  /* Which member's details are open. The membership itself, so the drawer opens on what the row shows. */
-  const [openedMember, setOpenedMember] = useState<ApiOrganizationMembership | null>(null);
+  /*
+    Which member's details are open, as their id. The membership itself is read from the
+    list each time it is drawn, so changing what the member may do, or whether they are
+    active, shows in the drawer as soon as the list is read again.
+  */
+  const [openedMemberId, setOpenedMemberId] = useState<number | null>(null);
 
   /* What is in the field now; the list follows once the typing settles. */
   const [searchText, setSearchText] = useState(urlState.user_query);
@@ -85,6 +89,7 @@ export function OrganizationUsersPage() {
   }
 
   const rows = members.data?.items ?? [];
+  const openedMember = rows.find((member) => member.member === openedMemberId) ?? null;
   const totalItems = members.data?.count ?? 0;
 
   /*
@@ -111,7 +116,7 @@ export function OrganizationUsersPage() {
       return;
     }
 
-    setOpenedMember(member);
+    setOpenedMemberId(member.member);
   };
 
   return (
@@ -210,7 +215,7 @@ export function OrganizationUsersPage() {
       {/* irene lists what it is still waiting on under the members themselves. */}
       <InvitationList />
 
-      <MemberDrawer membership={openedMember} onClose={() => setOpenedMember(null)} />
+      <MemberDrawer membership={openedMember} onClose={() => setOpenedMemberId(null)} />
     </div>
   );
 }
