@@ -1,0 +1,143 @@
+name: Deploy to production (Kubernetes)
+
+# A production rollout, manually triggered. No tag builds this branch; a tag
+# deploys an image already in ghcr. Only branches the GCP provider trusts work.
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image already in ghcr, as <branch>_<sha>. Empty builds this branch.'
+        required: false
+        type: string
+
+# Never cancelled: stopping half way leaves the namespace between versions.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+  packages: write
+
+env:
+  GHCR_CONTAINER: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    name: Build the image and push it to ghcr
+    if: inputs.image_tag == ''
+    runs-on: [ubuntu-latest]
+    outputs:
+      image_tag: ${{ steps.docker_tag.outputs.docker_tag }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Compute image tag
+        id: docker_tag
+        run: echo "docker_tag=${GITHUB_REF##*/}_${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - name: Sign in to ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install earthly
+        run: "sudo /bin/sh -c 'wget https://github.com/earthly/earthly/releases/download/v0.8.15/earthly-linux-amd64 -O /usr/local/bin/earthly && chmod +x /usr/local/bin/earthly'"
+
+      - name: Build and push the image
+        run: earthly --ci --push +publish --TAG=${{ steps.docker_tag.outputs.docker_tag }} --CONTAINER=${{ env.GHCR_CONTAINER }}
+
+  deploy:
+    name: Deploy to the irene-react namespace
+    needs: build
+    # The build is skipped when a tag was given.
+    if: always() && needs.build.result != 'failure' && needs.build.result != 'cancelled'
+    runs-on: [ubuntu-latest]
+    environment:
+      name: Production
+      url: https://irene-react.productionalt.gcp.appknox.com
+
+    env:
+      IMAGE_TAG: ${{ inputs.image_tag || needs.build.outputs.image_tag }}
+
+    steps:
+      - name: Sign in to ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Catches a mistyped tag before anything rolls out.
+      - name: Check the image is in ghcr
+        run: docker manifest inspect "${{ env.GHCR_CONTAINER }}:${{ env.IMAGE_TAG }}" > /dev/null
+
+      # Read-only, and only this chart: the rest of that repo holds secrets.
+      - name: Check out the k8s chart repo
+        uses: actions/checkout@v7
+        with:
+          repository: appknox/k8s
+          # Temporary: drop this once the chart is on the default branch.
+          ref: add-irene-react-namespace-rbac
+          token: ${{ secrets.K8S_REPO_READ_TOKEN }}
+          path: k8s
+          sparse-checkout: helm3/production/irene-react
+          filter: blob:none
+
+      # Keyless, and scoped to the irene-react namespace alone.
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/792654327264/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: irene-react-deployer@appknox-195110.iam.gserviceaccount.com
+
+      - name: Set up gcloud and the GKE auth plugin
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          install_components: gke-gcloud-auth-plugin
+
+      - name: Get cluster credentials
+        uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: production-v2-2023-06
+          location: us-central1-c
+          project_id: appknox-195110
+
+      - name: helm upgrade
+        run: |
+          helm upgrade --install irene-react k8s/helm3/production/irene-react \
+            --namespace irene-react \
+            --set image.tag=${{ env.IMAGE_TAG }} \
+            --wait --timeout 5m
+
+      # What went out, for whoever reads the run later.
+      - name: Update run summary
+        run: |
+          {
+            echo "### Deployed to production"
+            echo
+            echo "- Image: \`${{ env.GHCR_CONTAINER }}:${{ env.IMAGE_TAG }}\`"
+            echo "- Built here: ${{ inputs.image_tag == '' }}"
+            echo "- Started from: \`${{ github.ref_name }}\` (\`${{ github.sha }}\`)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Notify on Slack
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: custom
+          fields: repo,workflow
+          custom_payload: |
+            {
+              attachments: [{
+                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
+                text: `Manual production deploy ${{ job.status }}: ${{ env.GHCR_CONTAINER }}:${{ env.IMAGE_TAG }}`,
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
