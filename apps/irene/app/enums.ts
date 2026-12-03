@@ -25,6 +25,7 @@ const ENUMS = {
   ANALYSIS_OVERRIDE_CRITERIA: {
     CURRENT_FILE: 'current_file' as const,
     ALL_FUTURE_UPLOAD: 'all_future_upload' as const,
+    REOPEN_IF_CHANGED: 'reopen_if_changed' as const,
   },
 
   OFFER: {
@@ -409,6 +410,7 @@ const ENUMS = {
   SERVICE_NOW_TABLE_SELECTION: {
     SN_VUL_APP_VULNERABLE_ITEM: 1,
     SN_VUL_VULNERABLE_ITEM: 2,
+    TABLE_CUSTOM: 3,
   },
 
   PM_STATUS: {

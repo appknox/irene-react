@@ -456,6 +456,25 @@ body {
   --security-file-details-actions-background-color: var(--background-main);
   --security-file-details-actions-border-color: var(--border-color-1);
 
+  // variables for security/manual-scan-details
+  --security-manual-scan-details-background-color: var(--background-main);
+  --security-manual-scan-details-border-color: var(--border-color-1);
+
+  // variables for security/manual-scan-details/text-area
+  --security-manual-scan-details-text-area-font-family: var(--font-family);
+  --security-manual-scan-details-text-area-mono-font-family: var(
+    --font-family-mono
+  );
+  --security-manual-scan-details-text-area-background-color: var(
+    --common-white
+  );
+  --security-manual-scan-details-text-area-border-color: var(--border-color-1);
+  --security-manual-scan-details-text-area-border-radius: var(--border-radius);
+  --security-manual-scan-details-text-area-text-color: var(--text-primary);
+  --security-manual-scan-details-text-area-focus-border-color: var(
+    --primary-main
+  );
+
   // variables for security/analysis-details/index
   --security-analysis-details-background-color: var(--background-main);
   --security-analysis-details-border-color: var(--border-color-1);
@@ -986,6 +1005,10 @@ body {
   --organization-integrations-serviceNow-box-shadow: var(--box-shadow-4);
   --organization-integrations-serviceNow-background-main: var(
     --background-main
+  );
+  --organization-integrations-serviceNow-chip-background: var(--neutral-grey-50);
+  --organization-integrations-serviceNow-mapping-header-background: var(
+    --neutral-grey-50
   );
 
   // variables for organization/integrations/splunk
@@ -5112,6 +5135,33 @@ body {
     --backdrop-overlay-background
   );
   --offensive-security-finding-detail-code-font-family: var(--font-family-mono);
+
+  // variables for top-nav/knowledge-base/panel
+  --top-nav-knowledge-base-panel-header-background: var(--primary-main);
+  --top-nav-knowledge-base-panel-header-pattern: var(--kb-panel-header-pattern);
+  --top-nav-knowledge-base-panel-header-text-color: var(--common-white);
+  --top-nav-knowledge-base-panel-header-btn-background: var(--black-20);
+  --top-nav-knowledge-base-panel-background: var(--background-light);
+  --top-nav-knowledge-base-panel-card-background: var(--background-main);
+  --top-nav-knowledge-base-panel-card-shadow: var(--box-shadow-2);
+  --top-nav-knowledge-base-panel-border-radius: var(--border-radius-8);
+  --top-nav-knowledge-base-panel-item-background: var(--background-light);
+  --top-nav-knowledge-base-panel-item-hover-background: var(--primary-main-5);
+  --top-nav-knowledge-base-panel-text-primary: var(--text-primary);
+  --top-nav-knowledge-base-panel-text-secondary: var(--text-secondary);
+  --top-nav-knowledge-base-panel-search-btn-background: var(--secondary-main);
+
+  // variables for top-nav/knowledge-base/panel/article
+  --top-nav-knowledge-base-panel-article-text-primary: var(--text-primary);
+  --top-nav-knowledge-base-panel-article-text-secondary: var(--text-secondary);
+  --top-nav-knowledge-base-panel-article-border-color: var(--border-color-1);
+  --top-nav-knowledge-base-panel-article-border-radius: var(--border-radius-8);
+  --top-nav-knowledge-base-panel-article-pre-background: var(
+    --background-light
+  );
+  --top-nav-knowledge-base-panel-article-link-color: var(--primary-main);
+  --top-nav-knowledge-base-panel-article-note-background: var(--warn-light);
+  --top-nav-knowledge-base-panel-article-note-border-color: var(--warn-main);
 
   &.theme-light {
     //variables for appknox-wrapper
