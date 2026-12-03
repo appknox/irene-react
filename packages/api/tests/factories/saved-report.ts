@@ -1,23 +1,12 @@
 import { faker } from '@faker-js/faker';
 
+import type { ApiReportPreview } from '@irene/api/services/report';
+
 import type {
   ApiReportRow,
   ApiSavedReport,
-  ApiSavedReportPreview,
-  ApiSavedReportSnapshot,
   ApiSavedReportSummary,
 } from '@irene/api/services/saved-report';
-
-/** The state of a saved report's rows; ready unless a test pins another. */
-export const buildSavedReportSnapshot = (
-  overrides: Partial<ApiSavedReportSnapshot> = {}
-): ApiSavedReportSnapshot => ({
-  status: 'ready',
-  row_count: faker.number.int({ min: 1, max: 500 }),
-  refreshed_at: faker.date.recent().toISOString(),
-  error: '',
-  ...overrides,
-});
 
 /** One row of the Saved reports list. */
 export const buildSavedReportSummary = (
@@ -26,13 +15,12 @@ export const buildSavedReportSummary = (
   id: faker.number.int({ min: 1, max: 99999 }),
   name: faker.lorem.words(3),
   query: faker.lorem.sentence(),
-  report_request: faker.number.int({ min: 1, max: 99999 }),
+  report: faker.number.int({ min: 1, max: 99999 }),
   pinned: false,
   pinned_at: null,
   has_chart: true,
   created_on: faker.date.past().toISOString(),
   updated_on: faker.date.recent().toISOString(),
-  snapshot: buildSavedReportSnapshot(),
   schedule: null,
   ...overrides,
 });
@@ -46,8 +34,14 @@ export const buildSavedReport = (overrides: Partial<ApiSavedReport> = {}): ApiSa
     { field: 'app', label: faker.lorem.word(), type: 'string', is_default: true },
     { field: 'findings', label: faker.lorem.word(), type: 'integer', is_default: true },
   ],
-  chart: { type: 'bar', x: 'app', y: ['findings'], series: null },
-  view_config: { version: 1, columns: null, filters: [], chart: null },
+  charts: [
+    {
+      id: 'c1',
+      title: faker.lorem.words(3),
+      chart: { type: 'bar', x: 'app', y: ['findings'], series: null },
+    },
+  ],
+  view_config: { version: 1, columns: null, filters: [], charts: {} },
   ...overrides,
 });
 
@@ -62,8 +56,9 @@ export const buildReportRow = (overrides: ApiReportRow = {}): ApiReportRow => ({
 export const buildSavedReportPreview = (
   report: ApiSavedReport,
   rows: ApiReportRow[] = [buildReportRow(), buildReportRow()]
-): ApiSavedReportPreview => ({
+): ApiReportPreview => ({
   title: report.title,
+  description: report.description,
   columns: report.columns,
   data: rows,
   pagination: { count: rows.length, limit: 10, offset: 0 },
@@ -80,7 +75,5 @@ export const buildSavedReportPreview = (
       })),
     },
   ],
-  chart: report.chart,
-  chart_data: report.chart ? rows : [],
-  snapshot: report.snapshot,
+  charts: report.charts.map((chart) => ({ ...chart, columns: report.columns, data: rows })),
 });

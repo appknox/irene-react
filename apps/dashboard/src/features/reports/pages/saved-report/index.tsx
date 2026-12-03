@@ -15,9 +15,8 @@ import { SavedReportView } from './components/saved-report-view';
 const route = getRouteApi('/_authenticated/dashboard_/reports/saved/$savedReportId');
 
 /**
- * One saved report: its name (renamable), the question it answers, when its
- * rows were fetched, Refresh and Download, the chart and a page of the rows in
- * the saved columns.
+ * One saved report: its name (renamable), the question it answers, Download,
+ * the charts and a page of the rows in the saved columns.
  *
  * A report that is gone, or was never the account's, reads as not available,
  * with the way back to the list.
@@ -31,7 +30,11 @@ export function SavedReportPage() {
   }
 
   if (report.isError) {
-    return <_ReportUnavailable notFound={getApiErrorStatus(report.error) === HTTP_STATUS_CODES.NOT_FOUND} />;
+    return (
+      <_ReportUnavailable
+        notFound={getApiErrorStatus(report.error) === HTTP_STATUS_CODES.NOT_FOUND}
+      />
+    );
   }
 
   return <SavedReportView key={report.data.id} report={report.data} />;
@@ -53,7 +56,10 @@ function _ReportSkeleton() {
 /** What stands in for a report that is gone, never was the account's, or could not be read. */
 function _ReportUnavailable({ notFound }: Readonly<{ notFound: boolean }>) {
   return (
-    <section className="flex flex-col items-center gap-3 p-16 text-center" data-test-saved-report-unavailable>
+    <section
+      className="flex flex-col items-center gap-3 p-16 text-center"
+      data-test-saved-report-unavailable
+    >
       <AkTypography variant="h6" tag="h1">
         {notFound
           ? akMT('reportModule.savedReports.notAvailableTitle')

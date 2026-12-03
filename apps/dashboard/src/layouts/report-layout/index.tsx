@@ -9,7 +9,6 @@ import { PoweredByAiDrawer, type PoweredByAiSection } from '@/components/powered
 import { SideNav } from '@/components/side-nav';
 import { TopNav } from '@/components/top-nav';
 import { savedReportsOptions } from '@/features/reports/queries/saved-reports';
-import { useOrganization } from '@/hooks/use-organization';
 import { useSidebarState } from '@/hooks/use-sidebar-state';
 import { useSignedInUser } from '@/hooks/use-signed-in-user';
 
@@ -27,14 +26,8 @@ import { buildReportNavItems } from './nav-items';
 export function ReportLayout() {
   const { isCollapsed, toggle } = useSidebarState();
   const user = useSignedInUser();
-  const aiFeatures = useOrganization().aiFeatures();
-  const hasSavedReports = aiFeatures.reporting && aiFeatures.saved_reports;
-  const savedReports = useQuery({ ...savedReportsOptions(), enabled: hasSavedReports });
-
-  const navItems = buildReportNavItems({
-    hasSavedReports,
-    savedReportsCount: savedReports.data?.count ?? 0,
-  });
+  const savedReports = useQuery(savedReportsOptions());
+  const navItems = buildReportNavItems(savedReports.data?.count ?? 0);
 
   /* What the drawer behind the AI chip explains about this product's AI. */
   const aiSections = useMemo<PoweredByAiSection[]>(

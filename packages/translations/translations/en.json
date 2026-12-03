@@ -573,6 +573,7 @@
   "editTeamName": "Edit Team Name",
   "editTeamNameInputLabel": "Here you can edit the team name",
   "editAnalysis": "Edit Analysis",
+  "refresh": "Refresh",
   "requestEditAnalysis": "Request Edit Analysis",
   "editAnalysisForMembersDescription": "Enables members to request edits to vulnerability analysis risk levels, subject to Owner/Admin review and approval.",
   "editAnalyses": "Edit Analyses",
@@ -2200,9 +2201,6 @@
       "pin": "Pin to top",
       "pinned": "Pinned",
       "previousPage": "Previous page",
-      "refreshData": "Refresh data",
-      "refreshFailed": "The data couldn’t be refreshed",
-      "refreshing": "Refreshing the data…",
       "rename": "Rename report",
       "renameShort": "Rename",
       "reportName": "Report name",
@@ -2231,6 +2229,7 @@
       "categoryAxis": "Category axis",
       "changeColor": "Change colour",
       "changesDiscarded": "Changes discarded",
+      "chartBar": "Bar",
       "chartChanged": "chart settings changed",
       "chartEmptyBody": "This report has nothing to plot. The table is unaffected, and downloads still include the data.",
       "chartEmptyTitle": "Nothing to chart yet",
@@ -2296,7 +2295,6 @@
       "leaveWithoutSaving": "Leave without saving",
       "legend": "Legend",
       "legendHint": "Series and totals under the chart",
-      "lineNeedsOrder": "Line charts need an ordered axis such as time. These categories have no order, so a line would imply a trend that isn’t there.",
       "linkCopied": "Link copied",
       "linkCopyFailed": "Could not copy the link. Copy it from the address bar.",
       "logScale": "Log scale",
@@ -2384,6 +2382,73 @@
       "whatChanged": "What changed",
       "xlsxDescription": "Table data as a spreadsheet",
       "youChanged": "You changed {name}. Choose how to save your changes."
+    },
+    "chat": {
+      "action": {
+        "comingSoon": "Coming soon",
+        "dashboardBody": "Dashboards are not available yet.",
+        "dashboardTitle": "Add this report to a dashboard",
+        "downloadBody": "Choose a format to download the report as a file.",
+        "downloadTitle": "Download this report",
+        "noReportBody": "Describe a report first, then ask for this again.",
+        "noReportTitle": "There is no report to act on yet",
+        "saveBody": "Name it and it opens from Saved reports whenever you need it.",
+        "saveTitle": "Save this report",
+        "scheduleBody": "Emailing the report every {count, plural, one {# day} other {# days}} is not available yet.",
+        "scheduleTitle": "Email this report on a schedule"
+      },
+      "actions": {
+        "copied": "Copied",
+        "copy": "Copy",
+        "label": "Message actions",
+        "rerun": "Run again"
+      },
+      "assistantLabel": "Luna",
+      "chart": "Chart",
+      "composer": {
+        "count": "{count} / {max}",
+        "hintRunning": "Enter to queue. Send now on a queued message steers this answer.",
+        "label": "Message",
+        "placeholder": "Ask a follow-up, or describe a new report",
+        "send": "Send"
+      },
+      "loadFailed": "Failed to open the conversation",
+      "mockNotice": "Sample conversation, nothing is sent",
+      "notFound": "This conversation does not exist, or it belongs to another account.",
+      "openReport": "Open report",
+      "posted": {
+        "pending": "Will be read at the next step"
+      },
+      "previewLabel": "First rows of {title}",
+      "questions": {
+        "answered": "Answered: {headers}",
+        "continue": "Continue",
+        "hint": "Choose one for each question; some allow several.",
+        "other": "Other",
+        "otherLabel": "Your own answer for {question}",
+        "otherPlaceholder": "Type your answer"
+      },
+      "queue": {
+        "edit": "Edit the queued message: {text}",
+        "remove": "Remove the queued message: {text}",
+        "sendNow": "Send now: {text}",
+        "title": "Queued messages"
+      },
+      "reportLabel": "Report: {title}",
+      "retry": "Try again",
+      "rowCount": "{count, plural, one {# row} other {# rows}}",
+      "saved": "Saved",
+      "scrollToLatest": "Scroll to the latest message",
+      "showingRows": "Showing {shown, number} of {total, number} rows",
+      "stop": "Stop",
+      "stopped": "Stopped. Ask again whenever you like.",
+      "suggestions": "Suggested follow-ups",
+      "table": "Table",
+      "thinking": "Working…",
+      "thoughtBriefly": "Worked for a moment",
+      "thoughtFor": "Worked for {seconds, plural, one {# second} other {# seconds}}",
+      "viewLabel": "Report view",
+      "working": "Working on it"
     }
   },
   "reportGenerateError": "Problem while generating report, please try again!",

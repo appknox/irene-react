@@ -203,4 +203,18 @@ Two layers, deliberately separate:
   --z-index-modal: 1300;
   --z-index-snackbar: 1400;
   --z-index-tooltip: 1500;
+
+  /* ---------------------------------------------------------------------
+     Motion
+     --------------------------------------------------------------------- */
+  --animate-shimmer: shimmer 2.2s linear infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
 }

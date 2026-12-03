@@ -1,14 +1,13 @@
 import { apiRequest, REQUEST_ABORT_TIMEOUT_MS } from '@irene/api/request';
 import { transformPaginatedResponse } from '@irene/api/utils/transforms';
 
+import type { ApiReportPreview } from '@irene/api/services/report';
 import type {
   ApiSaveReportRequest,
   ApiSavedReport,
   ApiSavedReportDownloadRequest,
   ApiSavedReportListResponse,
-  ApiSavedReportPreview,
   ApiSavedReportPreviewRequest,
-  ApiSavedReportSnapshot,
   ApiSavedReportUpdate,
   ApiSavedReportViewConfig,
 } from '@irene/api/services/saved-report';
@@ -107,24 +106,14 @@ export default class SavedReportService {
     apiRequest.post<ApiSavedReport>(SavedReportEndpoints.restore(id));
 
   /**
-   * Asks Luna to fetch the report's rows again. It answers at once; the report
-   * reads `refreshing` until the rows arrive or the refresh fails.
-   *
-   * @param id - The saved report.
-   * @returns The rows' state right after asking.
-   */
-  public static readonly refreshSavedReport = (id: number | string) =>
-    apiRequest.post<ApiSavedReportSnapshot>(SavedReportEndpoints.refresh(id));
-
-  /**
-   * Fetches one page of the saved rows, narrowed by filters, with every row the chart draws.
+   * Runs the saved report live and returns one page of its rows, narrowed by filters, with every chart it draws.
    *
    * @param id - The saved report.
    * @param body - The page and the filters.
    * @returns The page.
    */
   public static readonly previewSavedReport = (id: number | string, body: ApiSavedReportPreviewRequest) =>
-    apiRequest.post<ApiSavedReportPreview>(SavedReportEndpoints.preview(id), body, {
+    apiRequest.post<ApiReportPreview>(SavedReportEndpoints.preview(id), body, {
       signal: AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS),
     });
 

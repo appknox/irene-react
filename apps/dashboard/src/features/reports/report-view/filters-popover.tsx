@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { AkPopover, AkPopoverContent, AkPopoverTrigger } from '@irene/ui/ak-popover';
 
-import type { ApiReportFilterField } from '@irene/api/services/report-request';
+import type { ApiReportFilterField } from '@irene/api/services/report';
 import { akMT } from '@irene/translations/intl';
 import { cn } from '@irene/ui/cn';
 import { AkButton } from '@irene/ui/ak-button';

@@ -7,10 +7,8 @@ import { akNotify } from '@irene/ui/notify';
 
 interface MoreMenuProps {
   isChanged: boolean;
-  isRefreshing: boolean;
   /** Left out where saved reports are off. */
   onSaveAsNew?: () => void;
-  onRefresh: () => void;
   onDiscard: () => void;
   /** What only a saved report offers: pin, copy its link, delete. */
   saved?: {
@@ -29,13 +27,10 @@ const _copyLink = () => {
 };
 
 /**
- * A report's other actions: save as new, refresh its data and discard
- * unsaved changes; a saved report adds pin or unpin, copy its link, and delete.
+ * A report's other actions: save as new and discard unsaved changes; a saved report adds pin or unpin, copy its link, and delete.
  *
  * @param props.isChanged - Whether there are unsaved changes to discard.
- * @param props.isRefreshing - Whether its data is being refreshed.
  * @param props.onSaveAsNew - Opens the save-as-new drawer.
- * @param props.onRefresh - Refreshes its data.
  * @param props.onDiscard - Discards unsaved changes.
  * @param props.saved - Pin, delete and the pinned state, for a saved report.
  */
@@ -85,11 +80,6 @@ export function MoreMenu(props: Readonly<MoreMenuProps>) {
             </AkMenuItem>
           </>
         )}
-
-        <AkMenuItem disabled={props.isRefreshing} onSelect={props.onRefresh}>
-          <AkIcon name="material-symbols:refresh" />
-          {akMT('reportModule.savedReports.refreshData')}
-        </AkMenuItem>
 
         <AkMenuItem disabled={!props.isChanged} onSelect={props.onDiscard}>
           <AkIcon name="material-symbols:undo" />

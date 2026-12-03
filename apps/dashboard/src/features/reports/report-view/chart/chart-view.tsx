@@ -1,36 +1,40 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
-import type {
-  ApiReportChart,
-  ApiReportRow,
-  ApiSavedReportColumn,
-  ApiSavedReportViewConfig,
-} from '@irene/api/services/saved-report';
 import { akMT } from '@irene/translations/intl';
 import { cn } from '@irene/ui/cn';
 
-import { buildChartDataset, type ChartDataset } from './chart-dataset';
-import { buildChartModel } from './chart-model';
-import { ChartEmpty, ChartFigures, ChartLegend, HiddenSeriesNote } from './chart-parts';
+import type {
+  ApiReportChart,
+  ApiReportRow,
+  ApiSavedChartSettings,
+  ApiSavedReportColumn,
+} from '@irene/api/services/saved-report';
+
 import {
   baseChartSettings,
   resolveChartSettings,
   toSavedChartSettings,
   type ChartSettings,
 } from './chart-settings';
+
+import { buildChartDataset, type ChartDataset } from './chart-dataset';
+import { buildChartModel } from './chart-model';
+import { ChartEmpty, ChartFigures, ChartLegend, HiddenSeriesNote } from './chart-parts';
 import { ChartSvg } from './chart-svg';
 import { chartTitle } from './chart-title';
 import { ChartToolbar } from './chart-toolbar';
+import { chartTypeLabel, chartTypeOptions, initialChartType } from './chart-types';
 import { CustomizePanel } from './customize-panel';
 
-type SavedChart = ApiSavedReportViewConfig['chart'];
+type SavedChart = ApiSavedChartSettings | null;
 
 interface ChartAreaProps {
   dataset: ChartDataset;
   settings: ChartSettings;
   isCustomizeOpen: boolean;
   isEdited: boolean;
+  typeLabel: string;
   onPatch: (patch: Partial<ChartSettings>) => void;
   onReset: () => void;
   onCustomizeClose: () => void;
@@ -55,7 +59,10 @@ function ChartArea({ dataset, settings, isCustomizeOpen, ...props }: Readonly<Ch
   const closeRef = useRef<HTMLButtonElement>(null);
   const model = buildChartModel(dataset, settings);
   const totals = _seriesTotals(dataset);
-  const hiddenLabels = model.series.filter((series) => settings.hidden.includes(series.key)).map((series) => series.label);
+
+  const hiddenLabels = model.series
+    .filter((series) => settings.hidden.includes(series.key))
+    .map((series) => series.label);
 
   /* The panel covers the Customize button, so focus moves into it as it opens. */
   useEffect(() => {
@@ -66,7 +73,9 @@ function ChartArea({ dataset, settings, isCustomizeOpen, ...props }: Readonly<Ch
 
   const toggleSeries = (key: string) =>
     props.onPatch({
-      hidden: settings.hidden.includes(key) ? settings.hidden.filter((entry) => entry !== key) : [...settings.hidden, key],
+      hidden: settings.hidden.includes(key)
+        ? settings.hidden.filter((entry) => entry !== key)
+        : [...settings.hidden, key],
     });
 
   return (
@@ -76,7 +85,10 @@ function ChartArea({ dataset, settings, isCustomizeOpen, ...props }: Readonly<Ch
           <ChartSvg model={model} settings={settings} />
 
           {hiddenLabels.length > 0 && (
-            <HiddenSeriesNote labels={hiddenLabels} onShowAll={() => props.onPatch({ hidden: [] })} />
+            <HiddenSeriesNote
+              labels={hiddenLabels}
+              onShowAll={() => props.onPatch({ hidden: [] })}
+            />
           )}
         </div>
 
@@ -88,10 +100,17 @@ function ChartArea({ dataset, settings, isCustomizeOpen, ...props }: Readonly<Ch
           data-test-chart-footer
         >
           {settings.legend === 'on' && (
-            <ChartLegend series={model.series} hidden={settings.hidden} totals={totals} onToggle={toggleSeries} />
+            <ChartLegend
+              series={model.series}
+              hidden={settings.hidden}
+              totals={totals}
+              onToggle={toggleSeries}
+            />
           )}
 
-          <span className="ml-auto text-sm text-neutral-700">{akMT('reportModule.view.chartEveryRow')}</span>
+          <span className="ml-auto text-sm text-neutral-700">
+            {akMT('reportModule.view.chartEveryRow')}
+          </span>
         </div>
       </div>
 
@@ -118,15 +137,16 @@ function ChartArea({ dataset, settings, isCustomizeOpen, ...props }: Readonly<Ch
           /* Marks what this app renders outside its own element, which its stylesheet is confined to. */
           data-slot="customize-chart-panel"
         >
-        <CustomizePanel
-          ref={closeRef}
-          dataset={dataset}
-          model={model}
-          settings={settings}
-          totals={totals}
-          isEdited={props.isEdited}
-          onPatch={props.onPatch}
-          onReset={props.onReset}
+          <CustomizePanel
+            ref={closeRef}
+            dataset={dataset}
+            model={model}
+            settings={settings}
+            totals={totals}
+            isEdited={props.isEdited}
+            typeLabel={props.typeLabel}
+            onPatch={props.onPatch}
+            onReset={props.onReset}
             onClose={props.onCustomizeClose}
           />
         </div>,
@@ -165,12 +185,25 @@ interface ChartViewProps {
 export function ChartView(props: Readonly<ChartViewProps>) {
   const { chart, rows, columns } = props;
   const dataset = useMemo(() => buildChartDataset(chart, rows, columns), [chart, rows, columns]);
-  const base = baseChartSettings(dataset?.ordered ?? false);
-  const settings = resolveChartSettings(base, props.saved);
-  const hasData = Boolean(dataset?.items.some((item) => Object.values(item.values).some((value) => value !== 0)));
-  const type = settings.type === 'line' && !dataset?.ordered ? 'stacked' : settings.type;
+  const initial = initialChartType(chart);
+  const options = chartTypeOptions(chart);
+  const base = baseChartSettings(initial ?? 'stacked');
+  const resolved = resolveChartSettings(base, props.saved);
+
+  /* A saved type this chart no longer offers falls back to the one Luna chose. */
+  const settings = options.some((option) => option.type === resolved.type)
+    ? resolved
+    : { ...resolved, type: base.type };
+
+  const hasData = Boolean(
+    dataset?.items.some((item) => Object.values(item.values).some((value) => value !== 0))
+  );
+
+  const { type } = settings;
   const isEdited = JSON.stringify(settings) !== JSON.stringify(base);
-  const onPatch = (patch: Partial<ChartSettings>) => props.onSavedChange(toSavedChartSettings(base, { ...settings, ...patch }));
+
+  const onPatch = (patch: Partial<ChartSettings>) =>
+    props.onSavedChange(toSavedChartSettings(base, { ...settings, ...patch }));
 
   const body = () => {
     if (chart.type === 'number') {
@@ -181,7 +214,7 @@ export function ChartView(props: Readonly<ChartViewProps>) {
       );
     }
 
-    if (!dataset || !hasData) {
+    if (!initial || !dataset || !hasData) {
       return <ChartEmpty />;
     }
 
@@ -191,6 +224,7 @@ export function ChartView(props: Readonly<ChartViewProps>) {
         settings={settings}
         isCustomizeOpen={props.isCustomizeOpen}
         isEdited={isEdited}
+        typeLabel={chartTypeLabel(chart, type)}
         onPatch={onPatch}
         onReset={() => props.onSavedChange(null)}
         onCustomizeClose={() => props.onCustomizeOpenChange(false)}
@@ -212,10 +246,11 @@ export function ChartView(props: Readonly<ChartViewProps>) {
         </h2>
       </div>
 
-      {chart.type !== 'number' && dataset && hasData && (
+      {chart.type !== 'number' && initial && dataset && hasData && (
         <ChartToolbar
           type={type}
-          ordered={dataset.ordered}
+          options={options}
+          typeLabel={chartTypeLabel(chart, type)}
           isCustomizeOpen={props.isCustomizeOpen}
           isEdited={isEdited}
           onTypeChange={(next) => onPatch({ type: next })}

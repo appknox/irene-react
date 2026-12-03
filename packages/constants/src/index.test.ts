@@ -32,6 +32,7 @@ describe('http status codes', () => {
     expect(HTTP_STATUS_CODES.FORBIDDEN).toBe(403);
     expect(HTTP_STATUS_CODES.NOT_FOUND).toBe(404);
     expect(HTTP_STATUS_CODES.NOT_ACCEPTABLE).toBe(406);
+    expect(HTTP_STATUS_CODES.CONFLICT).toBe(409);
     expect(HTTP_STATUS_CODES.GONE).toBe(410);
     expect(HTTP_STATUS_CODES.TOO_MANY_REQUESTS).toBe(429);
     expect(HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR).toBe(500);

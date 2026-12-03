@@ -1,5 +1,5 @@
-import type { ApiReportFilterField } from '@irene/api/services/report-request';
 import { akMT } from '@irene/translations/intl';
+import type { ApiReportFilterField } from '@irene/api/services/report';
 
 import type { FilterCondition } from './state';
 
@@ -16,11 +16,19 @@ const NUMERIC_OPERATORS = new Set<FilterCondition['operator']>(['gt', 'gte', 'lt
  * @param condition - The condition being edited.
  * @returns The message to show, or null when the value is fine.
  */
-export function getFilterValueError(field: ApiReportFilterField, condition: FilterCondition): string | null {
+export function getFilterValueError(
+  field: ApiReportFilterField,
+  condition: FilterCondition
+): string | null {
   const value = condition.value;
   const isNumberCompare = NUMBER_TYPES.has(field.type) && NUMERIC_OPERATORS.has(condition.operator);
 
-  if (isNumberCompare && typeof value === 'string' && value.trim() !== '' && Number.isNaN(Number(value))) {
+  if (
+    isNumberCompare &&
+    typeof value === 'string' &&
+    value.trim() !== '' &&
+    Number.isNaN(Number(value))
+  ) {
     return akMT('reportModule.view.enterNumber');
   }
 

@@ -4,8 +4,7 @@ import { akMT } from '@irene/translations/intl';
 import { AkSkeleton } from '@irene/ui/ak-skeleton';
 import { AkTypography } from '@irene/ui/ak-typography';
 import NoApisCaptured from '@irene/ui/svgs/no-apis-captured.svg?react';
-import type { ApiReportPreview } from '@irene/api/services/report-request';
-import type { ApiSavedReportViewConfig } from '@irene/api/services/saved-report';
+import type { ApiReportPreview } from '@irene/api/services/report';
 
 import { DefaultFilterBanner, ViewToggle, type ReportViewMode } from './body-toolbar';
 import { ChartView } from './chart/chart-view';
@@ -13,7 +12,7 @@ import { ColumnsPopover } from './columns-popover';
 import { FiltersPopover } from './filters-popover';
 import { ReportTable } from './report-table';
 import { nextSort, type ReportSort } from './table-sort';
-import type { FilterCondition, ViewColumn } from './state';
+import type { FilterCondition, SavedCharts, ViewColumn } from './state';
 
 interface ReportBodyProps {
   preview: ApiReportPreview | undefined;
@@ -24,8 +23,8 @@ interface ReportBodyProps {
   columnsChanged: boolean;
   filters: FilterCondition[];
   page: { limit: number; offset: number };
-  chart: ApiSavedReportViewConfig['chart'];
-  onChartChange: (chart: ApiSavedReportViewConfig['chart']) => void;
+  charts: SavedCharts;
+  onChartChange: (id: string, settings: SavedCharts[string] | null) => void;
   onColumnsChange: (columns: ViewColumn[]) => void;
   onColumnsReset: () => void;
   onFiltersApply: (filters: FilterCondition[]) => void;
@@ -35,7 +34,10 @@ interface ReportBodyProps {
 /** A message standing in for the report: it could not be read. */
 export function ReportMessage({ title, body }: Readonly<{ title: string; body: string }>) {
   return (
-    <div className="flex flex-col items-center gap-2 px-6 py-16 text-center" data-test-report-message>
+    <div
+      className="flex flex-col items-center gap-2 px-6 py-16 text-center"
+      data-test-report-message
+    >
       <NoApisCaptured className="h-32 w-auto" aria-hidden />
 
       <AkTypography variant="h6" tag="h2">
@@ -52,8 +54,8 @@ export function ReportMessage({ title, body }: Readonly<{ title: string; body: s
 /**
  * The report's data, as the design lays it out. One card holds the
  * default-filter notice, Selected Columns and Advanced Filters, and, for a
- * report with a chart, the Table and Chart switch; the table view adds the
- * table to that card, and the chart view puts the chart in its own card under
+ * report with charts, the Table and Chart switch; the table view adds the
+ * table to that card, and the chart view puts each chart in its own card under
  * it. Table opens first.
  *
  * @param props.preview - The page Luna sent, once it has.
@@ -64,8 +66,8 @@ export function ReportMessage({ title, body }: Readonly<{ title: string; body: s
  * @param props.columnsChanged - Whether the columns differ from the report's own.
  * @param props.filters - The applied conditions.
  * @param props.page - The page size and first row.
- * @param props.chart - The chart settings the view keeps.
- * @param props.onChartChange - Receives changed chart settings.
+ * @param props.charts - The Customize settings the view keeps, by chart id.
+ * @param props.onChartChange - Receives one chart's changed settings, or null once it is as the report drew it.
  * @param props.onColumnsChange - Receives new columns.
  * @param props.onColumnsReset - Goes back to the report's own columns.
  * @param props.onFiltersApply - Receives the conditions to apply.
@@ -76,11 +78,14 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
   const [mode, setMode] = useState<ReportViewMode>('table');
   const [sort, setSort] = useState<ReportSort | null>(null);
   /* Kept here, so Customize is open again on coming back to the chart. */
-  const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
+  const [customizeOpenId, setCustomizeOpenId] = useState<string | null>(null);
 
   if (isLoading) {
     return (
-      <div className="mx-auto flex w-full max-w-336 flex-col gap-3 px-8 pt-6 pb-10" data-test-report-loading>
+      <div
+        className="mx-auto flex w-full max-w-336 flex-col gap-3 px-8 pt-6 pb-10"
+        data-test-report-loading
+      >
         <AkSkeleton height="36px" width="320px" />
 
         <AkSkeleton height="320px" />
@@ -89,12 +94,18 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
   }
 
   if (error || !preview) {
-    return <ReportMessage title={akMT('reportModule.failedToPreview')} body={error ?? akMT('pleaseTryAgain')} />;
+    return (
+      <ReportMessage
+        title={akMT('reportModule.failedToPreview')}
+        body={error ?? akMT('pleaseTryAgain')}
+      />
+    );
   }
 
   const fields = preview.filter_details.flatMap((section) => section.fields);
   const hasDefaultFilters = preview.filter_details.some((section) => section.has_filters);
-  const hasChart = Boolean(preview.chart) && preview.chart_data.length > 0;
+  const charts = preview.charts.filter((chart) => chart.data.length > 0);
+  const hasChart = charts.length > 0;
 
   return (
     <div className="mx-auto w-full max-w-336 px-8 pt-6 pb-10">
@@ -141,17 +152,19 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
         )}
       </section>
 
-      {mode === 'chart' && preview.chart && (
-        <ChartView
-          chart={preview.chart}
-          rows={preview.chart_data}
-          columns={preview.columns}
-          saved={props.chart}
-          onSavedChange={props.onChartChange}
-          isCustomizeOpen={isCustomizeOpen}
-          onCustomizeOpenChange={setIsCustomizeOpen}
-        />
-      )}
+      {mode === 'chart' &&
+        charts.map((chart) => (
+          <ChartView
+            key={chart.id}
+            chart={chart.chart}
+            rows={chart.data}
+            columns={chart.columns}
+            saved={props.charts[chart.id] ?? null}
+            onSavedChange={(next) => props.onChartChange(chart.id, next)}
+            isCustomizeOpen={customizeOpenId === chart.id}
+            onCustomizeOpenChange={(open) => setCustomizeOpenId(open ? chart.id : null)}
+          />
+        ))}
     </div>
   );
 }

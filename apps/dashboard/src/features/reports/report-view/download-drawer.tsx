@@ -34,6 +34,10 @@ const FORMATS: { type: ReportFileType; Icon: typeof CsvIcon }[] = [
 interface DownloadDrawerProps {
   defaultType: ReportFileType | null;
   disabled: boolean;
+  defaultOpen?: boolean;
+  /** Controls the drawer from outside, for a caller with its own trigger such as a menu item; the drawer then has none. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   getUrl: (type: ReportFileType) => Promise<string>;
 }
 
@@ -45,10 +49,15 @@ interface DownloadDrawerProps {
  *
  * @param props.defaultType - The format picked first: the one the question asked for, if any.
  * @param props.disabled - Whether there is nothing to download.
+ * @param props.defaultOpen - Opens the drawer on mount, for a download the reader asked for in words.
+ * @param props.open - Controls the drawer from outside, which then has no trigger of its own.
+ * @param props.onOpenChange - Receives the drawer being opened or closed when it is controlled.
  * @param props.getUrl - Asks Luna for the link in a format.
  */
-export function DownloadDrawer({ defaultType, disabled, getUrl }: Readonly<DownloadDrawerProps>) {
-  const [open, setOpen] = useState(false);
+export function DownloadDrawer({ defaultType, disabled, defaultOpen = false, open: controlledOpen, onOpenChange, getUrl }: Readonly<DownloadDrawerProps>) {
+  const [ownOpen, setOwnOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   const [type, setType] = useState<ReportFileType>(defaultType ?? 'xlsx');
 
   const download = useMutation({
@@ -72,16 +81,18 @@ export function DownloadDrawer({ defaultType, disabled, getUrl }: Readonly<Downl
 
   return (
     <AkDrawer open={open} onOpenChange={setOpen}>
-      <AkDrawerTrigger asChild>
-        <AkButton
-          disabled={disabled}
-          loading={download.isPending}
-          leftIcon={<AkIcon name="material-symbols:download" />}
-          data-test-report-download
-        >
-          {akMT('downloadReport')}
-        </AkButton>
-      </AkDrawerTrigger>
+      {controlledOpen === undefined && (
+        <AkDrawerTrigger asChild>
+          <AkButton
+            disabled={disabled}
+            loading={download.isPending}
+            leftIcon={<AkIcon name="material-symbols:download" />}
+            data-test-report-download
+          >
+            {akMT('downloadReport')}
+          </AkButton>
+        </AkDrawerTrigger>
+      )}
 
       <AkDrawerContent className="w-110 max-w-full" aria-describedby={undefined}>
         <AkDrawerHeader title={akMT('downloadReport')} closeLabel={akMT('close')} />

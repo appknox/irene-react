@@ -1,6 +1,12 @@
-import type { ApiReportChart, ApiReportRow, ApiSavedReportColumn } from '@irene/api/services/saved-report';
-
 import { formatCellValue } from '@/features/reports/utils';
+
+import type {
+  ApiReportChart,
+  ApiReportRow,
+  ApiSavedReportColumn,
+} from '@irene/api/services/saved-report';
+
+import { isOrderedChart } from './chart-types';
 
 /** One series the chart draws: a severity, a platform or a measure. */
 export interface ChartSeries {
@@ -66,19 +72,26 @@ const _number = (value: unknown) => {
 
 /** The series for these names: severities in their order and colours, platforms in theirs, the rest from the palette. */
 const _series = (entries: Array<{ key: string; label: string }>): ChartSeries[] => {
-  const severities = entries.map((entry) => SEVERITIES.find((severity) => severity.label === entry.label));
+  const severities = entries.map((entry) =>
+    SEVERITIES.find((severity) => severity.label === entry.label)
+  );
 
   if (entries.length > 0 && severities.every(Boolean)) {
     return SEVERITIES.flatMap((severity) => {
       const entry = entries.find((candidate) => candidate.label === severity.label);
 
-      return entry ? [{ ...entry, color: severity.color, darkText: severity.darkText, locked: true }] : [];
+      return entry
+        ? [{ ...entry, color: severity.color, darkText: severity.darkText, locked: true }]
+        : [];
     });
   }
 
   return entries.map((entry, index) => ({
     ...entry,
-    color: PLATFORM_COLORS[entry.label.toLowerCase()] ?? PALETTE[index % PALETTE.length] ?? 'var(--color-info)',
+    color:
+      PLATFORM_COLORS[entry.label.toLowerCase()] ??
+      PALETTE[index % PALETTE.length] ??
+      'var(--color-info)',
     darkText: false,
     locked: false,
   }));
@@ -146,16 +159,22 @@ export function buildChartDataset(
     const names = [...new Set(rows.map((row) => formatCellValue(row[seriesField])))];
 
     entries = names.map((name) => ({ key: name, label: name }));
-    rows.forEach((row) => _add(items, categoryOf(row), formatCellValue(row[seriesField]), _number(row[measure])));
+
+    rows.forEach((row) =>
+      _add(items, categoryOf(row), formatCellValue(row[seriesField]), _number(row[measure]))
+    );
   } else {
     entries = chart.y.map((field) => ({ key: field, label: labelOf.get(field) ?? field }));
-    rows.forEach((row) => chart.y.forEach((field) => _add(items, categoryOf(row), field, _number(row[field]))));
+
+    rows.forEach((row) =>
+      chart.y.forEach((field) => _add(items, categoryOf(row), field, _number(row[field])))
+    );
   }
 
   const xTitle = labelOf.get(x) ?? x;
 
   return {
-    ordered: chart.type === 'line',
+    ordered: isOrderedChart(chart),
     xTitle,
     /* Several measures (one per severity, say) share no single name, so the axis goes untitled. */
     yTitle: chart.series || chart.y.length === 1 ? (labelOf.get(chart.y[0] ?? '') ?? '') : '',

@@ -7,7 +7,6 @@ import { SavedReportEndpoints, SavedReportService } from '@irene/api/services/sa
 import {
   buildSavedReport,
   buildSavedReportPreview,
-  buildSavedReportSnapshot,
   buildSavedReportSummary,
 } from '@tests/factories';
 import { buildAPITestURL, server } from '@tests/server';
@@ -82,9 +81,9 @@ describe('SavedReportService one report', () => {
 
     server.use(http.post(LIST_URL, resolver));
 
-    await SavedReportService.saveReport({ report_request: report.report_request, name: report.name });
+    await SavedReportService.saveReport({ report: report.report, name: report.name });
 
-    expect(seen.body).toEqual({ report_request: report.report_request, name: report.name });
+    expect(seen.body).toEqual({ report: report.report, name: report.name });
   });
 
   it('sends only the fields that change', async () => {
@@ -122,18 +121,6 @@ describe('SavedReportService one report', () => {
     await SavedReportService.deleteSavedReport(report.id);
     await expect(SavedReportService.restoreSavedReport(report.id)).resolves.toEqual(report);
     expect(deleted).toBe(true);
-  });
-
-  it('asks for a refresh and returns the rows’ state', async () => {
-    const snapshot = buildSavedReportSnapshot({ status: 'refreshing' });
-
-    server.use(
-      http.post(buildAPITestURL(SavedReportEndpoints.refresh(report.id)), () =>
-        HttpResponse.json(snapshot, { status: HTTP_STATUS_CODES.ACCEPTED })
-      )
-    );
-
-    await expect(SavedReportService.refreshSavedReport(report.id)).resolves.toEqual(snapshot);
   });
 
   it('posts the page and filters for a preview', async () => {

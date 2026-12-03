@@ -76,15 +76,15 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
 };
 
 /**
- * The settings a report's chart starts from: the defaults, drawn as a line for
- * data over time.
+ * The settings a report's chart starts from: the defaults, drawn as the type
+ * Luna chose.
  *
- * @param ordered - Whether the categories are in time order.
+ * @param type - The type Luna's choice is drawn as.
  * @returns The settings before any change.
  */
-export const baseChartSettings = (ordered: boolean): ChartSettings => ({
+export const baseChartSettings = (type: ChartType): ChartSettings => ({
   ...DEFAULT_CHART_SETTINGS,
-  ...(ordered ? { type: 'line' as const } : {}),
+  type,
 });
 
 /**
@@ -94,8 +94,10 @@ export const baseChartSettings = (ordered: boolean): ChartSettings => ({
  * @param saved - The view's saved chart settings, if any.
  * @returns The settings to draw with.
  */
-export const resolveChartSettings = (base: ChartSettings, saved: Record<string, unknown> | null | undefined) =>
-  ({ ...base, ...(saved ?? {}) }) as ChartSettings;
+export const resolveChartSettings = (
+  base: ChartSettings,
+  saved: Record<string, unknown> | null | undefined
+) => ({ ...base, ...(saved ?? {}) }) as ChartSettings;
 
 /**
  * What to save after a change: nothing when the settings are back at the base,
@@ -105,5 +107,8 @@ export const resolveChartSettings = (base: ChartSettings, saved: Record<string, 
  * @param next - The settings after the change.
  * @returns The settings to keep in the view, or null.
  */
-export const toSavedChartSettings = (base: ChartSettings, next: ChartSettings): Record<string, unknown> | null =>
+export const toSavedChartSettings = (
+  base: ChartSettings,
+  next: ChartSettings
+): Record<string, unknown> | null =>
   JSON.stringify(next) === JSON.stringify(base) ? null : { ...next };

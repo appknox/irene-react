@@ -6,17 +6,25 @@ import { SavedReportService, type ApiSavedReport } from '@irene/api/services/sav
 import { unlessRateLimited } from '@irene/api/utils/errors';
 import { formatDateTime, formatRelativeTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
-import { AkAlert, AkAlertDescription, AkAlertTitle } from '@irene/ui/ak-alert';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { akNotify } from '@irene/ui/notify';
 
+import {
+  savedReportKeys,
+  savedReportPreviewOptions,
+} from '@/features/reports/queries/saved-reports';
+
+import {
+  ReportDataMeta,
+  ReportHeader,
+  type ReportSaveState,
+} from '@/features/reports/report-view/report-header';
+
 import { DeleteReportDialog } from '@/features/reports/components/delete-report-dialog';
-import { savedReportKeys, savedReportPreviewOptions } from '@/features/reports/queries/saved-reports';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
 import { MoreMenu } from '@/features/reports/report-view/more-menu';
 import { ReportBody } from '@/features/reports/report-view/report-body';
-import { ReportDataMeta, ReportHeader, type ReportSaveState } from '@/features/reports/report-view/report-header';
 import { SaveChangesDrawer } from '@/features/reports/report-view/save-changes-drawer';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
 import { getFreeReportName } from '@/features/reports/report-view/state';
@@ -35,8 +43,8 @@ type Overlay = 'saveChanges' | 'saveAsNew' | 'delete' | null;
  * filters, with every change measured against the saved version.
  *
  * Changes can be saved over the report or as a new one, discarded, or kept
- * while leaving only after confirming. Refresh fetches the rows again without
- * the AI; a failed refresh keeps the old rows and says why.
+ * while leaving only after confirming. The report runs live each time it is
+ * opened, so its rows are as of today.
  *
  * @param props.report - The report.
  */
@@ -45,24 +53,15 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
   const queryClient = useQueryClient();
   const [overlay, setOverlay] = useState<Overlay>(null);
   const view = useReportView(report.columns, report.view_config);
-  const isRefreshing = report.snapshot.status === 'refreshing';
   /* Set just before this page navigates away itself (after a copy or a delete), so the guard lets it go. */
   const isLeavingOnPurpose = useRef(false);
 
-  const page = useQuery(
-    savedReportPreviewOptions(report.id, view.page, view.filterSections, report.snapshot.refreshed_at)
-  );
+  const page = useQuery(savedReportPreviewOptions(report.id, view.page, view.filterSections));
 
   const keep = (saved: ApiSavedReport) => {
     queryClient.setQueryData(savedReportKeys.detail(saved.id), saved);
     void queryClient.invalidateQueries({ queryKey: savedReportKeys.lists() });
   };
-
-  const refresh = useMutation({
-    mutationFn: () => SavedReportService.refreshSavedReport(report.id),
-    onSuccess: (snapshot) => queryClient.setQueryData(savedReportKeys.detail(report.id), { ...report, snapshot }),
-    onError: unlessRateLimited((error) => akNotify.error(getLunaErrorMessage(error))),
-  });
 
   const pin = useMutation({
     mutationFn: () => SavedReportService.updateSavedReport(report.id, { pinned: !report.pinned }),
@@ -78,7 +77,10 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
       description: akMT('reportModule.view.reportSavedBody', { name: saved.name }),
     });
 
-    void navigate({ to: '/dashboard/reports/saved/$savedReportId', params: { savedReportId: saved.id } });
+    void navigate({
+      to: '/dashboard/reports/saved/$savedReportId',
+      params: { savedReportId: saved.id },
+    });
   };
 
   const saveState: ReportSaveState = view.isChanged
@@ -93,13 +95,7 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
         title={<RenameReport report={report} />}
         query={report.query}
         saveState={saveState}
-        meta={
-          <ReportDataMeta
-            updatedAt={formatDateTime(report.snapshot.refreshed_at, 'dateTime')}
-            isRefreshing={isRefreshing || refresh.isPending}
-            onRefresh={() => refresh.mutate()}
-          />
-        }
+        meta={<ReportDataMeta updatedAt={formatDateTime(report.updated_on, 'dateTime')} />}
         actions={
           <>
             {view.isChanged ? (
@@ -113,18 +109,25 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
                 {akMT('reportModule.view.saveChanges')}
               </AkButton>
             ) : (
-              <AkButton variant="outlined" color="neutral" disabled leftIcon={<AkIcon name="material-symbols:check" />}>
+              <AkButton
+                variant="outlined"
+                color="neutral"
+                disabled
+                leftIcon={<AkIcon name="material-symbols:check" />}
+              >
                 {akMT('reportModule.view.saved')}
               </AkButton>
             )}
 
             <DownloadDrawer
               defaultType={null}
-              disabled={report.snapshot.row_count === 0}
+              disabled={!page.data || page.data.pagination.count === 0}
               getUrl={(type) =>
                 SavedReportService.getSavedReportDownloadUrl(report.id, {
                   report_type: type,
-                  columns: view.columns.filter((column) => column.selected).map((column) => column.field),
+                  columns: view.columns
+                    .filter((column) => column.selected)
+                    .map((column) => column.field),
                   filter_details: view.filterSections,
                 })
               }
@@ -132,9 +135,7 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
 
             <MoreMenu
               isChanged={view.isChanged}
-              isRefreshing={isRefreshing}
               onSaveAsNew={() => setOverlay('saveAsNew')}
-              onRefresh={() => refresh.mutate()}
               onDiscard={() => {
                 view.discard();
                 akNotify.success(akMT('reportModule.view.changesDiscarded'));
@@ -149,28 +150,18 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
         }
       />
 
-      {report.snapshot.status === 'failed' && (
-        <div className="mx-auto w-full max-w-336 px-8 pt-4">
-          <AkAlert variant="error" data-test-saved-report-refresh-failed>
-            <AkIcon name="lucide:octagon-x" />
-
-            <AkAlertTitle>{akMT('reportModule.savedReports.refreshFailed')}</AkAlertTitle>
-
-            <AkAlertDescription>{report.snapshot.error}</AkAlertDescription>
-          </AkAlert>
-        </div>
-      )}
-
       <ReportBody
         preview={page.data}
         isLoading={page.isPending}
         isFetching={page.isFetching && !page.isPending}
         error={page.isError ? getLunaErrorMessage(page.error) : null}
-        columnsChanged={view.changes.hiddenColumns > 0 || view.changes.shownColumns > 0 || view.changes.reordered}
+        columnsChanged={
+          view.changes.hiddenColumns > 0 || view.changes.shownColumns > 0 || view.changes.reordered
+        }
         columns={view.columns}
         filters={view.filters}
         page={view.page}
-        chart={view.chart}
+        charts={view.charts}
         onChartChange={view.setChart}
         onColumnsChange={view.setColumns}
         onColumnsReset={view.resetColumns}
@@ -184,8 +175,12 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
         reportName={report.name}
         whatChanged={view.changesInWords}
         copyName={getFreeReportName(report.name, [report.name], REPORT_NAME_MAX_LENGTH)}
-        update={() => SavedReportService.updateSavedReport(report.id, { view_config: view.viewConfig })}
-        saveAsNew={(name) => SavedReportService.copySavedReport(report.id, { name, view_config: view.viewConfig })}
+        update={() =>
+          SavedReportService.updateSavedReport(report.id, { view_config: view.viewConfig })
+        }
+        saveAsNew={(name) =>
+          SavedReportService.copySavedReport(report.id, { name, view_config: view.viewConfig })
+        }
         onSaved={(saved, asNew) => {
           if (asNew) {
             openCopy(saved);
@@ -205,7 +200,9 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
         title={akMT('reportModule.view.saveAsNew')}
         submitLabel={akMT('reportModule.view.saveAsNew')}
         defaultName={getFreeReportName(report.name, [report.name], REPORT_NAME_MAX_LENGTH)}
-        save={(name) => SavedReportService.copySavedReport(report.id, { name, view_config: view.viewConfig })}
+        save={(name) =>
+          SavedReportService.copySavedReport(report.id, { name, view_config: view.viewConfig })
+        }
         onSaved={openCopy}
       />
 

@@ -573,6 +573,7 @@
   "editTeamName": "Edit Team Name",
   "editTeamNameInputLabel": "Here you can edit the team name",
   "editAnalysis": "Edit Analysis",
+  "refresh": "更新",
   "requestEditAnalysis": "Request Edit Analysis",
   "editAnalysisForMembersDescription": "Enables members to request edits to vulnerability analysis risk levels, subject to Owner/Admin review and approval.",
   "editAnalyses": "Edit Analyses",
@@ -2200,9 +2201,6 @@
       "pin": "上部に固定",
       "pinned": "固定済み",
       "previousPage": "前のページ",
-      "refreshData": "データを更新",
-      "refreshFailed": "データを更新できませんでした",
-      "refreshing": "データを更新しています…",
       "rename": "レポート名を変更",
       "renameShort": "名前を変更",
       "reportName": "レポート名",
@@ -2231,6 +2229,7 @@
       "categoryAxis": "カテゴリ軸",
       "changeColor": "色を変更",
       "changesDiscarded": "変更を破棄しました",
+      "chartBar": "棒グラフ",
       "chartChanged": "グラフ設定を変更",
       "chartEmptyBody": "このレポートにはグラフにするデータがありません。表には影響せず、ダウンロードにもデータが含まれます。",
       "chartEmptyTitle": "グラフにするデータがまだありません",
@@ -2296,7 +2295,6 @@
       "leaveWithoutSaving": "保存せずに移動",
       "legend": "凡例",
       "legendHint": "グラフの下に系列と合計を表示",
-      "lineNeedsOrder": "折れ線グラフには時間のような順序のある軸が必要です。これらのカテゴリには順序がないため、線は存在しない傾向を示してしまいます。",
       "linkCopied": "リンクをコピーしました",
       "linkCopyFailed": "リンクをコピーできませんでした。アドレスバーからコピーしてください。",
       "logScale": "対数目盛り",
@@ -2384,6 +2382,73 @@
       "whatChanged": "変更内容",
       "xlsxDescription": "表データをスプレッドシートとして",
       "youChanged": "{name} を変更しました。保存方法を選択してください。"
+    },
+    "chat": {
+      "action": {
+        "comingSoon": "近日公開",
+        "dashboardBody": "ダッシュボードはまだ利用できません。",
+        "dashboardTitle": "このレポートをダッシュボードに追加",
+        "downloadBody": "形式を選んでファイルとしてダウンロードします。",
+        "downloadTitle": "このレポートをダウンロード",
+        "noReportBody": "先にレポートを作成してから、もう一度お試しください。",
+        "noReportTitle": "対象のレポートがまだありません",
+        "saveBody": "名前を付けると、保存済みレポートからいつでも開けます。",
+        "saveTitle": "このレポートを保存",
+        "scheduleBody": "{count, plural, other {#日}}ごとのメール送信はまだ利用できません。",
+        "scheduleTitle": "このレポートを定期的にメール送信"
+      },
+      "actions": {
+        "copied": "コピーしました",
+        "copy": "コピー",
+        "label": "メッセージの操作",
+        "rerun": "もう一度実行"
+      },
+      "assistantLabel": "Luna",
+      "chart": "チャート",
+      "composer": {
+        "count": "{count} / {max}",
+        "hintRunning": "Enter で順番待ちに追加。順番待ちの「今すぐ送信」で、この回答に反映します。",
+        "label": "メッセージ",
+        "placeholder": "フォローアップを入力するか、新しいレポートを説明してください",
+        "send": "送信"
+      },
+      "loadFailed": "会話を開けませんでした",
+      "mockNotice": "サンプルの会話です。何も送信されません",
+      "notFound": "この会話は存在しないか、別のアカウントのものです。",
+      "openReport": "レポートを開く",
+      "posted": {
+        "pending": "次のステップで読み取られます"
+      },
+      "previewLabel": "{title}の最初の行",
+      "questions": {
+        "answered": "回答済み: {headers}",
+        "continue": "続ける",
+        "hint": "各質問で1つ選択してください。複数選択できるものもあります。",
+        "other": "その他",
+        "otherLabel": "{question}への自由回答",
+        "otherPlaceholder": "回答を入力"
+      },
+      "queue": {
+        "edit": "順番待ちのメッセージを編集: {text}",
+        "remove": "順番待ちのメッセージを削除: {text}",
+        "sendNow": "今すぐ送信: {text}",
+        "title": "順番待ちのメッセージ"
+      },
+      "reportLabel": "レポート: {title}",
+      "retry": "もう一度試す",
+      "rowCount": "{count, plural, other {#行}}",
+      "saved": "保存済み",
+      "scrollToLatest": "最新のメッセージへスクロール",
+      "showingRows": "{total, number}行中{shown, number}行を表示",
+      "stop": "停止",
+      "stopped": "停止しました。いつでもまた質問できます。",
+      "suggestions": "おすすめのフォローアップ",
+      "table": "テーブル",
+      "thinking": "処理中…",
+      "thoughtBriefly": "少し処理しました",
+      "thoughtFor": "{seconds, plural, other {#秒}}処理しました",
+      "viewLabel": "レポートの表示",
+      "working": "処理中"
     }
   },
   "reportGenerateError": "Problem while generating report, please try again!",

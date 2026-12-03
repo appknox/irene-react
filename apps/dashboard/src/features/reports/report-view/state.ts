@@ -1,4 +1,5 @@
-import type { ApiReportFilterField } from '@irene/api/services/report-request';
+import type { ApiReportFilterField } from '@irene/api/services/report';
+
 import type {
   ApiReportFilterSection,
   ApiSavedReportColumn,
@@ -107,7 +108,10 @@ export function buildViewColumns(
 
   const shownFields = new Set(shown.map((column) => column.field));
 
-  return [...shown, ...columns.filter((column) => !shownFields.has(column.field)).map((c) => toView(c, false))];
+  return [
+    ...shown,
+    ...columns.filter((column) => !shownFields.has(column.field)).map((c) => toView(c, false)),
+  ];
 }
 
 /**
@@ -136,15 +140,25 @@ export function toFilterSections(filters: FilterCondition[]): ApiReportFilterSec
  * @param sections - The saved sections.
  * @returns The conditions.
  */
-export function fromFilterSections(sections: ApiReportFilterSection[] | undefined): FilterCondition[] {
+export function fromFilterSections(
+  sections: ApiReportFilterSection[] | undefined
+): FilterCondition[] {
   return (sections ?? []).flatMap((section) =>
     Object.entries(section.filter_details).flatMap(([field, condition]): FilterCondition[] => {
       if (['AND', 'OR', 'NOT'].includes(field)) {
         return [];
       }
 
-      if (condition && typeof condition === 'object' && !Array.isArray(condition) && 'operator' in condition) {
-        const { operator, value } = condition as { operator: FilterOperator; value: FilterCondition['value'] };
+      if (
+        condition &&
+        typeof condition === 'object' &&
+        !Array.isArray(condition) &&
+        'operator' in condition
+      ) {
+        const { operator, value } = condition as {
+          operator: FilterOperator;
+          value: FilterCondition['value'];
+        };
 
         return [{ field, operator, value }];
       }
@@ -155,25 +169,29 @@ export function fromFilterSections(sections: ApiReportFilterSection[] | undefine
 }
 
 /**
- * The view settings to save: the shown columns in order, and the filters.
+ * The view settings to save: the shown columns in order, the filters, and each
+ * chart's Customize settings by chart id.
  *
  * @param columns - The view's columns.
  * @param filters - The view's conditions.
- * @param chart - The chart settings to keep, if any.
+ * @param charts - The Customize settings to keep, by chart id.
  * @returns The view_config Luna stores.
  */
 export function toViewConfig(
   columns: ViewColumn[],
   filters: FilterCondition[],
-  chart: ApiSavedReportViewConfig['chart'] = null
+  charts: SavedCharts = {}
 ): ApiSavedReportViewConfig {
   return {
     version: 1,
     columns: columns.filter((column) => column.selected).map((column) => column.field),
     filters: toFilterSections(filters),
-    chart,
+    charts,
   };
 }
+
+/** Each chart's saved Customize settings, by chart id. */
+export type SavedCharts = NonNullable<ApiSavedReportViewConfig['charts']>;
 
 /** What differs between a saved view and the one on screen. */
 export interface ViewChanges {
@@ -184,6 +202,10 @@ export interface ViewChanges {
   chartChanged: boolean;
 }
 
+/** The charts' settings in an order that does not depend on which was changed first. */
+const _sortedKeys = (charts: SavedCharts = {}) =>
+  Object.entries(charts).sort(([a], [b]) => a.localeCompare(b));
+
 /**
  * What changed since the view was saved, for the status chip and the save drawer.
  *
@@ -192,8 +214,8 @@ export interface ViewChanges {
  * @returns The changes; none when nothing differs.
  */
 export function describeViewChanges(
-  saved: { columns: ViewColumn[]; filters: FilterCondition[]; chart?: ApiSavedReportViewConfig['chart'] },
-  current: { columns: ViewColumn[]; filters: FilterCondition[]; chart?: ApiSavedReportViewConfig['chart'] }
+  saved: { columns: ViewColumn[]; filters: FilterCondition[]; charts?: SavedCharts },
+  current: { columns: ViewColumn[]; filters: FilterCondition[]; charts?: SavedCharts }
 ): ViewChanges {
   const savedShown = saved.columns.filter((c) => c.selected).map((c) => c.field);
   const currentShown = current.columns.filter((c) => c.selected).map((c) => c.field);
@@ -206,8 +228,10 @@ export function describeViewChanges(
     shownColumns: currentShown.filter((field) => !savedSet.has(field)).length,
     reordered: kept.join('\n') !== savedShown.filter((field) => currentSet.has(field)).join('\n'),
     filtersChanged:
-      JSON.stringify(toFilterSections(saved.filters)) !== JSON.stringify(toFilterSections(current.filters)),
-    chartChanged: JSON.stringify(saved.chart ?? null) !== JSON.stringify(current.chart ?? null),
+      JSON.stringify(toFilterSections(saved.filters)) !==
+      JSON.stringify(toFilterSections(current.filters)),
+    chartChanged:
+      JSON.stringify(_sortedKeys(saved.charts)) !== JSON.stringify(_sortedKeys(current.charts)),
   };
 }
 
@@ -259,12 +283,19 @@ export function getFreeReportName(name: string, taken: string[], maxLength: numb
  * @param field - The column it filters.
  * @returns The condition ready to send.
  */
-export function normaliseCondition(condition: FilterCondition, field: ApiReportFilterField): FilterCondition {
+export function normaliseCondition(
+  condition: FilterCondition,
+  field: ApiReportFilterField
+): FilterCondition {
   if (condition.operator === 'isnull') {
     return { ...condition, value: true };
   }
 
-  if (NUMBER_TYPES.has(field.type) && typeof condition.value === 'string' && condition.value.trim() !== '') {
+  if (
+    NUMBER_TYPES.has(field.type) &&
+    typeof condition.value === 'string' &&
+    condition.value.trim() !== ''
+  ) {
     const number = Number(condition.value);
 
     return Number.isNaN(number) ? condition : { ...condition, value: number };

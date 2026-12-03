@@ -1,0 +1,180 @@
+import { describe, expect, it } from 'vitest';
+
+import { ENUMS } from '@irene/enums';
+import { akMT } from '@irene/translations/intl';
+import { buildConversationMessage, buildTurn } from '@tests/factories';
+
+import { buildMessages, getStepLabels } from './messages';
+
+const NO_STEPS = {};
+
+describe('buildMessages', () => {
+  it('lists a step once however often Luna reports it', () => {
+    expect(getStepLabels(['Plan', 'Query', 'Query', 'Write'])).toEqual(['Plan', 'Query', 'Write']);
+  });
+
+  it('draws a finished report turn as the question, then the reply, the report and the suggestions', () => {
+    const turn = buildTurn({ kind: 'report', suggestions: ['Only Android'] });
+
+    const [user, assistant] = buildMessages(
+      { turns: [turn], messages: [], steps: NO_STEPS },
+      new Set()
+    );
+
+    expect(user.parts).toEqual([{ type: 'text', text: turn.query }]);
+
+    expect(assistant.parts.map((part) => part.type)).toEqual([
+      'data-progress',
+      'text',
+      'data-report',
+      'data-suggestions',
+    ]);
+
+    expect(assistant.parts[2]).toEqual({
+      type: 'data-report',
+      data: {
+        turnId: turn.id,
+        reportId: turn.report?.id,
+        title: turn.report?.title,
+        rowCount: turn.report?.row_count,
+      },
+    });
+  });
+
+  it('offers suggestions only after the latest turn', () => {
+    const first = buildTurn({ kind: 'report', suggestions: ['a'] });
+    const second = buildTurn({ kind: 'reply', report: null });
+
+    const messages = buildMessages(
+      { turns: [first, second], messages: [], steps: NO_STEPS },
+      new Set()
+    );
+
+    expect(messages[1].parts.map((part) => part.type)).not.toContain('data-suggestions');
+  });
+
+  it('shows only the steps while a turn is running', () => {
+    const turn = buildTurn({
+      status: ENUMS.AI_REPORTING_REQUEST_STATUS.PROCESSING,
+      kind: null,
+      reply: null,
+      report: null,
+    });
+
+    expect(
+      buildMessages(
+        { turns: [turn], messages: [], steps: { [turn.id]: ['Plan', 'Plan'] } },
+        new Set()
+      )[1].parts
+    ).toEqual([
+      {
+        type: 'data-progress',
+        data: { steps: ['Plan'], seconds: turn.thought_seconds, running: true },
+      },
+    ]);
+  });
+
+  it('marks the questions answered once another turn follows', () => {
+    const asked = buildTurn({ kind: 'question', questions: [], report: null });
+    const next = buildTurn({ kind: 'reply', report: null });
+
+    const [, first] = buildMessages(
+      { turns: [asked, next], messages: [], steps: NO_STEPS },
+      new Set()
+    );
+
+    expect(first.parts.find((part) => part.type === 'data-questions')).toMatchObject({
+      data: { answered: true },
+    });
+  });
+
+  it('words a stopped turn and a failed one', () => {
+    const cancelled = buildTurn({ kind: 'cancelled', reply: null, report: null });
+
+    const failed = buildTurn({
+      status: ENUMS.AI_REPORTING_REQUEST_STATUS.FAILED,
+      error: true,
+      error_message: 'Broke',
+      kind: null,
+      report: null,
+    });
+
+    expect(
+      buildMessages({ turns: [cancelled], messages: [], steps: NO_STEPS }, new Set())[1].parts
+    ).toContainEqual({
+      type: 'text',
+      text: akMT('reportModule.chat.stopped'),
+    });
+
+    expect(
+      buildMessages({ turns: [failed], messages: [], steps: NO_STEPS }, new Set())[1].parts
+    ).toEqual([{ type: 'data-error', data: { turnId: failed.id, message: 'Broke' } }]);
+  });
+
+  it('leaves out the message that started a turn, which the turn already shows, and keeps one that only says the same words', () => {
+    const turn = buildTurn();
+
+    const starter = buildConversationMessage({
+      turn: turn.id,
+      text: turn.query,
+      starts_turn: true,
+    });
+
+    const same = buildConversationMessage({
+      id: 9,
+      turn: turn.id,
+      text: turn.query,
+      status: 'delivered',
+    });
+
+    const ids = buildMessages(
+      { turns: [turn], messages: [starter, same], steps: NO_STEPS },
+      new Set()
+    ).map((message) => message.id);
+
+    expect(ids).toEqual([`${turn.id}-user`, 'posted-9', `${turn.id}-assistant`]);
+  });
+
+  it('places a delivered steering message after its turn’s question, drops a removed one, and leaves waiting ones to the queue', () => {
+    const turn = buildTurn();
+
+    const starter = buildConversationMessage({
+      id: 1,
+      turn: turn.id,
+      text: turn.query,
+      starts_turn: true,
+    });
+
+    const steer = buildConversationMessage({
+      id: 2,
+      turn: turn.id,
+      text: 'read',
+      status: 'delivered',
+    });
+
+    const waiting = buildConversationMessage({
+      id: 3,
+      turn: null,
+      text: 'waiting',
+      status: 'pending',
+    });
+
+    const removed = buildConversationMessage({
+      id: 4,
+      turn: null,
+      text: 'dropped',
+      status: 'removed',
+    });
+
+    const messages = buildMessages(
+      { turns: [turn], messages: [starter, steer, waiting, removed], steps: NO_STEPS },
+      new Set()
+    );
+
+    expect(messages.map((message) => message.id)).toEqual([
+      `${turn.id}-user`,
+      'posted-2',
+      `${turn.id}-assistant`,
+    ]);
+  });
+});
