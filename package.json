@@ -31,7 +31,7 @@
     "lint:js:fix": "eslint . --fix",
     "lint:css": "stylelint \"{apps/dashboard,packages}/**/*.{css,scss}\"",
     "lint:css:fix": "stylelint \"{apps/dashboard,packages}/**/*.{css,scss}\" --fix",
-    "lint:types": "turbo type-check",
+    "lint:types": "turbo type-check && tsc -p deploy",
     "test": "concurrently \"npm:lint\" \"npm:test:*\" --names \"lint,test:\"",
     "test:unit": "turbo test",
     "cypress:open": "cypress open",
