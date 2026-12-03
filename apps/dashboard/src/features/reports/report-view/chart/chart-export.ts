@@ -1,5 +1,6 @@
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
+import { startDownload } from '@/utils/start-download';
 
 /** The format a chart is downloaded in. */
 export type ChartExportFormat = 'png' | 'svg';
@@ -254,13 +255,8 @@ export async function svgToPngBlob(built: BuiltSvg, scale = 2): Promise<Blob> {
 
 const _save = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
 
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
+  startDownload(url, name);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 

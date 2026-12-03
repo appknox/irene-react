@@ -154,7 +154,7 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
         preview={page.data}
         isLoading={page.isPending}
         isFetching={page.isFetching && !page.isPending}
-        error={page.isError ? getLunaErrorMessage(page.error) : null}
+        error={page.isError ? getLunaErrorMessage(page.error, akMT('pleaseTryAgain')) : null}
         columnsChanged={
           view.changes.hiddenColumns > 0 || view.changes.shownColumns > 0 || view.changes.reordered
         }

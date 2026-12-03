@@ -189,6 +189,29 @@ describe('ReportPreviewPage', () => {
     expect(screen.getByText(akMT('reportModule.view.notSavedYet'))).toBeInTheDocument();
   });
 
+  it('shows the title with the description as soon as the report is known, before its rows load', async () => {
+    const request = buildReport({ title: 'Open findings by severity' });
+    const preview = buildReportPreview({ title: 'Open findings by severity' });
+
+    mockReport(request, preview);
+
+    /* The table's answer never comes in this test: the header must not wait for it. */
+    server.use(
+      http.post(
+        buildAPITestURL(ReportEndpoints.preview(request.id)),
+        () => new Promise(() => undefined)
+      )
+    );
+
+    await openReport(request.id);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Open findings by severity' })
+    ).toBeInTheDocument();
+
+    expect(screen.getByText(request.description)).toBeInTheDocument();
+  });
+
   it('says a report that is not the account’s is not available', async () => {
     server.use(
       http.get(buildAPITestURL(ReportEndpoints.detail(5)), () =>
@@ -209,9 +232,7 @@ describe('ReportPreviewPage', () => {
     mockReport(request, buildReportPreview({}, []));
     await openReport(request.id);
 
-    expect(
-      await screen.findByText(akMT('reportModule.savedReports.noRowsTitle'))
-    ).toBeInTheDocument();
+    expect(await screen.findByText(akMT('noResultsFound'))).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: akMT('downloadReport') })).toBeDisabled();
   });
@@ -616,10 +637,22 @@ describe('ReportPreviewPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: akMT('downloadReport') }));
 
     const location = stubLocation();
+    const hrefBefore = location.href;
+    const clicked: string[] = [];
+
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      clicked.push(this.href);
+    });
 
     await userEvent.click(await screen.findByRole('button', { name: akMT('download') }));
 
-    await waitFor(() => expect(location.href).toBe('https://api.example.com/download?cache_key=k'));
+    await waitFor(() => expect(clicked).toEqual(['https://api.example.com/download?cache_key=k']));
+
+    /* A link clicked in place is no navigation, so the unsaved-changes guard has nothing to ask about. */
+    expect(location.href).toBe(hrefBefore);
+    expect(screen.queryByText(akMT('reportModule.view.unsavedTitle'))).not.toBeInTheDocument();
     expect(body).toMatchObject({ report_type: 'csv', filter_details: [] });
   });
 

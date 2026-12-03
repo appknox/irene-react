@@ -16,6 +16,7 @@ import { ViewToggle, type ReportViewMode } from '@/features/reports/report-view/
 import { downloadChart } from '@/features/reports/report-view/chart/chart-export';
 import { chartTitle } from '@/features/reports/report-view/chart/chart-title';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
+import { ReportMessage } from '@/features/reports/report-view/report-message';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
 import { formatCellValue, getLunaErrorMessage } from '@/features/reports/utils';
 
@@ -64,15 +65,16 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
 
   if (preview.isError || !preview.data) {
     return (
-      <div
-        className="rounded-lg border border-border bg-background p-4"
-        data-test-report-card-error
-      >
-        <AkTypography fontWeight="medium">{akMT('reportModule.failedToPreview')}</AkTypography>
-
-        <AkTypography variant="body2" color="textSecondary">
-          {preview.isError ? getLunaErrorMessage(preview.error) : akMT('pleaseTryAgain')}
-        </AkTypography>
+      <div className="rounded-lg border border-border bg-background" data-test-report-card-error>
+        <ReportMessage
+          size="inline"
+          title={akMT('reportModule.failedToPreview')}
+          body={
+            preview.isError
+              ? getLunaErrorMessage(preview.error, akMT('pleaseTryAgain'))
+              : akMT('pleaseTryAgain')
+          }
+        />
       </div>
     );
   }
@@ -177,9 +179,12 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
         {active === 'table' && (
           <div className="relative">
             {data.length === 0 ? (
-              <AkTypography color="textSecondary" className="p-4">
-                {akMT('reportModule.noResultDesc')}
-              </AkTypography>
+              <ReportMessage
+                size="inline"
+                title={akMT('noResultsFound')}
+                body={akMT('reportModule.noResultDesc')}
+                testId="data-test-report-card-empty"
+              />
             ) : (
               <>
                 <table

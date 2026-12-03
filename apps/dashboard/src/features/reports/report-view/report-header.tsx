@@ -14,11 +14,11 @@ export type ReportSaveState =
   { kind: 'notSaved' } | { kind: 'saved'; when: string } | { kind: 'changed'; summary: string };
 
 interface ReportHeaderProps {
-  crumb: string;
+  crumb: ReactNode;
   /** A page between Generate and this report, such as the Saved reports list it was opened from. */
   parent?: { label: string; to: '/dashboard/reports/saved' };
   title: ReactNode;
-  query: string;
+  query: ReactNode;
   saveState?: ReportSaveState;
   meta?: ReactNode;
   actions?: ReactNode;
@@ -150,7 +150,7 @@ export function ReportHeader(props: Readonly<ReportHeaderProps>) {
             {/* A long report name is cut short here; the title below shows it in full. */}
             <span
               aria-current="page"
-              title={crumb}
+              title={typeof crumb === 'string' ? crumb : undefined}
               className="max-w-120 min-w-0 truncate font-semibold text-foreground"
             >
               {crumb}

@@ -5,10 +5,10 @@ import { getApiErrorStatus } from '@irene/api/utils/errors';
 import { HTTP_STATUS_CODES } from '@irene/constants';
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
-import { AkSkeleton } from '@irene/ui/ak-skeleton';
-import { AkTypography } from '@irene/ui/ak-typography';
 
 import { savedReportOptions } from '@/features/reports/queries/saved-reports';
+import { ReportMessage } from '@/features/reports/report-view/report-message';
+import { ReportPageSkeleton } from '@/features/reports/report-view/report-skeleton';
 
 import { SavedReportView } from './components/saved-report-view';
 
@@ -26,7 +26,12 @@ export function SavedReportPage() {
   const report = useQuery(savedReportOptions(savedReportId));
 
   if (report.isPending) {
-    return <_ReportSkeleton />;
+    return (
+      <ReportPageSkeleton
+        parent={{ label: akMT('reportModule.savedReports.title'), to: '/dashboard/reports/saved' }}
+        testId="data-test-saved-report-loading"
+      />
+    );
   }
 
   if (report.isError) {
@@ -40,41 +45,24 @@ export function SavedReportPage() {
   return <SavedReportView key={report.data.id} report={report.data} />;
 }
 
-/** Shaped like the page, while the report loads. */
-function _ReportSkeleton() {
-  return (
-    <section className="flex flex-col gap-4 p-6" data-test-saved-report-loading>
-      <AkSkeleton width="240px" height="28px" />
-
-      <AkSkeleton width="60%" height="18px" />
-
-      <AkSkeleton height="320px" />
-    </section>
-  );
-}
-
-/** What stands in for a report that is gone, never was the account's, or could not be read. */
+/**
+ * What stands in for a report that is gone, never was the account's, or could
+ * not be read: Irene's report error screen, with a way to a new report.
+ */
 function _ReportUnavailable({ notFound }: Readonly<{ notFound: boolean }>) {
   return (
-    <section
-      className="flex flex-col items-center gap-3 p-16 text-center"
-      data-test-saved-report-unavailable
-    >
-      <AkTypography variant="h6" tag="h1">
-        {notFound
+    <ReportMessage
+      title={
+        notFound
           ? akMT('reportModule.savedReports.notAvailableTitle')
-          : akMT('reportModule.savedReports.loadFailedTitle')}
-      </AkTypography>
-
-      <AkTypography color="textSecondary" className="max-w-120">
-        {notFound
-          ? akMT('reportModule.savedReports.notAvailableBody')
-          : akMT('reportModule.savedReports.loadFailedBody')}
-      </AkTypography>
-
+          : akMT('reportModule.failedToPreview')
+      }
+      body={notFound ? akMT('reportModule.savedReports.notAvailableBody') : akMT('pleaseTryAgain')}
+      testId="data-test-saved-report-unavailable"
+    >
       <AkButton asChild variant="outlined">
         <Link to="/dashboard/reports/generate">{akMT('reportModule.view.generateAReport')}</Link>
       </AkButton>
-    </section>
+    </ReportMessage>
   );
 }
