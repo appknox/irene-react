@@ -109,7 +109,7 @@ describe('unregistered keys', () => {
   });
 
   it('registers twelve keys', () => {
-    expect(CONFIG_KEYS).toHaveLength(12);
+    expect(CONFIG_KEYS).toHaveLength(14);
   });
 });
 

@@ -34,12 +34,14 @@ export const CONFIG_KEYS = [
   'IRENE_ENABLE_MARKETPLACE',
   'IRENE_POSTHOG_API_KEY',
   'IRENE_POSTHOG_API_HOST',
+  'IRENE_JIRA_SECURITY_INSTALL_URL',
   'ENTERPRISE',
   'WHITELABEL_ENABLED',
   'WHITELABEL_NAME',
   'WHITELABEL_LOGO',
   'WHITELABEL_THEME',
   'WHITELABEL_FAVICON',
+  'IRENE_MERCER_DOWNLOAD_URL',
 ] as const;
 
 export type ConfigKey = (typeof CONFIG_KEYS)[number];
@@ -54,22 +56,30 @@ export type ConfigValue = string | boolean | undefined;
 type ConfigSource = Record<string, string>;
 
 /**
+ * The fallback tier: what a key resolves to when no deployment set it.
+ *
+ * Exported so `parity.test.ts` can hold it against the Ember app's own
+ * fallbacks — the two apps are served one configuration, so a key that falls
+ * back differently means one screen behaves differently from the next.
+ *
  * WHITELABEL_FAVICON is absent on purpose. The whitelabel layer supplies its
  * own default, and an unset key here is what lets a backend-supplied favicon
  * take precedence.
  */
-const DEFAULTS: Partial<Record<ConfigKey, string | boolean>> = {
+export const DEFAULTS: Partial<Record<ConfigKey, string | boolean>> = {
   IRENE_API_HOST: 'https://api.appknox.com',
   IRENE_SHOW_LICENSE: false,
   IRENE_ENABLE_PENDO: false,
   IRENE_ENABLE_MARKETPLACE: false,
   IRENE_POSTHOG_API_KEY: '',
   IRENE_POSTHOG_API_HOST: '',
+  IRENE_JIRA_SECURITY_INSTALL_URL: '',
   ENTERPRISE: false,
   WHITELABEL_ENABLED: false,
   WHITELABEL_NAME: '',
   WHITELABEL_LOGO: '',
   WHITELABEL_THEME: 'dark',
+  IRENE_MERCER_DOWNLOAD_URL: 'https://appknox-mercer.s3.amazonaws.com/mercer/releases/latest/',
 };
 
 const isKnownKey = (key: string): key is ConfigKey => CONFIG_KEYS.includes(key as ConfigKey);
