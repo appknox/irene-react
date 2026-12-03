@@ -1,16 +1,7 @@
-/*
-  The React side's bundle, fetched when a screen it draws is first opened.
+import { EMBED_ASSET_BASE, loadEmbedScript } from 'irene/utils/load-embed-script';
 
-  Loaded with a script tag rather than imported. An import by package name is
-  rewritten by this app's build and lands in its own bundle, which every page
-  then downloads — including the ones with no React on them at all. An import
-  by URL would avoid that, but `ember-auto-import` rejects a dynamic relative
-  import outright without Embroider. A tag is invisible to the build, so the
-  bundle is fetched once, on the first screen that needs it.
-*/
-
-/** Where the bundle is served from, staged by `npm run build:embed`. */
-const EMBED_URL = '/assets/embed/embed.js';
+/* The React side's bundle, fetched when a screen it draws is first opened. */
+const EMBED_URL = `${EMBED_ASSET_BASE}/embed.js`;
 
 export interface EmbedComponentOptions {
   name: string;
@@ -34,36 +25,14 @@ interface ReactEmbed {
   ): EmbedMountedComponent;
 }
 
-let pending: Promise<ReactEmbed> | undefined;
-
 /**
  * Fetches the React side's bundle, once per page load.
  *
  * @returns What the bundle exports, shared by every caller.
  */
 export function loadReactEmbed(): Promise<ReactEmbed> {
-  pending ??= new Promise<ReactEmbed>((resolve, reject) => {
-    const script = document.createElement('script');
-
-    script.type = 'module';
-    script.src = EMBED_URL;
-
-    script.addEventListener('load', () => {
-      const embed = (globalThis as Record<string, unknown>)['__ireneEmbed'];
-
-      if (embed) {
-        resolve(embed as ReactEmbed);
-      } else {
-        reject(new Error(`${EMBED_URL} loaded but published nothing`));
-      }
-    });
-
-    script.addEventListener('error', () =>
-      reject(new Error(`${EMBED_URL} could not be loaded`))
-    );
-
-    document.head.append(script);
+  return loadEmbedScript<ReactEmbed>(EMBED_URL, {
+    publishedAs: '__ireneEmbed',
+    isModule: true,
   });
-
-  return pending;
 }

@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 describe('redirectToPage', () => {
-  it('loads the Ember document for a path the ledger owns', async () => {
+  it('loads the Ember document for a path the list owns', async () => {
     const { redirectToPage, enableEmberHandover } = await loadRedirectToPage();
 
     enableEmberHandover();
@@ -37,7 +37,7 @@ describe('redirectToPage', () => {
     }
   });
 
-  it('navigates within this app when the ledger does not own the path', async () => {
+  it('navigates within this app when the list does not own the path', async () => {
     const { redirectToPage } = await loadRedirectToPage();
 
     try {

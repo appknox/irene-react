@@ -1,12 +1,11 @@
-import { cpSync, existsSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-import { EMBER_OWNED_PATHS } from '@irene/ember-bridge/paths';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const deployDir = dirname(fileURLToPath(import.meta.url));
 
+const MIGRATED_ROUTES = join(repoRoot, 'packages/ember-bridge/dist/migrated-routes.cjs');
 const EMBER_DIST = join(repoRoot, 'apps/irene/dist');
 const REACT_DIST = join(repoRoot, 'apps/dashboard/dist');
 const SERVER = join(deployDir, 'server');
@@ -23,16 +22,16 @@ const DROP_FROM_BUNDLE = ['tests', 'testem.js', 'runtimeconfig.js'];
  * Builds the bundle the deployed server runs from.
  *
  * The Ember app is copied first and its document set aside under its own name,
- * then the React app is copied over it, so the default document is React's and
- * the Ember one is reached only through the ledger. The two assets directories
- * share no filename, which is what lets them merge.
+ * then the React app is copied over it. Both are reachable; which one answers a
+ * URL is the list's decision, made at request time. The two assets
+ * directories share no filename, which is what lets them merge.
  *
  * @param outputDir - Where to assemble the bundle.
  */
 export function buildBundle(outputDir: string): void {
-  for (const dist of [EMBER_DIST, REACT_DIST]) {
-    if (!existsSync(dist)) {
-      throw new Error(`${dist} is missing — run \`pnpm build:all\` first`);
+  for (const built of [EMBER_DIST, REACT_DIST, MIGRATED_ROUTES]) {
+    if (!existsSync(built)) {
+      throw new Error(`${built} is missing — run \`pnpm build:all\` first`);
     }
   }
 
@@ -48,12 +47,9 @@ export function buildBundle(outputDir: string): void {
     rmSync(join(dist, name), { recursive: true, force: true });
   }
 
-  /* The server cannot import from the app's source, so the ledger is written
-     beside the bundles it answers for, by the build that produced them. */
-  writeFileSync(
-    join(outputDir, 'ember-owned-paths.json'),
-    `${JSON.stringify(EMBER_OWNED_PATHS, null, 2)}\n`
-  );
+  /* The server cannot import from the workspace, so the list it answers with
+     is copied in beside it — the same file the Ember app reads in the browser. */
+  cpSync(MIGRATED_ROUTES, join(outputDir, 'migrated-routes.cjs'));
 
   cpSync(SERVER, outputDir, { recursive: true });
 

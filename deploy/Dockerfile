@@ -14,7 +14,7 @@ RUN cd apps/irene && npm ci
 
 RUN pnpm build:all
 
-# Merges both dists, bakes the ledger and adds the server. The same script backs
+# Merges both dists, bakes in the list of migrated routes and adds the server. The same script backs
 # `pnpm build:bundle`, so what runs here is what runs locally.
 RUN node deploy/build-bundle.ts /code/bundle
 

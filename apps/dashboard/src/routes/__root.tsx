@@ -27,7 +27,7 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
   beforeLoad: async ({ context, location }) => {
     /*
       Asked first and for every page, signed in or not: the Ember app owns a URL
-      until the ledger says otherwise. reloadDocument is required, or the href
+      until the list says otherwise. reloadDocument is required, or the href
       is treated as an internal navigation and resolves to not-found.
     */
     const emberHref = startEmberHandover(location.pathname);
@@ -58,7 +58,7 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
       configuration requests are in flight, rather than after them: the
       components that read the configuration reserve space until it resolves.
     */
-    loadConfiguration(context.queryClient);
+    void loadConfiguration(context.queryClient);
   },
 
   component: RootLayout,

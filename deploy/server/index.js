@@ -6,70 +6,26 @@ const expressStaticGzip = require('express-static-gzip');
 const morgan = require('morgan');
 
 /*
-  Both apps are deployed as one bundle behind one origin. The React app's
-  document is the default; the Ember app's is kept under its own name and
-  served for the paths the ledger says it still owns.
+  The list of migrated routes, built from the same source the two apps read in the browser and
+  copied in beside this file. Required rather than read as data, so the rule
+  that matches a path is written once and not once per runtime.
+*/
+const { isReactOwned, REACT_OWNED_PATHS } = require('./migrated-routes.cjs');
+
+/* The keys re-served as `/runtimeconfig.js`, which both documents read. */
+const ENVs = require('./runtime-config-keys.cjs');
+
+/*
+  Both apps are deployed as one bundle behind one origin. The Ember app's
+  document is the default, since it still holds every screen that has not been
+  migrated; the React app's is served for the paths the list says it has
+  taken over.
 */
 const staticDir = path.join(__dirname, 'dist');
 const REACT_DOCUMENT = path.join(staticDir, 'index.html');
 const EMBER_DOCUMENT = path.join(staticDir, 'ember.html');
-const EMBER_PATHS_FILE = path.join(__dirname, 'ember-owned-paths.json');
 
 const PORT = Number(process.env.PORT) || 4200;
-
-/*
-  The configuration both apps read at boot. None of it is secret: it is served
-  to the browser by design, which is why it lives in the environment and not in
-  either bundle.
-*/
-const ENVs = [
-  'IRENE_API_HOST',
-  'IRENE_SHOW_LICENSE',
-  'IRENE_ENABLE_PENDO',
-  'IRENE_ENABLE_MARKETPLACE',
-  'IRENE_POSTHOG_API_KEY',
-  'IRENE_POSTHOG_API_HOST',
-  'ENTERPRISE',
-  'WHITELABEL_ENABLED',
-  'WHITELABEL_NAME',
-  'WHITELABEL_LOGO',
-  'WHITELABEL_THEME',
-  'WHITELABEL_FAVICON',
-];
-
-/**
- * Reads the paths the Ember app still serves.
- *
- * An unreadable list would hand every URL to the React app, including the ones
- * it has no screen for, so this fails the boot rather than serving a half-app.
- *
- * @returns {string[]} The Ember-owned paths, longest first.
- */
-function readEmberOwnedPaths() {
-  const parsed = JSON.parse(fs.readFileSync(EMBER_PATHS_FILE, 'utf8'));
-
-  if (!Array.isArray(parsed)) {
-    throw new TypeError(`${EMBER_PATHS_FILE} is not a list of paths`);
-  }
-
-  return parsed.slice().sort((one, other) => other.length - one.length);
-}
-
-const emberOwnedPaths = readEmberOwnedPaths();
-
-/**
- * Whether the Ember app answers a path.
- *
- * A path owns what sits under it but not a sibling that merely starts with the
- * same letters, so `/dashboard/projects-overview` is not read as a child of
- * `/dashboard/projects`.
- *
- * @param {string} pathname - The path being asked for.
- * @returns {boolean} Whether the Ember app owns it.
- */
-function isEmberOwned(pathname) {
-  return emberOwnedPaths.some((owned) => pathname === owned || pathname.startsWith(`${owned}/`));
-}
 
 /**
  * Builds the configuration both apps read at boot.
@@ -108,7 +64,7 @@ app.get('/healthz', function (req, res) {
     return;
   }
 
-  res.json({ status: 'ok', emberOwnedPaths: emberOwnedPaths.length });
+  res.json({ status: 'ok', reactOwnedPaths: REACT_OWNED_PATHS.length });
 });
 
 app.get('/runtimeconfig.js', function (req, res) {
@@ -117,19 +73,22 @@ app.get('/runtimeconfig.js', function (req, res) {
 });
 
 /*
-  No index: a bare directory must fall through to the catch-all, which decides
-  which of the two documents answers it.
+  No index, named twice: this middleware resolves a bare directory to its index
+  file itself before delegating, and serve-static would do it again. Either one
+  left on answers `/` with the React document whatever the list says, so both
+  are off and a bare directory falls through to the catch-all.
 */
-app.use(expressStaticGzip(staticDir, { serveStatic: { index: false } }));
+app.use(expressStaticGzip(staticDir, { index: false, serveStatic: { index: false } }));
 
 /*
   Every path with no file behind it gets one of the two documents, and each
-  app's router takes it from there. Only ever one of two fixed files, so no
-  request path reaches the disk.
+  app's router takes it from there. The Ember app answers anything the list
+  does not name, so an unknown URL reaches the app that still has the screen.
+  Only ever one of two fixed files, so no request path reaches the disk.
 */
 app.use(function (req, res) {
   // lgtm [js/missing-rate-limiting]
-  res.sendFile(isEmberOwned(req.path) ? EMBER_DOCUMENT : REACT_DOCUMENT);
+  res.sendFile(isReactOwned(req.path) ? REACT_DOCUMENT : EMBER_DOCUMENT);
 });
 
 app.listen(PORT, function () {

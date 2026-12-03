@@ -27,12 +27,19 @@ const resolvePath = (path: string) => fileURLToPath(new URL(path, import.meta.ur
 /* Where a host serves these files from. Baked in, so the stylesheet finds its own fonts. */
 const EMBED_BASE = '/assets/embed/';
 
-/** Where the Ember app serves this bundle from, and so where it is staged. */
-const STAGED_AT = resolvePath('../irene/public/assets/embed');
+/** The directory in the Ember app's public folder this bundle is copied into. */
+const EMBER_PUBLIC_EMBED_DIR = resolvePath('../irene/public/assets/embed');
+
+/** The list of migrated routes, built by `@irene/ember-bridge` and staged for the host to read. */
+const MIGRATED_ROUTES = resolvePath('../../packages/ember-bridge/dist/migrated-routes.cjs');
 
 /**
- * Finishes the bundle: scopes the stylesheet, then stages it where the host
- * serves it from.
+ * Finishes the bundle: scopes the stylesheet, then stages it and the list
+ * where the host serves them from.
+ *
+ * The host reads the list to hand a migrated URL back, which is how a
+ * navigation inside the host reaches this app at all. It is the same file the
+ * deployed server requires, so neither can answer a URL the other would not.
  *
  * Both run here rather than after the build, so `--watch` redoes them on every
  * save and the host picks the change up on a reload.
@@ -48,10 +55,11 @@ function stageForHost(): Plugin {
       const stylesheet = join(built, 'style.css');
 
       writeFileSync(stylesheet, scopeEmbedCss(readFileSync(stylesheet, 'utf8')), 'utf8');
+      cpSync(MIGRATED_ROUTES, join(built, 'migrated-routes.js'));
 
       /* Cleared first: chunk names carry a hash, so stale ones pile up. */
-      rmSync(STAGED_AT, { recursive: true, force: true });
-      cpSync(built, STAGED_AT, { recursive: true });
+      rmSync(EMBER_PUBLIC_EMBED_DIR, { recursive: true, force: true });
+      cpSync(built, EMBER_PUBLIC_EMBED_DIR, { recursive: true });
     },
   };
 }
@@ -68,13 +76,13 @@ export default defineConfig({
       Must run before the React plugin.
     */
     tanstackRouter({ autoCodeSplitting: true }),
-
     translationsPlugin(),
     react(),
     tailwindcss(),
     svgrPlugin(),
     stageForHost(),
   ],
+
   resolve: { alias: { '@': resolvePath('./src') } },
 
   build: {

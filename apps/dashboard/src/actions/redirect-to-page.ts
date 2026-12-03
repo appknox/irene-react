@@ -8,7 +8,7 @@ import type { FileRouteTypes } from '@/routeTree.gen';
  *
  * The root guard hands a path over to Ember, but it does not run again for an
  * internal redirect thrown inside the navigation it already guarded, so a route
- * that redirects asks the ledger itself. `reloadDocument` is required, or the
+ * that redirects asks the list itself. `reloadDocument` is required, or the
  * href is treated as an internal navigation and resolves to not-found.
  *
  * @param to - The path to send the navigation to.
