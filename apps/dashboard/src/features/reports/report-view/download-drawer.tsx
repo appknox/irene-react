@@ -21,6 +21,7 @@ import CsvIcon from '@irene/ui/svgs/csv-icon.svg?react';
 import XlsxIcon from '@irene/ui/svgs/xlsx-icon.svg?react';
 
 import { getLunaErrorMessage } from '@/features/reports/utils';
+import { startDownload } from '@/utils/start-download';
 import { isWebUrl } from '@/utils/web-url';
 
 /** The file formats on offer. */
@@ -44,8 +45,9 @@ interface DownloadDrawerProps {
 /**
  * Downloads the report as a file in the columns and with the filters shown.
  *
- * Luna answers with a short-lived signed link, which the browser follows only
- * when it is a web address.
+ * Luna answers with a short-lived signed link, which is downloaded in place (the
+ * page never navigates, so the unsaved-changes guard stays quiet) and only when
+ * it is a web address.
  *
  * @param props.defaultType - The format picked first: the one the question asked for, if any.
  * @param props.disabled - Whether there is nothing to download.
@@ -54,7 +56,14 @@ interface DownloadDrawerProps {
  * @param props.onOpenChange - Receives the drawer being opened or closed when it is controlled.
  * @param props.getUrl - Asks Luna for the link in a format.
  */
-export function DownloadDrawer({ defaultType, disabled, defaultOpen = false, open: controlledOpen, onOpenChange, getUrl }: Readonly<DownloadDrawerProps>) {
+export function DownloadDrawer({
+  defaultType,
+  disabled,
+  defaultOpen = false,
+  open: controlledOpen,
+  onOpenChange,
+  getUrl,
+}: Readonly<DownloadDrawerProps>) {
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = controlledOpen ?? ownOpen;
   const setOpen = onOpenChange ?? setOwnOpen;
@@ -71,7 +80,7 @@ export function DownloadDrawer({ defaultType, disabled, defaultOpen = false, ope
         return;
       }
 
-      window.location.href = url;
+      startDownload(url);
       akNotify.success(akMT('reportModule.savedReports.downloadStarted'));
     },
     onError: unlessRateLimited((error) => {

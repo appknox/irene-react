@@ -40,7 +40,8 @@ export function GeneratedReport({ report }: Readonly<{ report: ApiReport }>) {
   const view = useReportView(preview.data?.columns);
   const page = useQuery(reportPreviewOptions(report.id, view.page, view.filterSections));
   const savedNames = useQuery(savedReportsOptions());
-  const generatedTitle = page.data?.title ?? preview.data?.title ?? '';
+  /* The report's own detail names it from the first paint, as it does the description; the table's answer, when it comes, is the same name. */
+  const generatedTitle = page.data?.title ?? preview.data?.title ?? report.title;
   /* A name typed over the title stays on this page only, and is the name offered on Save. */
   const [renamed, setRenamed] = useState<string | null>(null);
   const title = renamed ?? generatedTitle;
@@ -112,7 +113,7 @@ export function GeneratedReport({ report }: Readonly<{ report: ApiReport }>) {
         preview={page.data}
         isLoading={preview.isPending}
         isFetching={page.isFetching && !page.isPending}
-        error={page.isError ? getLunaErrorMessage(page.error) : null}
+        error={page.isError ? getLunaErrorMessage(page.error, akMT('pleaseTryAgain')) : null}
         columnsChanged={
           view.changes.hiddenColumns > 0 || view.changes.shownColumns > 0 || view.changes.reordered
         }

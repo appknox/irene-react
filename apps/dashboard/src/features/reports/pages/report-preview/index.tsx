@@ -4,10 +4,11 @@ import { getRouteApi } from '@tanstack/react-router';
 import { getApiErrorStatus } from '@irene/api/utils/errors';
 import { HTTP_STATUS_CODES } from '@irene/constants';
 import { akMT } from '@irene/translations/intl';
-import { AkSkeleton } from '@irene/ui/ak-skeleton';
 
 import { reportOptions } from '@/features/reports/queries/reports';
-import { ReportMessage } from '@/features/reports/report-view/report-body';
+import { ReportMessage } from '@/features/reports/report-view/report-message';
+import { ReportPageSkeleton } from '@/features/reports/report-view/report-skeleton';
+import { getLunaErrorMessage } from '@/features/reports/utils';
 
 import { GeneratedReport } from './generated-report';
 
@@ -25,13 +26,7 @@ export function ReportPreviewPage() {
   const report = useQuery(reportOptions(reportId));
 
   if (report.isPending) {
-    return (
-      <section className="flex flex-col gap-3 p-6" data-test-report-loading>
-        <AkSkeleton width="320px" height="28px" />
-
-        <AkSkeleton height="320px" />
-      </section>
-    );
+    return <ReportPageSkeleton testId="data-test-report-loading" />;
   }
 
   if (report.isError) {
@@ -41,7 +36,10 @@ export function ReportPreviewPage() {
         body={akMT('reportModule.view.requestNotFound')}
       />
     ) : (
-      <ReportMessage title={akMT('reportModule.failedToPreview')} body={akMT('pleaseTryAgain')} />
+      <ReportMessage
+        title={akMT('reportModule.failedToPreview')}
+        body={getLunaErrorMessage(report.error, akMT('pleaseTryAgain'))}
+      />
     );
   }
 

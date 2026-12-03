@@ -58,15 +58,15 @@ describe('SavedReportPage', () => {
     mockSavedReport(report);
     await openReport(report);
 
-    const crumbs = await screen.findByRole('navigation', {
-      name: akMT('reportModule.view.breadcrumb'),
+    const name = await screen.findByText('Apps per platform', {
+      selector: '[aria-current="page"]',
     });
+
+    const crumbs = name.closest('nav') as HTMLElement;
 
     expect(
       within(crumbs).getByRole('link', { name: akMT('reportModule.savedReports.title') })
     ).toHaveAttribute('href', '/dashboard/reports/saved');
-
-    expect(within(crumbs).getByText('Apps per platform')).toHaveAttribute('aria-current', 'page');
   });
 
   it('renames the report in place over its title, without a dialog, keeping the name on Enter', async () => {
@@ -469,8 +469,11 @@ describe('SavedReportPage', () => {
     mockSavedReport(report);
     await openReport(report);
 
-    expect(
-      await screen.findByRole('link', { name: akMT('reportModule.savedReports.title') })
-    ).toHaveAttribute('aria-current', 'page');
+    await screen.findByText(report.query);
+
+    expect(document.querySelector('[data-test-side-nav-item="saved-reports"]')).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
   });
 });

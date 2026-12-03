@@ -1,6 +1,3 @@
-import { akMT } from '@irene/translations/intl';
-import { AkButton } from '@irene/ui/ak-button';
-import { AkIcon } from '@irene/ui/ak-icon';
 import {
   AkSelect,
   AkSelectContent,
@@ -8,6 +5,10 @@ import {
   AkSelectTrigger,
   AkSelectValue,
 } from '@irene/ui/ak-select';
+
+import { akMT } from '@irene/translations/intl';
+import { AkButton } from '@irene/ui/ak-button';
+import { AkIcon } from '@irene/ui/ak-icon';
 
 /** The page sizes on offer, as irene has them. */
 const REPORT_PAGE_SIZES = [10, 25, 50] as const;
@@ -20,6 +21,12 @@ interface ReportPaginationProps {
   shown: number;
   onPage: (page: { limit: number; offset: number }) => void;
 }
+
+/** The band the pagination sits on; the loading skeleton uses it too. */
+export const PAGINATION_CLASS = `
+  mt-2.5 flex h-11.25 items-center justify-between rounded-sm bg-neutral-100 px-3.75 py-2
+  text-base text-foreground
+`;
 
 /** The thin upright line between the footer's groups. */
 function _Divider() {
@@ -37,22 +44,29 @@ function _Divider() {
  * @param props.shown - How many rows this page holds.
  * @param props.onPage - Moves to another page or page size.
  */
-export function ReportPagination({ count, limit, offset, shown, onPage }: Readonly<ReportPaginationProps>) {
+export function ReportPagination({
+  count,
+  limit,
+  offset,
+  shown,
+  onPage,
+}: Readonly<ReportPaginationProps>) {
   const lastRow = Math.min(offset + shown, count);
 
   return (
-    <div
-      className="
-        mt-2.5 flex h-11.25 items-center justify-between rounded-sm bg-neutral-100 px-3.75 py-2
-        text-base text-foreground
-      "
-      data-test-report-pagination
-    >
+    <div className={PAGINATION_CLASS} data-test-report-pagination>
       <div className="flex h-full items-center gap-3">
         <span className="font-semibold">{akMT('recordPerPage')}</span>
 
-        <AkSelect value={String(limit)} onValueChange={(value) => onPage({ limit: Number(value), offset: 0 })}>
-          <AkSelectTrigger aria-label={akMT('recordPerPage')} size="sm" className="w-auto min-w-16 gap-1 bg-background pl-2.5 data-[size=sm]:h-7.5">
+        <AkSelect
+          value={String(limit)}
+          onValueChange={(value) => onPage({ limit: Number(value), offset: 0 })}
+        >
+          <AkSelectTrigger
+            aria-label={akMT('recordPerPage')}
+            size="sm"
+            className="w-auto min-w-16 gap-1 bg-background pl-2.5 data-[size=sm]:h-7.5"
+          >
             <AkSelectValue />
           </AkSelectTrigger>
 
@@ -70,7 +84,11 @@ export function ReportPagination({ count, limit, offset, shown, onPage }: Readon
             <_Divider />
 
             <span className="tabular-nums" data-test-report-page-range>
-              {akMT('reportModule.savedReports.pageRange', { from: offset + 1, to: lastRow, count })}
+              {akMT('reportModule.savedReports.pageRange', {
+                from: offset + 1,
+                to: lastRow,
+                count,
+              })}
             </span>
           </>
         )}

@@ -1,19 +1,21 @@
+import { getApiErrorPayload } from '@irene/api/utils/errors';
+import { akMT } from '@irene/translations/intl';
+
 import type {
   ApiLunaError,
   ApiSavedReportColumn,
   ApiSavedReportViewConfig,
 } from '@irene/api/services/saved-report';
-import { getApiErrorPayload } from '@irene/api/utils/errors';
-import { akMT } from '@irene/translations/intl';
 
 /**
  * What Luna said went wrong, since its messages are written for the reader.
  *
  * @param error - Whatever the request rejected with.
+ * @param fallback - What to say when Luna gave no message; Irene's preview says "Please try again".
  * @returns Luna's message, or the generic one when it gave none.
  */
-export function getLunaErrorMessage(error: unknown) {
-  return getApiErrorPayload<ApiLunaError>(error)?.message || akMT('somethingWentWrong');
+export function getLunaErrorMessage(error: unknown, fallback = akMT('somethingWentWrong')) {
+  return getApiErrorPayload<ApiLunaError>(error)?.message || fallback;
 }
 
 /**

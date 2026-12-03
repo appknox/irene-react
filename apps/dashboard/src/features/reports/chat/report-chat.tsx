@@ -35,7 +35,7 @@ import { ExamplePrompts } from '@/features/reports/pages/generate/components/exa
 import { TurnOnSettings } from '@/features/reports/pages/generate/components/turn-on-settings';
 import { PROMPT_MAX_LENGTH } from '@/features/reports/pages/generate/prompts';
 import { organizationAiSettingsOptions } from '@/features/reports/queries/reports';
-import { ReportMessage } from '@/features/reports/report-view/report-body';
+import { ReportMessage } from '@/features/reports/report-view/report-message';
 import { useOrganization } from '@/hooks/use-organization';
 
 /** What stands in for the conversation before the first message: the example questions to start from. */

@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react';
 
-import type { ApiReportRow } from '@irene/api/services/saved-report';
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
-import { cn } from '@irene/ui/cn';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
+import { cn } from '@irene/ui/cn';
+import type { ApiReportRow } from '@irene/api/services/saved-report';
 
 import { formatCellValue } from '@/features/reports/utils';
 
+import { ReportMessage } from './report-message';
 import { ReportPagination } from './report-pagination';
-import type { ViewColumn } from './state';
+import { TableSkeletonRows } from './report-skeleton';
 import { sortRows, type ReportSort } from './table-sort';
+import { BODY_CELL, HEAD_CELL } from './table-styles';
+import type { ViewColumn } from './state';
 
 /** How much of a long value shows before "more details", as irene cuts it. */
 const LONG_VALUE = 1000;
@@ -24,15 +27,14 @@ const WIDE_COLUMN_PX = 170;
 
 const DATE_TYPES = new Set(['datetime', 'date']);
 
-const HEAD_CELL = 'border border-border bg-neutral-100 p-0 text-left text-base leading-4.75 font-semibold text-foreground';
-const BODY_CELL = 'border border-neutral-100 px-4.25 py-3.5 text-base leading-4.75 text-foreground';
-
 /**
  * A cell's text: dates with the month named, everything else as it is.
  * Unlike irene, `false` and `0` show rather than reading as blank.
  */
 const _cellText = (value: unknown, type: string) =>
-  DATE_TYPES.has(type) && value ? formatDateTime(String(value), 'mediumDate') : formatCellValue(value);
+  DATE_TYPES.has(type) && value
+    ? formatDateTime(String(value), 'mediumDate')
+    : formatCellValue(value);
 
 /** A value longer than irene shows in full, cut short with a toggle. */
 function LongValue({ text }: Readonly<{ text: string }>) {
@@ -41,8 +43,13 @@ function LongValue({ text }: Readonly<{ text: string }>) {
   return (
     <span className="whitespace-pre-wrap">
       {expanded ? text : `${text.slice(0, LONG_VALUE)}…`}{' '}
-
-      <AkButton variant="text" color="primary" noPadding className="h-fit" onClick={() => setExpanded(!expanded)}>
+      <AkButton
+        variant="text"
+        color="primary"
+        noPadding
+        className="h-fit"
+        onClick={() => setExpanded(!expanded)}
+      >
         {expanded ? akMT('lessDetails') : akMT('moreDetails')}
       </AkButton>
     </span>
@@ -91,7 +98,9 @@ export function ReportTable(props: Readonly<ReportTableProps>) {
 
   /* Once the table scrolls sideways, its first column stays in view with a line on its right. */
   const pinned = (index: number, background: string) =>
-    isWide && index === 0 ? `sticky left-0 z-1 ${background} shadow-[inset_-1px_0_0_var(--color-border)]` : '';
+    isWide && index === 0
+      ? `sticky left-0 z-1 ${background} shadow-[inset_-1px_0_0_var(--color-border)]`
+      : '';
 
   return (
     <div className="flex flex-col" data-test-report-table>
@@ -112,7 +121,13 @@ export function ReportTable(props: Readonly<ReportTableProps>) {
                   <th
                     key={column.field}
                     scope="col"
-                    aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none'}
+                    aria-sort={
+                      direction === 'asc'
+                        ? 'ascending'
+                        : direction === 'desc'
+                          ? 'descending'
+                          : 'none'
+                    }
                     className={cn(HEAD_CELL, pinned(index, 'bg-neutral-100'))}
                   >
                     <button
@@ -157,52 +172,31 @@ export function ReportTable(props: Readonly<ReportTableProps>) {
           </thead>
 
           <tbody>
-            {isLoading &&
-              Array.from({ length: 6 }, (_, row) => (
-                <tr key={`loading-${row}`} aria-hidden="true">
-                  {columns.map((column, index) => (
-                    <td key={column.field} className={cn(BODY_CELL, pinned(index, 'bg-background'))}>
-                      <div
-                        className="
-                          h-3 animate-pulse rounded-xs bg-neutral-200
-                          motion-reduce:animate-none
-                        "
-                        style={{ width: `${55 + ((row * 17 + index * 29) % 40)}%` }}
-                      />
-                    </td>
-                  ))}
-                </tr>
-              ))}
+            {isLoading && <TableSkeletonRows columns={columns} pinned={pinned} />}
 
             {!isLoading && rows.length === 0 && (
               <tr>
-                <td colSpan={columns.length} className={cn(BODY_CELL, 'py-8.5 text-center')} data-test-report-empty>
-                  <p className="m-0 font-semibold">
-                    {isFiltered
-                      ? akMT('reportModule.view.noMatchTitle')
-                      : akMT('reportModule.savedReports.noRowsTitle')}
-                  </p>
-
-                  <p className="m-0 mt-1 text-foreground-muted">
-                    {isFiltered
-                      ? akMT('reportModule.view.noMatchBody')
-                      : akMT('reportModule.savedReports.noRowsBody')}
-                  </p>
-
-                  {isFiltered && (
-                    <button
-                      type="button"
-                      className="
-                        mt-2.5 rounded-sm border border-border-strong bg-background px-3 py-1.5
-                        text-base text-neutral-700
-                        hover:bg-neutral-100
-                      "
-                      onClick={props.onClearFilters}
-                      data-test-report-clear-filters
-                    >
-                      {akMT('reportModule.view.clearFilters')}
-                    </button>
-                  )}
+                <td colSpan={columns.length} className={BODY_CELL} data-test-report-empty>
+                  <ReportMessage
+                    size="inline"
+                    title={akMT('noResultsFound')}
+                    body={akMT('reportModule.noResultDesc')}
+                  >
+                    {isFiltered && (
+                      <button
+                        type="button"
+                        className="
+                          rounded-sm border border-border-strong bg-background px-3 py-1.5 text-base
+                          text-neutral-700
+                          hover:bg-neutral-100
+                        "
+                        onClick={props.onClearFilters}
+                        data-test-report-clear-filters
+                      >
+                        {akMT('reportModule.view.clearFilters')}
+                      </button>
+                    )}
+                  </ReportMessage>
                 </td>
               </tr>
             )}
@@ -217,7 +211,11 @@ export function ReportTable(props: Readonly<ReportTableProps>) {
                       <td
                         key={column.field}
                         title={isWide ? text : undefined}
-                        className={cn(BODY_CELL, isWide && 'truncate', pinned(index, 'bg-background'))}
+                        className={cn(
+                          BODY_CELL,
+                          isWide && 'truncate',
+                          pinned(index, 'bg-background')
+                        )}
                       >
                         {text.length > LONG_VALUE ? <LongValue text={text} /> : text}
                       </td>
@@ -229,7 +227,13 @@ export function ReportTable(props: Readonly<ReportTableProps>) {
         </table>
       </div>
 
-      <ReportPagination count={count} limit={limit} offset={offset} shown={rows.length} onPage={props.onPage} />
+      <ReportPagination
+        count={count}
+        limit={limit}
+        offset={offset}
+        shown={rows.length}
+        onPage={props.onPage}
+      />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
-import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiReportAnswers, ApiTurn } from '@irene/api/services/conversation';
 
 import { ActionCard } from '@/features/reports/chat/components/action-card';
@@ -10,6 +9,7 @@ import { ProgressSteps } from '@/features/reports/chat/components/progress-steps
 import { QuestionForm } from '@/features/reports/chat/components/question-form';
 import { ReportCard } from '@/features/reports/chat/components/report-card';
 import { Suggestions } from '@/features/reports/chat/components/suggestions';
+import { ReportMessage } from '@/features/reports/report-view/report-message';
 import type { ChatMessage, ChatPart } from '@/features/reports/chat/messages';
 
 interface AssistantMessageProps {
@@ -113,36 +113,26 @@ export function AssistantMessage({
         );
       case 'data-error':
         return (
-          <div
-            key={index}
-            role="alert"
-            className="
-              flex flex-col items-start gap-3 rounded-lg border border-danger/40 bg-danger-surface
-              p-4
-            "
-            data-test-turn-error
-          >
-            <AkTypography fontWeight="medium" color="error" className="flex items-center gap-2">
-              <AkIcon name="material-symbols:error" />
-
-              {akMT('reportModule.somethingWentWrongHeader')}
-            </AkTypography>
-
-            <AkTypography variant="body2">{part.data.message}</AkTypography>
-
-            {turn && (
-              <AkButton
-                variant="outlined"
-                color="neutral"
-                size="sm"
-                disabled={isRunning}
-                leftIcon={<AkIcon name="material-symbols:replay" />}
-                onClick={() => handlers.onRetry(turn)}
-                data-test-retry-turn
-              >
-                {akMT('reportModule.chat.retry')}
-              </AkButton>
-            )}
+          <div key={index} role="alert" data-test-turn-error>
+            <ReportMessage
+              size="inline"
+              title={akMT('reportModule.somethingWentWrongHeader')}
+              body={part.data.message}
+            >
+              {turn && (
+                <AkButton
+                  variant="outlined"
+                  color="neutral"
+                  size="sm"
+                  disabled={isRunning}
+                  leftIcon={<AkIcon name="material-symbols:replay" />}
+                  onClick={() => handlers.onRetry(turn)}
+                  data-test-retry-turn
+                >
+                  {akMT('reportModule.chat.retry')}
+                </AkButton>
+              )}
+            </ReportMessage>
           </div>
         );
     }

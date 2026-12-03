@@ -1,17 +1,17 @@
 import { useState } from 'react';
 
 import { akMT } from '@irene/translations/intl';
-import { AkSkeleton } from '@irene/ui/ak-skeleton';
-import { AkTypography } from '@irene/ui/ak-typography';
-import NoApisCaptured from '@irene/ui/svgs/no-apis-captured.svg?react';
 import type { ApiReportPreview } from '@irene/api/services/report';
 
 import { DefaultFilterBanner, ViewToggle, type ReportViewMode } from './body-toolbar';
 import { ChartView } from './chart/chart-view';
 import { ColumnsPopover } from './columns-popover';
 import { FiltersPopover } from './filters-popover';
+import { ReportMessage } from './report-message';
+import { ReportBodySkeleton } from './report-skeleton';
 import { ReportTable } from './report-table';
 import { nextSort, type ReportSort } from './table-sort';
+import { BODY_FRAME } from './table-styles';
 import type { FilterCondition, SavedCharts, ViewColumn } from './state';
 
 interface ReportBodyProps {
@@ -29,26 +29,6 @@ interface ReportBodyProps {
   onColumnsReset: () => void;
   onFiltersApply: (filters: FilterCondition[]) => void;
   onPage: (page: { limit: number; offset: number }) => void;
-}
-
-/** A message standing in for the report: it could not be read. */
-export function ReportMessage({ title, body }: Readonly<{ title: string; body: string }>) {
-  return (
-    <div
-      className="flex flex-col items-center gap-2 px-6 py-16 text-center"
-      data-test-report-message
-    >
-      <NoApisCaptured className="h-32 w-auto" aria-hidden />
-
-      <AkTypography variant="h6" tag="h2">
-        {title}
-      </AkTypography>
-
-      <AkTypography color="textSecondary" className="max-w-100">
-        {body}
-      </AkTypography>
-    </div>
-  );
 }
 
 /**
@@ -81,16 +61,7 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
   const [customizeOpenId, setCustomizeOpenId] = useState<string | null>(null);
 
   if (isLoading) {
-    return (
-      <div
-        className="mx-auto flex w-full max-w-336 flex-col gap-3 px-8 pt-6 pb-10"
-        data-test-report-loading
-      >
-        <AkSkeleton height="36px" width="320px" />
-
-        <AkSkeleton height="320px" />
-      </div>
-    );
+    return <ReportBodySkeleton />;
   }
 
   if (error || !preview) {
@@ -108,7 +79,7 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
   const hasChart = charts.length > 0;
 
   return (
-    <div className="mx-auto w-full max-w-336 px-8 pt-6 pb-10">
+    <div className={BODY_FRAME}>
       <section className="rounded-sm border border-border bg-background" data-test-report-body>
         {hasDefaultFilters && <DefaultFilterBanner />}
 

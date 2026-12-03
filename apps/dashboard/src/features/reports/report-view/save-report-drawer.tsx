@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
@@ -10,20 +11,20 @@ import {
   AkDrawerHeader,
 } from '@irene/ui/ak-drawer';
 
-import type { ApiSavedReport } from '@irene/api/services/saved-report';
 import { unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkFormProvider } from '@irene/ui/ak-form';
 import { AkInput } from '@irene/ui/ak-input';
-
-import { getLunaErrorMessage } from '@/features/reports/utils';
+import type { ApiSavedReport } from '@irene/api/services/saved-report';
 
 import {
   buildReportNameSchema,
   ReportNameFormField,
   type ReportNameFormSchema,
 } from '@/features/reports/schemas/report-name';
+
+import { getLunaErrorMessage } from '@/features/reports/utils';
 
 interface SaveReportDrawerProps {
   open: boolean;
@@ -39,7 +40,8 @@ interface SaveReportDrawerProps {
  * Names a report and saves it: a new report, or a copy of a saved one.
  *
  * The name starts as the report's title, numbered when a saved report already
- * has it. Luna's refusals (a taken name, the limit reached) show under the field.
+ * has it, and is selected whenever the box takes focus (on open, or a click),
+ * so typing replaces it. Luna's refusals (a taken name, the limit reached) show under the field.
  *
  * @param props.open - Whether the drawer is open.
  * @param props.onOpenChange - Opens or closes it.
@@ -59,6 +61,10 @@ export function SaveReportDrawer(props: Readonly<SaveReportDrawerProps>) {
     reValidateMode: 'onSubmit',
   });
 
+  /* Focus selects the name, but the click's mouse-up would then put the caret mid-text; that one mouse-up is cancelled. */
+  const selectedByFocus = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
   const saving = useMutation({
     mutationFn: ({ name }: ReportNameFormSchema) => save(name),
     onSuccess: (report) => {
@@ -72,9 +78,18 @@ export function SaveReportDrawer(props: Readonly<SaveReportDrawerProps>) {
 
   return (
     <AkDrawer open={open} onOpenChange={onOpenChange}>
-      <AkDrawerContent className="w-110 max-w-full" aria-describedby={undefined}>
+      <AkDrawerContent
+        className="w-110 max-w-full"
+        aria-describedby={undefined}
+        onOpenAutoFocus={(event) => {
+          /* The drawer would focus its first control; the name is what the reader came to type, so it takes focus, selected. */
+          event.preventDefault();
+          formRef.current?.querySelector('input')?.focus();
+        }}
+      >
         <AkFormProvider {...form}>
           <form
+            ref={formRef}
             noValidate
             className="flex h-full flex-col"
             onSubmit={form.handleSubmit((values) => saving.mutate(values))}
@@ -88,12 +103,32 @@ export function SaveReportDrawer(props: Readonly<SaveReportDrawerProps>) {
                 label={akMT('name')}
                 description={akMT('reportModule.view.nameHelp')}
               >
-                <AkInput autoFocus onFocus={(event) => event.currentTarget.select()} />
+                <AkInput
+                  onFocus={(event) => {
+                    selectedByFocus.current = true;
+                    event.currentTarget.select();
+                  }}
+                  onMouseUp={(event) => {
+                    if (selectedByFocus.current) {
+                      event.preventDefault();
+                    }
+
+                    selectedByFocus.current = false;
+                  }}
+                  onBlur={() => {
+                    selectedByFocus.current = false;
+                  }}
+                />
               </ReportNameFormField>
             </AkDrawerBody>
 
             <AkDrawerFooter className="flex justify-end gap-2">
-              <AkButton type="button" variant="outlined" color="neutral" onClick={() => onOpenChange(false)}>
+              <AkButton
+                type="button"
+                variant="outlined"
+                color="neutral"
+                onClick={() => onOpenChange(false)}
+              >
                 {akMT('cancel')}
               </AkButton>
 

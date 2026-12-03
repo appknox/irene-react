@@ -1,9 +1,14 @@
-import type { ApiReportChart, ApiReportRow, ApiSavedReportColumn } from '@irene/api/services/saved-report';
 import { akMT } from '@irene/translations/intl';
-import { cn } from '@irene/ui/cn';
-import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
+import { cn } from '@irene/ui/cn';
 
+import type {
+  ApiReportChart,
+  ApiReportRow,
+  ApiSavedReportColumn,
+} from '@irene/api/services/saved-report';
+
+import { ReportMessage } from '@/features/reports/report-view/report-message';
 import { formatCellValue } from '@/features/reports/utils';
 
 import type { ChartSeries } from './chart-dataset';
@@ -37,7 +42,11 @@ export function ChartLegend({ series, hidden, totals, onToggle }: Readonly<Chart
 
         return (
           <li key={entry.key}>
-            <AkTooltip title={akMT('reportModule.view.oneSeriesStays')} disabled={!isLast} side="bottom">
+            <AkTooltip
+              title={akMT('reportModule.view.oneSeriesStays')}
+              disabled={!isLast}
+              side="bottom"
+            >
               <span className="inline-flex">
                 <button
                   type="button"
@@ -59,12 +68,17 @@ export function ChartLegend({ series, hidden, totals, onToggle }: Readonly<Chart
                 >
                   <span
                     className="size-2.5 shrink-0 rounded-xs border-[1.5px]"
-                    style={{ borderColor: entry.color, background: isHidden ? 'transparent' : entry.color }}
+                    style={{
+                      borderColor: entry.color,
+                      background: isHidden ? 'transparent' : entry.color,
+                    }}
                   />
 
                   <span className={cn(isHidden && 'line-through')}>{entry.label}</span>
 
-                  <span className="text-foreground-muted tabular-nums">{(totals[entry.key] ?? 0).toLocaleString()}</span>
+                  <span className="text-foreground-muted tabular-nums">
+                    {(totals[entry.key] ?? 0).toLocaleString()}
+                  </span>
                 </button>
               </span>
             </AkTooltip>
@@ -81,7 +95,10 @@ export function ChartLegend({ series, hidden, totals, onToggle }: Readonly<Chart
  * @param props.labels - The hidden series' names.
  * @param props.onShowAll - Shows every series again.
  */
-export function HiddenSeriesNote({ labels, onShowAll }: Readonly<{ labels: string[]; onShowAll: () => void }>) {
+export function HiddenSeriesNote({
+  labels,
+  onShowAll,
+}: Readonly<{ labels: string[]; onShowAll: () => void }>) {
   return (
     <p className="m-0 mt-2 text-base text-neutral-600" data-test-chart-hidden-note>
       {akMT('reportModule.view.seriesHidden', { names: labels.join(', ') })}{' '}
@@ -103,13 +120,12 @@ export function HiddenSeriesNote({ labels, onShowAll }: Readonly<{ labels: strin
 /** In place of the chart when there is nothing to draw; the table is unaffected. */
 export function ChartEmpty() {
   return (
-    <div className="flex flex-col items-center gap-2 px-3.5 py-14 text-center" data-test-chart-empty>
-      <AkIcon name="lucide:chart-no-axes-column" className="size-7 text-neutral-500" aria-hidden />
-
-      <p className="m-0 text-base font-bold text-foreground">{akMT('reportModule.view.chartEmptyTitle')}</p>
-
-      <p className="m-0 max-w-105 text-base text-neutral-700">{akMT('reportModule.view.chartEmptyBody')}</p>
-    </div>
+    <ReportMessage
+      size="inline"
+      title={akMT('reportModule.view.chartEmptyTitle')}
+      body={akMT('reportModule.view.chartEmptyBody')}
+      testId="data-test-chart-empty"
+    />
   );
 }
 
@@ -133,10 +149,15 @@ export function ChartFigures({ chart, rows, columns }: Readonly<ChartFiguresProp
   return (
     <div className="flex flex-wrap gap-4" data-test-report-figures>
       {chart.y.map((field) => (
-        <div key={field} className="flex min-w-40 flex-col gap-1 rounded-sm border border-neutral-200 p-4">
+        <div
+          key={field}
+          className="flex min-w-40 flex-col gap-1 rounded-sm border border-neutral-200 p-4"
+        >
           <span className="text-base text-neutral-600">{labelOf.get(field) ?? field}</span>
 
-          <span className="text-2xl font-bold text-foreground tabular-nums">{formatCellValue(rows[0]?.[field])}</span>
+          <span className="text-2xl font-bold text-foreground tabular-nums">
+            {formatCellValue(rows[0]?.[field])}
+          </span>
         </div>
       ))}
     </div>
