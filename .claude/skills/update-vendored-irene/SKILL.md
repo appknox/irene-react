@@ -9,7 +9,7 @@ description: Bring the vendored Ember app under apps/irene up to a newer irene r
 this repo. It is not a submodule and has no `.git` of its own, so an update is a
 file sync followed by re-applying what this repo adds to it.
 
-**Six files are this repo's and must survive the sync.** Four more are
+**Nine files are this repo's and must survive the sync.** Four more are
 upstream's with a local change in each. Everything else is upstream's and is
 replaced wholesale.
 
@@ -18,16 +18,19 @@ replaced wholesale.
 | `app/components/react-component/index.hbs` | The mount point a template renders |
 | `app/components/react-component/index.ts`  | "                                  |
 | `app/modifiers/react-component.ts`         | Mounts a React page on the element |
-| `app/utils/react-embed.ts`                 | Loads the embed bundle at runtime  |
+| `app/utils/load-embed-script.ts`           | Loads a script from /assets/embed  |
+| `app/utils/react-embed.ts`                 | Finds the embed bundle through it  |
 | `app/utils/react-session.ts`               | Keeps one session across both apps |
 | `tests/unit/utils/react-session-test.js`   | Covers it                          |
+| `app/utils/react-handover.ts`              | Hands a migrated URL to React      |
+| `tests/unit/utils/react-handover-test.js`  | Covers it                          |
 
-| Upstream file with a local change | The change                                                       |
-| --------------------------------- | ---------------------------------------------------------------- |
-| `app/authenticators/base.ts`      | Calls `syncReactSession` on authenticate, restore and invalidate |
-| `app/routes/application.ts`       | Calls `adoptReactSession` on boot                                |
-| `ember-cli-build.js`              | Excludes `assets/embed` from fingerprinting                      |
-| `config/environment.js`           | Carries this repo's product version, which upstream does not     |
+| Upstream file with a local change | The change                                                          |
+| --------------------------------- | ------------------------------------------------------------------- |
+| `app/authenticators/base.ts`      | Calls `syncReactSession` on authenticate, restore and invalidate    |
+| `app/routes/application.ts`       | Calls `adoptReactSession`, reads the list, hands migrated URLs over |
+| `ember-cli-build.js`              | Excludes `assets/embed` from fingerprinting                         |
+| `config/environment.js`           | Carries this repo's product version, which upstream does not        |
 
 ---
 
@@ -64,7 +67,7 @@ table above in the same commit.
 git -C ../irene archive <new-tag> | tar -x -C apps/irene
 ```
 
-`tar` writes only what the archive holds, so the six local files are untouched
+`tar` writes only what the archive holds, so the nine local files are untouched
 and the four patched files are reset to upstream.
 
 ## 4. Re-apply the local changes
@@ -86,8 +89,8 @@ git diff --stat apps/irene | tail -5
 ```
 
 A deleted upstream file is not removed by `tar` — delete any file the new tag no
-longer holds. An untracked file that is neither upstream's nor one of the six is
-drift: read it before keeping it.
+longer holds. An untracked file that is neither upstream's nor one of the nine
+is drift: read it before keeping it.
 
 ## 6. Verify
 

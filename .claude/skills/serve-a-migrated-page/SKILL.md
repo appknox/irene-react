@@ -5,18 +5,20 @@ description: Put a migrated screen in front of users, either as a React route th
 
 # Serve a migrated page
 
-`develop` starts every URL on Ember. A migration branch turns its own page on,
-and nothing else, by editing the ledger — `packages/ember-bridge/src/paths.ts`.
-That one map is read by the dev proxy, by the handover this app performs at
-navigation, and by the script that bakes the list into the deployed image, so a
-page cannot be claimed by one and missed by another.
+The Ember app is the default: it still holds every screen, so a path nobody
+listed reaches the app that can render it. A migration branch turns its own page
+on, and nothing else, by adding it to the list —
+`REACT_OWNED_PATHS` in `packages/ember-bridge/src/migrated-routes.ts`. That one list is
+read by the dev proxy, by the handover this app performs at navigation, and by
+the script that bakes it into the deployed image, so a page cannot be claimed by
+one and missed by another.
 
 Pick the way the page is served first. They are not variations of one change.
 
-| The page is                                                 | Ember serves the document | Ledger key  | Go to  |
-| ----------------------------------------------------------- | ------------------------- | ----------- | ------ |
-| A React route on its own URL                                | No                        | Remove it   | Case A |
-| A React pane inside an Ember route (tabs, chrome, sidebars) | Yes                       | **Keep it** | Case B |
+| The page is                                                 | Ember serves the document | In the list      | Go to  |
+| ----------------------------------------------------------- | ------------------------- | ---------------- | ------ |
+| A React route on its own URL                                | No                        | Add the path     | Case A |
+| A React pane inside an Ember route (tabs, chrome, sidebars) | Yes                       | **Leave it out** | Case B |
 
 Choose Case B while the URL still belongs to an Ember screen that owns chrome
 the migration has not taken over — a tab bar, a breadcrumb trail, a wrapper.
@@ -26,24 +28,34 @@ Choose Case A once nothing Ember renders on that URL.
 
 ## Case A — the React server answers the URL
 
-### 1. Remove the key
+### 1. Add the path
 
-In `EMBER_PATHS`, delete the entry for the path. Keep every other key, including
-the ones under it that are still Ember's.
+In `REACT_OWNED_PATHS`, add what this app now answers. An entry is either a
+route or a branch, and the two are spelled apart:
 
-```ts
-// before
-'/dashboard/organization': '/dashboard/organization',
+| Entry                   | Claims                                        |
+| ----------------------- | --------------------------------------------- |
+| `/dashboard/settings`   | that route, and nothing under it              |
+| `/dashboard/settings/*` | everything under it, and not the route itself |
 
-// after — gone, so this app answers it
-```
-
-A deeper page that is still Ember's needs its own key, since the parent no
-longer claims it:
+Take a whole branch by listing both:
 
 ```ts
-'/dashboard/organization/settings': '/dashboard/organization/settings',
+export const REACT_OWNED_PATHS: readonly string[] = [
+  '/dashboard/settings',
+  '/dashboard/settings/*',
+];
 ```
+
+Take one tab and leave the rest with Ember by listing it alone:
+
+```ts
+export const REACT_OWNED_PATHS: readonly string[] = ['/dashboard/settings/users'];
+```
+
+A path Ember spells differently is listed in `EMBER_PATH_BY_REACT_PATH`, beside
+it, by its React spelling. That map is only read on the way out, for a path this
+app has a route for but has not taken over.
 
 ### 2. Check the route exists
 
@@ -53,7 +65,7 @@ screen rather than `RouteShell`.
 A route that only redirects somewhere calls `redirectToPage`, never `redirect`
 directly. The root guard hands a path to Ember, but it does not run again for an
 internal redirect thrown inside the navigation it already guarded, so a bare
-`redirect({ to })` renders the React page at a URL the ledger still owns.
+`redirect({ to })` renders the React page at a URL the list still owns.
 
 ### 3. Verify
 
@@ -62,16 +74,16 @@ pnpm --filter @irene/ember-bridge test
 pnpm --filter @irene/dashboard test
 ```
 
-`findEmberPath('<the path>')` must return `undefined`, and the paths under it
-that are still Ember's must still return theirs. Add a case to
-`packages/ember-bridge/src/paths.test.ts` for both.
+`findEmberPath('<the path>')` must return `undefined`, and a sibling that is
+still Ember's must still return its own path. Add a case to
+`packages/ember-bridge/src/match.test.ts` for both.
 
 ---
 
 ## Case B — a React pane inside an Ember route
 
-The URL stays Ember's, so **the ledger key stays**. Removing it here serves the
-React route instead and the Ember chrome disappears.
+The URL stays Ember's, so **the path stays out of the list**. Adding it here
+serves the React route instead and the Ember chrome disappears.
 
 ### 1. Register the page
 
@@ -122,12 +134,13 @@ name that does not change, so hard-reload irene when checking by hand.
 
 ## Both cases
 
-- Edit the ledger on the migration branch, never on `develop`. `develop` keeps
-  the setup and serves every URL from Ember: no key removed, no page registered,
-  no `<ReactComponent>` in a template.
-- One page per branch. A key you did not migrate stays as it is.
+- Edit the list on the migration branch, never on `develop`. `develop` keeps
+  the setup and serves every URL from Ember: an empty list, no page
+  registered, no `<ReactComponent>` in a template.
+- One page per branch. A path you did not migrate stays out of the list.
 - The embed tests stand in their own page for the registry, so they pass whatever
   a branch has registered. Registering a screen does not mean updating them.
 - The screens that only redirect — `/`, `/dashboard`, `/partner`, `/security` —
-  send the visitor to a path the ledger owns. Point a redirect somewhere else
-  only when that destination is served.
+  are the Ember app's until the list says otherwise, and reach it through
+  `redirectToPage`. Point a redirect at a React route only once that path is in
+  the list.
