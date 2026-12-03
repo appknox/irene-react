@@ -7,32 +7,24 @@ type BackendChartType = ApiReportChart['type'];
 
 /**
  * What the renderer draws for each type Luna can ask for. `null` is a type it
- * cannot draw and has no sensible stand-in for; `exact: false` is a stand-in.
- *
- * - area: drawn as a line, without the fill.
- * - horizontal_bar: drawn as bars, which lie down by themselves when there are many categories.
- * - pie, donut: drawn as one bar per slice; `max_slices` and the "Other" slice are not applied.
- * - bar_line: both measures drawn as bars; the second is not a line.
- * - heatmap: not drawn.
- * - number: drawn as figures, not as a chart.
+ * does not draw as a chart: a number is shown as figures.
  */
-const DRAWN_AS: Record<BackendChartType, { type: ChartType | null; exact: boolean }> = {
-  number: { type: null, exact: true },
-  line: { type: 'line', exact: true },
-  area: { type: 'line', exact: false },
-  bar: { type: 'stacked', exact: true },
-  stacked_bar: { type: 'stacked', exact: true },
-  horizontal_bar: { type: 'stacked', exact: false },
-  grouped_bar: { type: 'grouped', exact: true },
-  pie: { type: 'stacked', exact: false },
-  donut: { type: 'stacked', exact: false },
-  heatmap: { type: null, exact: true },
-  bar_line: { type: 'stacked', exact: false },
+const DRAWN_AS: Record<BackendChartType, ChartType | null> = {
+  number: null,
+  line: 'line',
+  area: 'area',
+  bar: 'stacked',
+  stacked_bar: 'stacked',
+  horizontal_bar: 'horizontal',
+  grouped_bar: 'grouped',
+  pie: 'pie',
+  donut: 'donut',
+  heatmap: 'heatmap',
+  bar_line: 'bar_line',
 };
 
 /** The type the chart is first drawn as, from what Luna chose; null when the renderer cannot draw it. */
-export const initialChartType = (chart: ApiReportChart): ChartType | null =>
-  DRAWN_AS[chart.type].type;
+export const initialChartType = (chart: ApiReportChart): ChartType | null => DRAWN_AS[chart.type];
 
 /** Whether the categories run in order (over time), which Luna says by choosing a line or an area. */
 export const isOrderedChart = (chart: ApiReportChart) =>
@@ -44,46 +36,103 @@ export interface ChartTypeOption {
   label: () => string;
 }
 
-/** The types a chart can be switched between, each with the shape of data it needs. */
+/** The shape of a chart's data, which decides the types it can be switched between. */
+interface Shape {
+  ordered: boolean;
+  /** Several series: a series column, or several measures. */
+  split: boolean;
+  hasSeries: boolean;
+  measures: number;
+  initial: ChartType | null;
+}
+
+const _shape = (chart: ApiReportChart): Shape => ({
+  ordered: isOrderedChart(chart),
+  split: Boolean(chart.series) || chart.y.length > 1,
+  hasSeries: Boolean(chart.series),
+  measures: chart.y.length,
+  initial: initialChartType(chart),
+});
+
+/**
+ * The types a chart can be switched between, in the order the toolbar lists
+ * them, each with the shape of data it needs. The type Luna chose is always
+ * offered, whatever the shape.
+ */
 const OPTIONS: Array<{
   type: ChartType;
   label: (split: boolean) => string;
-  offered: (chart: ApiReportChart, split: boolean) => boolean;
+  offered: (shape: Shape) => boolean;
 }> = [
   {
     type: 'stacked',
     label: (split) =>
       split ? akMT('reportModule.view.chartStacked') : akMT('reportModule.view.chartBar'),
-    offered: () => true,
+    offered: ({ ordered, split }) => !ordered || split,
   },
   {
     type: 'grouped',
     label: () => akMT('reportModule.view.chartGrouped'),
-    offered: (_chart, split) => split,
+    offered: ({ split }) => split,
+  },
+  {
+    type: 'horizontal',
+    label: () => akMT('reportModule.view.chartHorizontal'),
+    offered: ({ ordered }) => !ordered,
   },
   {
     type: 'line',
     label: () => akMT('reportModule.view.chartLine'),
-    offered: (chart) => isOrderedChart(chart),
+    offered: ({ ordered }) => ordered,
+  },
+  {
+    type: 'area',
+    label: () => akMT('reportModule.view.chartArea'),
+    offered: ({ ordered }) => ordered,
+  },
+  {
+    type: 'pie',
+    label: () => akMT('reportModule.view.chartPie'),
+    offered: ({ ordered, split }) => !ordered && !split,
+  },
+  {
+    type: 'donut',
+    label: () => akMT('reportModule.view.chartDonut'),
+    offered: ({ ordered, split }) => !ordered && !split,
+  },
+  {
+    type: 'bar_line',
+    label: () => akMT('reportModule.view.chartBarLine'),
+    offered: ({ ordered, hasSeries, measures }) => !ordered && !hasSeries && measures === 2,
+  },
+  {
+    type: 'heatmap',
+    label: () => akMT('reportModule.view.chartHeatmap'),
+    offered: ({ ordered, hasSeries, measures }) => !ordered && hasSeries && measures === 1,
   },
 ];
 
 /**
- * The types the toolbar offers for a chart, from its shape: stacked and
- * grouped bars when the data splits into several series (a series column, or
- * several measures), a single bar type when it does not, and a line only for
- * data over time.
+ * The types the toolbar offers for a chart, from its shape:
+ * - one measure over categories: Bar, Horizontal bar, Pie and Donut;
+ * - data over time: Line and Area;
+ * - several series: Stacked and Grouped bars and Horizontal bar, over time
+ *   with Line and Area;
+ * - two measures: also Bar and line;
+ * - a series column and one measure: also Heatmap.
  *
  * @param chart - Luna's choice of chart.
  * @returns The types to offer, in the order the toolbar lists them.
  */
 export function chartTypeOptions(chart: ApiReportChart): ChartTypeOption[] {
-  const split = Boolean(chart.series) || chart.y.length > 1;
+  const shape = _shape(chart);
 
-  return OPTIONS.filter((option) => option.offered(chart, split)).map(({ type, label }) => ({
-    type,
-    label: () => label(split),
-  }));
+  return OPTIONS.filter((option) => option.type === shape.initial || option.offered(shape)).map(
+    ({ type, label }) => ({
+      type,
+      label: () => label(shape.split),
+    })
+  );
 }
 
 /**

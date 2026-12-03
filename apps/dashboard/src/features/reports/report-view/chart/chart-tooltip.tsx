@@ -32,7 +32,10 @@ export function ChartTooltip({ hover, row, model, width }: Readonly<ChartTooltip
         pointer-events-none absolute z-30 w-57 rounded-sm bg-[#1c1f24] px-3.5 py-3 text-base
         text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]
       "
-      style={{ left: Math.min(Math.max(hover.x + 16, 0), width - 224), top: Math.max(hover.y - 20, 0) }}
+      style={{
+        left: Math.min(Math.max(hover.x + 16, 0), width - 224),
+        top: Math.max(hover.y - 20, 0),
+      }}
       data-test-chart-tooltip
     >
       <p className="m-0 font-bold">{item.label}</p>
@@ -45,14 +48,19 @@ export function ChartTooltip({ hover, row, model, width }: Readonly<ChartTooltip
 
           return (
             <li key={series.key} className="flex items-center gap-2">
-              <span className="size-2.5 rounded-xs ring-1 ring-white/40" style={{ background: series.color }} />
+              <span
+                className="size-2.5 rounded-xs ring-1 ring-white/40"
+                style={{ background: series.color }}
+              />
 
               <span className="flex-1">{series.label}</span>
 
               <strong>{model.fmt(value)}</strong>
 
               {model.stacked && (
-                <span className="w-9.5 text-right text-neutral-300">{Math.round((value / total) * 100)}%</span>
+                <span className="w-9.5 text-right text-neutral-300">
+                  {Math.round((value / total) * 100)}%
+                </span>
               )}
             </li>
           );
@@ -66,6 +74,60 @@ export function ChartTooltip({ hover, row, model, width }: Readonly<ChartTooltip
           <strong>{model.fmt(item.total)}</strong>
         </p>
       )}
+    </div>
+  );
+}
+
+interface ChartHoverCardProps {
+  x: number;
+  y: number;
+  width: number;
+  title: string;
+  rows: Array<{ color: string; label: string; value: string; share?: string }>;
+}
+
+/**
+ * The same dark card for a slice or a heatmap cell: its name, then each
+ * line with its colour, value and, for a slice, its share.
+ *
+ * @param props.x - The pointer's place inside the chart.
+ * @param props.y - The pointer's place inside the chart.
+ * @param props.width - The chart's width, which the card stays inside.
+ * @param props.title - What the pointer is on.
+ * @param props.rows - The lines under it.
+ */
+export function ChartHoverCard({ x, y, width, title, rows }: Readonly<ChartHoverCardProps>) {
+  return (
+    <div
+      role="tooltip"
+      className="
+        pointer-events-none absolute z-30 w-57 rounded-sm bg-[#1c1f24] px-3.5 py-3 text-base
+        text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]
+      "
+      style={{
+        left: Math.min(Math.max(x + 16, 0), Math.max(width - 224, 0)),
+        top: Math.max(y - 20, 0),
+      }}
+      data-test-chart-tooltip
+    >
+      <p className="m-0 font-bold">{title}</p>
+
+      <ul className="m-0 mt-1.5 flex list-none flex-col gap-0.75 p-0">
+        {rows.map((row) => (
+          <li key={row.label} className="flex items-center gap-2">
+            <span
+              className="size-2.5 rounded-xs ring-1 ring-white/40"
+              style={{ background: row.color }}
+            />
+
+            <span className="flex-1">{row.label}</span>
+
+            <strong>{row.value}</strong>
+
+            {row.share && <span className="w-9.5 text-right text-neutral-300">{row.share}</span>}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

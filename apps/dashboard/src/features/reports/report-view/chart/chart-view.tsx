@@ -34,6 +34,8 @@ interface ChartAreaProps {
   settings: ChartSettings;
   isCustomizeOpen: boolean;
   isEdited: boolean;
+  /** Whether the report's filters could not be applied to this chart. */
+  isUnfiltered: boolean;
   typeLabel: string;
   onPatch: (patch: Partial<ChartSettings>) => void;
   onReset: () => void;
@@ -108,9 +110,11 @@ function ChartArea({ dataset, settings, isCustomizeOpen, ...props }: Readonly<Ch
             />
           )}
 
-          <span className="ml-auto text-sm text-neutral-700">
-            {akMT('reportModule.view.chartEveryRow')}
-          </span>
+          {props.isUnfiltered && (
+            <span className="ml-auto text-sm text-neutral-700" data-test-chart-unfiltered>
+              {akMT('reportModule.view.chartNotFiltered')}
+            </span>
+          )}
         </div>
       </div>
 
@@ -162,6 +166,8 @@ interface ChartViewProps {
   columns: ApiSavedReportColumn[];
   /** The chart settings the view keeps; null while the chart is as the report drew it. */
   saved: SavedChart;
+  /** The report's filters name a column this chart lacks, so it is not narrowed by them. */
+  isUnfiltered?: boolean;
   onSavedChange: (next: SavedChart) => void;
   isCustomizeOpen: boolean;
   onCustomizeOpenChange: (open: boolean) => void;
@@ -170,8 +176,8 @@ interface ChartViewProps {
 /**
  * The report's chart in a card of its own under the report card, as the design
  * lays out a report's charts: the chart's name, Stacked bar, Grouped bar or
- * Line on the left and Customize on the right, then the chart, drawn from every
- * row whatever the table is filtered to, and its legend. Changes are saved
+ * Line on the left and Customize on the right, then the chart, drawn from the rows
+ * the filters leave (a note says when they could not apply to it), and its legend. Changes are saved
  * with the view, so the report keeps them.
  *
  * @param props.chart - Luna's choice of chart.
@@ -224,6 +230,7 @@ export function ChartView(props: Readonly<ChartViewProps>) {
         settings={settings}
         isCustomizeOpen={props.isCustomizeOpen}
         isEdited={isEdited}
+        isUnfiltered={Boolean(props.isUnfiltered)}
         typeLabel={chartTypeLabel(chart, type)}
         onPatch={onPatch}
         onReset={() => props.onSavedChange(null)}

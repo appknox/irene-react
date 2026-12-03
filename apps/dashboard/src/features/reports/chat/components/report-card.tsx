@@ -212,8 +212,10 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
         )}
 
         {active === 'chart' && (
-          <div className="max-h-72 overflow-y-auto p-4">
-            {chart && <CardChart chart={chart.chart} rows={chart.data} columns={chart.columns} />}
+          <div data-test-report-card-chart>
+            <div className="p-4">
+              {chart && <CardChart chart={chart.chart} rows={chart.data} columns={chart.columns} />}
+            </div>
           </div>
         )}
       </div>

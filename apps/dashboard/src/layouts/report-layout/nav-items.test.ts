@@ -8,16 +8,16 @@ describe('buildReportNavItems', () => {
   it('offers Generate Report and Saved reports', () => {
     const items = buildReportNavItems(3);
 
-    expect(items.map((item) => item.to)).toEqual(['/dashboard/reports/generate', '/dashboard/reports/saved']);
+    expect(items.map((item) => item.to)).toEqual([
+      '/dashboard/reports/generate',
+      '/dashboard/reports/saved',
+    ]);
   });
 
-  it('keeps Generate Report marked while a conversation or a generated report is open', () => {
+  it('keeps Generate Report marked while a generated report is open', () => {
     const [generate] = buildReportNavItems(0);
 
-    expect(generate?.activeWhen).toEqual([
-      '/dashboard/reports/chat/$conversationId',
-      '/dashboard/reports/preview/$reportId',
-    ]);
+    expect(generate?.activeWhen).toEqual(['/dashboard/reports/preview/$reportId']);
   });
 
   it('adds the count to Saved reports once there are some', () => {

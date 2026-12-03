@@ -36,6 +36,8 @@ export interface ChartDataset {
   noun: string;
   series: ChartSeries[];
   items: ChartItem[];
+  /** For a pie or donut: Luna's cap on the slices drawn before the rest become "Other". */
+  maxSlices?: number;
 }
 
 /** Severities in the order they stack, with their fixed colours, as the design locks them. */
@@ -55,7 +57,7 @@ const PLATFORM_COLORS: Record<string, string> = {
 };
 
 /** The colours other series take in turn. */
-const PALETTE = [
+export const PALETTE = [
   'var(--color-info)',
   'var(--color-primary)',
   'var(--color-teal-400)',
@@ -181,5 +183,6 @@ export function buildChartDataset(
     noun: xTitle.toLowerCase(),
     series: _series(entries),
     items: [...items.values()],
+    maxSlices: chart.max_slices,
   };
 }

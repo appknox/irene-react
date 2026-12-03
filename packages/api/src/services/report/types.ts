@@ -27,9 +27,13 @@ export interface ApiReportChartSummary {
   chart: ApiReportChart;
 }
 
-/** One chart of a preview, with the rows it draws; never narrowed by the table's filters. */
+/**
+ * One chart of a preview, with the rows it draws. Filters narrow it where it has the
+ * filtered column; `unfiltered` is true when a filter named a column it lacks.
+ */
 export interface ApiReportPreviewChart extends ApiReportChartSummary {
   columns: ApiSavedReportColumn[];
+  unfiltered?: boolean;
   data: ApiReportRow[];
 }
 

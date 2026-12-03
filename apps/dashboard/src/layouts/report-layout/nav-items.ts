@@ -26,8 +26,8 @@ export function buildReportNavItems(savedReportsCount: number): ReportNavItem[] 
       label: akMT('reportModule.generateReport'),
       icon: 'material-symbols:auto-awesome',
       to: '/dashboard/reports/generate',
-      /* A conversation and the report it made open on their own pages, which still belong to Generate. */
-      activeWhen: ['/dashboard/reports/chat/$conversationId', '/dashboard/reports/preview/$reportId'],
+      /* A generated report opens on its own page, which still belongs to Generate. */
+      activeWhen: ['/dashboard/reports/preview/$reportId'],
     },
     {
       id: 'saved-reports',

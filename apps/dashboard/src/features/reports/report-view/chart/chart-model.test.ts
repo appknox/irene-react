@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ChartDataset } from './chart-dataset';
+import {
+  buildChartModel,
+  makeFormatter,
+  middleEllipsis,
+  niceTicks,
+  readsDark,
+} from './chart-model';
+
 import { buildChartLayout, buildChartRows } from './chart-layout';
-import { buildChartModel, makeFormatter, middleEllipsis, niceTicks, readsDark } from './chart-model';
 import { DEFAULT_CHART_SETTINGS, type ChartSettings } from './chart-settings';
+import type { ChartDataset } from './chart-dataset';
 
 const SEVERITIES = ['Critical', 'High', 'Medium', 'Low'].map((label) => ({
   key: label,
@@ -41,7 +48,10 @@ const DATASET: ChartDataset = {
   })),
 };
 
-const settings = (patch: Partial<ChartSettings> = {}): ChartSettings => ({ ...DEFAULT_CHART_SETTINGS, ...patch });
+const settings = (patch: Partial<ChartSettings> = {}): ChartSettings => ({
+  ...DEFAULT_CHART_SETTINGS,
+  ...patch,
+});
 
 describe('niceTicks', () => {
   it('spaces about five round ticks from 0 past the largest value', () => {
@@ -56,7 +66,11 @@ describe('makeFormatter', () => {
     expect(makeFormatter(settings(), false)(1234)).toBe('1,234');
     expect(makeFormatter(settings({ separators: false }), false)(1234)).toBe('1234');
     expect(makeFormatter(settings({ compact: true }), false)(1200)).toBe('1.2K');
-    expect(makeFormatter(settings({ decimals: '2', prefix: '$', suffix: ' apps' }), false)(3)).toBe('$3.00 apps');
+
+    expect(makeFormatter(settings({ decimals: '2', prefix: '$', suffix: ' apps' }), false)(3)).toBe(
+      '$3.00 apps'
+    );
+
     expect(makeFormatter(settings({ multiply: '100', suffix: '%' }), false)(0.25)).toBe('25%');
     expect(makeFormatter(settings(), true)(33.4)).toBe('33%');
   });
@@ -82,7 +96,13 @@ describe('buildChartModel', () => {
     const model = buildChartModel(DATASET, settings());
 
     expect(model.horizontal).toBe(true);
-    expect(model.items.map((item) => item.label).slice(0, 3)).toEqual(['com.demo.news', 'com.demo.travel', 'com.demo.fitness']);
+
+    expect(model.items.map((item) => item.label).slice(0, 3)).toEqual([
+      'com.demo.news',
+      'com.demo.travel',
+      'com.demo.fitness',
+    ]);
+
     expect(model.items).toHaveLength(11);
     expect(model.domainMax).toBe(25);
 
@@ -133,8 +153,31 @@ describe('buildChartLayout and buildChartRows', () => {
     expect(layout).toMatchObject({ left: 210, rowH: 40, plotW: 738, plotH: 440 });
     expect(news?.parts.map((part) => part.text)).toEqual(['6', '7', '3', '7']);
     expect(news?.parts[0]?.h).toBe(22);
-    expect(news?.end).toEqual({ x: 210 + (23 / 25) * 738 + 10, y: news?.center ? news.center + 5 : 0 });
+
+    expect(news?.end).toEqual({
+      x: 210 + (23 / 25) * 738 + 10,
+      y: news?.center ? news.center + 5 : 0,
+    });
+
     expect(news?.label).toBe('com.demo.news iOS: 6 Critical, 7 High, 3 Medium, 7 Low');
+  });
+
+  it('hides the value of a horizontal stacked segment too narrow for it, so labels never overlap', () => {
+    const [first] = DATASET.items;
+
+    const dataset = {
+      ...DATASET,
+      items: [
+        { ...first!, values: { Critical: 40000, High: 2744, Medium: 3, Low: 0 }, total: 42747 },
+      ],
+    };
+
+    const lying = settings({ type: 'horizontal' });
+    const model = buildChartModel(dataset, lying);
+    const [row] = buildChartRows(model, lying, buildChartLayout(model, lying, 1000));
+
+    // 2,744 spans about 47px here, narrower than its text.
+    expect(row?.parts.map((part) => part.text)).toEqual(['40,000', '', '']);
   });
 
   it('stands a short list up in a 340px plot, and writes grouped values past each bar', () => {
@@ -147,5 +190,66 @@ describe('buildChartLayout and buildChartRows', () => {
     expect(layout.H).toBe(340);
     expect(first?.parts.map((part) => part.outside)).toEqual(['6', '7', '3', '7']);
     expect(first?.end).toBeNull();
+  });
+});
+
+describe('horizontal, area and bar-and-line', () => {
+  const few = { ...DATASET, items: DATASET.items.slice(0, 3) };
+
+  it('lies a horizontal chart down even with few categories, in 40px rows', () => {
+    const model = buildChartModel(few, settings({ type: 'horizontal' }));
+    const layout = buildChartLayout(model, settings({ type: 'horizontal' }), 800);
+
+    expect(model).toMatchObject({ horizontal: true, stacked: true, lines: false });
+    expect(layout).toMatchObject({ left: 210, rowH: 40, plotH: 120 });
+  });
+
+  it('draws an area as lines with a fill, stacked when there are several series, over data in order', () => {
+    const ordered = { ...few, ordered: true };
+    const model = buildChartModel(ordered, settings({ type: 'area' }));
+
+    const single = buildChartModel(
+      ordered,
+      settings({ type: 'area', hidden: ['High', 'Medium', 'Low'] })
+    );
+
+    expect(model).toMatchObject({ lines: true, horizontal: false, stacked: true, type: 'area' });
+    expect(single.stacked).toBe(false);
+
+    expect(model.domainMax).toBeGreaterThanOrEqual(
+      Math.max(...model.items.map((item) => item.total))
+    );
+
+    expect(buildChartModel(few, settings({ type: 'area' })).type).toBe('stacked');
+  });
+
+  it('gives bars and a line a right-hand axis of their own, and never lies the bars down', () => {
+    const measures = ['bars', 'line'].map((key, index) => ({
+      ...SEVERITIES[index]!,
+      key,
+      label: key,
+      locked: false,
+    }));
+
+    const dataset: ChartDataset = {
+      ...DATASET,
+      series: measures,
+      items: Array.from({ length: 10 }, (_, index) => ({
+        label: `c${index}`,
+        sub: '',
+        values: { bars: 10, line: 1000 },
+      })),
+    };
+
+    const model = buildChartModel(dataset, settings({ type: 'bar_line' }));
+    const layout = buildChartLayout(model, settings({ type: 'bar_line' }), 800);
+    const [first] = buildChartRows(model, settings({ type: 'bar_line' }), layout);
+
+    expect(model).toMatchObject({ combo: true, horizontal: false, domainMax: 10 });
+    expect(model.comboBar?.key).toBe('bars');
+    expect(model.comboLine?.key).toBe('line');
+    expect(model.rightAxis?.ticks.at(-1)).toBe(1000);
+    expect(layout.right).toBe(52);
+    expect(first?.parts.map((part) => part.key)).toEqual(['bars']);
   });
 });

@@ -1,9 +1,9 @@
 import { akMT } from '@irene/translations/intl';
 
+import { TICK_TEXT } from './chart-styles';
 import type { ChartLayout } from './chart-layout';
 import type { ChartModel } from './chart-model';
 import type { ChartSettings } from './chart-settings';
-import { TICK_TEXT } from './chart-styles';
 
 const TITLE_TEXT = { fontSize: 14, fontWeight: 600, fill: '#525252' } as const;
 
@@ -35,11 +35,23 @@ export function ChartGrid({ model, settings, layout }: Readonly<ChartAxesProps>)
         model.horizontal ? (
           <g key={tick}>
             {settings.grid && (
-              <line x1={xOf(tick)} x2={xOf(tick)} y1={layout.top} y2={plotBottom} stroke={GRID_STROKE} strokeDasharray="3 4" />
+              <line
+                x1={xOf(tick)}
+                x2={xOf(tick)}
+                y1={layout.top}
+                y2={plotBottom}
+                stroke={GRID_STROKE}
+                strokeDasharray="3 4"
+              />
             )}
 
             {settings.showYLabels && (
-              <text x={xOf(tick)} y={layout.H - layout.bottom + 20} textAnchor="middle" {...TICK_TEXT}>
+              <text
+                x={xOf(tick)}
+                y={layout.H - layout.bottom + 20}
+                textAnchor="middle"
+                {...TICK_TEXT}
+              >
                 {model.fmtAxis(tick)}
               </text>
             )}
@@ -66,19 +78,66 @@ export function ChartGrid({ model, settings, layout }: Readonly<ChartAxesProps>)
         )
       )}
 
-      {model.horizontal
-        ? settings.showXAxis && <line x1={layout.left} x2={layout.left} y1={layout.top} y2={plotBottom} stroke={AXIS_STROKE} />
-        : (
-          <>
-            {settings.showYAxis && (
-              <line x1={layout.left} x2={layout.left} y1={layout.top} y2={plotBottom} stroke={AXIS_STROKE} />
-            )}
+      {model.horizontal ? (
+        settings.showXAxis && (
+          <line
+            x1={layout.left}
+            x2={layout.left}
+            y1={layout.top}
+            y2={plotBottom}
+            stroke={AXIS_STROKE}
+          />
+        )
+      ) : (
+        <>
+          {settings.showYAxis && (
+            <line
+              x1={layout.left}
+              x2={layout.left}
+              y1={layout.top}
+              y2={plotBottom}
+              stroke={AXIS_STROKE}
+            />
+          )}
 
-            {settings.showXAxis && (
-              <line x1={layout.left} x2={layout.left + layout.plotW} y1={plotBottom} y2={plotBottom} stroke={AXIS_STROKE} />
-            )}
-          </>
-        )}
+          {settings.showXAxis && (
+            <line
+              x1={layout.left}
+              x2={layout.left + layout.plotW}
+              y1={plotBottom}
+              y2={plotBottom}
+              stroke={AXIS_STROKE}
+            />
+          )}
+        </>
+      )}
+
+      {model.rightAxis && !model.horizontal && (
+        <>
+          {settings.showYAxis && (
+            <line
+              x1={layout.left + layout.plotW}
+              x2={layout.left + layout.plotW}
+              y1={layout.top}
+              y2={plotBottom}
+              stroke={AXIS_STROKE}
+            />
+          )}
+
+          {settings.showYLabels &&
+            model.rightAxis.ticks.map((tick) => (
+              <text
+                key={tick}
+                x={layout.left + layout.plotW + 10}
+                y={layout.top + layout.plotH * (1 - (model.rightAxis?.pos(tick) ?? 0)) + 4}
+                textAnchor="start"
+                {...TICK_TEXT}
+              >
+                {model.fmtAxis(tick)}
+              </text>
+            ))}
+        </>
+      )}
 
       {model.goal > 0 &&
         (model.horizontal ? (
@@ -92,7 +151,13 @@ export function ChartGrid({ model, settings, layout }: Readonly<ChartAxesProps>)
               strokeDasharray="5 4"
             />
 
-            <text x={xOf(model.goal)} y={layout.top - 12} textAnchor="middle" {...TICK_TEXT} fill="#171717">
+            <text
+              x={xOf(model.goal)}
+              y={layout.top - 12}
+              textAnchor="middle"
+              {...TICK_TEXT}
+              fill="#171717"
+            >
               {akMT('reportModule.view.chartGoal', { value: model.fmt(model.goal) })}
             </text>
           </g>
@@ -107,7 +172,13 @@ export function ChartGrid({ model, settings, layout }: Readonly<ChartAxesProps>)
               strokeDasharray="5 4"
             />
 
-            <text x={layout.left + layout.plotW} y={yOf(model.goal) - 6} textAnchor="end" {...TICK_TEXT} fill="#171717">
+            <text
+              x={layout.left + layout.plotW}
+              y={yOf(model.goal) - 6}
+              textAnchor="end"
+              {...TICK_TEXT}
+              fill="#171717"
+            >
               {akMT('reportModule.view.chartGoal', { value: model.fmt(model.goal) })}
             </text>
           </g>
@@ -128,7 +199,12 @@ export function ChartTitles({ model, layout }: Readonly<Omit<ChartAxesProps, 'se
     <>
       {model.valTitle &&
         (model.horizontal ? (
-          <text x={layout.left + layout.plotW / 2} y={layout.H - 8} textAnchor="middle" {...TITLE_TEXT}>
+          <text
+            x={layout.left + layout.plotW / 2}
+            y={layout.H - 8}
+            textAnchor="middle"
+            {...TITLE_TEXT}
+          >
             {model.valTitle}
           </text>
         ) : (
@@ -142,7 +218,12 @@ export function ChartTitles({ model, layout }: Readonly<Omit<ChartAxesProps, 'se
         ))}
 
       {!model.horizontal && model.catTitle && (
-        <text x={layout.left + layout.plotW / 2} y={layout.H - 6} textAnchor="middle" {...TITLE_TEXT}>
+        <text
+          x={layout.left + layout.plotW / 2}
+          y={layout.H - 6}
+          textAnchor="middle"
+          {...TITLE_TEXT}
+        >
           {model.catTitle}
         </text>
       )}

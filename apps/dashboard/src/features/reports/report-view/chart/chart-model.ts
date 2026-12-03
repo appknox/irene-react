@@ -24,6 +24,22 @@ export interface ChartModel {
   pos: (value: number) => number;
   goal: number;
   horizontal: boolean;
+  /** Data over time drawn as a line or an area. */
+  lines: boolean;
+  /** A pie or a donut: slices, no axes. */
+  radial: boolean;
+  /** A heatmap: cells, no value axis. */
+  heat: boolean;
+  /** Bars with a line over them, on a right-hand axis. */
+  combo: boolean;
+  /** The series drawn as bars, and the one drawn as the line, in a bar-and-line chart. */
+  comboBar: ChartSeries | null;
+  comboLine: ChartSeries | null;
+  /** The right-hand axis of a bar-and-line chart. */
+  rightAxis: { ticks: number[]; pos: (value: number) => number } | null;
+  /** Every category after sorting, before the top cut: what a pie groups into "Other". */
+  pool: ModelItem[];
+  maxSlices: number | undefined;
   rangeError: boolean;
   severityData: boolean;
   fmt: (value: number) => string;
@@ -81,7 +97,8 @@ export function makeFormatter(settings: ChartSettings, percent: boolean) {
       [scaled, unit] = [scaled / 1e3, 'K'];
     }
 
-    const digits = settings.decimals === 'auto' ? Number(!Number.isInteger(scaled)) : Number(settings.decimals);
+    const digits =
+      settings.decimals === 'auto' ? Number(!Number.isInteger(scaled)) : Number(settings.decimals);
 
     const text = scaled.toLocaleString('en-US', {
       minimumFractionDigits: digits,
@@ -112,7 +129,12 @@ export function middleEllipsis(text: string, max: number): string {
 }
 
 /** The categories in the order the settings ask for; data over time keeps its order. */
-const _sortItems = (items: ModelItem[], dataset: ChartDataset, settings: ChartSettings, visible: ChartSeries[]) => {
+const _sortItems = (
+  items: ModelItem[],
+  dataset: ChartDataset,
+  settings: ChartSettings,
+  visible: ChartSeries[]
+) => {
   if (dataset.ordered || settings.sort === 'report') {
     return items;
   }
@@ -200,12 +222,21 @@ export function buildChartModel(dataset: ChartDataset, settings: ChartSettings):
   const series = dataset.series.map((entry) => ({
     ...entry,
     color: entry.locked ? entry.color : (settings.colors[entry.key] ?? entry.color),
-    darkText: entry.locked ? entry.darkText : (readsDark(settings.colors[entry.key]) ?? entry.darkText),
+    darkText: entry.locked
+      ? entry.darkText
+      : (readsDark(settings.colors[entry.key]) ?? entry.darkText),
     label: entry.locked ? entry.label : (settings.names[entry.key] ?? entry.label),
   }));
 
   const visible = series.filter((entry) => !settings.hidden.includes(entry.key));
-  const type: ChartType = settings.type === 'line' && !dataset.ordered ? 'stacked' : settings.type;
+  const wantsOrder = settings.type === 'line' || settings.type === 'area';
+  const type: ChartType = wantsOrder && !dataset.ordered ? 'stacked' : settings.type;
+  const lines = type === 'line' || type === 'area';
+  const radial = type === 'pie' || type === 'donut';
+  const heat = type === 'heatmap';
+  const combo = type === 'bar_line';
+  const comboBar = combo ? (visible.find((entry) => entry === series[0]) ?? null) : null;
+  const comboLine = combo ? (visible.find((entry) => entry === series[1]) ?? null) : null;
 
   const totalled = dataset.items.map((item, idx) => ({
     ...item,
@@ -215,14 +246,22 @@ export function buildChartModel(dataset: ChartDataset, settings: ChartSettings):
 
   const sorted = _sortItems(totalled, dataset, settings, visible);
   const items = sorted.slice(0, _topCount(dataset, settings, sorted.length));
-  const stacked = type === 'stacked';
+
+  const stacked =
+    type === 'stacked' || type === 'horizontal' || (type === 'area' && visible.length > 1);
+
   const percent = stacked && settings.stack100;
 
   const largest = percent
     ? 100
-    : stacked
-      ? Math.max(0, ...items.map((item) => item.total))
-      : Math.max(0, ...items.flatMap((item) => visible.map((entry) => item.values[entry.key] ?? 0)));
+    : combo
+      ? Math.max(0, ...items.map((item) => (comboBar ? (item.values[comboBar.key] ?? 0) : 0)))
+      : stacked
+        ? Math.max(0, ...items.map((item) => item.total))
+        : Math.max(
+            0,
+            ...items.flatMap((item) => visible.map((entry) => item.values[entry.key] ?? 0))
+          );
 
   const goal = (settings.goalOn && !percent && Number(settings.goalValue)) || 0;
   const isLog = settings.log && !stacked;
@@ -231,8 +270,18 @@ export function buildChartModel(dataset: ChartDataset, settings: ChartSettings):
   const pos = (value: number) => {
     const clamped = Math.min(Math.max(value, lo), domainMax);
 
-    return isLog ? Math.log10(1 + clamped) / Math.log10(1 + domainMax) : (clamped - lo) / (domainMax - lo || 1);
+    return isLog
+      ? Math.log10(1 + clamped) / Math.log10(1 + domainMax)
+      : (clamped - lo) / (domainMax - lo || 1);
   };
+
+  const lineMax = Math.max(
+    0,
+    ...items.map((item) => (comboLine ? (item.values[comboLine.key] ?? 0) : 0))
+  );
+
+  const rightTicks = niceTicks(lineMax);
+  const rightTop = rightTicks[rightTicks.length - 1] || 1;
 
   return {
     series,
@@ -247,21 +296,37 @@ export function buildChartModel(dataset: ChartDataset, settings: ChartSettings):
     domainMax,
     pos,
     goal,
-    horizontal: type !== 'line' && !dataset.ordered && items.length > 8,
+    horizontal:
+      type === 'horizontal' ||
+      (!lines && !radial && !heat && !combo && !dataset.ordered && items.length > 8),
+    lines,
+    radial,
+    heat,
+    combo,
+    comboBar,
+    comboLine,
+    rightAxis: combo
+      ? { ticks: rightTicks, pos: (value) => Math.min(Math.max(value, 0), rightTop) / rightTop }
+      : null,
+    pool: sorted,
+    maxSlices: dataset.maxSlices,
     rangeError,
     severityData: Boolean(dataset.series[0]?.locked),
     fmt: makeFormatter(settings, false),
     fmtAxis: makeFormatter(settings, percent),
     catTitle: settings.xTitle ?? dataset.xTitle,
     valTitle: percent
-      ? akMT('reportModule.view.shareOf', { measure: (settings.yTitle ?? dataset.yTitle).toLowerCase() || '—' })
+      ? akMT('reportModule.view.shareOf', {
+          measure: (settings.yTitle ?? dataset.yTitle).toLowerCase() || '—',
+        })
       : (settings.yTitle ?? dataset.yTitle),
     hasSub: dataset.items.some((item) => item.sub),
   };
 }
 
 /* Relative luminance of a hex colour, for choosing the text that reads on it. */
-const _channel = (value: number) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+const _channel = (value: number) =>
+  value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 
 const _luminance = (hex: string) => {
   const digits = /^#?([0-9a-f]{6})$/i.exec(hex.trim())?.[1];

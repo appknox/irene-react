@@ -2,8 +2,8 @@ import type { FocusEvent, MouseEvent } from 'react';
 
 import { rowStart, type ChartLayout, type ChartRow } from './chart-layout';
 import { middleEllipsis, type ChartModel } from './chart-model';
-import type { ChartSettings } from './chart-settings';
 import { CATEGORY_CHAR_WIDTH, CATEGORY_TEXT } from './chart-styles';
+import type { ChartSettings } from './chart-settings';
 
 /** A category the pointer or keyboard is on, and where its tooltip goes. */
 export interface ChartHover {
@@ -30,16 +30,30 @@ interface ChartCategoryProps {
 }
 
 /** The category's name under or beside its bar, cut in the middle when long, with its platform after it. */
-function _CategoryLabel({ row, model, layout }: Readonly<Pick<ChartCategoryProps, 'row' | 'model' | 'layout'>>) {
+function _CategoryLabel({
+  row,
+  model,
+  layout,
+}: Readonly<Pick<ChartCategoryProps, 'row' | 'model' | 'layout'>>) {
   const { item, center } = row;
 
   if (model.horizontal) {
     return (
-      <text x={layout.left - 12} y={center + 5} textAnchor="end" {...CATEGORY_TEXT} pointerEvents="none">
+      <text
+        x={layout.left - 12}
+        y={center + 5}
+        textAnchor="end"
+        {...CATEGORY_TEXT}
+        pointerEvents="none"
+      >
         {/* The name and its " · platform" stay inside the label column. */}
         {middleEllipsis(
           item.label,
-          Math.max(5, Math.floor((layout.left - 16) / CATEGORY_CHAR_WIDTH) - (item.sub ? item.sub.length + 3 : 0))
+          Math.max(
+            5,
+            Math.floor((layout.left - 16) / CATEGORY_CHAR_WIDTH) -
+              (item.sub ? item.sub.length + 3 : 0)
+          )
         )}
         {item.sub && <tspan fill="#7b7b7b"> · {item.sub}</tspan>}
       </text>
@@ -49,7 +63,13 @@ function _CategoryLabel({ row, model, layout }: Readonly<Pick<ChartCategoryProps
   const band = layout.plotW / Math.max(model.items.length, 1);
 
   return (
-    <text x={center} y={layout.top + layout.plotH + 20} textAnchor="middle" {...CATEGORY_TEXT} pointerEvents="none">
+    <text
+      x={center}
+      y={layout.top + layout.plotH + 20}
+      textAnchor="middle"
+      {...CATEGORY_TEXT}
+      pointerEvents="none"
+    >
       {/* A little narrower than the band, so neighbouring names never touch. */}
       {middleEllipsis(item.label, Math.max(5, Math.floor((band - 12) / CATEGORY_CHAR_WIDTH)))}
 
@@ -80,7 +100,7 @@ function _CategoryLabel({ row, model, layout }: Readonly<Pick<ChartCategoryProps
  */
 export function ChartCategory(props: Readonly<ChartCategoryProps>) {
   const { row, model, settings, layout, hovered, clipId } = props;
-  const isLine = model.type === 'line';
+  const isLine = model.lines;
   const isActive = hovered === row.index;
   const start = rowStart(model, layout, row.index);
   const band = layout.plotW / Math.max(model.items.length, 1);
@@ -93,7 +113,10 @@ export function ChartCategory(props: Readonly<ChartCategoryProps>) {
       aria-label={row.label}
       onFocus={(event) => props.onHover(event, row.index)}
       onBlur={props.onLeave}
-      style={{ opacity: hovered !== null && !isLine && !isActive ? 0.4 : 1, transition: 'opacity 150ms ease-out' }}
+      style={{
+        opacity: hovered !== null && !isLine && !isActive ? 0.4 : 1,
+        transition: 'opacity 150ms ease-out',
+      }}
       className="outline-none [&:focus-visible>rect.hit]:stroke-neutral-950"
       data-test-chart-category={row.item.label}
     >
@@ -196,7 +219,9 @@ export function ChartCategory(props: Readonly<ChartCategoryProps>) {
         </text>
       )}
 
-      {settings.showXLabels && row.index % labelEvery === 0 && <_CategoryLabel row={row} model={model} layout={layout} />}
+      {settings.showXLabels && row.index % labelEvery === 0 && (
+        <_CategoryLabel row={row} model={model} layout={layout} />
+      )}
     </g>
   );
 }

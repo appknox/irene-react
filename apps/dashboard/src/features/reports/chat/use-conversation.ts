@@ -228,7 +228,7 @@ export function useConversation(conversationId: string | undefined) {
 
       if (conversationId === undefined) {
         void navigate({
-          to: '/dashboard/reports/chat/$conversationId',
+          to: '/dashboard/reports/generate/$conversationId',
           params: { conversationId: sent.conversation.id },
           replace: true,
         });

@@ -416,7 +416,7 @@ describe('ReportPreviewPage', () => {
     ).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('draws a type the renderer has no stand-in for as an empty chart, not a made-up one', async () => {
+  it('draws a heatmap as a grid of cells, with Heatmap in the type picker', async () => {
     const request = buildReport();
     const base = buildReportPreview();
 
@@ -436,11 +436,14 @@ describe('ReportPreviewPage', () => {
       await screen.findByRole('button', { name: akMT('reportModule.view.chartView') })
     );
 
-    expect(await screen.findByText(akMT('reportModule.view.chartEmptyTitle'))).toBeInTheDocument();
+    const types = await screen.findByRole('group', { name: akMT('reportModule.view.chartType') });
 
     expect(
-      screen.queryByRole('group', { name: akMT('reportModule.view.chartType') })
-    ).not.toBeInTheDocument();
+      within(types).getByRole('button', { name: akMT('reportModule.view.chartHeatmap') })
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    expect(document.querySelector('[data-test-chart-heatmap]')).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-test-heatmap-cell]').length).toBeGreaterThan(0);
   });
 
   it('customizes the chart in the panel, and Reset puts it back', async () => {
