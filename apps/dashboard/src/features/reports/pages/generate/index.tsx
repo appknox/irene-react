@@ -1,20 +1,16 @@
-import { getRouteApi } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { ReportChat } from '@/features/reports/chat/report-chat';
 
-const chatRoute = getRouteApi('/_authenticated/dashboard_/reports/chat/$conversationId');
-
 /**
- * Where a report starts: the report assistant with no conversation yet, showing
- * the example questions. The first message moves it to the conversation's own
- * address.
+ * The report assistant: with no conversation in the address, the example
+ * questions to start from; with one, that conversation with every turn it had.
+ *
+ * The first message adds the conversation to the address (replacing it, not
+ * pushing), and the chat stays mounted through it, so the box keeps its focus
+ * and nothing flashes.
  */
 export function GeneratePage() {
-  return <ReportChat />;
-}
+  const { conversationId } = useParams({ strict: false });
 
-/** A conversation reopened by its address, with every turn it had. */
-export function ConversationPage() {
-  const { conversationId } = chatRoute.useParams();
-
-  return <ReportChat key={conversationId} conversationId={conversationId} />;
+  return <ReportChat conversationId={conversationId} />;
 }

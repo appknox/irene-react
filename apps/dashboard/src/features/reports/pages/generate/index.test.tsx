@@ -173,6 +173,21 @@ describe('GeneratePage', () => {
     );
   });
 
+  it('keeps the chat mounted through the first message: the same box, still focused, as the address moves to the conversation', async () => {
+    const { router } = await renderAtRoute(GENERATE);
+    const box = await composer();
+
+    await userEvent.type(box, 'Show open findings by severity{Enter}');
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toMatch(/\/dashboard\/reports\/generate\/.+/)
+    );
+
+    expect(await composer()).toBe(box);
+    expect(box).toHaveFocus();
+    expect(screen.getAllByText('Show open findings by severity').length).toBeGreaterThan(0);
+  });
+
   it('queues the words of a message again from Rerun while a turn runs', async () => {
     await renderAtRoute(GENERATE);
     await say('Show open findings by severity');
@@ -231,7 +246,7 @@ describe('GeneratePage', () => {
   });
 
   it('says a conversation is not available when it does not exist', async () => {
-    await renderAtRoute('/dashboard/reports/chat/nope');
+    await renderAtRoute('/dashboard/reports/generate/nope');
 
     await waitFor(
       () => expect(screen.getByText(akMT('reportModule.chat.loadFailed'))).toBeInTheDocument(),

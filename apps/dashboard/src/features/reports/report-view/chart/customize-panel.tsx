@@ -100,7 +100,7 @@ export const CustomizePanel = forwardRef<HTMLButtonElement, Readonly<CustomizePa
 
             <DisplaySection {...section} />
 
-            <AxesSection {...section} />
+            {!section.model.radial && !section.model.heat && <AxesSection {...section} />}
 
             <NumbersSection settings={section.settings} onPatch={section.onPatch} />
           </div>

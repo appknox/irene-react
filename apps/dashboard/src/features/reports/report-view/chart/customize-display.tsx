@@ -1,9 +1,9 @@
 import { akMT } from '@irene/translations/intl';
 import { cn } from '@irene/ui/cn';
 
-import type { ChartSettings, ChartSort, ChartTop, ChartValues } from './chart-settings';
 import { Section, SelectField, ToggleRow } from './customize-controls';
 import { FIELD_CLASS } from './customize-styles';
+import type { ChartSettings, ChartSort, ChartTop, ChartValues } from './chart-settings';
 import type { TabProps } from './customize-series';
 
 /** The sort choices: Most critical first only for severities; data over time keeps its order. */
@@ -31,7 +31,10 @@ const _sortOptions = (ordered: boolean, severityData: boolean) => {
  */
 export function DataSection({ dataset, model, settings, onPatch }: Readonly<TabProps>) {
   const { ordered } = dataset;
-  const sort = ordered || (!model.severityData && settings.sort === 'severity') ? 'report' : settings.sort;
+
+  const sort =
+    ordered || (!model.severityData && settings.sort === 'severity') ? 'report' : settings.sort;
+
   const top = ordered ? 'all' : settings.top;
   const isTrimmed = model.items.length < model.allCount;
 
@@ -57,7 +60,11 @@ export function DataSection({ dataset, model, settings, onPatch }: Readonly<TabP
         ]}
         hint={
           isTrimmed &&
-          akMT('reportModule.view.showingOf', { shown: model.items.length, total: model.allCount, noun: dataset.noun })
+          akMT('reportModule.view.showingOf', {
+            shown: model.items.length,
+            total: model.allCount,
+            noun: dataset.noun,
+          })
         }
         onChange={(value) => onPatch({ top: value as ChartTop })}
       />
@@ -71,7 +78,11 @@ const _displaySummary = (settings: ChartSettings, model: TabProps['model']) => {
     settings.values !== 'off' && akMT('reportModule.view.valuesShort'),
     settings.legend === 'on' && akMT('reportModule.view.legend'),
     model.percent && '100%',
-    settings.goalOn && !model.percent && akMT('reportModule.view.goalLine'),
+    settings.goalOn &&
+      !model.percent &&
+      !model.radial &&
+      !model.heat &&
+      akMT('reportModule.view.goalLine'),
   ].filter(Boolean);
 
   return on.length > 0 ? on.join(', ') : akMT('reportModule.view.off');
@@ -86,8 +97,14 @@ const _displaySummary = (settings: ChartSettings, model: TabProps['model']) => {
  * @param props.onPatch - Changes settings.
  */
 export function DisplaySection({ model, settings, onPatch }: Readonly<TabProps>) {
+  /* A pie, a donut and a heatmap have no stacking to 100% and no goal line. */
+  const isPlain = model.radial || model.heat;
+
   return (
-    <Section title={akMT('reportModule.view.tabDisplay')} summary={_displaySummary(settings, model)}>
+    <Section
+      title={akMT('reportModule.view.tabDisplay')}
+      summary={_displaySummary(settings, model)}
+    >
       <SelectField
         label={akMT('reportModule.view.valuesOnChart')}
         value={settings.values}
@@ -99,13 +116,19 @@ export function DisplaySection({ model, settings, onPatch }: Readonly<TabProps>)
         onChange={(value) => onPatch({ values: value as ChartValues })}
       />
 
-      <ToggleRow
-        label={akMT('reportModule.view.stack100')}
-        hint={model.stacked ? akMT('reportModule.view.stack100Hint') : akMT('reportModule.view.stackedOnly')}
-        checked={model.stacked && settings.stack100}
-        disabled={!model.stacked}
-        onCheckedChange={(checked) => onPatch({ stack100: checked })}
-      />
+      {!isPlain && (
+        <ToggleRow
+          label={akMT('reportModule.view.stack100')}
+          hint={
+            model.stacked
+              ? akMT('reportModule.view.stack100Hint')
+              : akMT('reportModule.view.stackedOnly')
+          }
+          checked={model.stacked && settings.stack100}
+          disabled={!model.stacked}
+          onCheckedChange={(checked) => onPatch({ stack100: checked })}
+        />
+      )}
 
       <ToggleRow
         label={akMT('reportModule.view.legend')}
@@ -114,24 +137,26 @@ export function DisplaySection({ model, settings, onPatch }: Readonly<TabProps>)
         onCheckedChange={(checked) => onPatch({ legend: checked ? 'on' : 'off' })}
       />
 
-      <ToggleRow
-        label={akMT('reportModule.view.goalLine')}
-        hint={model.percent && akMT('reportModule.view.goalOffAt100')}
-        checked={settings.goalOn && !model.percent}
-        disabled={model.percent}
-        onCheckedChange={(checked) => onPatch({ goalOn: checked })}
-        extra={
-          <input
-            type="number"
-            min={0}
-            value={settings.goalValue}
-            disabled={!settings.goalOn || model.percent}
-            aria-label={akMT('reportModule.view.goalValue')}
-            className={cn(FIELD_CLASS, 'w-16')}
-            onChange={(event) => onPatch({ goalValue: event.target.value })}
-          />
-        }
-      />
+      {!isPlain && (
+        <ToggleRow
+          label={akMT('reportModule.view.goalLine')}
+          hint={model.percent && akMT('reportModule.view.goalOffAt100')}
+          checked={settings.goalOn && !model.percent}
+          disabled={model.percent}
+          onCheckedChange={(checked) => onPatch({ goalOn: checked })}
+          extra={
+            <input
+              type="number"
+              min={0}
+              value={settings.goalValue}
+              disabled={!settings.goalOn || model.percent}
+              aria-label={akMT('reportModule.view.goalValue')}
+              className={cn(FIELD_CLASS, 'w-16')}
+              onChange={(event) => onPatch({ goalValue: event.target.value })}
+            />
+          }
+        />
+      )}
     </Section>
   );
 }

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,6 +13,7 @@ import { buildSession } from '@tests/factories';
 import { renderWithRouterContext } from '@tests/render';
 import { mockReporting } from '@tests/reports';
 
+import { CARD_CHART_HEIGHT } from './card-chart';
 import { ReportCard } from './report-card';
 
 /** A mock source that hands back a report and remembers how the previews were asked for. */
@@ -103,6 +104,29 @@ describe('ReportCard', () => {
         pressed: true,
       })
     ).toBeInTheDocument();
+
+    const holder = document.querySelector('[data-test-report-card-chart]');
+
+    expect(
+      within(holder as HTMLElement).queryByRole('group', {
+        name: akMT('reportModule.view.chartType'),
+      })
+    ).not.toBeInTheDocument();
+
+    expect(
+      within(holder as HTMLElement).queryByRole('button', {
+        name: new RegExp(akMT('reportModule.view.customize')),
+      })
+    ).not.toBeInTheDocument();
+
+    expect(holder).not.toHaveClass('overflow-y-auto');
+    expect(holder?.className).not.toMatch(/max-h|overflow/);
+
+    await waitFor(() =>
+      expect(Number(holder?.querySelector('svg')?.getAttribute('height'))).toBeLessThanOrEqual(
+        CARD_CHART_HEIGHT
+      )
+    );
 
     expect(
       screen.getByRole('link', { name: akMT('reportModule.chat.openReport') })

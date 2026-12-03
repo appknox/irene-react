@@ -160,6 +160,7 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
             rows={chart.data}
             columns={chart.columns}
             saved={props.charts[chart.id] ?? null}
+            isUnfiltered={chart.unfiltered}
             onSavedChange={(next) => props.onChartChange(chart.id, next)}
             isCustomizeOpen={customizeOpenId === chart.id}
             onCustomizeOpenChange={(open) => setCustomizeOpenId(open ? chart.id : null)}

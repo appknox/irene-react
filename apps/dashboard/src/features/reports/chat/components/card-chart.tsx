@@ -13,6 +13,9 @@ import { baseChartSettings } from '@/features/reports/report-view/chart/chart-se
 import { ChartSvg } from '@/features/reports/report-view/chart/chart-svg';
 import { initialChartType } from '@/features/reports/report-view/chart/chart-types';
 
+/** Tall enough for the axes, labels and bars, short enough for a chat card. */
+export const CARD_CHART_HEIGHT = 250;
+
 interface CardChartProps {
   chart: ApiReportChart;
   rows: ApiReportRow[];
@@ -20,9 +23,8 @@ interface CardChartProps {
 }
 
 /**
- * A report's chart as the chat card shows it: drawn as the report page draws it
- * before anything is customised, with no toolbar, legend or Customize panel;
- * the report page has those.
+ * A report's chart as the chat card shows it: drawn in the type Luna chose, with
+ * no toolbar, type picker, legend or Customize panel; the report page has those.
  *
  * @param props.chart - Luna's choice of chart.
  * @param props.rows - The rows the chart draws.
@@ -43,5 +45,11 @@ export function CardChart({ chart, rows, columns }: Readonly<CardChartProps>) {
 
   const settings = baseChartSettings(type);
 
-  return <ChartSvg model={buildChartModel(dataset, settings)} settings={settings} />;
+  return (
+    <ChartSvg
+      model={buildChartModel(dataset, settings)}
+      settings={settings}
+      height={CARD_CHART_HEIGHT}
+    />
+  );
 }

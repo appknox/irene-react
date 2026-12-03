@@ -142,7 +142,7 @@ describe('how a running conversation is followed', () => {
       },
     });
 
-    await renderAtRoute(`/dashboard/reports/chat/${conversation.id}`);
+    await renderAtRoute(`/dashboard/reports/generate/${conversation.id}`);
 
     expect(
       await screen.findByText('Streamed answer', undefined, { timeout: 5000 })
@@ -172,7 +172,7 @@ describe('how a running conversation is followed', () => {
       },
     });
 
-    await renderAtRoute(`/dashboard/reports/chat/${conversation.id}`);
+    await renderAtRoute(`/dashboard/reports/generate/${conversation.id}`);
 
     await userEvent.type(
       await screen.findByRole('textbox', { name: akMT('reportModule.chat.composer.label') }),
@@ -211,7 +211,7 @@ describe('how a running conversation is followed', () => {
       )
     );
 
-    await renderAtRoute(`/dashboard/reports/chat/${conversation.id}`);
+    await renderAtRoute(`/dashboard/reports/generate/${conversation.id}`);
     await screen.findByRole('textbox', { name: akMT('reportModule.chat.composer.label') });
     setReportChatTransport('stream');
 

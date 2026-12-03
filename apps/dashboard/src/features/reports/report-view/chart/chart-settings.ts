@@ -1,5 +1,6 @@
 /** How the chart draws its series. */
-export type ChartType = 'stacked' | 'grouped' | 'line';
+export type ChartType =
+  'stacked' | 'grouped' | 'horizontal' | 'line' | 'area' | 'pie' | 'donut' | 'bar_line' | 'heatmap';
 
 /** How the chart orders its categories. */
 export type ChartSort = 'severity' | 'largest' | 'smallest' | 'report';

@@ -47,32 +47,78 @@ export interface ChartRow {
  * @param model - The chart model.
  * @param settings - The chart settings.
  * @param width - The width the chart has.
+ * @param height - A fixed height to fit into (the chat card's); rows shrink to 16px to fit it, never below.
  * @returns The layout.
  */
-export function buildChartLayout(model: ChartModel, settings: ChartSettings, width: number): ChartLayout {
+export function buildChartLayout(
+  model: ChartModel,
+  settings: ChartSettings,
+  width: number,
+  height?: number
+): ChartLayout {
   const W = Math.max(width, 280);
   const count = model.items.length;
 
   if (model.horizontal) {
     const left = settings.showXLabels ? 210 : 14;
-    const rowH = model.type === 'grouped' ? model.visible.length * 16 + 16 : 40;
     const top = 8 + (model.goal ? 20 : 0);
     const bottom = (settings.showYLabels ? 30 : 8) + (model.valTitle ? 26 : 0);
+    const natural = model.type === 'grouped' ? model.visible.length * 16 + 16 : 40;
 
-    return { left, right: 52, top, bottom, rowH, plotW: W - left - 52, plotH: count * rowH, H: top + count * rowH + bottom, W };
+    const rowH = height
+      ? Math.max(16, Math.min(natural, (height - top - bottom) / Math.max(count, 1)))
+      : natural;
+
+    return {
+      left,
+      right: 52,
+      top,
+      bottom,
+      rowH,
+      plotW: W - left - 52,
+      plotH: count * rowH,
+      H: top + count * rowH + bottom,
+      W,
+    };
   }
 
   const left = (settings.showYAxis && settings.showYLabels ? 48 : 14) + (model.valTitle ? 24 : 0);
   const bottom = (settings.showXLabels ? (model.hasSub ? 44 : 26) : 8) + (model.catTitle ? 26 : 0);
   const top = model.goal ? 28 : 18;
-  const H = 340;
+  const H = height ?? 340;
+  const right = model.rightAxis ? 52 : 18;
 
-  return { left, right: 18, top, bottom, rowH: 0, plotW: W - left - 18, plotH: H - top - bottom, H, W };
+  return {
+    left,
+    right,
+    top,
+    bottom,
+    rowH: 0,
+    plotW: W - left - right,
+    plotH: H - top - bottom,
+    H,
+    W,
+  };
 }
 
-/** Whether a value fits inside a segment of this length and thickness, as the Values setting asks. */
-const _fits = (settings: ChartSettings, horizontal: boolean, length: number, thickness: number) =>
-  (settings.values === 'all' ? length >= 14 : length >= (horizontal ? 28 : 20)) && thickness >= 14;
+/** The width of a bold 13px value, about, with a little air either side. */
+const _labelWidth = (label: string) => label.length * 8 + 8;
+
+/**
+ * Whether a value fits inside a segment of this length and thickness, as the Values
+ * setting asks. The value is written across the segment, so in a horizontal bar it
+ * must fit the length, and in a vertical one the thickness.
+ */
+const _fits = (
+  settings: ChartSettings,
+  horizontal: boolean,
+  length: number,
+  thickness: number,
+  label: string
+) =>
+  (settings.values === 'all' ? length >= 14 : length >= (horizontal ? 28 : 20)) &&
+  thickness >= 14 &&
+  (horizontal ? length : thickness) >= _labelWidth(label);
 
 interface Geometry {
   model: ChartModel;
@@ -109,15 +155,33 @@ function _stackedParts(item: ModelItem, center: number, geometry: Geometry): Cha
       const w = xOf(running) - x;
       const h = Math.max(22, Math.min(60, Math.round(layout.rowH * 0.5)));
 
-      parts.push({ key: series.key, x, y: center - h / 2, w, h, color: series.color, dark: series.darkText,
-        text: showValues && _fits(settings, true, w, h) ? label : '', outside: '' });
+      parts.push({
+        key: series.key,
+        x,
+        y: center - h / 2,
+        w,
+        h,
+        color: series.color,
+        dark: series.darkText,
+        text: showValues && _fits(settings, true, w, h, label) ? label : '',
+        outside: '',
+      });
     } else {
       const y = yOf(running);
       const h = yOf(start) - y;
       const w = Math.min(band * 0.62, 64);
 
-      parts.push({ key: series.key, x: center - w / 2, y, w, h, color: series.color, dark: series.darkText,
-        text: showValues && _fits(settings, false, h, w) ? label : '', outside: '' });
+      parts.push({
+        key: series.key,
+        x: center - w / 2,
+        y,
+        w,
+        h,
+        color: series.color,
+        dark: series.darkText,
+        text: showValues && _fits(settings, false, h, w, label) ? label : '',
+        outside: '',
+      });
     }
   });
 
@@ -134,17 +198,34 @@ function _groupedParts(item: ModelItem, center: number, geometry: Geometry): Cha
     const value = item.values[series.key] ?? 0;
 
     if (model.horizontal) {
-      return { key: series.key, x: layout.left, y: center - (count * 16) / 2 + index * 16 + 1,
-        w: model.pos(value) * layout.plotW, h: 14, color: series.color, dark: series.darkText,
-        text: '', outside: showValues ? model.fmt(value) : '' };
+      return {
+        key: series.key,
+        x: layout.left,
+        y: center - (count * 16) / 2 + index * 16 + 1,
+        w: model.pos(value) * layout.plotW,
+        h: 14,
+        color: series.color,
+        dark: series.darkText,
+        text: '',
+        outside: showValues ? model.fmt(value) : '',
+      };
     }
 
     const groupW = Math.min(band * 0.8, count * 40);
     const w = groupW / count - 2;
     const y = yOf(value);
 
-    return { key: series.key, x: center - groupW / 2 + (groupW / count) * index + 1, y, w, h: yOf(0) - y,
-      color: series.color, dark: series.darkText, text: '', outside: showValues && w >= 20 ? model.fmt(value) : '' };
+    return {
+      key: series.key,
+      x: center - groupW / 2 + (groupW / count) * index + 1,
+      y,
+      w,
+      h: yOf(0) - y,
+      color: series.color,
+      dark: series.darkText,
+      text: '',
+      outside: showValues && w >= 20 ? model.fmt(value) : '',
+    };
   });
 }
 
@@ -159,7 +240,9 @@ const _clipFor = (parts: ChartPart[], horizontal: boolean) => {
   const right = Math.max(...parts.map((part) => part.x + part.w));
   const bottom = Math.max(...parts.map((part) => part.y + part.h));
 
-  return horizontal ? { x: x - 8, y, w: right - x + 8, h: bottom - y } : { x, y, w: right - x, h: bottom - y + 8 };
+  return horizontal
+    ? { x: x - 8, y, w: right - x + 8, h: bottom - y }
+    : { x, y, w: right - x, h: bottom - y + 8 };
 };
 
 /**
@@ -171,7 +254,11 @@ const _clipFor = (parts: ChartPart[], horizontal: boolean) => {
  * @param layout - The plot area.
  * @returns One row per category, in drawn order.
  */
-export function buildChartRows(model: ChartModel, settings: ChartSettings, layout: ChartLayout): ChartRow[] {
+export function buildChartRows(
+  model: ChartModel,
+  settings: ChartSettings,
+  layout: ChartLayout
+): ChartRow[] {
   const band = model.horizontal ? layout.rowH : layout.plotW / Math.max(model.items.length, 1);
 
   const geometry: Geometry = {
@@ -191,12 +278,29 @@ export function buildChartRows(model: ChartModel, settings: ChartSettings, layou
       .map((series) => `${item.values[series.key] ?? 0} ${series.label}`)
       .join(', ')}`;
 
-    if (model.type === 'line') {
+    if (model.lines) {
       return { item, index, label, center, parts: [], end: null, clip: null };
     }
 
+    if (model.combo) {
+      const bars = _stackedParts(item, center, {
+        ...geometry,
+        model: { ...model, visible: model.comboBar ? [model.comboBar] : [], stacked: true },
+      });
+
+      return { item, index, label, center, parts: bars, end: null, clip: _clipFor(bars, false) };
+    }
+
     if (!model.stacked) {
-      return { item, index, label, center, parts: _groupedParts(item, center, geometry), end: null, clip: null };
+      return {
+        item,
+        index,
+        label,
+        center,
+        parts: _groupedParts(item, center, geometry),
+        end: null,
+        clip: null,
+      };
     }
 
     const parts = _stackedParts(item, center, geometry);
