@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
@@ -13,6 +13,8 @@ import { ReportCardSkeleton } from '@/features/reports/chat/components/assistant
 import { CardChart } from '@/features/reports/chat/components/card-chart';
 import { useReportActions } from '@/features/reports/chat/use-report-actions';
 import { ViewToggle, type ReportViewMode } from '@/features/reports/report-view/body-toolbar';
+import { downloadChart } from '@/features/reports/report-view/chart/chart-export';
+import { chartTitle } from '@/features/reports/report-view/chart/chart-title';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
 import { formatCellValue, getLunaErrorMessage } from '@/features/reports/utils';
@@ -50,6 +52,7 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
   const actions = useReportActions(reportId, query, PREVIEW_PAGE);
   const { preview } = actions;
   const [chosen, setChosen] = useState<ReportViewMode | null>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const navigate = useNavigate();
@@ -146,6 +149,23 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
                 </AkMenuItem>
               )}
 
+              {chart && active === 'chart' && chart.chart.type !== 'number' && (
+                <AkMenuItem
+                  onSelect={() =>
+                    void downloadChart({
+                      container: chartRef.current,
+                      reportTitle: title,
+                      chartTitle: chartTitle(chart.chart, chart.columns),
+                      format: 'png',
+                    })
+                  }
+                  data-test-report-card-download-chart
+                >
+                  <AkIcon name="material-symbols:download" />
+                  {akMT('reportModule.view.downloadChartPng')}
+                </AkMenuItem>
+              )}
+
               <AkMenuItem disabled={pagination.count === 0} onSelect={() => setIsDownloading(true)}>
                 <AkIcon name="material-symbols:download" />
                 {akMT('download')}
@@ -212,7 +232,7 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
         )}
 
         {active === 'chart' && (
-          <div data-test-report-card-chart>
+          <div ref={chartRef} data-test-report-card-chart>
             <div className="p-4">
               {chart && <CardChart chart={chart.chart} rows={chart.data} columns={chart.columns} />}
             </div>

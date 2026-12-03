@@ -19,6 +19,8 @@ import {
 } from './chart-settings';
 
 import { buildChartDataset, type ChartDataset } from './chart-dataset';
+import { ChartDownloadMenu } from './chart-download-menu';
+import { downloadChart } from './chart-export';
 import { buildChartModel } from './chart-model';
 import { ChartEmpty, ChartFigures, ChartLegend, HiddenSeriesNote } from './chart-parts';
 import { ChartSvg } from './chart-svg';
@@ -171,6 +173,8 @@ interface ChartViewProps {
   onSavedChange: (next: SavedChart) => void;
   isCustomizeOpen: boolean;
   onCustomizeOpenChange: (open: boolean) => void;
+  /** The report's title, for the name of a downloaded chart. */
+  reportTitle?: string;
 }
 
 /**
@@ -187,6 +191,7 @@ interface ChartViewProps {
  * @param props.onSavedChange - Receives the settings to keep.
  * @param props.isCustomizeOpen - Whether the Customize panel is open.
  * @param props.onCustomizeOpenChange - Opens or closes it.
+ * @param props.reportTitle - The report's title, for the name of a downloaded chart.
  */
 export function ChartView(props: Readonly<ChartViewProps>) {
   const { chart, rows, columns } = props;
@@ -240,9 +245,11 @@ export function ChartView(props: Readonly<ChartViewProps>) {
   };
 
   const title = chartTitle(chart, columns);
+  const sectionRef = useRef<HTMLElement>(null);
 
   return (
     <section
+      ref={sectionRef}
       aria-label={title}
       className="mt-4 rounded-sm border border-border bg-background"
       data-test-report-chart-view
@@ -262,6 +269,18 @@ export function ChartView(props: Readonly<ChartViewProps>) {
           isEdited={isEdited}
           onTypeChange={(next) => onPatch({ type: next })}
           onCustomizeToggle={() => props.onCustomizeOpenChange(!props.isCustomizeOpen)}
+          extra={
+            <ChartDownloadMenu
+              onDownload={(format) =>
+                void downloadChart({
+                  container: sectionRef.current,
+                  reportTitle: props.reportTitle ?? '',
+                  chartTitle: title,
+                  format,
+                })
+              }
+            />
+          }
         />
       )}
 
