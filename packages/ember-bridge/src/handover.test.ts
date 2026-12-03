@@ -16,6 +16,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/* The retry guard the two directions share is covered in redirect-loop-guard.test.ts. */
 describe('startEmberHandover', () => {
   it('claims nothing until handovers are enabled', async () => {
     const { startEmberHandover } = await loadHandover();
@@ -31,55 +32,24 @@ describe('startEmberHandover', () => {
     expect(startEmberHandover('/dashboard/projects')).toBe('/dashboard/projects');
   });
 
-  it('leaves a path this app serves alone', async () => {
+  it('leaves a path this app has taken over alone', async () => {
+    vi.doMock('./match.ts', () => ({ findEmberPath: () => undefined }));
+
     const { startEmberHandover, enableEmberHandover } = await loadHandover();
 
     enableEmberHandover();
 
     expect(startEmberHandover('/startup-sequence/test')).toBeUndefined();
+
+    vi.doUnmock('./match.ts');
   });
 
-  it('refuses a second attempt at a path the first did not land on', async () => {
+  /* The Ember app is the default, so a path nobody listed still reaches it. */
+  it('claims a path neither app was asked about', async () => {
     const { startEmberHandover, enableEmberHandover } = await loadHandover();
 
     enableEmberHandover();
 
-    expect(startEmberHandover('/dashboard/projects')).toBe('/dashboard/projects');
-    expect(startEmberHandover('/dashboard/projects')).toBeUndefined();
-  });
-
-  it('still claims a different path while one is being attempted', async () => {
-    const { startEmberHandover, enableEmberHandover } = await loadHandover();
-
-    enableEmberHandover();
-    startEmberHandover('/dashboard/projects');
-
-    expect(startEmberHandover('/dashboard/settings')).toBe('/dashboard/settings');
-  });
-
-  it('claims a path again once the attempt has had time to land', async () => {
-    vi.useFakeTimers();
-
-    const { startEmberHandover, enableEmberHandover } = await loadHandover();
-
-    enableEmberHandover();
-    expect(startEmberHandover('/dashboard/projects')).toBe('/dashboard/projects');
-
-    vi.advanceTimersByTime(5_001);
-
-    expect(startEmberHandover('/dashboard/projects')).toBe('/dashboard/projects');
-  });
-
-  it('hands over unguarded where storage is unavailable', async () => {
-    const { startEmberHandover, enableEmberHandover } = await loadHandover();
-
-    enableEmberHandover();
-
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('storage is blocked');
-    });
-
-    expect(startEmberHandover('/dashboard/projects')).toBe('/dashboard/projects');
-    expect(startEmberHandover('/dashboard/projects')).toBe('/dashboard/projects');
+    expect(startEmberHandover('/nothing/here')).toBe('/nothing/here');
   });
 });

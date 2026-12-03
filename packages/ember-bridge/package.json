@@ -4,11 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    "./paths": "./src/paths.ts",
+    "./migrated-routes": "./src/migrated-routes.ts",
+    "./match": "./src/match.ts",
+    "./redirect-loop-guard": "./src/redirect-loop-guard.ts",
     "./handover": "./src/handover.ts",
-    "./proxy": "./src/proxy.ts"
+    "./proxy": "./src/proxy.ts",
+    "./dist/migrated-routes.cjs": "./dist/migrated-routes.cjs"
   },
   "scripts": {
+    "build": "vite build --config vite.migrated-routes.config.ts",
     "lint": "eslint .",
     "test": "vitest run --coverage",
     "type-check": "tsc -b --noEmit"
