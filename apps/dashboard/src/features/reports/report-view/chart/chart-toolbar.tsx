@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { cn } from '@irene/ui/cn';
@@ -127,6 +129,8 @@ interface ChartToolbarProps {
   onTypeChange: (type: ChartType) => void;
   /** Omitted where there is no Customize (the chat card), which then shows only the types. */
   onCustomizeToggle?: () => void;
+  /** Extra controls at the end of the toolbar, such as Download chart. */
+  extra?: ReactNode;
 }
 
 /**
@@ -239,6 +243,8 @@ export function ChartToolbar(props: Readonly<ChartToolbarProps>) {
           </button>
         </>
       )}
+
+      {props.extra}
     </div>
   );
 }

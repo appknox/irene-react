@@ -156,6 +156,7 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
         charts.map((chart) => (
           <ChartView
             key={chart.id}
+            reportTitle={preview.title}
             chart={chart.chart}
             rows={chart.data}
             columns={chart.columns}
