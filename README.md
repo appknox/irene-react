@@ -235,11 +235,11 @@ produces is what `pnpm build:bundle` produces.
 The image serves `/healthz`, which checks both documents are present — a probe
 against `/` cannot fail, since the catch-all answers every path.
 
-| Workflow                 | Does                                                          |
-| ------------------------ | ------------------------------------------------------------- |
-| `publish_staging.yaml`   | builds and pushes `<branch>_<sha>` to ghcr                    |
-| `deploy_production.yaml` | builds (or takes a tag), then `helm upgrade` in `irene-react` |
-| `tests.yaml`             | lint, type-check, four React shards, coverage, Ember build    |
+| Workflow                 | Does                                                                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `publish_staging.yaml`   | builds and pushes `<branch>_<sha>` to ghcr                                                                                                      |
+| `deploy_production.yaml` | on every push to `master`: builds that commit and `helm upgrade`s the `irene-react` namespace. By hand it can also deploy a tag already in ghcr |
+| `tests.yaml`             | lint, type-check, four React shards, coverage, Ember build                                                                                      |
 
 ---
 

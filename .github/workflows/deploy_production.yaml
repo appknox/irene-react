@@ -1,8 +1,12 @@
 name: Deploy to production (Kubernetes)
 
-# A production rollout, manually triggered. No tag builds this branch; a tag
-# deploys an image already in ghcr. Only branches the GCP provider trusts work.
+# A production rollout. Every push to master builds that commit and deploys it.
+# It can also be run by hand on any branch the GCP provider trusts: with no tag
+# it builds that branch, with a tag it deploys an image already in ghcr.
 on:
+  push:
+    branches: [master]
+
   workflow_dispatch:
     inputs:
       image_tag:
@@ -26,6 +30,7 @@ env:
 jobs:
   build:
     name: Build the image and push it to ghcr
+    # A push has no inputs, so image_tag is empty and this commit is built.
     if: inputs.image_tag == ''
     runs-on: [ubuntu-latest]
     outputs:
