@@ -2,7 +2,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 
 import { akMT } from '@irene/translations/intl';
-import { requireSavedReports } from '@/features/reports/guards';
 import { SavedReportPage } from '@/features/reports/pages/saved-report';
 
 export const Route = createFileRoute('/_authenticated/dashboard_/reports/saved/$savedReportId')({
@@ -14,6 +13,5 @@ export const Route = createFileRoute('/_authenticated/dashboard_/reports/saved/$
     }),
     stringify: ({ savedReportId }) => ({ savedReportId: String(savedReportId) }),
   },
-  beforeLoad: ({ context }) => requireSavedReports(context.queryClient, context.session.userId),
   component: SavedReportPage,
 });

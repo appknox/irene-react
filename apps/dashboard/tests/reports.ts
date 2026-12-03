@@ -1,10 +1,10 @@
 import { http, HttpResponse } from 'msw';
 
-import type { ApiReportPreview, ApiReportRequest } from '@irene/api/services/report-request';
+import type { ApiReport, ApiReportPreview } from '@irene/api/services/report';
 import {
   OrganizationAiSettingsEndpoints,
-  ReportRequestEndpoints,
-} from '@irene/api/services/report-request/endpoints';
+  ReportEndpoints,
+} from '@irene/api/services/report/endpoints';
 import type { ApiSavedReport, ApiSavedReportSummary } from '@irene/api/services/saved-report';
 import { SavedReportEndpoints } from '@irene/api/services/saved-report/endpoints';
 
@@ -17,13 +17,12 @@ export type SeenBodies = unknown[];
 
 /**
  * Signs into an organization with AI reporting, its own AI setting switched
- * on, and (unless asked otherwise) saved reports with an empty list.
+ * on, and saved reports with an empty list.
  *
- * @param options.savedReports - Whether the organization has saved reports.
  * @param options.reportingSetting - The organization's own AI reporting setting.
  */
-export function mockReporting({ savedReports = true, reportingSetting = true } = {}) {
-  mockOrganizationFeatures({}, { reporting: true, saved_reports: savedReports });
+export function mockReporting({ reportingSetting = true } = {}) {
+  mockOrganizationFeatures({}, { reporting: true });
 
   server.use(
     http.get(`*/${OrganizationAiSettingsEndpoints.detail('ORG').replace('ORG', ':id')}`, () =>
@@ -61,18 +60,18 @@ export function mockSavedReportList(reports: ApiSavedReportSummary[]) {
 }
 
 /**
- * Answers a report request and its preview.
+ * Answers a report and its preview.
  *
- * @param request - The request.
+ * @param report - The report.
  * @param preview - The page its preview answers with.
  * @returns The preview request bodies received.
  */
-export function mockReportRequest(request: ApiReportRequest, preview: ApiReportPreview = buildReportPreview()) {
+export function mockReport(report: ApiReport, preview: ApiReportPreview = buildReportPreview()) {
   const bodies: SeenBodies = [];
 
   server.use(
-    http.get(buildAPITestURL(ReportRequestEndpoints.detail(request.id)), () => HttpResponse.json(request)),
-    http.post(buildAPITestURL(ReportRequestEndpoints.preview(request.id)), async ({ request: sent }) => {
+    http.get(buildAPITestURL(ReportEndpoints.detail(report.id)), () => HttpResponse.json(report)),
+    http.post(buildAPITestURL(ReportEndpoints.preview(report.id)), async ({ request: sent }) => {
       bodies.push(await sent.json());
 
       return HttpResponse.json(preview);

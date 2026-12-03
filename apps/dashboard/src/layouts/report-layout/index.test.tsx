@@ -21,7 +21,7 @@ describe('ReportLayout', () => {
   });
 
   it('opens on the page that generates a report, since reporting has no landing page', async () => {
-    mockReporting({ savedReports: false });
+    mockReporting();
 
     await openReports();
 
@@ -48,19 +48,7 @@ describe('ReportLayout', () => {
     expect(generate).toHaveAttribute('href', '/dashboard/reports/generate');
   });
 
-  it('leaves Saved reports out of the navigation while the organization does not have them', async () => {
-    mockReporting({ savedReports: false });
-
-    await openReports();
-
-    await screen.findByRole('link', { name: akMT('reportModule.generateReport') });
-
-    expect(
-      screen.queryByRole('link', { name: akMT('reportModule.savedReports.title') })
-    ).not.toBeInTheDocument();
-  });
-
-  it('leads to Saved reports where the organization has them', async () => {
+  it('leads to Saved reports', async () => {
     mockReporting();
 
     await openReports();

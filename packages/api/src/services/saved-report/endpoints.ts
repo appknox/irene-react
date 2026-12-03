@@ -15,10 +15,7 @@ export const SavedReportEndpoints = {
   /** Undoes a delete (POST). */
   restore: (id: number | string) => `${SavedReportEndpoints.detail(id)}/restore` as const,
 
-  /** Re-runs the report's stored query without the AI (POST); the report is polled until it is ready. */
-  refresh: (id: number | string) => `${SavedReportEndpoints.detail(id)}/refresh` as const,
-
-  /** One page of the saved rows (POST), with the chart's rows beside it. */
+  /** One page of the rows, run live (POST), with the charts' rows beside it. */
   preview: (id: number | string) => `${SavedReportEndpoints.detail(id)}/preview` as const,
 
   /** A signed link to the saved rows as a file (POST). */

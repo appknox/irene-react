@@ -14,3 +14,10 @@ interface Window {
  */
 // eslint-disable-next-line no-var
 declare var __BUILD_CONFIG__: Record<string, string>;
+
+/** The development switch for the report chat's data source: `api` or `mock`. */
+interface ImportMetaEnv {
+  readonly VITE_REPORT_CHAT_SOURCE?: string;
+  /** How the report chat follows a running conversation: `stream` (the default) or `poll`. */
+  readonly VITE_REPORT_CHAT_TRANSPORT?: string;
+}

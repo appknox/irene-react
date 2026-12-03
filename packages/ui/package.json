@@ -17,6 +17,7 @@
     "./styles": "./styles/index.css",
     "./cn": "./src/utils/cn/index.ts",
     "./notify": "./src/utils/notify/index.tsx",
+    "./css-variable": "./src/utils/css-variable/index.ts",
     "./icons/sets": "./src/icons/sets.ts",
     "./icons/register": "./src/icons/register.ts",
     "./styles/index.css": "./styles/index.css",
@@ -75,7 +76,8 @@
     "cn": "^0.3.0",
     "radix-ui": "^1.6.7",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.0"
+    "tailwind-merge": "^3.7.0",
+    "use-stick-to-bottom": "^1.1.6"
   },
   "scripts": {
     "build-icons": "node scripts/build-icons.ts",

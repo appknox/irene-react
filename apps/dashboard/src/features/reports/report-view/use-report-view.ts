@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
 
-import type { ApiSavedReportColumn, ApiSavedReportViewConfig } from '@irene/api/services/saved-report';
 import { akMT } from '@irene/translations/intl';
+
+import type {
+  ApiSavedReportColumn,
+  ApiSavedReportViewConfig,
+} from '@irene/api/services/saved-report';
 
 import {
   buildViewColumns,
@@ -11,6 +15,7 @@ import {
   toFilterSections,
   toViewConfig,
   type FilterCondition,
+  type SavedCharts,
   type ViewChanges,
   type ViewColumn,
 } from './state';
@@ -27,8 +32,10 @@ export const FIRST_PAGE = { limit: 10, offset: 0 };
  */
 export function describeChangesInWords(changes: ViewChanges): string {
   const parts = [
-    changes.hiddenColumns > 0 && akMT('reportModule.view.columnsHidden', { count: changes.hiddenColumns }),
-    changes.shownColumns > 0 && akMT('reportModule.view.columnsShown', { count: changes.shownColumns }),
+    changes.hiddenColumns > 0 &&
+      akMT('reportModule.view.columnsHidden', { count: changes.hiddenColumns }),
+    changes.shownColumns > 0 &&
+      akMT('reportModule.view.columnsShown', { count: changes.shownColumns }),
     changes.reordered && akMT('reportModule.view.columnsReordered'),
     changes.filtersChanged && akMT('reportModule.view.filtersChanged'),
     changes.chartChanged && akMT('reportModule.view.chartChanged'),
@@ -61,19 +68,19 @@ export function useReportView(
 
   const [editedColumns, setEditedColumns] = useState<ViewColumn[] | null>(null);
   const [editedFilters, setEditedFilters] = useState<FilterCondition[] | null>(null);
-  /* Undefined until the chart is changed; null once it is back to how the report drew it. */
-  const [editedChart, setEditedChart] = useState<ApiSavedReportViewConfig['chart'] | undefined>(undefined);
+  /* Undefined until a chart is changed; a chart put back to how the report drew it has no entry. */
+  const [editedCharts, setEditedCharts] = useState<SavedCharts | undefined>(undefined);
   const [page, setPage] = useState(FIRST_PAGE);
 
   const columns = editedColumns ?? baseColumns;
   const filters = editedFilters ?? savedFilters;
-  const savedChart = savedView?.chart ?? null;
-  const chart = editedChart === undefined ? savedChart : editedChart;
+  const savedCharts = useMemo(() => savedView?.charts ?? {}, [savedView]);
+  const charts = editedCharts ?? savedCharts;
   const filterSections = useMemo(() => toFilterSections(filters), [filters]);
 
   const changes = describeViewChanges(
-    { columns: baseColumns, filters: savedFilters, chart: savedChart },
-    { columns, filters, chart }
+    { columns: baseColumns, filters: savedFilters, charts: savedCharts },
+    { columns, filters, charts }
   );
 
   return {
@@ -81,13 +88,18 @@ export function useReportView(
     filters,
     filterSections,
     page,
-    chart,
+    charts,
     changes,
     isChanged: hasViewChanges(changes),
     changesInWords: describeChangesInWords(changes),
-    viewConfig: toViewConfig(columns, filters, chart),
+    viewConfig: toViewConfig(columns, filters, charts),
     setColumns: setEditedColumns,
-    setChart: setEditedChart,
+    setChart: (id: string, settings: SavedCharts[string] | null) =>
+      setEditedCharts((current) => {
+        const others = Object.entries(current ?? savedCharts).filter(([key]) => key !== id);
+
+        return Object.fromEntries(settings ? [...others, [id, settings]] : others);
+      }),
     resetColumns: () => setEditedColumns(null),
     applyFilters: (next: FilterCondition[]) => {
       setEditedFilters(next);
@@ -97,7 +109,7 @@ export function useReportView(
     discard: () => {
       setEditedColumns(null);
       setEditedFilters(null);
-      setEditedChart(undefined);
+      setEditedCharts(undefined);
       setPage(FIRST_PAGE);
     },
   };

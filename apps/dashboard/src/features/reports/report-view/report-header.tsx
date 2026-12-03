@@ -2,18 +2,16 @@ import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
 import { akMT } from '@irene/translations/intl';
-import { cn } from '@irene/ui/cn';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTypography } from '@irene/ui/ak-typography';
+import { cn } from '@irene/ui/cn';
 
 import { FOLD_TRANSITION } from './header-styles';
 import { useCollapseOnScroll } from './use-collapse-on-scroll';
 
 /** How far the report is from its saved version, for the chip under the title. */
 export type ReportSaveState =
-  | { kind: 'notSaved' }
-  | { kind: 'saved'; when: string }
-  | { kind: 'changed'; summary: string };
+  { kind: 'notSaved' } | { kind: 'saved'; when: string } | { kind: 'changed'; summary: string };
 
 interface ReportHeaderProps {
   crumb: string;
@@ -61,48 +59,20 @@ function SaveStateChip({ state }: Readonly<{ state: ReportSaveState }>) {
 }
 
 interface ReportDataMetaProps {
-  /** When the data on screen was read, already formatted. */
+  /** When the data on screen was last updated, already formatted. */
   updatedAt: string;
-  isRefreshing: boolean;
-  onRefresh: () => void;
 }
 
 /**
- * When the report's data was read, with Refresh beside it, for the row under
- * the title: "Last updated 01:43 · Refresh".
+ * When the report's data was last updated, for the row under the title:
+ * "Last updated 01:43".
  *
- * @param props.updatedAt - When the data on screen was read, formatted.
- * @param props.isRefreshing - Whether the data is being read again.
- * @param props.onRefresh - Reads the data again.
+ * @param props.updatedAt - When the data on screen was last updated, formatted.
  */
-export function ReportDataMeta({ updatedAt, isRefreshing, onRefresh }: Readonly<ReportDataMetaProps>) {
+export function ReportDataMeta({ updatedAt }: Readonly<ReportDataMetaProps>) {
   return (
-    <span className="flex flex-wrap items-center gap-x-2 text-md leading-4.5 text-foreground-muted">
-      <span data-test-report-updated>
-        {isRefreshing
-          ? akMT('reportModule.savedReports.refreshing')
-          : akMT('reportModule.view.lastUpdated', { when: updatedAt })}
-      </span>
-
-      <span aria-hidden="true" className="text-border-strong">
-        ·
-      </span>
-
-      <button
-        type="button"
-        disabled={isRefreshing}
-        className="
-          inline-flex items-center gap-1.25 rounded-xs font-semibold text-neutral-700
-          hover:text-foreground hover:underline
-          disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50
-        "
-        onClick={onRefresh}
-        data-test-refresh-report
-      >
-        <AkIcon name="material-symbols:refresh" className={cn('size-3.25 shrink-0', isRefreshing && 'animate-spin')} />
-
-        {akMT('refresh')}
-      </button>
+    <span className="text-md leading-4.5 text-foreground-muted" data-test-report-updated>
+      {akMT('reportModule.view.lastUpdated', { when: updatedAt })}
     </span>
   );
 }
@@ -120,7 +90,7 @@ export function ReportDataMeta({ updatedAt, isRefreshing, onRefresh }: Readonly<
  * @param props.title - The title, with any control beside it.
  * @param props.query - The question, in the user's words.
  * @param props.saveState - Whether it is saved; left out where saved reports are off.
- * @param props.meta - When the data was read, and refresh.
+ * @param props.meta - When the data was last updated.
  * @param props.actions - The report's buttons.
  */
 export function ReportHeader(props: Readonly<ReportHeaderProps>) {
@@ -150,7 +120,10 @@ export function ReportHeader(props: Readonly<ReportHeaderProps>) {
             aria-label={akMT('reportModule.view.breadcrumb')}
             className="flex items-center gap-1.5 pb-2 text-md leading-4.5"
           >
-            <Link to="/dashboard/reports/generate" className="shrink-0 whitespace-nowrap text-foreground-muted hover:text-foreground">
+            <Link
+              to="/dashboard/reports/generate"
+              className="shrink-0 whitespace-nowrap text-foreground-muted hover:text-foreground"
+            >
               {akMT('reportModule.aiGenerateEngine')}
             </Link>
 
@@ -160,7 +133,11 @@ export function ReportHeader(props: Readonly<ReportHeaderProps>) {
 
             {parent && (
               <>
-                <Link to={parent.to} className="shrink-0 whitespace-nowrap text-foreground-muted hover:text-foreground" data-test-report-crumb-parent>
+                <Link
+                  to={parent.to}
+                  className="shrink-0 whitespace-nowrap text-foreground-muted hover:text-foreground"
+                  data-test-report-crumb-parent
+                >
                   {parent.label}
                 </Link>
 
@@ -171,7 +148,11 @@ export function ReportHeader(props: Readonly<ReportHeaderProps>) {
             )}
 
             {/* A long report name is cut short here; the title below shows it in full. */}
-            <span aria-current="page" title={crumb} className="max-w-120 min-w-0 truncate font-semibold text-foreground">
+            <span
+              aria-current="page"
+              title={crumb}
+              className="max-w-120 min-w-0 truncate font-semibold text-foreground"
+            >
               {crumb}
             </span>
           </nav>
@@ -197,7 +178,10 @@ export function ReportHeader(props: Readonly<ReportHeaderProps>) {
             className="mt-2 flex max-w-190 items-start gap-2 leading-4.75 text-neutral-700"
             data-test-report-query
           >
-            <AkIcon name="material-symbols:auto-awesome-outline" className="mt-0.75 size-3.5 shrink-0 text-info" />
+            <AkIcon
+              name="material-symbols:auto-awesome-outline"
+              className="mt-0.75 size-3.5 shrink-0 text-info"
+            />
 
             <span className="sr-only">{akMT('reportModule.view.query')}</span>
 

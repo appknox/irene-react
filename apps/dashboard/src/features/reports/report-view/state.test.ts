@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ApiReportFilterField } from '@irene/api/services/report-request';
+import type { ApiReportFilterField } from '@irene/api/services/report';
 import type { ApiSavedReportColumn } from '@irene/api/services/saved-report';
 
 import {
@@ -37,11 +37,21 @@ const shown = (columns: ReturnType<typeof buildViewColumns>) =>
 
 describe('getFilterOperators', () => {
   it('offers the design’s comparisons for each kind of column, default first', () => {
-    expect(getFilterOperators(field({ choices: [{ value: 'High', label: 'High' }] }))).toEqual(['eq', 'neq']);
+    expect(getFilterOperators(field({ choices: [{ value: 'High', label: 'High' }] }))).toEqual([
+      'eq',
+      'neq',
+    ]);
+
     expect(getFilterOperators(field({ type: 'boolean' }))).toEqual(['eq', 'neq']);
     expect(getFilterOperators(field({ type: 'integer' }))).toEqual(['eq', 'neq', 'gt', 'lt']);
     expect(getFilterOperators(field({ type: 'datetime' }))).toEqual(['eq', 'gt', 'lt']);
-    expect(getFilterOperators(field({ type: 'string' }))).toEqual(['eq', 'neq', 'icontains', 'startswith']);
+
+    expect(getFilterOperators(field({ type: 'string' }))).toEqual([
+      'eq',
+      'neq',
+      'icontains',
+      'startswith',
+    ]);
   });
 });
 
@@ -95,8 +105,18 @@ describe('toViewConfig', () => {
       version: 1,
       columns: ['findings', 'app'],
       filters: [{ id: 'report', filter_details: { app: { operator: 'eq', value: 'x' } } }],
-      chart: null,
+      charts: {},
     });
+  });
+
+  it('saves every chart’s settings by chart id and has no chart key', () => {
+    const config = toViewConfig(buildViewColumns(COLUMNS), [], {
+      c1: { type: 'grouped' },
+      c2: { legend: 'off' },
+    });
+
+    expect(config.charts).toEqual({ c1: { type: 'grouped' }, c2: { legend: 'off' } });
+    expect(config).not.toHaveProperty('chart');
   });
 });
 
@@ -108,8 +128,15 @@ describe('describeViewChanges', () => {
   });
 
   it('notices changed chart settings, and none when both are unset', () => {
-    expect(describeViewChanges(saved, { ...saved, chart: { type: 'grouped' } }).chartChanged).toBe(true);
-    expect(describeViewChanges({ ...saved, chart: null }, saved).chartChanged).toBe(false);
+    expect(
+      describeViewChanges(saved, { ...saved, charts: { c1: { type: 'grouped' } } }).chartChanged
+    ).toBe(true);
+
+    expect(
+      describeViewChanges(saved, { ...saved, charts: { c2: { legend: 'off' } } }).chartChanged
+    ).toBe(true);
+
+    expect(describeViewChanges({ ...saved, charts: {} }, saved).chartChanged).toBe(false);
   });
 
   it('counts hidden and shown columns, a new order and changed filters', () => {
@@ -144,14 +171,23 @@ describe('getFreeReportName', () => {
 
 describe('conditions', () => {
   it('sends numbers as numbers for number columns', () => {
-    expect(normaliseCondition({ field: 'f', operator: 'gte', value: '3' }, field({ type: 'integer' })).value).toBe(3);
+    expect(
+      normaliseCondition({ field: 'f', operator: 'gte', value: '3' }, field({ type: 'integer' }))
+        .value
+    ).toBe(3);
 
-    expect(normaliseCondition({ field: 'f', operator: 'eq', value: 'abc' }, field({ type: 'integer' })).value).toBe(
-      'abc'
+    expect(
+      normaliseCondition({ field: 'f', operator: 'eq', value: 'abc' }, field({ type: 'integer' }))
+        .value
+    ).toBe('abc');
+
+    expect(normaliseCondition({ field: 'f', operator: 'eq', value: '3' }, field({})).value).toBe(
+      '3'
     );
 
-    expect(normaliseCondition({ field: 'f', operator: 'eq', value: '3' }, field({})).value).toBe('3');
-    expect(normaliseCondition({ field: 'f', operator: 'isnull', value: null }, field({})).value).toBe(true);
+    expect(
+      normaliseCondition({ field: 'f', operator: 'isnull', value: null }, field({})).value
+    ).toBe(true);
   });
 
   it('knows when a condition is ready', () => {

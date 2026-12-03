@@ -1,4 +1,4 @@
-import { toReportFilterChoice, type ApiReportFilterField } from '@irene/api/services/report-request';
+import { toReportFilterChoice, type ApiReportFilterField } from '@irene/api/services/report';
 import { akMT } from '@irene/translations/intl';
 import { cn } from '@irene/ui/cn';
 

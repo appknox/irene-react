@@ -1,0 +1,285 @@
+import { useQuery } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+
+import {
+  AkConversation,
+  AkConversationContent,
+  AkConversationEmptyState,
+  AkConversationScrollButton,
+} from '@irene/ui/ak-conversation';
+
+import { getApiErrorStatus } from '@irene/api/utils/errors';
+import { HTTP_STATUS_CODES } from '@irene/constants';
+import { akMT } from '@irene/translations/intl';
+import { AkButton } from '@irene/ui/ak-button';
+import { AkChip } from '@irene/ui/ak-chip';
+import { AkSkeleton } from '@irene/ui/ak-skeleton';
+import { AkTypography } from '@irene/ui/ak-typography';
+
+import type {
+  ApiConversationMessage,
+  ApiReportAnswers,
+  ApiTurn,
+} from '@irene/api/services/conversation';
+
+import { AssistantMessage } from '@/features/reports/chat/components/assistant-message';
+import { ConversationSkeleton } from '@/features/reports/chat/components/assistant-skeleton';
+import { Composer, type SubmitMode } from '@/features/reports/chat/components/composer';
+import { MessageQueue } from '@/features/reports/chat/components/message-queue';
+import { ProgressSteps } from '@/features/reports/chat/components/progress-steps';
+import { UserMessage } from '@/features/reports/chat/components/user-message';
+import { isReportChatMocked } from '@/features/reports/chat/data-source';
+import { useConversation } from '@/features/reports/chat/use-conversation';
+import { ExamplePrompts } from '@/features/reports/pages/generate/components/example-prompts';
+import { TurnOnSettings } from '@/features/reports/pages/generate/components/turn-on-settings';
+import { PROMPT_MAX_LENGTH } from '@/features/reports/pages/generate/prompts';
+import { organizationAiSettingsOptions } from '@/features/reports/queries/reports';
+import { ReportMessage } from '@/features/reports/report-view/report-body';
+import { useOrganization } from '@/hooks/use-organization';
+
+/** What stands in for the conversation before the first message: the example questions to start from. */
+function EmptyConversation({
+  onPaste,
+  onSend,
+}: Readonly<{ onPaste: (prompt: string) => void; onSend: (prompt: string) => void }>) {
+  return (
+    <AkConversationEmptyState
+      className="items-stretch justify-start gap-6 p-0 text-left"
+      data-test-chat-empty
+    >
+      <div className="flex flex-col gap-1">
+        <AkTypography variant="h4" tag="h1" color="primary">
+          {akMT('reportModule.describeTheReport')}
+        </AkTypography>
+
+        <AkTypography color="textSecondary" className="max-w-160">
+          {akMT('reportModule.generate.intro')}
+        </AkTypography>
+      </div>
+
+      <ExamplePrompts disabled={false} onPaste={onPaste} onGenerate={onSend} />
+    </AkConversationEmptyState>
+  );
+}
+
+/** The conversation's message list, with the reader's pending message at its end. */
+function MessageList(
+  props: Readonly<{
+    chat: ReturnType<typeof useConversation>;
+    onSend: (text: string) => void;
+    onRerun: (text: string) => void;
+  }>
+) {
+  const { chat, onSend, onRerun } = props;
+
+  const answer = (answers: ApiReportAnswers, text: string) => chat.send({ text, answers });
+
+  return (
+    <>
+      {chat.messages.map((message) =>
+        message.role === 'user' ? (
+          <UserMessage
+            key={message.id}
+            text={message.parts[0]?.type === 'text' ? message.parts[0].text : ''}
+            posted={message.posted}
+            onRerun={onRerun}
+          />
+        ) : (
+          <AssistantMessage
+            key={message.id}
+            message={message}
+            turns={chat.turns}
+            isRunning={chat.isRunning}
+            onSuggest={onSend}
+            onAnswer={answer}
+            onRetry={(turn: ApiTurn) => chat.send({ text: turn.query })}
+          />
+        )
+      )}
+
+      {chat.sending && (
+        <>
+          <UserMessage text={chat.sending} />
+
+          <ProgressSteps steps={[]} seconds={null} running />
+        </>
+      )}
+    </>
+  );
+}
+
+/**
+ * The report assistant as a conversation: the example questions before the
+ * first message, then each message with Luna's answer (live progress, a report
+ * card, an action, questions or a reply), and the composer pinned below.
+ *
+ * The organization's own AI settings are read first, as irene reads them: with
+ * AI reporting off there (or unreadable), the page says how to switch it on.
+ *
+ * @param props.conversationId - The conversation to reopen; left out for a new report.
+ */
+export function ReportChat({ conversationId }: Readonly<{ conversationId?: string }>) {
+  const organization = useOrganization();
+  const settings = useQuery(organizationAiSettingsOptions(organization.selectedId()));
+  const chat = useConversation(conversationId);
+  const [draft, setDraft] = useState('');
+  const composerInput = useRef<HTMLTextAreaElement>(null);
+
+  if (settings.isPending) {
+    return (
+      <section className="flex flex-col gap-4 p-6" data-test-generate-loading>
+        <AkSkeleton width="420px" height="32px" />
+
+        <AkSkeleton height="180px" />
+
+        <AkSkeleton height="240px" />
+      </section>
+    );
+  }
+
+  if (!settings.data?.reporting) {
+    return <TurnOnSettings isOwner={organization.isOwner()} />;
+  }
+
+  if (chat.error) {
+    return getApiErrorStatus(chat.error) === HTTP_STATUS_CODES.NOT_FOUND ? (
+      <ReportMessage
+        title={akMT('reportModule.savedReports.notAvailableTitle')}
+        body={akMT('reportModule.chat.notFound')}
+      />
+    ) : (
+      <ReportMessage title={akMT('reportModule.chat.loadFailed')} body={akMT('pleaseTryAgain')} />
+    );
+  }
+
+  /* A suggestion, an example, a retry or Rerun sends as it stands; while Luna works it waits its turn, so it never interrupts the running one. */
+  const sendText = (text: string) => chat.send({ text, mode: chat.isRunning ? 'queue' : 'send' });
+
+  /* The box empties at once. If Luna did not take the words they go back: into the empty box, or in front of what was typed since. */
+  const putBack = (text: string) =>
+    setDraft((current) => (current.trim() === '' ? text : `${text}\n${current}`));
+
+  const submit = (mode: SubmitMode) => {
+    const text = draft;
+
+    chat.dismissSendError();
+    setDraft('');
+
+    /* While the first message creates the conversation, follow-ups wait here, in order, and are queued as soon as it exists. */
+    if (chat.isStarting) {
+      chat.hold(text, () => putBack(text));
+
+      return;
+    }
+
+    chat.send({ text, mode, onFailed: () => putBack(text) });
+  };
+
+  /* Retrying sends the words again, so the copy put back in the box goes. */
+  const retry = () => {
+    const text = chat.failedText;
+
+    if (text !== null) {
+      setDraft((current) =>
+        current === text
+          ? ''
+          : current.startsWith(`${text}\n`)
+            ? current.slice(text.length + 1)
+            : current
+      );
+    }
+
+    chat.retrySend();
+  };
+
+  /* Edit on a queued message takes it out of the queue and puts its words in the box, replacing what was there; if it already left the queue (the refetch then lists it as sent) the box is left alone. */
+  const moveBackToComposer = async (message: ApiConversationMessage) => {
+    if (await chat.takeBackQueued(message.id)) {
+      flushSync(() => setDraft(message.text));
+
+      const input = composerInput.current;
+
+      input?.focus();
+      input?.setSelectionRange(message.text.length, message.text.length);
+    }
+  };
+
+  const title = chat.title ?? chat.turns[0]?.query;
+
+  return (
+    <section className="flex h-full min-h-0 flex-col" data-test-generate-page data-test-report-chat>
+      <div className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-background px-8">
+        <AkTypography tag="h1" fontWeight="medium" className="truncate text-base">
+          {title ?? akMT('reportModule.generateReport')}
+        </AkTypography>
+
+        {isReportChatMocked() && (
+          <AkChip
+            label={akMT('reportModule.chat.mockNotice')}
+            variant="semi-filled"
+            color="warn"
+            size="small"
+            data-test-mock-notice
+          />
+        )}
+      </div>
+
+      <AkConversation className="min-h-0 flex-1">
+        <AkConversationContent className="mx-auto w-full max-w-205 gap-7 px-8 pt-8 pb-4">
+          {chat.isLoading ? (
+            <ConversationSkeleton />
+          ) : chat.messages.length === 0 && !chat.sending ? (
+            <EmptyConversation
+              onPaste={(prompt) => setDraft(prompt.slice(0, PROMPT_MAX_LENGTH))}
+              onSend={sendText}
+            />
+          ) : (
+            <MessageList chat={chat} onSend={sendText} onRerun={sendText} />
+          )}
+        </AkConversationContent>
+
+        <AkConversationScrollButton aria-label={akMT('reportModule.chat.scrollToLatest')} />
+      </AkConversation>
+
+      {chat.sendError && (
+        <div
+          role="alert"
+          className="mx-auto flex w-full max-w-205 items-center gap-3 px-8 pb-2"
+          data-test-send-error
+        >
+          <AkTypography variant="body2" color="error" className="flex-1">
+            {chat.sendError}
+          </AkTypography>
+
+          <AkButton
+            variant="outlined"
+            color="neutral"
+            size="sm"
+            onClick={retry}
+            data-test-retry-send
+          >
+            {akMT('reportModule.chat.retry')}
+          </AkButton>
+        </div>
+      )}
+
+      <MessageQueue
+        messages={chat.queue}
+        onEdit={moveBackToComposer}
+        onRemove={chat.removeQueued}
+        onSendNow={chat.sendQueuedNow}
+      />
+
+      <Composer
+        value={draft}
+        onChange={setDraft}
+        inputRef={composerInput}
+        isRunning={chat.isRunning}
+        canPost={chat.canPost}
+        onSubmit={submit}
+        onStop={chat.cancel}
+      />
+    </section>
+  );
+}

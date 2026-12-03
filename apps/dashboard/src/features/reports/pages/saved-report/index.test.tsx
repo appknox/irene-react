@@ -9,12 +9,7 @@ import { HTTP_STATUS_CODES } from '@irene/constants';
 import { akMT } from '@irene/translations/intl';
 import type { ApiSavedReport } from '@irene/api/services/saved-report';
 
-import {
-  buildSavedReport,
-  buildSavedReportSnapshot,
-  buildSession,
-} from '@tests/factories';
-
+import { buildSavedReport, buildSession } from '@tests/factories';
 import { renderAtRoute } from '@tests/render';
 import { lunaRefusal, mockReporting, mockSavedReport } from '@tests/reports';
 import { buildAPITestURL, server } from '@tests/server';
@@ -63,12 +58,13 @@ describe('SavedReportPage', () => {
     mockSavedReport(report);
     await openReport(report);
 
-    const crumbs = await screen.findByRole('navigation', { name: akMT('reportModule.view.breadcrumb') });
+    const crumbs = await screen.findByRole('navigation', {
+      name: akMT('reportModule.view.breadcrumb'),
+    });
 
-    expect(within(crumbs).getByRole('link', { name: akMT('reportModule.savedReports.title') })).toHaveAttribute(
-      'href',
-      '/dashboard/reports/saved'
-    );
+    expect(
+      within(crumbs).getByRole('link', { name: akMT('reportModule.savedReports.title') })
+    ).toHaveAttribute('href', '/dashboard/reports/saved');
 
     expect(within(crumbs).getByText('Apps per platform')).toHaveAttribute('aria-current', 'page');
   });
@@ -88,11 +84,16 @@ describe('SavedReportPage', () => {
     );
 
     await openReport(report);
-    await userEvent.click(await screen.findByRole('button', { name: akMT('reportModule.savedReports.rename') }));
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: akMT('reportModule.savedReports.rename') })
+    );
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    const field = screen.getByRole('textbox', { name: akMT('reportModule.savedReports.reportName') });
+    const field = screen.getByRole('textbox', {
+      name: akMT('reportModule.savedReports.reportName'),
+    });
 
     expect(field).toHaveFocus();
     expect(field).toHaveValue('Apps per platform');
@@ -102,7 +103,10 @@ describe('SavedReportPage', () => {
 
     await waitFor(() => expect(body).toEqual({ name: 'Apps by platform' }));
     expect(await screen.findByRole('heading', { name: 'Apps by platform' })).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: akMT('reportModule.savedReports.reportName') })).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('textbox', { name: akMT('reportModule.savedReports.reportName') })
+    ).not.toBeInTheDocument();
   });
 
   it('keeps the rename field open with Luna’s reason, and Escape keeps the old title', async () => {
@@ -117,14 +121,22 @@ describe('SavedReportPage', () => {
     );
 
     await openReport(report);
-    await userEvent.click(await screen.findByRole('button', { name: akMT('reportModule.savedReports.rename') }));
 
-    const field = screen.getByRole('textbox', { name: akMT('reportModule.savedReports.reportName') });
+    await userEvent.click(
+      await screen.findByRole('button', { name: akMT('reportModule.savedReports.rename') })
+    );
+
+    const field = screen.getByRole('textbox', {
+      name: akMT('reportModule.savedReports.reportName'),
+    });
 
     await userEvent.clear(field);
     await userEvent.type(field, 'Uploads per month{Enter}');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('A saved report already has this name.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'A saved report already has this name.'
+    );
+
     expect(field).toHaveAttribute('aria-invalid', 'true');
 
     await userEvent.keyboard('{Escape}');
@@ -188,7 +200,7 @@ describe('SavedReportPage', () => {
 
     await waitFor(() =>
       expect(body).toEqual({
-        view_config: { version: 1, columns: ['findings'], filters: [], chart: null },
+        view_config: { version: 1, columns: ['findings'], filters: [], charts: {} },
       })
     );
 
@@ -198,7 +210,16 @@ describe('SavedReportPage', () => {
   });
 
   it('counts a chart change as unsaved, and saves it with the report', async () => {
-    const report = buildSavedReport();
+    const base = buildSavedReport();
+
+    const report = {
+      ...base,
+      charts: base.charts.map((chart) => ({
+        ...chart,
+        chart: { type: 'stacked_bar' as const, x: 'app', y: ['findings'], series: 'severity' },
+      })),
+    };
+
     let body: unknown;
 
     mockSavedReport(report);
@@ -212,23 +233,37 @@ describe('SavedReportPage', () => {
     );
 
     await openReport(report);
-    await userEvent.click(await screen.findByRole('button', { name: akMT('reportModule.view.chartView') }));
-    await userEvent.click(screen.getByRole('button', { name: akMT('reportModule.view.chartGrouped') }));
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: akMT('reportModule.view.chartView') })
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: akMT('reportModule.view.chartGrouped') })
+    );
 
     expect(
       await screen.findByText(
-        akMT('reportModule.view.unsavedChanges', { summary: akMT('reportModule.view.chartChanged') })
+        akMT('reportModule.view.unsavedChanges', {
+          summary: akMT('reportModule.view.chartChanged'),
+        })
       )
     ).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: akMT('reportModule.view.saveChanges') }));
+    await userEvent.click(
+      screen.getByRole('button', { name: akMT('reportModule.view.saveChanges') })
+    );
 
     await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: akMT('reportModule.view.updateReport') })
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: akMT('reportModule.view.updateReport'),
+      })
     );
 
     await waitFor(() =>
-      expect(body).toMatchObject({ view_config: { chart: expect.objectContaining({ type: 'grouped' }) } })
+      expect(body).toMatchObject({
+        view_config: { charts: { c1: expect.objectContaining({ type: 'grouped' }) } },
+      })
     );
   });
 
@@ -329,47 +364,24 @@ describe('SavedReportPage', () => {
     expect(await screen.findByText(akMT('reportModule.describeTheReport'))).toBeInTheDocument();
   });
 
-  it('refreshes the data and shows it is refreshing', async () => {
+  it('says when the report was last updated', async () => {
     const report = buildSavedReport();
-    let asked = false;
 
     mockSavedReport(report);
-
-    server.use(
-      http.post(buildAPITestURL(SavedReportEndpoints.refresh(report.id)), () => {
-        asked = true;
-
-        return HttpResponse.json(buildSavedReportSnapshot({ status: 'refreshing' }), {
-          status: HTTP_STATUS_CODES.ACCEPTED,
-        });
-      })
-    );
-
     await openReport(report);
-    await userEvent.click(await screen.findByRole('button', { name: akMT('refresh') }));
 
-    expect(
-      await screen.findByText(akMT('reportModule.savedReports.refreshing'))
-    ).toBeInTheDocument();
-
-    expect(asked).toBe(true);
+    expect(await screen.findByText(/Last updated/)).toBeInTheDocument();
   });
 
-  it('says why the last refresh failed', async () => {
-    const error = 'The data could not be refreshed. Try again in a few minutes.';
-
-    const report = buildSavedReport({
-      snapshot: buildSavedReportSnapshot({ status: 'failed', error }),
-    });
+  it('offers no refresh, since a saved report runs live', async () => {
+    const report = buildSavedReport();
 
     mockSavedReport(report);
     await openReport(report);
 
-    expect(
-      await screen.findByText(akMT('reportModule.savedReports.refreshFailed'))
-    ).toBeInTheDocument();
+    await screen.findByRole('heading', { name: report.name });
 
-    expect(screen.getByText(error)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: akMT('refresh') })).not.toBeInTheDocument();
   });
 
   it('pins the report from the menu', async () => {

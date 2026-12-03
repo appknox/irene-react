@@ -1,155 +1,203 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { ReportRequestEndpoints } from '@irene/api/services/report-request/endpoints';
+import { OrganizationEndpoints } from '@irene/api/services/organization/endpoints';
 import { storeSession } from '@irene/api/utils/session';
-import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
 
-import { buildOrganizationMe, buildReportPreview, buildReportRequest, buildSession } from '@tests/factories';
-import { lunaRefusal, mockReporting, mockReportRequest } from '@tests/reports';
+import { setReportChatSource } from '@/features/reports/chat/data-source';
+import { apiReportChatSource } from '@/features/reports/chat/data-source/api';
+import { createMockReportChatSource } from '@/features/reports/chat/data-source/mock';
+import { MOCK_REPORT_TITLE } from '@/features/reports/chat/data-source/mock-fixtures';
+import { buildOrganizationMe, buildSession } from '@tests/factories';
 import { renderAtRoute } from '@tests/render';
-
-import { PROMPT_CATEGORIES } from './prompts';
-import { buildAPITestURL, server } from '@tests/server';
-import { OrganizationEndpoints } from '@irene/api/services/organization/endpoints';
+import { mockReporting } from '@tests/reports';
+import { server } from '@tests/server';
 
 const GENERATE = '/dashboard/reports/generate';
 
-const promptBox = () => screen.findByRole('textbox', { name: akMT('reportModule.whatDoYouWantToLearn') });
+/** The mock's clock, which a test moves by hand so a turn runs without the wait. */
+let clock = 0;
 
-/** Answers the report request with these statuses, one per read, the last one repeating. */
-const mockRequestStatuses = (...statuses: number[]) => {
-  const request = buildReportRequest();
-  let reads = 0;
+const composer = () =>
+  screen.findByRole('textbox', { name: akMT('reportModule.chat.composer.label') });
 
-  server.use(
-    http.post(buildAPITestURL(ReportRequestEndpoints.list()), () =>
-      HttpResponse.json({ ...request, status: ENUMS.AI_REPORTING_REQUEST_STATUS.PENDING })
-    ),
-    http.get(buildAPITestURL(ReportRequestEndpoints.detail(request.id)), () => {
-      const status = statuses[Math.min(reads, statuses.length - 1)];
-      reads += 1;
-
-      return HttpResponse.json({ ...request, status });
-    })
-  );
-
-  return request;
+/** Types a message into the composer and presses a key chord. */
+const say = async (text: string, chord = '{Enter}') => {
+  await userEvent.type(await composer(), `${text}${chord}`);
 };
 
 describe('GeneratePage', () => {
   beforeEach(() => {
+    clock = 0;
+    setReportChatSource(createMockReportChatSource({ now: () => clock }));
     storeSession(buildSession());
     mockReporting();
   });
 
-  it('asks for the question with the example prompts', async () => {
+  afterAll(() => setReportChatSource(apiReportChatSource));
+
+  it('asks for the message with the example prompts', async () => {
     await renderAtRoute(GENERATE);
 
-    expect(await promptBox()).toBeInTheDocument();
+    expect(await composer()).toBeEnabled();
     expect(screen.getByText(akMT('reportModule.examples.scan.prompt1'))).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: akMT('reportModule.generateReport') })).toBeDisabled();
-  });
 
-  it('offers the same example categories as irene, in its order', async () => {
-    await renderAtRoute(GENERATE);
-    await promptBox();
-
-    await userEvent.click(screen.getByRole('combobox', { name: akMT('reportModule.category') }));
-
-    const options = await screen.findAllByRole('option');
-
-    expect(options.map((option) => option.textContent)).toEqual(
-      PROMPT_CATEGORIES.map((category) => akMT(`reportModule.examples.${category}.label`))
-    );
-
-    expect(PROMPT_CATEGORIES).toEqual(['scan', 'sbom', 'privacyShield', 'storeknox', 'storeReleaseReadiness', 'users']);
+    expect(
+      screen.getByRole('button', { name: akMT('reportModule.chat.composer.send') })
+    ).toBeDisabled();
   });
 
   it('switches the examples by category', async () => {
     await renderAtRoute(GENERATE);
-    await promptBox();
+    await composer();
 
     await userEvent.click(screen.getByRole('combobox', { name: akMT('reportModule.category') }));
-    await userEvent.click(await screen.findByRole('option', { name: akMT('reportModule.examples.sbom.label') }));
+
+    await userEvent.click(
+      await screen.findByRole('option', { name: akMT('reportModule.examples.sbom.label') })
+    );
 
     expect(await screen.findByText(akMT('reportModule.examples.sbom.prompt1'))).toBeInTheDocument();
   });
 
-  it('pastes an example into the question box', async () => {
+  it('pastes an example into the composer', async () => {
     await renderAtRoute(GENERATE);
 
     await userEvent.click(await screen.findByText(akMT('reportModule.examples.scan.prompt2')));
 
-    expect(await promptBox()).toHaveValue(akMT('reportModule.examples.scan.prompt2'));
+    expect(await composer()).toHaveValue(akMT('reportModule.examples.scan.prompt2'));
   });
 
-  it('refuses a question over 400 characters', async () => {
+  it('refuses a message over 400 characters', async () => {
     await renderAtRoute(GENERATE);
-
-    const box = await promptBox();
-
-    await userEvent.click(box);
+    await userEvent.click(await composer());
     await userEvent.paste('x'.repeat(401));
 
-    expect(screen.getByRole('button', { name: akMT('reportModule.generateReport') })).toBeDisabled();
-    expect(screen.getByText(akMT('reportModule.generate.characterCount', { count: 401, max: 400 }))).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: akMT('reportModule.chat.composer.send') })
+    ).toBeDisabled();
+
+    expect(
+      screen.getByText(akMT('reportModule.chat.composer.count', { count: 401, max: 400 }))
+    ).toBeInTheDocument();
   });
 
-  it('generates the report, waits for Luna and opens it', async () => {
-    const request = mockRequestStatuses(
-      ENUMS.AI_REPORTING_REQUEST_STATUS.PROCESSING,
-      ENUMS.AI_REPORTING_REQUEST_STATUS.COMPLETED
-    );
-
-    const preview = buildReportPreview();
-
-    mockReportRequest({ ...request, status: ENUMS.AI_REPORTING_REQUEST_STATUS.COMPLETED }, preview);
-
+  it('shows the steps while Luna works, then the report card once it has answered', async () => {
     await renderAtRoute(GENERATE);
-    await userEvent.type(await promptBox(), 'List my apps');
-    await userEvent.click(screen.getByRole('button', { name: akMT('reportModule.generateReport') }));
+    await say('Show open findings by severity');
 
-    expect(await screen.findByRole('button', { name: akMT('reportModule.generating') })).toBeDisabled();
-    expect(await screen.findByRole('heading', { name: preview.title }, { timeout: 8000 })).toBeInTheDocument();
+    expect(
+      await screen.findByText('Show open findings by severity', {
+        selector: '[data-test-user-message] div',
+      })
+    ).toBeInTheDocument();
+
+    expect(await screen.findByText(akMT('reportModule.chat.thinking'))).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: akMT('reportModule.chat.stop') })).toHaveLength(1);
+    expect(document.querySelector('[data-test-assistant-skeleton]')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-test-report-pending]')).not.toBeInTheDocument();
+
+    clock += 10_000;
+
+    expect(
+      await screen.findByRole(
+        'link',
+        { name: akMT('reportModule.chat.openReport') },
+        { timeout: 4000 }
+      )
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole('heading', { name: MOCK_REPORT_TITLE, level: 1 })).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('button', { name: akMT('reportModule.chat.thoughtFor', { seconds: 6 }) })
+    ).toBeInTheDocument();
   }, 10000);
 
-  it('generates an example straight away', async () => {
-    let body: unknown;
+  it('shows a reply-only turn as plain text, with no card, no error, and the composer ready for the next message', async () => {
+    await renderAtRoute(GENERATE);
+    await say('hello');
+    await screen.findByText(akMT('reportModule.chat.thinking'));
 
-    server.use(
-      http.post(buildAPITestURL(ReportRequestEndpoints.list()), async ({ request }) => {
-        body = await request.json();
+    clock += 10_000;
 
-        return lunaRefusal('You have used this month’s AI reports.', 429);
+    expect(
+      await screen.findByText(/I can build reports from your scan data/, undefined, {
+        timeout: 4000,
       })
+    ).toBeInTheDocument();
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-test-report-card]')).not.toBeInTheDocument();
+
+    expect(
+      screen.getByRole('textbox', { name: akMT('reportModule.chat.composer.label') })
+    ).toBeEnabled();
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: akMT('reportModule.chat.composer.label') }),
+      'next'
     );
 
+    expect(
+      screen.getByRole('button', { name: akMT('reportModule.chat.composer.send') })
+    ).toBeEnabled();
+  }, 10000);
+
+  it('queues messages typed while a turn runs, with Enter or Cmd+Enter alike, and each can be removed', async () => {
     await renderAtRoute(GENERATE);
+    await say('Show open findings by severity');
+    await screen.findByText(akMT('reportModule.chat.thinking'));
+
+    await say('Only Android', '{Enter}');
+
+    expect(
+      await screen.findByRole('button', {
+        name: akMT('reportModule.chat.queue.sendNow', { text: 'Only Android' }),
+      })
+    ).toBeInTheDocument();
+
+    await say('Email this every 5 days', '{Control>}{Enter}{/Control}');
 
     await userEvent.click(
       await screen.findByRole('button', {
-        name: akMT('reportModule.generate.generateFor', { prompt: akMT('reportModule.examples.scan.prompt1') }),
+        name: akMT('reportModule.chat.queue.remove', { text: 'Email this every 5 days' }),
       })
     );
 
-    await waitFor(() => expect(body).toEqual({ query: akMT('reportModule.examples.scan.prompt1') }));
+    await waitFor(() =>
+      expect(screen.queryByText('Email this every 5 days')).not.toBeInTheDocument()
+    );
   });
 
-  it('says why Luna refused the question', async () => {
-    const message = 'Query is required for creating a report request.';
-
-    server.use(http.post(buildAPITestURL(ReportRequestEndpoints.list()), () => lunaRefusal(message, 500)));
-
+  it('queues the words of a message again from Rerun while a turn runs', async () => {
     await renderAtRoute(GENERATE);
-    await userEvent.type(await promptBox(), 'List my apps');
-    await userEvent.click(screen.getByRole('button', { name: akMT('reportModule.generateReport') }));
+    await say('Show open findings by severity');
+    await screen.findByText(akMT('reportModule.chat.thinking'));
 
-    expect(await screen.findByText(message)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: akMT('reportModule.generateReport') })).toBeEnabled();
+    await userEvent.click(
+      await screen.findByRole('button', { name: akMT('reportModule.chat.actions.rerun') })
+    );
+
+    expect(
+      await screen.findByRole('button', {
+        name: akMT('reportModule.chat.queue.sendNow', { text: 'Show open findings by severity' }),
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('stops the running turn', async () => {
+    await renderAtRoute(GENERATE);
+    await say('Show open findings by severity');
+    await screen.findByText(akMT('reportModule.chat.thinking'));
+    await userEvent.click(screen.getByRole('button', { name: akMT('reportModule.chat.stop') }));
+
+    expect(
+      await screen.findByText(akMT('reportModule.chat.stopped'), undefined, { timeout: 4000 })
+    ).toBeInTheDocument();
   });
 
   it('says how to switch AI reporting on while the organization has it off', async () => {
@@ -157,22 +205,37 @@ describe('GeneratePage', () => {
 
     await renderAtRoute(GENERATE);
 
-    expect(await screen.findByText(akMT('reportModule.turnOnSettingsHeaderText'))).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: akMT('reportModule.turnOnSettingsButtonLabel') })).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(akMT('reportModule.turnOnSettingsHeaderText'))
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('link', { name: akMT('reportModule.turnOnSettingsButtonLabel') })
+    ).not.toBeInTheDocument();
   });
 
   it('offers an owner the way to switch it on', async () => {
     mockReporting({ reportingSetting: false });
 
     server.use(
-      http.get(`*/${OrganizationEndpoints.me('ORG').replace('ORG', ':id')}`, () => HttpResponse.json(buildOrganizationMe({ is_owner: true })))
+      http.get(`*/${OrganizationEndpoints.me('ORG').replace('ORG', ':id')}`, () =>
+        HttpResponse.json(buildOrganizationMe({ is_owner: true }))
+      )
     );
 
     await renderAtRoute(GENERATE);
 
-    expect(await screen.findByRole('link', { name: akMT('reportModule.turnOnSettingsButtonLabel') })).toHaveAttribute(
-      'href',
-      '/dashboard/organization/settings/ai-powered-features'
-    );
+    expect(
+      await screen.findByRole('link', { name: akMT('reportModule.turnOnSettingsButtonLabel') })
+    ).toHaveAttribute('href', '/dashboard/organization/settings/ai-powered-features');
   });
+
+  it('says a conversation is not available when it does not exist', async () => {
+    await renderAtRoute('/dashboard/reports/chat/nope');
+
+    await waitFor(
+      () => expect(screen.getByText(akMT('reportModule.chat.loadFailed'))).toBeInTheDocument(),
+      { timeout: 8000 }
+    );
+  }, 10000);
 });

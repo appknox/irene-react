@@ -71,7 +71,7 @@ describe('DocumentHead', () => {
 
   it('reads page, then product, then the deployment name', async () => {
     signedIn();
-    mockReporting({ savedReports: false });
+    mockReporting();
 
     await renderAtRoute('/dashboard/reports');
 
