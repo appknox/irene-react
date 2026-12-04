@@ -5,6 +5,7 @@ import type { ApiSavedReportColumn } from '@irene/api/services/saved-report';
 
 import {
   buildViewColumns,
+  canExpressJoins,
   describeViewChanges,
   fromFilterSections,
   getFilterOperators,
@@ -36,21 +37,50 @@ const shown = (columns: ReturnType<typeof buildViewColumns>) =>
   columns.filter((column) => column.selected).map((column) => column.field);
 
 describe('getFilterOperators', () => {
-  it('offers the design’s comparisons for each kind of column, default first', () => {
+  it('offers Irene’s comparisons for each kind of column, default first', () => {
+    const everyone = ['eq', 'neq', 'in', 'not_in', 'exists'];
+    const compare = ['gt', 'gte', 'lt', 'lte'];
+    const text = ['contains', 'icontains', 'startswith', 'endswith'];
+
+    expect(getFilterOperators(field({ type: 'string' }))).toEqual([...everyone, ...text]);
+
+    expect(getFilterOperators(field({ type: 'string', is_nullable: true }))).toEqual([
+      ...everyone,
+      'isnull',
+      ...text,
+    ]);
+
+    expect(getFilterOperators(field({ type: 'integer' }))).toEqual([...everyone, ...compare]);
+
+    expect(getFilterOperators(field({ type: 'float', is_nullable: true }))).toEqual([
+      ...everyone,
+      'isnull',
+      ...compare,
+    ]);
+
+    expect(getFilterOperators(field({ type: 'datetime' }))).toEqual([
+      ...everyone,
+      ...compare,
+      'range',
+    ]);
+
+    expect(getFilterOperators(field({ type: 'boolean' }))).toEqual(['eq', 'neq', 'exists']);
+
+    expect(getFilterOperators(field({ type: 'boolean', is_nullable: true }))).toEqual([
+      'eq',
+      'neq',
+      'isnull',
+      'exists',
+    ]);
+  });
+
+  it('keeps a column with fixed values to the comparisons that suit a pick list', () => {
     expect(getFilterOperators(field({ choices: [{ value: 'High', label: 'High' }] }))).toEqual([
       'eq',
       'neq',
-    ]);
-
-    expect(getFilterOperators(field({ type: 'boolean' }))).toEqual(['eq', 'neq']);
-    expect(getFilterOperators(field({ type: 'integer' }))).toEqual(['eq', 'neq', 'gt', 'lt']);
-    expect(getFilterOperators(field({ type: 'datetime' }))).toEqual(['eq', 'gt', 'lt']);
-
-    expect(getFilterOperators(field({ type: 'string' }))).toEqual([
-      'eq',
-      'neq',
-      'icontains',
-      'startswith',
+      'in',
+      'not_in',
+      'exists',
     ]);
   });
 });
@@ -88,12 +118,132 @@ describe('filter sections', () => {
     expect(toFilterSections([])).toEqual([]);
   });
 
-  it('reads plain values as "is" and skips nested groups', () => {
-    expect(
-      fromFilterSections([{ id: 'report', filter_details: { severity: 'High', OR: { app: 'x' } } }])
-    ).toEqual([{ field: 'severity', operator: 'eq', value: 'High' }]);
+  it('reads plain values as "is"', () => {
+    expect(fromFilterSections([{ id: 'report', filter_details: { severity: 'High' } }])).toEqual([
+      { field: 'severity', operator: 'eq', value: 'High' },
+    ]);
 
     expect(fromFilterSections(undefined)).toEqual([]);
+  });
+
+  it('sends conditions joined by OR as Luna’s OR group, and reads the group back', () => {
+    const joined: FilterCondition[] = [
+      { field: 'platform', operator: 'in', value: ['Android'] },
+      { field: 'findings', operator: 'gt', value: 5, join: 'or' },
+    ];
+
+    expect(toFilterSections(joined)).toEqual([
+      {
+        id: 'report',
+        filter_details: {
+          OR: {
+            platform: { operator: 'in', value: ['Android'] },
+            findings: { operator: 'gt', value: 5 },
+          },
+        },
+      },
+    ]);
+
+    expect(fromFilterSections(toFilterSections(joined))).toEqual(joined);
+  });
+
+  it('round-trips an AND run inside an OR, and NOT conditions', () => {
+    const joined: FilterCondition[] = [
+      { field: 'a', operator: 'eq', value: 1 },
+      { field: 'b', operator: 'eq', value: 2 },
+      { field: 'c', operator: 'eq', value: 3, join: 'or' },
+      { field: 'd', operator: 'neq', value: 4, join: 'not' },
+    ];
+
+    expect(toFilterSections(joined)[0].filter_details).toEqual({
+      OR: {
+        AND: { a: { operator: 'eq', value: 1 }, b: { operator: 'eq', value: 2 } },
+        c: { operator: 'eq', value: 3 },
+      },
+      NOT: { d: { operator: 'neq', value: 4 } },
+    });
+
+    expect(fromFilterSections(toFilterSections(joined))).toEqual(joined);
+  });
+
+  it('reads an OR group saved elsewhere, with its operators, as conditions joined by OR', () => {
+    expect(
+      fromFilterSections([
+        {
+          id: 'report',
+          filter_details: {
+            OR: {
+              platform: { operator: 'in', value: ['Android'] },
+              findings: { operator: 'range', value: [1, 9] },
+            },
+          },
+        },
+      ])
+    ).toEqual([
+      { field: 'platform', operator: 'in', value: ['Android'] },
+      { field: 'findings', operator: 'range', value: [1, 9], join: 'or' },
+    ]);
+  });
+
+  it('says which joins the format can express: only one OR run may hold several conditions', () => {
+    const c = (field: string, join?: 'or' | 'not'): FilterCondition => ({
+      field,
+      operator: 'eq',
+      value: 1,
+      join,
+    });
+
+    expect(canExpressJoins([c('a'), c('b'), c('c', 'or')])).toBe(true);
+    expect(canExpressJoins([c('a'), c('b'), c('c', 'or'), c('d')])).toBe(false);
+  });
+
+  it('counts a changed join as a changed filter', () => {
+    const columns = buildViewColumns(COLUMNS);
+
+    const and: FilterCondition[] = [
+      { field: 'a', operator: 'eq', value: 1 },
+      { field: 'b', operator: 'eq', value: 2 },
+    ];
+
+    const or = [and[0], { ...and[1], join: 'or' as const }];
+
+    expect(
+      describeViewChanges({ columns, filters: and }, { columns, filters: or }).filtersChanged
+    ).toBe(true);
+  });
+});
+
+describe('condition values', () => {
+  it('sends no value for exists, true for does not exist, a list typed to the column, and a range with open ends', () => {
+    const numbers = field({ type: 'integer' });
+
+    expect(normaliseCondition({ field: 'f', operator: 'exists', value: true }, numbers).value).toBe(
+      null
+    );
+
+    expect(normaliseCondition({ field: 'f', operator: 'isnull', value: null }, numbers).value).toBe(
+      true
+    );
+
+    expect(
+      normaliseCondition({ field: 'f', operator: 'in', value: ['1', '2'] }, numbers).value
+    ).toEqual([1, 2]);
+
+    expect(
+      normaliseCondition({ field: 'f', operator: 'range', value: ['3', ''] }, numbers).value
+    ).toEqual([3, null]);
+
+    expect(
+      normaliseCondition({ field: 'f', operator: 'eq', value: 'true' }, field({ type: 'boolean' }))
+        .value
+    ).toBe(true);
+  });
+
+  it('needs a value, a non-empty list, or one end of a range', () => {
+    expect(isConditionComplete({ field: 'f', operator: 'exists', value: null })).toBe(true);
+    expect(isConditionComplete({ field: 'f', operator: 'not_in', value: [] })).toBe(false);
+    expect(isConditionComplete({ field: 'f', operator: 'range', value: ['', ''] })).toBe(false);
+    expect(isConditionComplete({ field: 'f', operator: 'range', value: ['', '5'] })).toBe(true);
   });
 });
 

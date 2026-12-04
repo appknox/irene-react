@@ -99,6 +99,12 @@ describe('a chip that can be dismissed', () => {
     expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
   });
 
+  it('names the dismiss control for the chip it removes', () => {
+    render(<AkChip label="iOS" deleteLabel="Remove iOS" onDelete={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: 'Remove iOS' })).toBeInTheDocument();
+  });
+
   it('calls back when the dismiss control is pressed', async () => {
     const onDelete = vi.fn();
 

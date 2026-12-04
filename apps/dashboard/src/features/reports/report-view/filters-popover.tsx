@@ -1,18 +1,11 @@
 import { useState } from 'react';
 
-import { AkPopover, AkPopoverContent, AkPopoverTrigger } from '@irene/ui/ak-popover';
-
-import type { ApiReportFilterField } from '@irene/api/services/report';
 import { akMT } from '@irene/translations/intl';
-import { cn } from '@irene/ui/cn';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
-
-import { ToolbarChip } from './body-toolbar';
-import { FilterRow } from './filter-row';
-import { getFilterValueError } from './filter-rules';
-import { PopoverHeader, PopoverLinkButton } from './popover-parts';
-import { POPOVER_CLASS } from './popover-styles';
+import { AkPopover, AkPopoverContent, AkPopoverTrigger } from '@irene/ui/ak-popover';
+import { cn } from '@irene/ui/cn';
+import type { ApiReportFilterField } from '@irene/api/services/report';
 
 import {
   getFilterOperators,
@@ -20,6 +13,12 @@ import {
   normaliseCondition,
   type FilterCondition,
 } from './state';
+
+import { ToolbarChip } from './body-toolbar';
+import { FilterRow } from './filter-row';
+import { getFilterValueError } from './filter-rules';
+import { PopoverHeader, PopoverLinkButton } from './popover-parts';
+import { POPOVER_CLASS } from './popover-styles';
 
 /** The most conditions one report takes, as the design caps them. */
 const MAX_FILTER_CONDITIONS = 8;
@@ -47,8 +46,8 @@ const _applicable = (draft: FilterCondition[], byField: Map<string, ApiReportFil
   });
 
 /**
- * Advanced filters: conditions a row must all meet, each on its own column, as
- * the design lays them out. Edits stay a draft until Apply filters; closing
+ * Advanced filters: conditions on a row, each on its own column, joined with
+ * AND, OR or AND NOT, as the design lays them out. Edits stay a draft until Apply filters; closing
  * any other way drops them. A condition without a value is left out.
  * Filters narrow the table and downloads, never the chart.
  *
@@ -57,11 +56,20 @@ const _applicable = (draft: FilterCondition[], byField: Map<string, ApiReportFil
  * @param props.rowCount - How many rows the table shows now.
  * @param props.onApply - Receives the conditions to apply.
  */
-export function FiltersPopover({ fields, filters, rowCount, onApply }: Readonly<FiltersPopoverProps>) {
+export function FiltersPopover({
+  fields,
+  filters,
+  rowCount,
+  onApply,
+}: Readonly<FiltersPopoverProps>) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<FilterCondition[]>(filters);
   const byField = new Map(fields.map((field) => [field.field, field]));
-  const unused = fields.filter((field) => !draft.some((condition) => condition.field === field.field));
+
+  const unused = fields.filter(
+    (field) => !draft.some((condition) => condition.field === field.field)
+  );
+
   const blank = () => (fields[0] ? [_newCondition(fields[0])] : []);
 
   const applicable = _applicable(draft, byField);
@@ -83,7 +91,8 @@ export function FiltersPopover({ fields, filters, rowCount, onApply }: Readonly<
   const update = (index: number, next: FilterCondition) =>
     setDraft(draft.map((condition, at) => (at === index ? next : condition)));
 
-  const remove = (index: number) => setDraft(draft.length === 1 ? blank() : draft.filter((_, at) => at !== index));
+  const remove = (index: number) =>
+    setDraft(draft.length === 1 ? blank() : draft.filter((_, at) => at !== index));
 
   const apply = () => {
     onApply(applicable);
@@ -127,6 +136,7 @@ export function FiltersPopover({ fields, filters, rowCount, onApply }: Readonly<
                 <FilterRow
                   key={`${condition.field}-${index}`}
                   index={index}
+                  conditions={draft}
                   field={field}
                   condition={condition}
                   columnOptions={[field, ...unused]}
@@ -135,7 +145,7 @@ export function FiltersPopover({ fields, filters, rowCount, onApply }: Readonly<
                     const next = byField.get(name);
 
                     if (next) {
-                      update(index, _newCondition(next));
+                      update(index, { ..._newCondition(next), join: condition.join });
                     }
                   }}
                   onRemove={() => remove(index)}
@@ -170,10 +180,13 @@ export function FiltersPopover({ fields, filters, rowCount, onApply }: Readonly<
           </div>
         </div>
 
-        <p role="status" className="
-          m-0 border-t border-divider-strong px-3.5 py-2.25 text-md leading-4.5
-          text-foreground-muted
-        ">
+        <p
+          role="status"
+          className="
+            m-0 border-t border-divider-strong px-3.5 py-2.25 text-md leading-4.5
+            text-foreground-muted
+          "
+        >
           {filters.length === 0 && applicable.length === 0 && (
             <strong className="font-semibold text-foreground">
               {akMT('reportModule.view.allRows', { count: rowCount })}{' '}
@@ -183,9 +196,11 @@ export function FiltersPopover({ fields, filters, rowCount, onApply }: Readonly<
           {akMT('reportModule.view.filtersNote')}
         </p>
 
-        <div className="
-          flex items-center justify-end gap-2 border-t border-divider-strong px-3.5 py-2.5
-        ">
+        <div
+          className="
+            flex items-center justify-end gap-2 border-t border-divider-strong px-3.5 py-2.5
+          "
+        >
           <AkButton variant="text" color="neutral" onClick={() => openChange(false)}>
             {akMT('cancel')}
           </AkButton>

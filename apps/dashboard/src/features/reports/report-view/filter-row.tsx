@@ -2,10 +2,17 @@ import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
 import type { ApiReportFilterField } from '@irene/api/services/report';
 
+import {
+  canExpressJoins,
+  getFilterOperators,
+  type FilterCondition,
+  type FilterJoin,
+  type FilterOperator,
+} from './state';
+
 import { getFilterValueError } from './filter-rules';
 import { FilterSelect } from './filter-select';
 import { FilterValue } from './filter-value';
-import { getFilterOperators, type FilterCondition, type FilterOperator } from './state';
 
 /** Each operator's label, in the design's words. */
 const OPERATOR_LABELS: Record<FilterOperator, () => string> = {
@@ -18,11 +25,49 @@ const OPERATOR_LABELS: Record<FilterOperator, () => string> = {
   in: () => akMT('reportModule.advancedFilters.anyOf'),
   not_in: () => akMT('reportModule.advancedFilters.noneOf'),
   contains: () => akMT('reportModule.advancedFilters.contains'),
-  icontains: () => akMT('reportModule.advancedFilters.contains'),
+  icontains: () => akMT('reportModule.advancedFilters.containsCaseInsensitive'),
   startswith: () => akMT('reportModule.advancedFilters.startsWith'),
   endswith: () => akMT('reportModule.advancedFilters.endsWith'),
+  range: () => akMT('reportModule.advancedFilters.range'),
+  exists: () => akMT('reportModule.advancedFilters.exists'),
   isnull: () => akMT('reportModule.advancedFilters.doesNotExist'),
 };
+
+/** The ways a condition joins the one before it. */
+const JOINS: { join: FilterJoin; label: () => string }[] = [
+  { join: 'and', label: () => akMT('reportModule.view.joinAnd') },
+  { join: 'or', label: () => akMT('reportModule.view.joinOr') },
+  { join: 'not', label: () => akMT('reportModule.view.joinAndNot') },
+];
+
+const LIST_KINDS: FilterOperator[] = ['in', 'not_in'];
+const NO_PLAIN_VALUE: FilterOperator[] = ['in', 'not_in', 'range', 'exists', 'isnull'];
+
+/**
+ * What a value becomes when the comparison changes: a list stays a list, a
+ * single value a single value, and moving between the two keeps one value (the
+ * first of a list, or the single value as a list of one) rather than losing it.
+ */
+function carryValue(from: FilterOperator, to: FilterOperator, value: FilterCondition['value']) {
+  const fromList = LIST_KINDS.includes(from);
+  const toList = LIST_KINDS.includes(to);
+  const fromPlain = !NO_PLAIN_VALUE.includes(from);
+  const toPlain = !NO_PLAIN_VALUE.includes(to);
+
+  if (from === to || (fromList && toList) || (fromPlain && toPlain)) {
+    return value;
+  }
+
+  if (fromList && toPlain) {
+    return Array.isArray(value) && value.length > 0 ? value[0] : null;
+  }
+
+  if (fromPlain && toList) {
+    return value === null || value === '' || Array.isArray(value) ? null : [String(value)];
+  }
+
+  return null;
+}
 
 /** The dotted line that joins the parts of a condition. */
 function Connector() {
@@ -36,6 +81,8 @@ function Connector() {
 
 interface FilterRowProps {
   index: number;
+  /** Every condition in the draft, to tell which joins the report's filter format can say. */
+  conditions: FilterCondition[];
   field: ApiReportFilterField;
   condition: FilterCondition;
   columnOptions: ApiReportFilterField[];
@@ -47,9 +94,11 @@ interface FilterRowProps {
 /**
  * One condition, as the design draws it: how it joins the one before (Where
  * for the first), the column, the comparison, the value and a remove button,
- * joined by dotted lines. Only AND is offered for now; OR waits on Luna.
+ * joined by dotted lines. A condition joins the one before with AND, OR or
+ * AND NOT; a join Luna's format cannot say is offered greyed out.
  *
  * @param props.index - Its place in the list.
+ * @param props.conditions - Every condition in the draft.
  * @param props.field - The column it filters.
  * @param props.condition - The condition.
  * @param props.columnOptions - The columns it can move to: its own and the unused ones.
@@ -84,12 +133,17 @@ export function FilterRow(props: Readonly<FilterRowProps>) {
           ) : (
             <FilterSelect
               aria-label={akMT('reportModule.view.conditionJoin', { position })}
-              value="and"
-              options={[
-                { value: 'and', label: akMT('reportModule.view.joinAnd') },
-                { value: 'or', label: akMT('reportModule.view.joinOrUnavailable'), disabled: true },
-              ]}
-              onChange={() => undefined}
+              value={condition.join ?? 'and'}
+              options={JOINS.map(({ join, label }) => ({
+                value: join,
+                label: label(),
+                disabled:
+                  join !== (condition.join ?? 'and') &&
+                  !canExpressJoins(
+                    props.conditions.map((other, at) => (at === index ? { ...other, join } : other))
+                  ),
+              }))}
+              onChange={(join) => props.onChange({ ...condition, join: join as FilterJoin })}
             />
           )}
         </div>
@@ -118,13 +172,17 @@ export function FilterRow(props: Readonly<FilterRowProps>) {
             label: OPERATOR_LABELS[operator](),
           }))}
           onChange={(operator) =>
-            props.onChange({ ...condition, operator: operator as FilterOperator, value: null })
+            props.onChange({
+              ...condition,
+              operator: operator as FilterOperator,
+              value: carryValue(condition.operator, operator as FilterOperator, condition.value),
+            })
           }
         />
 
         <Connector />
 
-        <div className="min-w-0 flex-[1.3]">
+        <div className="min-w-0 flex-[2]">
           <FilterValue
             field={field}
             condition={condition}
