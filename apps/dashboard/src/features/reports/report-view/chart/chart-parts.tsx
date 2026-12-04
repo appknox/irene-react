@@ -121,6 +121,7 @@ export function HiddenSeriesNote({
 export function ChartEmpty() {
   return (
     <ReportMessage
+      kind="empty"
       size="inline"
       title={akMT('reportModule.view.chartEmptyTitle')}
       body={akMT('reportModule.view.chartEmptyBody')}

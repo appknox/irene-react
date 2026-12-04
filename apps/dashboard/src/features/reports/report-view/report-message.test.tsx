@@ -26,4 +26,20 @@ describe('ReportMessage', () => {
     expect(container.firstChild).toHaveAttribute('data-test-x');
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
+
+  it('is an error unless told otherwise', () => {
+    const { container } = render(<ReportMessage title="Failed" body="Please try again" />);
+
+    expect(container.firstChild).toHaveAttribute('data-test-report-message', 'error');
+  });
+
+  it.each(['empty', 'noResults', 'error'] as const)(
+    'marks itself as the %s state, which picks the product illustration for it',
+    (kind) => {
+      const { container } = render(<ReportMessage kind={kind} title="Title" body="Body" />);
+
+      expect(container.firstChild).toHaveAttribute('data-test-report-message', kind);
+      expect(container.querySelector('svg')).toBeInTheDocument();
+    }
+  );
 });

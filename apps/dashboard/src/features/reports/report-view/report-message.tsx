@@ -3,8 +3,27 @@ import type { ReactNode } from 'react';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
 import NoApisCaptured from '@irene/ui/svgs/no-apis-captured.svg?react';
+import NoResult from '@irene/ui/svgs/no-result.svg?react';
+import ProjectListEmpty from '@irene/ui/svgs/project-list-empty.svg?react';
+
+/**
+ * Which of the product's states this is, each with the illustration the rest of
+ * the product draws for it: `empty` for nothing there yet (as the project and
+ * file lists), `noResults` for filters, a search or a link that find nothing (as
+ * the filtered lists and the not-found page), and `error` for a failure (as
+ * Irene's report preview).
+ */
+export type ReportMessageKind = 'empty' | 'noResults' | 'error';
+
+const ILLUSTRATIONS = {
+  empty: ProjectListEmpty,
+  noResults: NoResult,
+  error: NoApisCaptured,
+} as const;
 
 interface ReportMessageProps {
+  /** Which state this is, which picks the illustration; an error unless said otherwise. */
+  kind?: ReportMessageKind;
   title: string;
   body: string;
   /** `page` fills the 500px Irene gives its error screen; `inline` fits a card or a table. */
@@ -17,10 +36,11 @@ interface ReportMessageProps {
 }
 
 /**
- * Every error and empty state of a report, drawn as Irene draws its report
- * preview's error screen: the "no APIs captured" illustration, a heading, and
- * a line of text no wider than 400px, centred in a column.
+ * Every error and empty state of a report, drawn as the rest of the product
+ * draws them: the illustration for the kind of state, a heading, and a line of
+ * text no wider than 400px, centred in a column.
  *
+ * @param props.kind - Which state this is: empty, no results, or an error.
  * @param props.title - The heading (Irene's `h5`).
  * @param props.body - The text under it.
  * @param props.size - A full 500px screen, or one that sizes to its content.
@@ -29,6 +49,7 @@ interface ReportMessageProps {
  * @param props.className - Extra classes for the column.
  */
 export function ReportMessage({
+  kind = 'error',
   title,
   body,
   size = 'page',
@@ -36,6 +57,8 @@ export function ReportMessage({
   children,
   className,
 }: Readonly<ReportMessageProps>) {
+  const Illustration = ILLUSTRATIONS[kind];
+
   return (
     <div
       className={cn(
@@ -43,10 +66,13 @@ export function ReportMessage({
         size === 'page' ? 'h-125' : 'py-8',
         className
       )}
-      data-test-report-message
+      data-test-report-message={kind}
       {...(testId ? { [testId]: '' } : {})}
     >
-      <NoApisCaptured className={cn('mt-3', size === 'inline' && 'h-28 w-auto')} aria-hidden />
+      <Illustration
+        className={cn('mt-3 max-w-full', size === 'inline' && 'h-28 w-auto')}
+        aria-hidden
+      />
 
       <div className="mt-3 flex flex-col items-center gap-1">
         <AkTypography variant="h5" align="center" tag="h2">

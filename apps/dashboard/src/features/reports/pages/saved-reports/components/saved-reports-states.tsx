@@ -5,6 +5,8 @@ import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkSkeleton } from '@irene/ui/ak-skeleton';
 
+import { ReportMessage } from '@/features/reports/report-view/report-message';
+
 /**
  * The New report button, which leads to Generate Report: in the page header,
  * and again under the empty state.
@@ -24,26 +26,16 @@ export function NewReportButton() {
 /** What stands in for the list before any report is saved: what saving does, and a way to start one. */
 export function NoSavedReports() {
   return (
-    <div className="mx-auto flex max-w-115 flex-col items-center py-12 text-center" data-test-saved-reports-empty>
-      <span
-        aria-hidden="true"
-        className="
-          flex size-16 items-center justify-center rounded-full bg-neutral-200 text-neutral-600
-        "
-      >
-        <AkIcon name="lucide:bookmark" className="size-7" />
-      </span>
-
-      <h2 className="m-0 mt-5 text-xl leading-6.5 font-bold text-foreground">
-        {akMT('reportModule.savedReports.emptyTitle')}
-      </h2>
-
-      <p className="m-0 mt-2 text-base leading-5.5 text-neutral-700">{akMT('reportModule.savedReports.emptyBody')}</p>
-
-      <div className="mt-4.5">
-        <NewReportButton />
-      </div>
-    </div>
+    <ReportMessage
+      kind="empty"
+      size="inline"
+      className="py-12"
+      title={akMT('reportModule.savedReports.emptyTitle')}
+      body={akMT('reportModule.savedReports.emptyBody')}
+      testId="data-test-saved-reports-empty"
+    >
+      <NewReportButton />
+    </ReportMessage>
   );
 }
 
@@ -54,37 +46,32 @@ export function NoSavedReports() {
  */
 export function NoMatch({ onClear }: Readonly<{ onClear: () => void }>) {
   return (
-    <div
-      className="flex flex-col items-center border-t border-divider-strong px-6 py-12 text-center"
-      data-test-saved-reports-no-match
+    <ReportMessage
+      kind="noResults"
+      size="inline"
+      className="border-t border-divider-strong py-12"
+      title={akMT('reportModule.savedReports.noMatchTitle')}
+      body={akMT('reportModule.savedReports.noMatchBody')}
+      testId="data-test-saved-reports-no-match"
     >
-      <span
-        aria-hidden="true"
-        className="
-          flex size-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-700
-        "
-      >
-        <AkIcon name="lucide:search" className="size-5" />
-      </span>
-
-      <p className="m-0 mt-3 text-base font-semibold text-foreground">{akMT('reportModule.savedReports.noMatchTitle')}</p>
-
-      <p className="m-0 mt-1 text-base text-foreground-muted">{akMT('reportModule.savedReports.noMatchBody')}</p>
-
-      <AkButton variant="outlined" color="neutral" size="sm" className="mt-3.5" onClick={onClear} data-test-saved-reports-clear>
+      <AkButton variant="outlined" color="neutral" size="sm" onClick={onClear} data-test-saved-reports-clear>
         {akMT('reportModule.savedReports.clearSearch')}
       </AkButton>
-    </div>
+    </ReportMessage>
   );
 }
 
 /** In place of the list when it could not be read. */
 export function LoadFailed() {
   return (
-    <div className="flex flex-col items-center gap-1 px-6 py-12 text-center" role="alert" data-test-saved-reports-error>
-      <p className="m-0 text-base font-semibold text-foreground">{akMT('reportModule.savedReports.loadFailedTitle')}</p>
-
-      <p className="m-0 max-w-100 text-base text-foreground-muted">{akMT('reportModule.savedReports.loadFailedBody')}</p>
+    <div role="alert">
+      <ReportMessage
+        size="inline"
+        className="py-12"
+        title={akMT('reportModule.savedReports.loadFailedTitle')}
+        body={akMT('reportModule.savedReports.loadFailedBody')}
+        testId="data-test-saved-reports-error"
+      />
     </div>
   );
 }

@@ -512,7 +512,11 @@ describe('a conversation read from Luna', () => {
     const gate = new Promise<void>((resolve) => (release = resolve));
 
     server.use(
-      http.post(buildAPITestURL(ConversationEndpoints.list()), async () => {
+      http.post(buildAPITestURL(ConversationEndpoints.list()), async ({ request }) => {
+        const body = (await request.json()) as { idempotency_key?: string };
+
+        /* Luna keeps the key on the message it creates, as it does for real. */
+        first.idempotency_key = body.idempotency_key ?? null;
         await gate;
 
         return outcome === 'ok'
@@ -602,6 +606,46 @@ describe('a conversation read from Luna', () => {
     ).toBeInTheDocument();
 
     expect(composerBox()).toHaveValue('');
+  }, 15000);
+
+  it('keeps the first message on screen, once, while the address moves to the new conversation, never the examples again', async () => {
+    const { release } = mockSlowStart('ok');
+
+    const { router } = await renderAtRoute('/dashboard/reports/generate');
+    await screen.findByRole('textbox', { name: akMT('reportModule.chat.composer.label') });
+
+    /* Every state the page passes through, so a flash between two renders is caught, not only where it ends. */
+    let examplesAfterSend = false;
+    let mostUserMessages = 0;
+
+    const observer = new MutationObserver(() => {
+      const userMessages = document.querySelectorAll('[data-test-user-message]').length;
+
+      mostUserMessages = Math.max(mostUserMessages, userMessages);
+
+      examplesAfterSend ||=
+        mostUserMessages > 0 && document.querySelector('[data-test-chat-empty]') !== null;
+    });
+
+    observer.observe(document.body, { subtree: true, childList: true });
+
+    await userEvent.type(composerBox(), 'First question{Enter}');
+    await screen.findByText('First question');
+
+    release();
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toMatch(/\/dashboard\/reports\/generate\/.+/)
+    );
+
+    await screen.findByRole('button', { name: akMT('reportModule.chat.stop') });
+
+    observer.disconnect();
+
+    expect(examplesAfterSend).toBe(false);
+    /* The message being sent hands over to the conversation's copy of it: never both at once. */
+    expect(mostUserMessages).toBe(1);
+    expect(document.querySelectorAll('[data-test-user-message]')).toHaveLength(1);
   }, 15000);
 
   it('puts every typed text back, in order, when the first message cannot start the conversation', async () => {

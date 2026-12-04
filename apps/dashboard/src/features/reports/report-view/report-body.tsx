@@ -12,7 +12,7 @@ import { ReportBodySkeleton } from './report-skeleton';
 import { ReportTable } from './report-table';
 import { nextSort, type ReportSort } from './table-sort';
 import { BODY_FRAME } from './table-styles';
-import type { FilterCondition, SavedCharts, ViewColumn } from './state';
+import { drawableCharts, type FilterCondition, type SavedCharts, type ViewColumn } from './state';
 
 interface ReportBodyProps {
   preview: ApiReportPreview | undefined;
@@ -75,7 +75,7 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
 
   const fields = preview.filter_details.flatMap((section) => section.fields);
   const hasDefaultFilters = preview.filter_details.some((section) => section.has_filters);
-  const charts = preview.charts.filter((chart) => chart.data.length > 0);
+  const charts = drawableCharts(preview);
   const hasChart = charts.length > 0;
 
   return (
