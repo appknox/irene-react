@@ -131,11 +131,10 @@ function AkSelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        `
-          relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2
-          text-base
-        `,
-        'outline-hidden select-none focus:bg-accent focus:text-accent-foreground',
+        `relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-base`,
+        /* As Irene's selects: no tick, the chosen option on a light primary background. */
+        'outline-hidden select-none focus:bg-hover-light focus:text-foreground',
+        'data-[state=checked]:bg-primary/20',
         'data-disabled:pointer-events-none data-disabled:opacity-50',
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "[&_svg:not([class*='text-'])]:text-muted-foreground",
@@ -144,15 +143,6 @@ function AkSelectItem({
       )}
       {...props}
     >
-      <span
-        data-slot="select-item-indicator"
-        className="absolute right-2 flex size-3.5 items-center justify-center"
-      >
-        <SelectPrimitive.ItemIndicator>
-          <AkIcon name="material-symbols:check" className="size-4" />
-        </SelectPrimitive.ItemIndicator>
-      </span>
-
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   );

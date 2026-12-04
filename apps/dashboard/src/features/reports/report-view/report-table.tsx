@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
@@ -16,14 +16,11 @@ import { sortRows, type ReportSort } from './table-sort';
 import { BODY_CELL, HEAD_CELL } from './table-styles';
 import type { ViewColumn } from './state';
 
-/** How much of a long value shows before "more details", as irene cuts it. */
-const LONG_VALUE = 1000;
-
 /** Past this many columns the table scrolls sideways and keeps its first column in view. */
 const WIDE_TABLE_COLUMNS = 6;
 
-/** How wide each column is at least once the table scrolls sideways. */
-const WIDE_COLUMN_PX = 170;
+/** Once the table scrolls sideways, columns take their content's width between 200px and 360px. */
+const WIDE_CELL = 'max-w-90 min-w-50';
 
 const DATE_TYPES = new Set(['datetime', 'date']);
 
@@ -36,23 +33,46 @@ const _cellText = (value: unknown, type: string) =>
     ? formatDateTime(String(value), 'mediumDate')
     : formatCellValue(value);
 
-/** A value longer than irene shows in full, cut short with a toggle. */
-function LongValue({ text }: Readonly<{ text: string }>) {
+/**
+ * A cell's value, cut at six lines with "more details" when it runs longer, so one long finding
+ * does not make its row tall; the toggle shows it in full and cuts it again.
+ */
+function CellText({ text }: Readonly<{ text: string }>) {
+  const ref = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
+  const [cut, setCut] = useState(false);
+
+  /* Measured while cut, so the toggle shows only for a value that does not fit. */
+  useLayoutEffect(() => {
+    const element = ref.current;
+
+    if (element && !expanded) {
+      setCut(element.scrollHeight > element.clientHeight + 1);
+    }
+  }, [text, expanded]);
 
   return (
-    <span className="whitespace-pre-wrap">
-      {expanded ? text : `${text.slice(0, LONG_VALUE)}…`}{' '}
-      <AkButton
-        variant="text"
-        color="primary"
-        noPadding
-        className="h-fit"
-        onClick={() => setExpanded(!expanded)}
+    <>
+      <div
+        ref={ref}
+        className={cn('whitespace-pre-wrap wrap-break-word', !expanded && 'line-clamp-6')}
       >
-        {expanded ? akMT('lessDetails') : akMT('moreDetails')}
-      </AkButton>
-    </span>
+        {text}
+      </div>
+
+      {(cut || expanded) && (
+        <AkButton
+          variant="text"
+          color="primary"
+          noPadding
+          className="mt-1 h-fit"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? akMT('lessDetails') : akMT('moreDetails')}
+        </AkButton>
+      )}
+    </>
   );
 }
 
@@ -106,8 +126,7 @@ export function ReportTable(props: Readonly<ReportTableProps>) {
     <div className="flex flex-col" data-test-report-table>
       <div className={cn(isWide && 'overflow-x-auto')}>
         <table
-          className="w-full table-fixed border-collapse"
-          style={isWide ? { minWidth: columns.length * WIDE_COLUMN_PX } : undefined}
+          className={cn('w-full border-collapse', !isWide && 'table-fixed')}
           aria-busy={isLoading || undefined}
         >
           <caption className="sr-only">{title}</caption>
@@ -133,13 +152,17 @@ export function ReportTable(props: Readonly<ReportTableProps>) {
                     <button
                       type="button"
                       title={akMT('reportModule.view.sortBy', { column: column.label })}
-                      className="
-                        group flex w-full items-center justify-between gap-2 px-4.25 py-2.5
-                        text-left
-                        hover:bg-neutral-200/70
-                        focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none
-                        focus-visible:ring-inset
-                      "
+                      className={cn(
+                        `
+                          group flex w-full items-center justify-between gap-2 px-4.25 py-2.5
+                          text-left
+                          hover:bg-neutral-200/70
+                          focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none
+                          focus-visible:ring-inset
+                        `,
+                        /* The label is cut, not wrapped, so it cannot widen its column past the cells' limit. */
+                        isWide && 'max-w-90 min-w-50'
+                      )}
                       onClick={() => props.onSort(column.field)}
                       data-test-report-sort={column.field}
                     >
@@ -210,14 +233,11 @@ export function ReportTable(props: Readonly<ReportTableProps>) {
                     return (
                       <td
                         key={column.field}
-                        title={isWide ? text : undefined}
-                        className={cn(
-                          BODY_CELL,
-                          isWide && 'truncate',
-                          pinned(index, 'bg-background')
-                        )}
+                        className={cn(BODY_CELL, 'align-top', pinned(index, 'bg-background'))}
                       >
-                        {text.length > LONG_VALUE ? <LongValue text={text} /> : text}
+                        <div className={cn(isWide && WIDE_CELL)}>
+                          <CellText text={text} />
+                        </div>
                       </td>
                     );
                   })}
