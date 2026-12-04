@@ -26,6 +26,7 @@ import {
 } from '@tests/reports';
 
 import { renderAtRoute } from '@tests/render';
+import { chooseOption } from '@tests/select';
 import { buildAPITestURL, server } from '@tests/server';
 
 const openReport = (id: number) => renderAtRoute(`/dashboard/reports/preview/${id}`);
@@ -325,18 +326,18 @@ describe('ReportPreviewPage', () => {
 
     const popover = await screen.findByRole('dialog');
 
-    await userEvent.selectOptions(
+    await chooseOption(
       within(popover).getByRole('combobox', {
         name: akMT('reportModule.view.conditionColumn', { position: 1 }),
       }),
-      numeric?.field ?? ''
+      numeric?.label ?? ''
     );
 
-    await userEvent.selectOptions(
+    await chooseOption(
       within(popover).getByRole('combobox', {
         name: akMT('reportModule.view.conditionOperator', { position: 1 }),
       }),
-      'gt'
+      akMT('reportModule.advancedFilters.greaterThan')
     );
 
     await userEvent.type(

@@ -1,13 +1,27 @@
 import type { ApiReportFilterField } from '@irene/api/services/report';
 
 import type {
-  ApiReportFilterSection,
   ApiSavedReportColumn,
   ApiSavedReportViewConfig,
 } from '@irene/api/services/saved-report';
 
-/** The id of the one filter section Luna offers: the report's own columns. */
-export const REPORT_FILTER_SECTION = 'report';
+import {
+  LIST_OPERATORS,
+  toFilterSections,
+  VALUELESS_OPERATORS,
+  type FilterCondition,
+} from './filter-conditions';
+
+export {
+  REPORT_FILTER_SECTION,
+  canExpressJoins,
+  fromFilterSections,
+  getFilterOperators,
+  toFilterSections,
+  type FilterCondition,
+  type FilterJoin,
+  type FilterOperator,
+} from './filter-conditions';
 
 /** A column as the view holds it: in the view's order, shown or hidden. */
 export interface ViewColumn {
@@ -15,59 +29,6 @@ export interface ViewColumn {
   label: string;
   type: string;
   selected: boolean;
-}
-
-/** The comparisons Luna's preview applies (`_match_condition`); nothing else is offered. */
-export type FilterOperator =
-  | 'eq'
-  | 'neq'
-  | 'gt'
-  | 'gte'
-  | 'lt'
-  | 'lte'
-  | 'in'
-  | 'not_in'
-  | 'contains'
-  | 'icontains'
-  | 'startswith'
-  | 'endswith'
-  | 'isnull';
-
-/** One filter condition: a column, how to compare, and what to compare with. */
-export interface FilterCondition {
-  field: string;
-  operator: FilterOperator;
-  value: string | number | boolean | string[] | null;
-}
-
-const NUMBER_TYPES = new Set(['integer', 'float', 'number']);
-const DATE_TYPES = new Set(['datetime', 'date']);
-
-/**
- * The comparisons a column offers, as the design lists them, in order.
- *
- * A column with fixed values (an enum, a boolean) offers equal and not equal,
- * picked from its values; numbers add greater and less than; dates compare
- * the same way; text offers equal, not equal, contains and starts with.
- * Contains ignores case, as the design matches.
- *
- * @param field - The filter field.
- * @returns The operators, the default first.
- */
-export function getFilterOperators(field: ApiReportFilterField): FilterOperator[] {
-  if (field.choices?.length || field.type === 'boolean') {
-    return ['eq', 'neq'];
-  }
-
-  if (NUMBER_TYPES.has(field.type)) {
-    return ['eq', 'neq', 'gt', 'lt'];
-  }
-
-  if (DATE_TYPES.has(field.type)) {
-    return ['eq', 'gt', 'lt'];
-  }
-
-  return ['eq', 'neq', 'icontains', 'startswith'];
 }
 
 /**
@@ -112,60 +73,6 @@ export function buildViewColumns(
     ...shown,
     ...columns.filter((column) => !shownFields.has(column.field)).map((c) => toView(c, false)),
   ];
-}
-
-/**
- * The filter sections the API takes, from the view's conditions.
- *
- * @param filters - The conditions, at most one per column.
- * @returns One section holding every condition, or none when there are none.
- */
-export function toFilterSections(filters: FilterCondition[]): ApiReportFilterSection[] {
-  if (filters.length === 0) {
-    return [];
-  }
-
-  const details = Object.fromEntries(
-    filters.map(({ field, operator, value }) => [field, { operator, value }])
-  );
-
-  return [{ id: REPORT_FILTER_SECTION, filter_details: details }];
-}
-
-/**
- * The view's conditions from saved filter sections. Nested groups and plain
- * values (`{field: value}`) read as conditions too, so a view saved elsewhere
- * still opens.
- *
- * @param sections - The saved sections.
- * @returns The conditions.
- */
-export function fromFilterSections(
-  sections: ApiReportFilterSection[] | undefined
-): FilterCondition[] {
-  return (sections ?? []).flatMap((section) =>
-    Object.entries(section.filter_details).flatMap(([field, condition]): FilterCondition[] => {
-      if (['AND', 'OR', 'NOT'].includes(field)) {
-        return [];
-      }
-
-      if (
-        condition &&
-        typeof condition === 'object' &&
-        !Array.isArray(condition) &&
-        'operator' in condition
-      ) {
-        const { operator, value } = condition as {
-          operator: FilterOperator;
-          value: FilterCondition['value'];
-        };
-
-        return [{ field, operator, value }];
-      }
-
-      return [{ field, operator: 'eq', value: condition as FilterCondition['value'] }];
-    })
-  );
 }
 
 /**
@@ -275,9 +182,28 @@ export function getFreeReportName(name: string, taken: string[], maxLength: numb
   }
 }
 
+const NUMBER_TYPES = new Set(['integer', 'float', 'number']);
+
+/** A text input's value as the column holds it: numbers for a number column, trimmed text otherwise. */
+const _typed = (value: string | number | null, field: ApiReportFilterField) => {
+  if (typeof value !== 'string') {
+    return value;
+  }
+
+  if (NUMBER_TYPES.has(field.type) && value.trim() !== '') {
+    const number = Number(value);
+
+    return Number.isNaN(number) ? value : number;
+  }
+
+  return value;
+};
+
 /**
  * The value a condition sends, typed as the column holds it: Luna compares
  * numbers with numbers, so a number column's text input is sent as a number.
+ * "Exists" sends no value and "does not exist" sends `true`, as Irene does; a range sends its low and high
+ * end, a missing end as null (open).
  *
  * @param condition - The condition as typed.
  * @param field - The column it filters.
@@ -287,18 +213,31 @@ export function normaliseCondition(
   condition: FilterCondition,
   field: ApiReportFilterField
 ): FilterCondition {
-  if (condition.operator === 'isnull') {
-    return { ...condition, value: true };
+  if (VALUELESS_OPERATORS.has(condition.operator)) {
+    return { ...condition, value: condition.operator === 'exists' ? null : true };
   }
 
-  if (
-    NUMBER_TYPES.has(field.type) &&
-    typeof condition.value === 'string' &&
-    condition.value.trim() !== ''
-  ) {
-    const number = Number(condition.value);
+  if (condition.operator === 'range') {
+    const [low = null, high = null] = Array.isArray(condition.value) ? condition.value : [];
 
-    return Number.isNaN(number) ? condition : { ...condition, value: number };
+    return {
+      ...condition,
+      value: [low === '' ? null : _typed(low, field), high === '' ? null : _typed(high, field)],
+    };
+  }
+
+  if (Array.isArray(condition.value)) {
+    return { ...condition, value: condition.value.map((item) => _typed(item, field)) };
+  }
+
+  if (field.type === 'boolean' && typeof condition.value === 'string') {
+    return { ...condition, value: condition.value === 'true' };
+  }
+
+  if (typeof condition.value === 'string') {
+    const value = _typed(condition.value, field);
+
+    return value === condition.value ? condition : { ...condition, value };
   }
 
   return condition;
@@ -308,15 +247,22 @@ export function normaliseCondition(
  * Whether a condition has what it needs to filter.
  *
  * @param condition - The condition.
- * @returns False for a missing value, or an empty list for any of / none of.
+ * @returns False for a missing value, an empty list for any of / none of, or a range with neither end.
  */
 export function isConditionComplete(condition: FilterCondition): boolean {
-  if (condition.operator === 'isnull') {
+  if (VALUELESS_OPERATORS.has(condition.operator)) {
     return true;
   }
 
-  if (Array.isArray(condition.value)) {
-    return condition.value.length > 0;
+  if (condition.operator === 'range') {
+    return (
+      Array.isArray(condition.value) &&
+      condition.value.some((end) => end !== null && end !== undefined && end !== '')
+    );
+  }
+
+  if (LIST_OPERATORS.has(condition.operator) || Array.isArray(condition.value)) {
+    return Array.isArray(condition.value) && condition.value.length > 0;
   }
 
   return condition.value !== null && condition.value !== '';

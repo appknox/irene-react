@@ -15,6 +15,7 @@ type AkChipProps = Omit<ComponentProps<'div'>, 'children' | 'color' | 'onClick'>
     label: ReactNode;
     icon?: ReactNode;
     deleteIcon?: ReactNode;
+    deleteLabel?: string;
     onDelete?: (event: MouseEvent<HTMLButtonElement>) => void;
     onClick?: NonNullable<ComponentProps<'button'>['onClick']>;
     labelVariant?: NonNullable<ComponentProps<typeof AkTypography>['variant']>;
@@ -33,6 +34,7 @@ type AkChipProps = Omit<ComponentProps<'div'>, 'children' | 'color' | 'onClick'>
  * @param props.label - What it reads.
  * @param props.icon - Rendered before the label.
  * @param props.deleteIcon - Replaces the close mark on the dismiss control.
+ * @param props.deleteLabel - The dismiss control's accessible name, "Remove" unless it must say which chip.
  * @param props.onDelete - Adds a dismiss control and is called when it is pressed.
  * @param props.labelVariant - Which step of the type scale the label takes, over the chip's size.
  * @param props.labelClassName - Classes for the label.
@@ -47,6 +49,7 @@ function AkChip({
   label,
   icon,
   deleteIcon,
+  deleteLabel = 'Remove',
   onDelete,
   labelVariant,
   labelClassName,
@@ -99,7 +102,7 @@ function AkChip({
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Remove"
+          aria-label={deleteLabel}
           data-slot="chip-delete"
           className={cn(
             'mr-1.75 inline-flex cursor-pointer items-center rounded-xs p-0.5 text-inherit',
