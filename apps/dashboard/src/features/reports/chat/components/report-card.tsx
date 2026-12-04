@@ -10,7 +10,7 @@ import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { AkTypography } from '@irene/ui/ak-typography';
 
 import { ReportCardSkeleton } from '@/features/reports/chat/components/assistant-skeleton';
-import { CardChart } from '@/features/reports/chat/components/card-chart';
+import { CardCharts } from '@/features/reports/chat/components/card-charts';
 import { useReportActions } from '@/features/reports/chat/use-report-actions';
 import { ViewToggle, type ReportViewMode } from '@/features/reports/report-view/body-toolbar';
 import { downloadChart } from '@/features/reports/report-view/chart/chart-export';
@@ -57,6 +57,8 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
   const chartRef = useRef<HTMLDivElement>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  /* Of several charts, the one in view: Download chart saves it. */
+  const [slide, setSlide] = useState(0);
   const navigate = useNavigate();
 
   if (preview.isPending) {
@@ -87,7 +89,8 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
     .filter((column) => column.is_default)
     .slice(0, PREVIEW_COLUMNS);
 
-  const chart = preview.data.charts.find((candidate) => candidate.data.length > 0);
+  const charts = preview.data.charts.filter((candidate) => candidate.data.length > 0);
+  const chart = charts[slide] ?? charts[0];
   const active: ReportViewMode = chosen ?? (chart ? 'chart' : 'table');
   const hasDefaultFilters = preview.data.filter_details.some((section) => section.has_filters);
   const hidden = Math.max(total - data.length, 0);
@@ -158,7 +161,7 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
                     void downloadChart({
                       container: chartRef.current,
                       reportTitle: title,
-                      chartTitle: chartTitle(chart.chart, chart.columns),
+                      chartTitle: chart.title || chartTitle(chart.chart, chart.columns),
                       format: 'png',
                     })
                   }
@@ -239,11 +242,7 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
         )}
 
         {active === 'chart' && (
-          <div ref={chartRef} data-test-report-card-chart>
-            <div className="p-4">
-              {chart && <CardChart chart={chart.chart} rows={chart.data} columns={chart.columns} />}
-            </div>
-          </div>
+          <CardCharts charts={charts} selected={slide} onSelect={setSlide} chartRef={chartRef} />
         )}
       </div>
 

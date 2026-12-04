@@ -2425,6 +2425,7 @@
       },
       "assistantLabel": "Luna",
       "chart": "Chart",
+      "chartSlides": "Charts",
       "composer": {
         "count": "{count} / {max}",
         "hintRunning": "Enter to queue. Send now on a queued message steers this answer.",
@@ -2432,6 +2433,7 @@
         "placeholder": "Ask a follow-up, or describe a new report",
         "send": "Send"
       },
+      "goToChart": "Show chart {position, number}",
       "loadFailed": "Failed to open the conversation",
       "mockNotice": "Sample conversation, nothing is sent",
       "notFound": "This conversation does not exist, or it belongs to another account.",
