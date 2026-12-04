@@ -39,6 +39,12 @@ interface OutgoingMessage {
   onFailed?: () => void;
 }
 
+/**
+ * A message as it is sent: with the idempotency key it keeps through a retry, so Luna takes it once and
+ * the page knows it by that key once the conversation lists it.
+ */
+type KeyedMessage = OutgoingMessage & { key: string };
+
 /** A message typed while the first one was still starting the conversation, kept in order until there is a conversation to post it to. */
 interface HeldMessage {
   /** Negative, so it never meets a real message's id. */
@@ -91,12 +97,25 @@ const heldAsMessage = ({ id, text }: HeldMessage): ApiConversationMessage => ({
  * first message moves the page to the conversation's own address, with the turn
  * already in the cache so nothing flashes.
  *
- * @param conversationId - The conversation to open; left out, a new one starts with the first message.
+ * @param addressId - The conversation the address names; left out, a new one starts with the first message.
  * @returns The turns and messages, the state of the page, and what the composer does.
  */
-export function useConversation(conversationId: string | undefined) {
+export function useConversation(addressId: string | undefined) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  /*
+    The conversation the first message just created. The address names it a moment after the send
+    settles (the router commits after the mutation), so until it does this is the conversation open:
+    without it there would be one render with neither, which draws the examples again.
+  */
+  const [startedId, setStartedId] = useState<string | null>(null);
+
+  if (startedId !== null && addressId !== undefined) {
+    setStartedId(null);
+  }
+
+  const conversationId = addressId ?? startedId ?? undefined;
   const id = conversationId ?? '';
 
   const conversation = useQuery({
@@ -186,19 +205,20 @@ export function useConversation(conversationId: string | undefined) {
       text,
       mode = 'send',
       answers,
-    }: OutgoingMessage): Promise<ApiMessageSent> => {
+      key,
+    }: KeyedMessage): Promise<ApiMessageSent> => {
       const source = getReportChatSource();
 
       const body = (version?: number): ApiMessageCreate => ({
         text: text.trim() || undefined,
         mode: mode === 'queue' ? 'queue' : 'send',
         answers,
-        idempotency_key: newKey(),
+        idempotency_key: key,
         version,
       });
 
       if (conversationId === undefined) {
-        const started = await source.start({ text: text.trim(), idempotency_key: newKey() });
+        const started = await source.start({ text: text.trim(), idempotency_key: key });
 
         return started;
       }
@@ -219,14 +239,15 @@ export function useConversation(conversationId: string | undefined) {
         return source.postMessage(conversationId, body(fresh.conversation.version));
       }
     },
-    onSuccess: (sent) => {
+    /* Whether this send starts the conversation, decided when it is made rather than when it settles. */
+    onMutate: () => ({ starts: conversationId === undefined }),
+    onSuccess: (sent, _message, context) => {
       settle(sent);
 
-      if (conversationId === undefined) {
+      if (context.starts) {
+        setStartedId(sent.conversation.id);
         void postHeld(sent.conversation.id);
-      }
 
-      if (conversationId === undefined) {
         void navigate({
           to: '/dashboard/reports/generate/$conversationId',
           params: { conversationId: sent.conversation.id },
@@ -283,6 +304,13 @@ export function useConversation(conversationId: string | undefined) {
   /* While the first message creates the conversation there is nothing to post to: only a new chat's own send is in flight. */
   const isStarting = conversationId === undefined && send.isPending;
 
+  /* A message is on its way until the conversation lists it; from then on the conversation draws it, once. */
+  const isListed = (key: string) =>
+    detail?.messages.some((m) => m.idempotency_key === key) ?? false;
+
+  const sending =
+    send.isPending && !isListed(send.variables.key) ? send.variables.text.trim() : null;
+
   const liveIds = new Set(turns.filter((turn) => isTurnLive(turn.id)).map((turn) => turn.id));
 
   const messages = buildMessages(
@@ -298,7 +326,7 @@ export function useConversation(conversationId: string | undefined) {
     isLoading: conversationId !== undefined && conversation.isPending,
     error: conversationId !== undefined && conversation.isError ? conversation.error : null,
     /** The message being sent, before Luna has taken it. */
-    sending: send.isPending ? send.variables.text.trim() : null,
+    sending,
     /** Why the last send failed, to show beside the composer, and a way to say it again. */
     sendError: send.isError ? getLunaErrorMessage(send.error) : null,
     retrySend: () => send.isError && send.mutate(send.variables),
@@ -311,7 +339,7 @@ export function useConversation(conversationId: string | undefined) {
     /** A message can go into the running turn or the queue, or be held while the first one creates the conversation. */
     canPost: isStarting || (conversationId !== undefined && (isRunning || workingOn !== null)),
     /** Sends a message; its `onFailed` runs when Luna did not take it, so the words can go back to the composer. */
-    send: (message: OutgoingMessage) => send.mutate(message),
+    send: (message: OutgoingMessage) => send.mutate({ ...message, key: newKey() }),
     /** Keeps a message typed while the conversation is being created, to be queued in order as soon as it exists. */
     hold: (text: string, onFailed: () => void) => {
       heldCount.current += 1;

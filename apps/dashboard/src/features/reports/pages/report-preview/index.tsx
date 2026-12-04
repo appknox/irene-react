@@ -32,6 +32,7 @@ export function ReportPreviewPage() {
   if (report.isError) {
     return getApiErrorStatus(report.error) === HTTP_STATUS_CODES.NOT_FOUND ? (
       <ReportMessage
+        kind="noResults"
         title={akMT('reportModule.savedReports.notAvailableTitle')}
         body={akMT('reportModule.view.requestNotFound')}
       />

@@ -24,7 +24,10 @@ interface ReportHeaderProps {
   actions?: ReactNode;
 }
 
-/** Whether the report is saved, and what changed since: a tick when it is, red when it has changes. */
+/**
+ * Whether the report is saved, and what changed since, in a small pill: a tick
+ * when it is, red when it has changes.
+ */
 function SaveStateChip({ state }: Readonly<{ state: ReportSaveState }>) {
   const text =
     state.kind === 'notSaved'
@@ -36,8 +39,13 @@ function SaveStateChip({ state }: Readonly<{ state: ReportSaveState }>) {
   return (
     <span
       className={cn(
-        'inline-flex max-w-full min-w-0 shrink-0 items-center gap-1.5 text-md leading-4.5',
-        state.kind === 'changed' ? 'font-semibold text-danger' : 'text-foreground-muted'
+        `
+          inline-flex max-w-full min-w-0 shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1
+          text-md leading-4.5
+        `,
+        state.kind === 'changed'
+          ? 'bg-danger-subtle font-semibold text-danger'
+          : 'bg-neutral-100 text-foreground-muted'
       )}
       data-test-report-save-state={state.kind}
     >

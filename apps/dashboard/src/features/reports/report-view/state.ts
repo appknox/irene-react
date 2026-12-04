@@ -1,4 +1,4 @@
-import type { ApiReportFilterField } from '@irene/api/services/report';
+import type { ApiReportFilterField, ApiReportPreview } from '@irene/api/services/report';
 
 import type {
   ApiSavedReportColumn,
@@ -95,6 +95,17 @@ export function toViewConfig(
     filters: toFilterSections(filters),
     charts,
   };
+}
+
+/**
+ * The charts the report can draw: those with rows to plot. A chart over no rows
+ * is left out, so a report whose only chart is empty reads as a table.
+ *
+ * @param preview - The report's preview, if it has loaded.
+ * @returns The drawable charts, in the order the report gave them.
+ */
+export function drawableCharts(preview: Pick<ApiReportPreview, 'charts'> | undefined) {
+  return (preview?.charts ?? []).filter((chart) => chart.data.length > 0);
 }
 
 /** Each chart's saved Customize settings, by chart id. */

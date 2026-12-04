@@ -36,7 +36,13 @@ export function ExamplePrompts({ disabled, onPaste, onGenerate }: Readonly<Examp
     <section className="flex flex-col gap-3" data-test-example-prompts>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <AkTypography variant="h5" tag="h2" fontWeight="medium" color="textPrimary" className="leading-5.5">
+          <AkTypography
+            variant="h5"
+            tag="h2"
+            fontWeight="medium"
+            color="textPrimary"
+            className="leading-5.5"
+          >
             {akMT('reportModule.notSureWhatToWrite')}
           </AkTypography>
 
@@ -67,18 +73,7 @@ export function ExamplePrompts({ disabled, onPaste, onGenerate }: Readonly<Examp
 
             <AkSelectContent position="popper" align="end" className="w-55 shadow-lg">
               {PROMPT_CATEGORIES.map((option) => (
-                <AkSelectItem
-                  key={option}
-                  value={option}
-                  className="
-                    h-8.5 px-2.5
-                    hover:bg-neutral-100!
-                    focus:bg-transparent
-                    focus-visible:bg-neutral-100
-                    data-[state=checked]:font-semibold data-[state=checked]:text-primary!
-                    [&_svg]:text-primary!
-                  "
-                >
+                <AkSelectItem key={option} value={option} className="h-8.5 px-2.5">
                   {akMT(`reportModule.examples.${option}.label`)}
                 </AkSelectItem>
               ))}
@@ -96,11 +91,14 @@ export function ExamplePrompts({ disabled, onPaste, onGenerate }: Readonly<Examp
           const prompt = akMT(id);
 
           return (
-            <li key={id} className="
-              group flex min-h-12 items-center gap-2 px-4
-              focus-within:bg-neutral-100
-              hover:bg-neutral-100
-            ">
+            <li
+              key={id}
+              className="
+                group flex min-h-12 items-center gap-2 px-4
+                focus-within:bg-neutral-100
+                hover:bg-neutral-100
+              "
+            >
               <button
                 type="button"
                 disabled={disabled}
@@ -112,7 +110,10 @@ export function ExamplePrompts({ disabled, onPaste, onGenerate }: Readonly<Examp
                 onClick={() => onPaste(prompt)}
                 data-test-example-prompt
               >
-                <AkIcon name="material-symbols:auto-awesome-outline" className="size-5 shrink-0 text-info" />
+                <AkIcon
+                  name="material-symbols:auto-awesome-outline"
+                  className="size-5 shrink-0 text-info"
+                />
 
                 <AkTypography tag="span" color="textPrimary" className="leading-5">
                   {prompt}

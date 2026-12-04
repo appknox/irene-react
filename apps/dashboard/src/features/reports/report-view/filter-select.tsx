@@ -58,16 +58,7 @@ export function FilterSelect({
           {options
             .filter((option) => option.value !== '')
             .map((option) => (
-              <AkSelectItem
-                key={option.value}
-                value={option.value}
-                disabled={option.disabled}
-                className="
-                  focus:bg-hover-light focus:text-foreground
-                  data-[state=checked]:bg-primary/20
-                  [&_[data-slot=select-item-indicator]]:hidden
-                "
-              >
+              <AkSelectItem key={option.value} value={option.value} disabled={option.disabled}>
                 {option.label}
               </AkSelectItem>
             ))}

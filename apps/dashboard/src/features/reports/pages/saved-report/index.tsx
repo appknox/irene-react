@@ -52,6 +52,7 @@ export function SavedReportPage() {
 function _ReportUnavailable({ notFound }: Readonly<{ notFound: boolean }>) {
   return (
     <ReportMessage
+      kind={notFound ? 'noResults' : 'error'}
       title={
         notFound
           ? akMT('reportModule.savedReports.notAvailableTitle')

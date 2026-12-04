@@ -16,6 +16,7 @@ import { ViewToggle, type ReportViewMode } from '@/features/reports/report-view/
 import { downloadChart } from '@/features/reports/report-view/chart/chart-export';
 import { chartTitle } from '@/features/reports/report-view/chart/chart-title';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
+import { drawableCharts } from '@/features/reports/report-view/state';
 import { ReportMessage } from '@/features/reports/report-view/report-message';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
 import { formatCellValue, getLunaErrorMessage } from '@/features/reports/utils';
@@ -180,6 +181,7 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
           <div className="relative">
             {data.length === 0 ? (
               <ReportMessage
+                kind="empty"
                 size="inline"
                 title={akMT('noResultsFound')}
                 body={akMT('reportModule.noResultDesc')}
@@ -276,6 +278,7 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
         onOpenChange={setIsDownloading}
         defaultType={null}
         disabled={pagination.count === 0}
+        hasChart={drawableCharts(preview.data).length > 0}
         getUrl={actions.getDownloadUrl}
       />
 

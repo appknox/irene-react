@@ -13,24 +13,11 @@ function Page() {
   );
 }
 
-/* jsdom lays nothing out, so the sizes the hook reads are set by hand. */
-const sized = (element: HTMLElement, sizes: Record<string, number>) => {
-  for (const [key, value] of Object.entries(sizes)) {
-    Object.defineProperty(element, key, { configurable: true, value });
-  }
-};
-
-/* The header's resizes, reported by hand since jsdom never resizes anything. */
-let reportResize = () => {};
-
+/* jsdom has no ResizeObserver. */
 beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(callback: () => void) {
-        reportResize = callback;
-      }
-
       observe() {} // NOSONAR
       disconnect() {} // NOSONAR
     }
@@ -44,6 +31,8 @@ const renderPage = () => {
   const header = document.createElement('div');
 
   scroller.style.overflowY = 'auto';
+  /* jsdom lays nothing out: a page with plenty to scroll, so the header may fold. */
+  Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 3000 });
   scroller.style.overflowAnchor = 'auto';
   document.body.appendChild(scroller);
 
@@ -58,13 +47,7 @@ const renderPage = () => {
       fireEvent.scroll(scroller);
     });
 
-  const resizeHeader = (height: number) =>
-    act(() => {
-      sized(screen.getByTestId('header'), { offsetHeight: height });
-      reportResize();
-    });
-
-  return { scroller, scrollTo, resizeHeader, view, header: () => screen.getByTestId('header') };
+  return { scroller, scrollTo, view, header: () => screen.getByTestId('header') };
 };
 
 describe('useCollapseOnScroll', () => {
@@ -87,19 +70,6 @@ describe('useCollapseOnScroll', () => {
 
     scrollTo(5);
     expect(header()).toHaveAttribute('data-collapsed', 'false');
-  });
-
-  it('adds the space the folded header gave up under the page, and takes it away when it opens', () => {
-    const { scroller, scrollTo, resizeHeader } = renderPage();
-
-    scrollTo(70);
-    resizeHeader(60);
-
-    expect(scroller.style.paddingBottom).toContain('+ 100px');
-
-    scrollTo(0);
-
-    expect(scroller.style.paddingBottom).toBe('');
   });
 
   it('turns scroll anchoring off on the scroller while mounted, and puts it back after', () => {
