@@ -2425,6 +2425,7 @@
       },
       "assistantLabel": "Luna",
       "chart": "チャート",
+      "chartSlides": "チャート",
       "composer": {
         "count": "{count} / {max}",
         "hintRunning": "Enter で順番待ちに追加。順番待ちの「今すぐ送信」で、この回答に反映します。",
@@ -2432,6 +2433,7 @@
         "placeholder": "フォローアップを入力するか、新しいレポートを説明してください",
         "send": "送信"
       },
+      "goToChart": "チャート {position, number} を表示",
       "loadFailed": "会話を開けませんでした",
       "mockNotice": "サンプルの会話です。何も送信されません",
       "notFound": "この会話は存在しないか、別のアカウントのものです。",

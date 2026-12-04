@@ -73,6 +73,35 @@ globalThis.ResizeObserver ??= class {
 };
 
 /*
+  jsdom has no matchMedia or IntersectionObserver. Embla (AkCarousel) reads its
+  breakpoints through the one and watches which slides show with the other, and
+  throws without them; no query matches and nothing is ever reported in view.
+*/
+globalThis.IntersectionObserver ??= class {
+  readonly root = null;
+  readonly rootMargin = '';
+  readonly thresholds = [];
+  observe() {} // NOSONAR
+  unobserve() {} // NOSONAR
+  disconnect() {} // NOSONAR
+  takeRecords() {
+    return [];
+  }
+} as unknown as typeof IntersectionObserver;
+
+globalThis.matchMedia ??= (query: string) =>
+  ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  }) as MediaQueryList;
+
+/*
   React Tanstack Query retries keep their real behaviour, but wait no time between attempts. A 500 is
   retried twice, and the backoff between those attempts is seconds of a test run
   spent asleep.
