@@ -88,6 +88,65 @@ describe('buildMessages', () => {
     });
   });
 
+  it('puts the answers under the questions and drops the answering turn’s own bubble', () => {
+    const asked = buildTurn({ kind: 'question', questions: [], report: null });
+    const next = buildTurn({ kind: 'reply', report: null, query: 'Apps: All apps' });
+    const answers = { 'call-1': { selected: ['All apps'] } };
+
+    const starter = buildConversationMessage({
+      id: 1,
+      turn: next.id,
+      text: next.query,
+      starts_turn: true,
+      answers,
+    });
+
+    const messages = buildMessages(
+      { turns: [asked, next], messages: [starter], steps: NO_STEPS },
+      new Set()
+    );
+
+    expect(messages.map((message) => message.id)).toEqual([
+      `${asked.id}-user`,
+      `${asked.id}-assistant`,
+      `${next.id}-assistant`,
+    ]);
+
+    expect(messages[1].parts.find((part) => part.type === 'data-questions')).toMatchObject({
+      data: { answered: true, answers },
+    });
+  });
+
+  it('keeps the bubble of a message that replied to the questions in words', () => {
+    const asked = buildTurn({ kind: 'question', questions: [], report: null });
+    const next = buildTurn({ kind: 'reply', report: null });
+    const starter = buildConversationMessage({ id: 1, turn: next.id, starts_turn: true });
+
+    const ids = buildMessages(
+      { turns: [asked, next], messages: [starter], steps: NO_STEPS },
+      new Set()
+    ).map((message) => message.id);
+
+    expect(ids).toContain(`${next.id}-user`);
+  });
+
+  it('offers the suggestions of a last reply, as of a last report', () => {
+    const answered = buildTurn({
+      kind: 'reply',
+      report: null,
+      suggestions: ['Show these as a report'],
+    });
+
+    const [, assistant] = buildMessages(
+      { turns: [answered], messages: [], steps: NO_STEPS },
+      new Set()
+    );
+
+    expect(assistant.parts.find((part) => part.type === 'data-suggestions')).toMatchObject({
+      data: { items: ['Show these as a report'] },
+    });
+  });
+
   it('words a stopped turn and a failed one', () => {
     const cancelled = buildTurn({ kind: 'cancelled', reply: null, report: null });
 

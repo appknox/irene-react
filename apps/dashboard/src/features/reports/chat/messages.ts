@@ -5,6 +5,7 @@ import { isTurnDone } from '@/features/reports/queries/reports';
 import type {
   ApiConversationMessage,
   ApiQuestionCall,
+  ApiReportAnswers,
   ApiTurn,
   ApiTurnAction,
 } from '@irene/api/services/conversation';
@@ -28,7 +29,13 @@ export type ChatPart =
   | { type: 'data-action'; data: { turnId: number; action: ApiTurnAction; live: boolean } }
   | {
       type: 'data-questions';
-      data: { turnId: number; questions: ApiQuestionCall[]; answered: boolean };
+      data: {
+        turnId: number;
+        questions: ApiQuestionCall[];
+        answered: boolean;
+        /** What the next turn answered them with; null when the reader wrote a message instead. */
+        answers?: ApiReportAnswers | null;
+      };
     }
   | { type: 'data-suggestions'; data: { items: string[] } }
   | { type: 'data-error'; data: { turnId: number; message: string } };
@@ -93,6 +100,13 @@ function buildAnsweredParts(turn: ApiTurn, isLast: boolean, isLive: boolean): Ch
       ];
     case 'cancelled':
       return [{ type: 'text', text: akMT('reportModule.chat.stopped') }];
+    case 'reply':
+      return [
+        ...text,
+        ...(isLast && turn.suggestions.length > 0
+          ? [{ type: 'data-suggestions' as const, data: { items: turn.suggestions } }]
+          : []),
+      ];
     default:
       return text;
   }
@@ -187,6 +201,13 @@ export function buildMessages(
   const handedOver = (turnId: number) =>
     posted.filter((message) => message.status === 'delivered' && message.turn === turnId);
 
+  /* The answers a turn was started with, when it answered the questions before it. */
+  const answersOf = (turn: ApiTurn | undefined) =>
+    turn
+      ? (conversation.messages.find((message) => message.starts_turn && message.turn === turn.id)
+          ?.answers ?? null)
+      : null;
+
   const inline = turns.flatMap((turn, index) => {
     const [user, ...rest] = buildTurnMessages(
       turn,
@@ -196,8 +217,23 @@ export function buildMessages(
       liveIds
     );
 
-    return [user, ...handedOver(turn.id).map(toPostedMessage), ...rest];
+    const answers = answersOf(turns[index + 1]);
+    const assistant = answers ? rest.map((message) => withAnswers(message, answers)) : rest;
+    /* Answers show under the questions they answer, so the turn they start needs no bubble of its own. */
+    const shown = index > 0 && answersOf(turn) ? [] : [user];
+
+    return [...shown, ...handedOver(turn.id).map(toPostedMessage), ...assistant];
   });
 
   return inline;
+}
+
+/** The message with its questions marked by the answers the next turn sent. */
+function withAnswers(message: ChatMessage, answers: ApiReportAnswers): ChatMessage {
+  return {
+    ...message,
+    parts: message.parts.map((part) =>
+      part.type === 'data-questions' ? { ...part, data: { ...part.data, answers } } : part
+    ),
+  };
 }

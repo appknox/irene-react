@@ -2443,12 +2443,19 @@
       },
       "previewLabel": "First rows of {title}",
       "questions": {
-        "answered": "Answered: {headers}",
-        "continue": "Continue",
-        "hint": "Choose one for each question; some allow several.",
+        "asked": "{count, plural, =1 {Asked # question} other {Asked # questions}}",
+        "next": "Next",
+        "nextQuestion": "Show next question",
         "other": "Other",
         "otherLabel": "Your own answer for {question}",
-        "otherPlaceholder": "Type your answer"
+        "otherPlaceholder": "Type your own answer here",
+        "position": "{current} of {total}",
+        "previousQuestion": "Show previous question",
+        "repliedInChat": "Replied in chat",
+        "skip": "Skip",
+        "skipped": "Skipped",
+        "skippedAnswer": "No preference, use your judgement",
+        "submit": "Submit"
       },
       "queue": {
         "edit": "Edit the queued message: {text}",

@@ -29,26 +29,40 @@ const answerOf = (choice: Choice) => {
   };
 };
 
+/** The choice made for a question, or none when the reader has not made one. */
+const choiceOf = (choices: Record<string, Choice>, callId: string, header: string) =>
+  choices[choiceKey(callId, header)] ?? EMPTY_CHOICE;
+
 /**
  * What goes to Luna for the answers: for each call, the options chosen and the
  * free text. A call of one question answers with the answer itself; a call of
- * several answers by question header. Every call has to be answered.
+ * several answers by question header. Every call has to be answered, so a
+ * question the reader skipped says so in words, and a call with every question
+ * skipped is declined.
  *
  * @param calls - The question calls Luna ended its turn on.
  * @param choices - What was chosen, by `choiceKey`.
+ * @param skippedAnswer - What a skipped question answers, in the reader's words.
  * @returns The answers.
  */
 export function buildAnswers(
   calls: ApiQuestionCall[],
-  choices: Record<string, Choice>
+  choices: Record<string, Choice>,
+  skippedAnswer: string
 ): ApiReportAnswers {
   return Object.fromEntries(
     calls.map((call) => {
+      const picked = call.questions.map((question) => choiceOf(choices, call.id, question.header));
+
+      if (picked.every((choice) => !isAnswered(choice))) {
+        return [call.id, { cancelled: true as const }];
+      }
+
       const answered = call.questions.map(
-        (question) =>
+        (question, index) =>
           [
             question.header,
-            answerOf(choices[choiceKey(call.id, question.header)] ?? EMPTY_CHOICE),
+            isAnswered(picked[index]) ? answerOf(picked[index]) : { custom_answer: skippedAnswer },
           ] as const
       );
 
@@ -58,22 +72,69 @@ export function buildAnswers(
 }
 
 /**
+ * What the reader answered one question, in words: the options and their own
+ * text, or the skipped label when they skipped it or declined its call.
+ *
+ * @param call - The call the question belongs to.
+ * @param header - The question's header.
+ * @param answers - The answers sent for the calls.
+ * @param skipped - The skipped answer as sent, and the label that shows it.
+ * @returns The answer in words, or null when the answers hold nothing for it.
+ */
+export function answerText(
+  call: ApiQuestionCall,
+  header: string,
+  answers: ApiReportAnswers,
+  skipped: { answer: string; label: string }
+): string | null {
+  const raw = answers[call.id] as Record<string, unknown> | undefined;
+
+  if (!raw) {
+    return null;
+  }
+
+  if (raw.cancelled === true) {
+    return skipped.label;
+  }
+
+  const entry = (call.questions.length === 1 ? raw : raw[header]) as
+    { selected?: string[]; custom_answer?: string } | undefined;
+
+  if (!entry) {
+    return null;
+  }
+
+  const custom = entry.custom_answer === skipped.answer ? skipped.label : entry.custom_answer;
+  const words = [...(entry.selected ?? []), ...(custom ? [custom] : [])];
+
+  return words.length > 0 ? words.join(', ') : skipped.label;
+}
+
+/**
  * The answers in words, which is what the reader's message says: "Apps:
- * Android only. Severity: High, Low".
+ * Android only. Severity: High, Low". A skipped question reads as skipped.
  *
  * @param calls - The question calls asked.
  * @param choices - What was chosen, by `choiceKey`.
- * @returns One sentence per answered question.
+ * @param skippedLabel - What a skipped question reads.
+ * @returns One sentence per question.
  */
-export function describeAnswers(calls: ApiQuestionCall[], choices: Record<string, Choice>): string {
+export function describeAnswers(
+  calls: ApiQuestionCall[],
+  choices: Record<string, Choice>,
+  skippedLabel: string
+): string {
   return calls
     .flatMap((call) =>
       call.questions.map((question) => {
-        const { selected = [], custom_answer: custom } = answerOf(
-          choices[choiceKey(call.id, question.header)] ?? EMPTY_CHOICE
-        );
+        const choice = choiceOf(choices, call.id, question.header);
+        const { selected = [], custom_answer: custom } = answerOf(choice);
 
-        return `${question.header}: ${[...selected, ...(custom ? [custom] : [])].join(', ')}`;
+        const words = isAnswered(choice)
+          ? [...selected, ...(custom ? [custom] : [])].join(', ')
+          : skippedLabel;
+
+        return `${question.header}: ${words}`;
       })
     )
     .join('. ');

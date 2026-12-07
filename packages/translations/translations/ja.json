@@ -2443,12 +2443,19 @@
       },
       "previewLabel": "{title}の最初の行",
       "questions": {
-        "answered": "回答済み: {headers}",
-        "continue": "続ける",
-        "hint": "各質問で1つ選択してください。複数選択できるものもあります。",
+        "asked": "{count, plural, other {# 件の質問}}",
+        "next": "次へ",
+        "nextQuestion": "次の質問を表示",
         "other": "その他",
         "otherLabel": "{question}への自由回答",
-        "otherPlaceholder": "回答を入力"
+        "otherPlaceholder": "ご自身の回答をここに入力",
+        "position": "{current} / {total}",
+        "previousQuestion": "前の質問を表示",
+        "repliedInChat": "チャットで回答",
+        "skip": "スキップ",
+        "skipped": "スキップ済み",
+        "skippedAnswer": "特に希望なし、お任せします",
+        "submit": "送信"
       },
       "queue": {
         "edit": "順番待ちのメッセージを編集: {text}",

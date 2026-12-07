@@ -1,6 +1,7 @@
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
+import { AkMessageResponse } from '@irene/ui/ak-message-response';
 import type { ApiReportAnswers, ApiTurn } from '@irene/api/services/conversation';
 
 import { ActionCard } from '@/features/reports/chat/components/action-card';
@@ -47,13 +48,9 @@ export function AssistantMessage({
     switch (part.type) {
       case 'text':
         return (
-          <p
-            key={index}
-            className="m-0 text-base leading-snug wrap-break-word whitespace-pre-wrap"
-            data-test-reply
-          >
-            {part.text}
-          </p>
+          <div key={index} data-test-reply>
+            <AkMessageResponse mode="static">{part.text}</AkMessageResponse>
+          </div>
         );
       case 'data-progress':
         return (
@@ -98,6 +95,7 @@ export function AssistantMessage({
             key={index}
             calls={part.data.questions}
             answered={part.data.answered}
+            answers={part.data.answers}
             disabled={isRunning}
             onSubmit={handlers.onAnswer}
           />
