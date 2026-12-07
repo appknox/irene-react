@@ -75,3 +75,6 @@
   Harmless today with one build, wasteful once each module builds its own.
 */
 @source '..';
+
+/* Streamdown ships its wrappers' Tailwind classes in its build, which a scan of our sources would miss. */
+@source '../node_modules/streamdown/dist/*.js';

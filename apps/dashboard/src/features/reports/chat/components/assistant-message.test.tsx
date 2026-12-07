@@ -201,10 +201,19 @@ describe('AssistantMessage', () => {
     const { onAnswer } = renderTurn(turn);
 
     await userEvent.click(screen.getByRole('radio', { name: /All apps/ }));
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: new RegExp(`^${akMT('reportModule.chat.questions.next')}`),
+      })
+    );
+
     await userEvent.click(screen.getByRole('checkbox', { name: 'High' }));
 
     await userEvent.click(
-      screen.getByRole('button', { name: akMT('reportModule.chat.questions.continue') })
+      screen.getByRole('button', {
+        name: new RegExp(`^${akMT('reportModule.chat.questions.submit')}`),
+      })
     );
 
     expect(onAnswer).toHaveBeenCalledWith(
