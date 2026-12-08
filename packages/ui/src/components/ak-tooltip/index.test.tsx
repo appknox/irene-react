@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
 
 describe('AkTooltip', () => {
@@ -13,6 +14,18 @@ describe('AkTooltip', () => {
     );
 
     await userEvent.hover(screen.getByRole('button', { name: 'Open' }));
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('All projects');
+  });
+
+  it('opens from an icon, which is a trigger with no text of its own', async () => {
+    render(
+      <AkTooltip title="All projects">
+        <AkIcon name="material-symbols:info" data-test-icon-trigger />
+      </AkTooltip>
+    );
+
+    await userEvent.hover(document.querySelector('[data-test-icon-trigger]') as HTMLElement);
 
     expect(await screen.findByRole('tooltip')).toHaveTextContent('All projects');
   });

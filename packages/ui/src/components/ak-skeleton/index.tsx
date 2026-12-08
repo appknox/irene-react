@@ -18,24 +18,22 @@ type AkSkeletonProps = ComponentProps<'span'> &
  * loading, rather than every placeholder announcing itself.
  *
  * @param props.variant - rounded for text and fields, circular for avatars, rectangular for images.
- * @param props.width - Any CSS width. Fills its container by default, since a
- * placeholder sized to its own content has nothing to be as wide as.
- * @param props.height - Any CSS height.
+ * @param props.width - Any CSS width, for a size no utility class spells. Left
+ * unset, the placeholder fills its container and `w-*` sizes it.
+ * @param props.height - Any CSS height. Left unset, `h-*` sizes it.
  */
-function AkSkeleton({
-  className,
-  variant,
-  width = '100%',
-  height = '1.2rem',
-  style,
-  ...props
-}: AkSkeletonProps) {
+function AkSkeleton({ className, variant, width, height, style, ...props }: AkSkeletonProps) {
   return (
     <span
       data-slot="skeleton"
       aria-hidden
       className={cn(akSkeletonVariants({ variant }), className)}
-      style={{ width, height, ...style }}
+      /* Only what the caller actually gave: an unset size is left to the classes. */
+      style={{
+        ...(width !== undefined && { width }),
+        ...(height !== undefined && { height }),
+        ...style,
+      }}
       {...props}
     />
   );

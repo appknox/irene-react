@@ -113,6 +113,7 @@ export type AkFormFieldProps<
   label?: ReactNode;
   labelProps?: AkFormLabelProps;
   labelAction?: ReactNode;
+  labelActionPlacement?: 'opposite' | 'beside';
   description?: ReactNode;
 };
 
@@ -129,7 +130,8 @@ export type AkFormFieldProps<
  * @param props.children - The control.
  * @param props.label - The field's label.
  * @param props.labelProps - Passed to the label, to draw it differently from the default.
- * @param props.labelAction - Rendered opposite the label.
+ * @param props.labelAction - A control for the field, such as a way to recover a password or a mark explaining it.
+ * @param props.labelActionPlacement - Opposite the label at the end of its row, or beside the label itself.
  * @param props.description - Help text under the control.
  */
 function AkFormField<TFieldValues extends FieldValues, TName extends FieldPath<TFieldValues>>({
@@ -138,6 +140,7 @@ function AkFormField<TFieldValues extends FieldValues, TName extends FieldPath<T
   label,
   labelProps,
   labelAction,
+  labelActionPlacement = 'opposite',
   description,
   ...props
 }: AkFormFieldProps<TFieldValues, TName>) {
@@ -148,7 +151,12 @@ function AkFormField<TFieldValues extends FieldValues, TName extends FieldPath<T
     <FormFieldContext.Provider value={fieldContext}>
       <AkFormItem {...props}>
         {(label || labelAction) && (
-          <div className="flex items-center justify-between gap-2">
+          <div
+            className={cn(
+              'flex items-center',
+              labelActionPlacement === 'beside' ? 'gap-1.75' : 'justify-between gap-2'
+            )}
+          >
             <AkFormLabel
               {...labelProps}
               className={cn('text-md font-medium', labelProps?.className)}

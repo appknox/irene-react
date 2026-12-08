@@ -18,6 +18,16 @@ describe('rendering', () => {
 
     expect(screen.getByText('ApiProject name')).toHaveAttribute('data-slot', 'label');
   });
+
+  it('sets its text at 14px unless a smaller size is asked for', () => {
+    const { rerender } = render(<AkLabel>ApiProject name</AkLabel>);
+
+    expect(screen.getByText('ApiProject name')).toHaveClass('text-base');
+
+    rerender(<AkLabel size="small">ApiProject name</AkLabel>);
+
+    expect(screen.getByText('ApiProject name')).toHaveClass('text-sm');
+  });
 });
 
 describe('pairing with a control', () => {
