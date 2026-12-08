@@ -1,6 +1,7 @@
 import { akMT } from '@irene/translations/intl';
 import { cn } from '@irene/ui/cn';
 
+import { isLegendShown } from './chart-model';
 import { Section, SelectField, ToggleRow } from './customize-controls';
 import { FIELD_CLASS } from './customize-styles';
 import type { ChartSettings, ChartSort, ChartTop, ChartValues } from './chart-settings';
@@ -76,7 +77,7 @@ export function DataSection({ dataset, model, settings, onPatch }: Readonly<TabP
 const _displaySummary = (settings: ChartSettings, model: TabProps['model']) => {
   const on = [
     settings.values !== 'off' && akMT('reportModule.view.valuesShort'),
-    settings.legend === 'on' && akMT('reportModule.view.legend'),
+    isLegendShown(settings, model.series.length) && akMT('reportModule.view.legend'),
     model.percent && '100%',
     settings.goalOn &&
       !model.percent &&
@@ -133,7 +134,7 @@ export function DisplaySection({ model, settings, onPatch }: Readonly<TabProps>)
       <ToggleRow
         label={akMT('reportModule.view.legend')}
         hint={akMT('reportModule.view.legendHint')}
-        checked={settings.legend === 'on'}
+        checked={isLegendShown(settings, model.series.length)}
         onCheckedChange={(checked) => onPatch({ legend: checked ? 'on' : 'off' })}
       />
 

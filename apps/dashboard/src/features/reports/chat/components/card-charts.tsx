@@ -58,7 +58,13 @@ export function CardCharts({ charts, selected, onSelect, chartRef }: Readonly<Ca
 
     return (
       <div ref={chartRef} className="p-4" data-test-report-card-chart>
-        <CardChart chart={chart.chart} rows={chart.data} columns={chart.columns} />
+        <CardChart
+          chart={chart.chart}
+          rows={chart.data}
+          columns={chart.columns}
+          previous={chart.previous}
+          compare={chart.compare}
+        />
       </div>
     );
   }
@@ -90,7 +96,13 @@ export function CardCharts({ charts, selected, onSelect, chartRef }: Readonly<Ca
               className="p-4"
               data-test-report-card-chart
             >
-              <CardChart chart={chart.chart} rows={chart.data} columns={chart.columns} />
+              <CardChart
+                chart={chart.chart}
+                rows={chart.data}
+                columns={chart.columns}
+                previous={chart.previous}
+                compare={chart.compare}
+              />
             </div>
           </AkCarouselItem>
         ))}

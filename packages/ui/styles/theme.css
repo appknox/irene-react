@@ -65,6 +65,11 @@ Two layers, deliberately separate:
   --color-teal-400: #14badc;
   --color-teal-500: #139ab5;
 
+  --color-magenta-500: #d94f9c;
+  --color-violet-500: #6a4ce2;
+  --color-amber-600: #b07a1b;
+  --color-teal-600: #11a38f;
+
   /* ---------------------------------------------------------------------
      Semantic colours — what a colour means, not which colour it is.
      Components reference these. Only this block changes when the palette does.
@@ -128,6 +133,42 @@ Two layers, deliberately separate:
   --color-severity-low: var(--color-cyan-400);
   --color-severity-passed: var(--color-green-500);
   --color-severity-untested: #a0a0a0;
+
+  /* ---------------------------------------------------------------------
+     Platform — the colour an app's platform has everywhere in Appknox.
+     --------------------------------------------------------------------- */
+  --color-android: #33a852;
+  --color-ios: #8d9096;
+
+  /* ---------------------------------------------------------------------
+     Chart palette — what a chart's series and slices take in turn when the
+     data carries no meaning of its own. No red (reads as Critical), and none
+     of the severity hues. The order is the colour-blind safety: checked with
+     the data-viz palette validator, every neighbouring pair stays apart
+     (worst colour-blind dE 10, normal vision >= 15). Past five, fold into Other.
+     --------------------------------------------------------------------- */
+  --color-chart-1: var(--color-info);
+  --color-chart-2: var(--color-magenta-500);
+  --color-chart-3: var(--color-violet-500);
+  --color-chart-4: var(--color-amber-600);
+  --color-chart-5: var(--color-teal-600);
+
+  /* ---------------------------------------------------------------------
+     Sequential ramp — one blue hue from light to dark, for a quantity that
+     grows (a heatmap's cells). Zero is not on the ramp: it is left blank.
+     --------------------------------------------------------------------- */
+  --color-seq-1: #eaf3fe;
+  --color-seq-2: #cce3fd;
+  --color-seq-3: #9dc8f7;
+  --color-seq-4: #6aabf1;
+  --color-seq-5: #338ced;
+  --color-seq-6: #2370cd;
+  --color-seq-7: #1757ac;
+  --color-seq-8: #0e3d7e;
+
+  /* Text on a tinted surface: the success and danger greens and reds that read on their surfaces. */
+  --color-success-text: #1e7a15;
+  --color-danger-text: #b42318;
 
   /* ---------------------------------------------------------------------
      Radius — six sizes plus a capsule.
@@ -213,6 +254,7 @@ Two layers, deliberately separate:
     from {
       background-position: 100% 0;
     }
+
     to {
       background-position: -100% 0;
     }

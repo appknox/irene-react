@@ -30,7 +30,13 @@ export function parseHex(text: string): string | null {
  */
 export function hexToHsv(hex: string): Hsv {
   const value = parseHex(hex) ?? '#000000';
-  const [r, g, b] = [1, 3, 5].map((at) => parseInt(value.slice(at, at + 2), 16) / 255) as [number, number, number];
+
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(value.slice(at, at + 2), 16) / 255) as [
+    number,
+    number,
+    number,
+  ];
+
   const max = Math.max(r, g, b);
   const delta = max - Math.min(r, g, b);
   let h = 0;

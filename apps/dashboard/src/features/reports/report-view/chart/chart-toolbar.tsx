@@ -43,7 +43,7 @@ function _TypeIcon({ type }: Readonly<{ type: ChartType }>) {
         <circle cx={9} cy={9} r={7} fill="currentColor" opacity={0.35} />
 
         <path d="M9 9V2a7 7 0 0 1 6.6 9.4Z" fill="currentColor" />
-        {type === 'donut' && <circle cx={9} cy={9} r={3} fill="var(--color-background, #fff)" />}
+        {type === 'donut' && <circle cx={9} cy={9} r={3} fill="var(--color-background)" />}
       </svg>
     );
   }

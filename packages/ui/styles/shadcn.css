@@ -32,13 +32,6 @@
   --color-input: var(--color-border-strong);
   --color-ring: var(--color-primary);
 
-  /* charts — status colours for now, not a dedicated chart palette */
-  --color-chart-1: var(--color-primary);
-  --color-chart-2: var(--color-info);
-  --color-chart-3: var(--color-success);
-  --color-chart-4: var(--color-warning);
-  --color-chart-5: var(--color-neutral-500);
-
   /* sidebar — its own surface, mapped to the dark background */
   --color-sidebar: var(--color-background-inverse);
   --color-sidebar-foreground: var(--color-white);

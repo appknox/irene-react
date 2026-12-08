@@ -1,16 +1,16 @@
 import { akMT } from '@irene/translations/intl';
-import { cn } from '@irene/ui/cn';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkPopover, AkPopoverContent, AkPopoverTrigger } from '@irene/ui/ak-popover';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
+import { cn } from '@irene/ui/cn';
 
-import type { ChartDataset, ChartSeries } from './chart-dataset';
-import type { ChartModel } from './chart-model';
-import type { ChartSettings } from './chart-settings';
+import { POPOVER_CLASS } from '../popover-styles';
 import { ColorPicker } from './color-picker';
 import { Section, Switch } from './customize-controls';
 import { FIELD_CLASS } from './customize-styles';
-import { POPOVER_CLASS } from '../popover-styles';
+import type { ChartDataset, ChartSeries } from './chart-dataset';
+import type { ChartModel } from './chart-model';
+import type { ChartSettings } from './chart-settings';
 
 export interface TabProps {
   dataset: ChartDataset;
@@ -57,7 +57,10 @@ function _LockedRow(props: Readonly<SeriesRowProps & { total: string }>) {
       }}
       data-test-customize-series={series.key}
     >
-      <span className="size-3 shrink-0 rounded-xs" style={{ background: series.color, opacity: isHidden ? 0.3 : 1 }} />
+      <span
+        className="size-3 shrink-0 rounded-xs"
+        style={{ background: series.color, opacity: isHidden ? 0.3 : 1 }}
+      />
 
       <span
         className={cn(
@@ -67,8 +70,17 @@ function _LockedRow(props: Readonly<SeriesRowProps & { total: string }>) {
       >
         <span className="truncate">{series.label}</span>
 
-        <AkTooltip title={akMT('reportModule.view.severityLockedTip')} side="bottom" align="start" className="w-55 leading-snug">
-          <span className="inline-flex" aria-label={akMT('reportModule.view.severityLocked')} role="img">
+        <AkTooltip
+          title={akMT('reportModule.view.severityLockedTip')}
+          side="bottom"
+          align="start"
+          className="w-55 leading-snug"
+        >
+          <span
+            className="inline-flex"
+            aria-label={akMT('reportModule.view.severityLocked')}
+            role="img"
+          >
             <AkIcon name="lucide:lock" className="size-3 text-neutral-500" aria-hidden />
           </span>
         </AkTooltip>
@@ -82,7 +94,9 @@ function _LockedRow(props: Readonly<SeriesRowProps & { total: string }>) {
 }
 
 /** Any other series: a swatch that opens the colour picker, its name to edit, and the switch. */
-function _EditableRow(props: Readonly<SeriesRowProps & { settings: ChartSettings; onPatch: TabProps['onPatch'] }>) {
+function _EditableRow(
+  props: Readonly<SeriesRowProps & { settings: ChartSettings; onPatch: TabProps['onPatch'] }>
+) {
   const { series, isHidden, settings, onPatch } = props;
 
   return (
@@ -104,7 +118,13 @@ function _EditableRow(props: Readonly<SeriesRowProps & { settings: ChartSettings
           />
         </AkPopoverTrigger>
 
-        <AkPopoverContent side="left" align="start" sideOffset={26} alignOffset={-12} className={cn(POPOVER_CLASS, 'w-62 p-3')}>
+        <AkPopoverContent
+          side="left"
+          align="start"
+          sideOffset={26}
+          alignOffset={-12}
+          className={cn(POPOVER_CLASS, 'w-62 p-3')}
+        >
           <p className="m-0 mb-3 text-base font-semibold text-foreground">
             {akMT('reportModule.view.seriesColor', { name: series.label })}
           </p>
@@ -120,7 +140,9 @@ function _EditableRow(props: Readonly<SeriesRowProps & { settings: ChartSettings
         value={settings.names[series.key] ?? series.label}
         aria-label={akMT('reportModule.view.seriesName', { name: series.label })}
         className={cn(FIELD_CLASS, 'flex-1')}
-        onChange={(event) => onPatch({ names: { ...settings.names, [series.key]: event.target.value } })}
+        onChange={(event) =>
+          onPatch({ names: { ...settings.names, [series.key]: event.target.value } })
+        }
       />
 
       <_SeriesSwitch {...props} />
@@ -144,7 +166,9 @@ export function SeriesSection({ dataset, model, settings, totals, onPatch }: Rea
 
   const toggle = (key: string) =>
     onPatch({
-      hidden: settings.hidden.includes(key) ? settings.hidden.filter((entry) => entry !== key) : [...settings.hidden, key],
+      hidden: settings.hidden.includes(key)
+        ? settings.hidden.filter((entry) => entry !== key)
+        : [...settings.hidden, key],
     });
 
   return (
@@ -166,13 +190,22 @@ export function SeriesSection({ dataset, model, settings, totals, onPatch }: Rea
             </button>
           )}
 
-          {akMT('reportModule.view.seriesShown', { shown: visibleCount, total: model.series.length })}
+          {akMT('reportModule.view.seriesShown', {
+            shown: visibleCount,
+            total: model.series.length,
+          })}
         </>
       }
     >
       {model.series.map((series) => {
         const isHidden = settings.hidden.includes(series.key);
-        const rowProps = { series, isHidden, isLast: !isHidden && visibleCount === 1, onToggle: () => toggle(series.key) };
+
+        const rowProps = {
+          series,
+          isHidden,
+          isLast: !isHidden && visibleCount === 1,
+          onToggle: () => toggle(series.key),
+        };
 
         return series.locked ? (
           <_LockedRow
@@ -186,11 +219,15 @@ export function SeriesSection({ dataset, model, settings, totals, onPatch }: Rea
       })}
 
       {visibleCount === 1 && (
-        <p className="m-0 text-xs leading-4 text-foreground-muted">{akMT('reportModule.view.oneSeriesStays')}</p>
+        <p className="m-0 text-xs leading-4 text-foreground-muted">
+          {akMT('reportModule.view.oneSeriesStays')}
+        </p>
       )}
 
       {model.severityData && (
-        <p className="m-0 text-xs leading-4 text-foreground-muted">{akMT('reportModule.view.severityLockedNote')}</p>
+        <p className="m-0 text-xs leading-4 text-foreground-muted">
+          {akMT('reportModule.view.severityLockedNote')}
+        </p>
       )}
     </Section>
   );

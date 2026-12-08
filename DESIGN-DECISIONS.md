@@ -44,22 +44,22 @@ Nothing here is a deliberate departure. They are listed so QA does not raise
 them: most are unbuilt work, and one is an inconsistency of irene's own that the
 port carries.
 
-| Gap                                                                  | Where                                                                            | Note                                                                                                                                                                                                                                                 |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LOGOUT_EVENT` is not tracked                                        | `useLogout`                                                                      | irene sends it to PostHog. Analytics is Week 5 work                                                                                                                                                                                                  |
-| PostHog is not registered on boot                                    | `setupUserAndOrgContext`                                                         | The last of irene's seven ordered `afterModel()` steps; the other six are built                                                                                                                                                                      |
-| Pendo is built but unverified                                        | `setupUserAndOrgContext`, `scripts/pendo.ts`, the side navigation                | Written against irene, never run against a live subscription. See below                                                                                                                                                                              |
-| StoreKnox's product-guide container is unverified                    | `storeknox-layout`, `scripts/pendo.ts`                                           | The release row carries `sk-pendo-version-container` as irene does, but the guides are only drawn where Pendo is enabled, which no test can turn on                                                                                                  |
-| No realtime server row                                               | `/dashboard/status`                                                              | irene shows a fourth row for the WebSocket while signed in; the socket is unbuilt                                                                                                                                                                    |
-| Support address gated two ways                                       | `register-invitation-invalid`, the locked-account message, the page-failure card | irene uses two different rules and the port keeps each one where irene has it. See below                                                                                                                                                             |
-| The notification list loads as a skeleton, not a spinner             | `notifications/components/loading-skeleton.tsx`                                  | irene centres an `AkLoader` in a 12.5em band. Ours stands in four rows shaped as the real ones, so the panel does not resize when they arrive                                                                                                        |
-| The support widget renews its token for as long as the session lasts | `scripts/freshdesk.ts`                                                           | irene answers the widget's expiry callback with a token and no callback of its own, so the next expiry is never answered and support loses the account after four hours. Ours passes the callback each time                                          |
-| Eight route shells exist only for notification links                 | `/dashboard/file/$fileId` and seven others                                       | irene's notification messages link into the file, analysis, dynamic-scan, SBOM, store-monitoring, StoreKnox inventory and project-settings pages. Each is a `RouteShell` so the links resolve and navigate; each is replaced as its page is migrated |
-| The notifications page is a route shell                              | `/dashboard/notifications`                                                       | The dropdown's "View All Notifications" link needs a destination. The full page, its read/unread filter and its pagination are unbuilt                                                                                                               |
-| Each notification checks its context before rendering                | `notifications/components/messages/*/context.ts`, `notification-map.tsx`         | irene reads the context straight off the model. Ours declares a zod schema per message, which the map parses before handing it over, so a payload that has drifted renders as its code rather than as a message with holes. See below                |
-| Notification message layout is unverified against production         | `features/notifications/components/messages/`                                    | All 44 are ported from irene's templates and SCSS. Every one renders from a real payload, but only two have been compared against production for layout. See below                                                                                   |
-| Six notification codes render as their code                          | `notifications/components/notification-map.tsx`                                  | mycroft sends `NF_AUTOPILOT_DAST_ERRORED` and five StoreKnox app-request codes that irene has no template for either. They fall through to the error message, which names the code. Resolved when the product decides whether they should appear     |
-| StoreKnox and offensive security render in the dashboard layout      | `/dashboard/storeknox/…`, `/dashboard/offensive-security`                        | irene gives each product its own wrapper, navigation and title. Ours are route shells nested under the dashboard layout, so they carry its navigation and read as `… \| VAPT \| Appknox`. Resolved when each gets a layout, as reporting now has     |
+| Gap                                                                  | Where                                                                            | Note                                                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LOGOUT_EVENT` is not tracked                                        | `useLogout`                                                                      | irene sends it to PostHog. Analytics is Week 5 work                                                                                                                                                                                                                                                                      |
+| PostHog is not registered on boot                                    | `setupUserAndOrgContext`                                                         | The last of irene's seven ordered `afterModel()` steps; the other six are built                                                                                                                                                                                                                                          |
+| Pendo is built but unverified                                        | `setupUserAndOrgContext`, `scripts/pendo.ts`, the side navigation                | Written against irene, never run against a live subscription. See below                                                                                                                                                                                                                                                  |
+| StoreKnox's product-guide container is unverified                    | `storeknox-layout`, `scripts/pendo.ts`                                           | The release row carries `sk-pendo-version-container` as irene does, but the guides are only drawn where Pendo is enabled, which no test can turn on                                                                                                                                                                      |
+| No realtime server row                                               | `/dashboard/status`                                                              | irene shows a fourth row for the WebSocket while signed in; the socket is unbuilt                                                                                                                                                                                                                                        |
+| Support address gated two ways                                       | `register-invitation-invalid`, the locked-account message, the page-failure card | irene uses two different rules and the port keeps each one where irene has it. See below                                                                                                                                                                                                                                 |
+| The notification list loads as a skeleton, not a spinner             | `notifications/components/loading-skeleton.tsx`                                  | irene centres an `AkLoader` in a 12.5em band. Ours stands in four rows shaped as the real ones, so the panel does not resize when they arrive                                                                                                                                                                            |
+| The support widget renews its token for as long as the session lasts | `scripts/freshdesk.ts`                                                           | irene answers the widget's expiry callback with a token and no callback of its own, so the next expiry is never answered and support loses the account after four hours. Ours passes the callback each time                                                                                                              |
+| Eight route shells exist only for notification links                 | `/dashboard/file/$fileId` and seven others                                       | irene's notification messages link into the file, analysis, dynamic-scan, SBOM, store-monitoring, StoreKnox inventory and project-settings pages. Each is a `RouteShell` so the links resolve and navigate; each is replaced as its page is migrated                                                                     |
+| The notifications page is a route shell                              | `/dashboard/notifications`                                                       | The dropdown's "View All Notifications" link needs a destination. The full page, its read/unread filter and its pagination are unbuilt                                                                                                                                                                                   |
+| Each notification checks its context before rendering                | `notifications/components/messages/*/context.ts`, `notification-map.tsx`         | irene reads the context straight off the model. Ours declares a zod schema per message, which the map parses before handing it over, so a payload that has drifted renders as its code rather than as a message with holes. See below                                                                                    |
+| Notification message layout is unverified against production         | `features/notifications/components/messages/`                                    | All 44 are ported from irene's templates and SCSS. Every one renders from a real payload, but only two have been compared against production for layout. See below                                                                                                                                                       |
+| Six notification codes render as their code                          | `notifications/components/notification-map.tsx`                                  | mycroft sends `NF_AUTOPILOT_DAST_ERRORED` and five StoreKnox app-request codes that irene has no template for either. They fall through to the error message, which names the code. Resolved when the product decides whether they should appear                                                                         |
+| StoreKnox and offensive security render in the dashboard layout      | `/dashboard/storeknox/…`, `/dashboard/offensive-security`                        | irene gives each product its own wrapper, navigation and title. Ours are route shells nested under the dashboard layout, so they carry its navigation and read as `… \| VAPT \| Appknox`. Resolved when each gets a layout, as reporting now has                                                                         |
 | Reports cannot be saved from the React app yet                       | `/dashboard/reports/saved`, `/dashboard/reports/saved/$savedReportId`            | Saved reports are listed, opened, renamed, pinned, refreshed, downloaded and deleted here, behind `ai_features.saved_reports`. Saving happens on a generated report, and the generate page is still a route shell, so for now reports are saved through Luna's API only. Emailing and scheduling wait on product answers |
 
 ### The two support-address rules
@@ -146,3 +146,53 @@ loads, that `pendo.validateInstall()` answers, that the release row opens a
 badge guide, and decide whether a non-production key belongs in
 `integrations.pendo_key` — the installer already prefers it over the built-in
 one.
+
+### AI report charts take their colours from tones and a dedicated palette
+
+Luna sends `tones` with a chart: the meaning of the values in its x or series
+column (`critical`, `android`, `success`, and so on). Each tone maps to one
+token in `chart-dataset.ts` (`TONE_COLORS`), so a "findings by severity" donut
+draws Critical in the severity red whatever its position, and a single-series
+bar chart over severity or platform colours each bar by its category. Series
+whose values all have severity tones stay locked and in severity order; reports
+saved before tones existed fall back to matching the names Critical, High,
+Medium, Low, Passed, Untested, Android and iOS. A colour the reader picks for a
+series still wins over its categories' tones.
+
+What carries no meaning takes `--color-chart-1..5` in turn: blue, magenta,
+violet, amber, teal. It uses no red, because red reads as Critical, and none of the
+severity hues. The order was checked with a colour-blind palette validator:
+every neighbouring pair stays apart (worst colour-blind dE 10, normal vision at
+least 15). Past five series, the rest fold into Other. It replaces the unused shadcn
+`--color-chart-1..5`, which pointed at the brand and status colours.
+`--color-android` and `--color-ios` are the Ember app's values.
+
+The chart's SVG draws its text, grid and strokes with tokens. The downloaded
+SVG and PNG are built from computed styles, which the browser resolves to real
+colours, so they carry no `var()`.
+
+### AI report charts follow the redesigned boards, with a few deliberate differences
+
+Marks are capped at 28px with a 4px rounded data end and a square baseline,
+stacked segments are 2px apart instead of stroked, and only a stack's far end is
+rounded. Lines are 2px with a ringed end dot and the latest value and name at
+their end (left to the legend when the ends are under 16px apart); values above
+every point show only when Values is All. A horizontal bar of one measure is a
+ranking: rank, platform dot, a track, the value at the tip, no value axis. A
+donut or pie has at most six parts, five and Other, and a side list instead of
+labels on the ring. A heatmap is one blue ramp (`--color-seq-1..8`), zero cells
+blank with an en dash. Bars with a line are two panels sharing the x axis, never
+two value axes.
+
+Differences from the boards: gridlines are `neutral-100` and axis lines
+`neutral-200` (the board's baseline is `neutral-300`); the ranking track is
+`neutral-100` so it reads on white; a stacked area's bands are 20% rather than
+10%, or they vanish. The legend shows for two series or more unless Customize
+turns it off, and for one only when it turns it on.
+
+Number tiles take Luna's `previous` and `compare` (which direction is good per
+total). A change in the good direction is green, against it red, and grey when
+Luna names no good direction or nothing changed. Without `compare`, a rise is
+good unless the measure's name says findings, critical or high. With no
+`previous`, a report whose chart names an x column and has several rows is read
+as periods: the latest value, the change from the one before, and a sparkline.

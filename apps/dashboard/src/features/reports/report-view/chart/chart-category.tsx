@@ -1,6 +1,14 @@
 import type { FocusEvent, MouseEvent } from 'react';
 
-import { rowStart, type ChartLayout, type ChartRow } from './chart-layout';
+import {
+  barPath,
+  labelStep,
+  rowStart,
+  type ChartLayout,
+  type ChartPart,
+  type ChartRow,
+} from './chart-layout';
+
 import { middleEllipsis, type ChartModel } from './chart-model';
 import { CATEGORY_CHAR_WIDTH, CATEGORY_TEXT } from './chart-styles';
 import type { ChartSettings } from './chart-settings';
@@ -22,11 +30,48 @@ interface ChartCategoryProps {
   layout: ChartLayout;
   /** The category the pointer or keyboard is on, if any. */
   hovered: number | null;
-  clipId: string;
   /** Changes when the bars should grow again: a new type, sort, series or top. */
   replayKey: string;
   onHover: (event: MouseEvent<SVGRectElement> | FocusEvent<SVGGElement>, index: number) => void;
   onLeave: () => void;
+}
+
+/** The platform's colour, from the same tokens the rest of the product marks it with. */
+const PLATFORM_COLOR = { android: 'var(--color-android)', ios: 'var(--color-ios)' } as const;
+
+/** A ranking's left side: the rank, the platform dot when the report has one, and the name. */
+function _RankedLabel({ row, layout }: Readonly<Pick<ChartCategoryProps, 'row' | 'layout'>>) {
+  const { item, center } = row;
+  const platform = item.platform;
+
+  /* The dot says the platform, so its name is dropped from the text after the app. */
+  const sub = item.sub
+    .split(' · ')
+    .filter((part) => part && part.toLowerCase() !== platform)
+    .join(' · ');
+
+  const room = Math.floor((layout.left - 52) / CATEGORY_CHAR_WIDTH) - (sub ? sub.length + 3 : 0);
+
+  return (
+    <g pointerEvents="none" data-test-chart-rank={row.index + 1}>
+      <text
+        x={0}
+        y={center + 4.5}
+        fontSize={12}
+        fontWeight={600}
+        fill="var(--color-foreground-muted)"
+      >
+        {row.index + 1}
+      </text>
+
+      {platform && <circle cx={34} cy={center} r={3.5} fill={PLATFORM_COLOR[platform]} />}
+
+      <text x={44} y={center + 4.5} {...CATEGORY_TEXT}>
+        {middleEllipsis(item.label, Math.max(5, room))}
+        {sub && <tspan fill="var(--color-foreground-muted)"> · {sub}</tspan>}
+      </text>
+    </g>
+  );
 }
 
 /** The category's name under or beside its bar, cut in the middle when long, with its platform after it. */
@@ -34,8 +79,13 @@ function _CategoryLabel({
   row,
   model,
   layout,
-}: Readonly<Pick<ChartCategoryProps, 'row' | 'model' | 'layout'>>) {
+  room,
+}: Readonly<Pick<ChartCategoryProps, 'row' | 'model' | 'layout'> & { room: number }>) {
   const { item, center } = row;
+
+  if (model.ranking) {
+    return <_RankedLabel row={row} layout={layout} />;
+  }
 
   if (model.horizontal) {
     return (
@@ -55,12 +105,10 @@ function _CategoryLabel({
               (item.sub ? item.sub.length + 3 : 0)
           )
         )}
-        {item.sub && <tspan fill="#7b7b7b"> · {item.sub}</tspan>}
+        {item.sub && <tspan fill="var(--color-foreground-muted)"> · {item.sub}</tspan>}
       </text>
     );
   }
-
-  const band = layout.plotW / Math.max(model.items.length, 1);
 
   return (
     <text
@@ -70,11 +118,11 @@ function _CategoryLabel({
       {...CATEGORY_TEXT}
       pointerEvents="none"
     >
-      {/* A little narrower than the band, so neighbouring names never touch. */}
-      {middleEllipsis(item.label, Math.max(5, Math.floor((band - 12) / CATEGORY_CHAR_WIDTH)))}
+      {/* A little narrower than the bands it spans, so neighbouring names never touch. */}
+      {middleEllipsis(item.label, Math.max(5, Math.floor((room - 12) / CATEGORY_CHAR_WIDTH)))}
 
       {item.sub && (
-        <tspan x={center} dy={18} fill="#7b7b7b">
+        <tspan x={center} dy={18} fill="var(--color-foreground-muted)">
           {item.sub}
         </tspan>
       )}
@@ -82,29 +130,26 @@ function _CategoryLabel({
   );
 }
 
-/**
- * One category of the chart: a focusable group with its hover band, its bars
- * (a stacked bar clipped to a rounded end, or grouped bars), the values on
- * them, its total and its name. Pointing at it or focusing it dims the others
- * and opens the tooltip.
- *
- * @param props.row - The category's geometry.
- * @param props.model - The chart model.
- * @param props.settings - The chart settings.
- * @param props.layout - The plot area.
- * @param props.hovered - The category the pointer or keyboard is on.
- * @param props.clipId - A unique id for the bar's clip.
- * @param props.replayKey - Changes when the bars should grow again.
- * @param props.onHover - The pointer moved over, or focus reached, the category.
- * @param props.onLeave - The pointer or focus left it.
- */
+/** One bar or segment: rounded at its data end when it is the last of its stack, square otherwise. */
+function _Bar({ part, horizontal }: Readonly<{ part: ChartPart; horizontal: boolean }>) {
+  if (part.w <= 0 || part.h <= 0) {
+    return null;
+  }
+
+  return part.round ? (
+    <path d={barPath(part, horizontal)} fill={part.color} />
+  ) : (
+    <rect x={part.x} y={part.y} width={part.w} height={part.h} fill={part.color} />
+  );
+}
+
 export function ChartCategory(props: Readonly<ChartCategoryProps>) {
-  const { row, model, settings, layout, hovered, clipId } = props;
+  const { row, model, settings, layout, hovered } = props;
   const isLine = model.lines;
   const isActive = hovered === row.index;
   const start = rowStart(model, layout, row.index);
   const band = layout.plotW / Math.max(model.items.length, 1);
-  const labelEvery = model.horizontal ? 1 : Math.max(1, Math.ceil(64 / Math.max(band, 1)));
+  const labelEvery = model.horizontal ? 1 : labelStep(model.items, band);
 
   return (
     <g
@@ -114,22 +159,22 @@ export function ChartCategory(props: Readonly<ChartCategoryProps>) {
       onFocus={(event) => props.onHover(event, row.index)}
       onBlur={props.onLeave}
       style={{
-        opacity: hovered !== null && !isLine && !isActive ? 0.4 : 1,
+        opacity: hovered !== null && !isLine && !isActive ? 0.55 : 1,
         transition: 'opacity 150ms ease-out',
       }}
       className="outline-none [&:focus-visible>rect.hit]:stroke-neutral-950"
       data-test-chart-category={row.item.label}
     >
-      {row.clip && (
-        <clipPath id={`${clipId}-${row.index}`}>
-          <rect
-            x={row.clip.x}
-            y={row.clip.y}
-            width={Math.max(row.clip.w, 0)}
-            height={Math.max(row.clip.h, 0)}
-            rx={6}
-          />
-        </clipPath>
+      {model.ranking && (
+        <rect
+          x={layout.left}
+          y={row.center - 9}
+          width={layout.plotW}
+          height={18}
+          rx={4}
+          fill="var(--color-neutral-100)"
+          pointerEvents="none"
+        />
       )}
 
       <rect
@@ -138,7 +183,7 @@ export function ChartCategory(props: Readonly<ChartCategoryProps>) {
         y={model.horizontal ? start : layout.top}
         width={model.horizontal ? layout.W : band}
         height={model.horizontal ? layout.rowH : layout.plotH}
-        fill={isActive && !isLine ? '#f1f1f1' : 'transparent'}
+        fill={isActive && !isLine && !model.ranking ? 'var(--color-neutral-50)' : 'transparent'}
         rx={6}
         stroke="transparent"
         strokeWidth={1.5}
@@ -150,21 +195,10 @@ export function ChartCategory(props: Readonly<ChartCategoryProps>) {
         key={`bars-${props.replayKey}`}
         className={model.horizontal ? 'rc-h' : 'rc-v'}
         style={{ animationDelay: `${_delay(row.index)}ms` }}
-        clipPath={row.clip ? `url(#${clipId}-${row.index})` : undefined}
         pointerEvents="none"
       >
         {row.parts.map((part) => (
-          <rect
-            key={part.key}
-            x={part.x}
-            y={part.y}
-            width={Math.max(part.w, 0)}
-            height={Math.max(part.h, 0)}
-            fill={part.color}
-            stroke="#fff"
-            strokeWidth={model.stacked ? 2 : 0}
-            rx={model.stacked ? 0 : 3}
-          />
+          <_Bar key={part.key} part={part} horizontal={model.horizontal} />
         ))}
       </g>
 
@@ -181,9 +215,9 @@ export function ChartCategory(props: Readonly<ChartCategoryProps>) {
                 x={part.x + part.w / 2}
                 y={part.y + part.h / 2 + 4.5}
                 textAnchor="middle"
-                fontSize={13}
+                fontSize={12}
                 fontWeight={600}
-                fill={part.dark ? '#171717' : '#fff'}
+                fill={part.dark ? 'var(--color-foreground)' : 'var(--color-white)'}
               >
                 {part.text}
               </text>
@@ -192,11 +226,11 @@ export function ChartCategory(props: Readonly<ChartCategoryProps>) {
             {part.outside && (
               <text
                 x={model.horizontal ? part.x + part.w + 6 : part.x + part.w / 2}
-                y={model.horizontal ? part.y + part.h - 2 : part.y - 5}
+                y={model.horizontal ? part.y + part.h - 3 : part.y - 5}
                 textAnchor={model.horizontal ? 'start' : 'middle'}
-                fontSize={13}
+                fontSize={12}
                 fontWeight={600}
-                fill="#171717"
+                fill="var(--color-foreground)"
               >
                 {part.outside}
               </text>
@@ -210,9 +244,9 @@ export function ChartCategory(props: Readonly<ChartCategoryProps>) {
           x={row.end.x}
           y={row.end.y}
           textAnchor={model.horizontal ? 'start' : 'middle'}
-          fontSize={14}
-          fontWeight={700}
-          fill="#171717"
+          fontSize={12.5}
+          fontWeight={600}
+          fill="var(--color-foreground)"
           pointerEvents="none"
         >
           {model.fmt(row.item.total)}
@@ -220,7 +254,7 @@ export function ChartCategory(props: Readonly<ChartCategoryProps>) {
       )}
 
       {settings.showXLabels && row.index % labelEvery === 0 && (
-        <_CategoryLabel row={row} model={model} layout={layout} />
+        <_CategoryLabel row={row} model={model} layout={layout} room={band * labelEvery} />
       )}
     </g>
   );

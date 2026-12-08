@@ -3,9 +3,9 @@ import { useId } from 'react';
 import { akMT } from '@irene/translations/intl';
 import { cn } from '@irene/ui/cn';
 
-import type { ChartSettings } from './chart-settings';
 import { Field, Section, ToggleRow } from './customize-controls';
 import { FIELD_CLASS } from './customize-styles';
+import type { ChartSettings } from './chart-settings';
 import type { TabProps } from './customize-series';
 
 interface AxisTitleProps {
@@ -33,7 +33,11 @@ function AxisTitle({ axis, placeholder, value, onChange }: Readonly<AxisTitlePro
 }
 
 /** The value range: two numbers that fall back to automatic, and why when the maximum is not above the minimum. */
-function _Range({ model, settings, onPatch }: Readonly<Pick<TabProps, 'model' | 'settings' | 'onPatch'>>) {
+function _Range({
+  model,
+  settings,
+  onPatch,
+}: Readonly<Pick<TabProps, 'model' | 'settings' | 'onPatch'>>) {
   return (
     <Field
       label={akMT('reportModule.view.range')}
@@ -110,7 +114,11 @@ export function AxesSection({ dataset, model, settings, onPatch }: Readonly<TabP
 
       <_Range model={model} settings={settings} onPatch={onPatch} />
 
-      <ToggleRow label={akMT('reportModule.view.gridLines')} checked={settings.grid} onCheckedChange={patch('grid')} />
+      <ToggleRow
+        label={akMT('reportModule.view.gridLines')}
+        checked={settings.grid}
+        onCheckedChange={patch('grid')}
+      />
 
       <ToggleRow
         label={akMT('reportModule.view.logScale')}

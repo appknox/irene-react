@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { PALETTE } from './chart-dataset';
 import { buildSlices, slicePath } from './chart-slices';
 import type { ModelItem } from './chart-model';
 
@@ -39,12 +40,28 @@ describe('buildSlices', () => {
     expect(slices.reduce((sum, slice) => sum + slice.share, 0)).toBeCloseTo(1);
   });
 
-  it('has no Other when everything fits, and groups past eight slices by default', () => {
+  it('has no Other when everything fits, and groups past six parts by default, five slices and Other', () => {
     expect(buildSlices(items, 5, 'Other').some((slice) => slice.isOther)).toBe(false);
 
     const many = Array.from({ length: 10 }, (_, index) => item(`c${index}`, 10 - index));
 
-    expect(buildSlices(many, undefined, 'Other')).toHaveLength(9);
+    expect(buildSlices(many, undefined, 'Other')).toHaveLength(6);
+  });
+
+  it("colours a slice by its category's tone, from the palette otherwise, and Other neutral", () => {
+    const toned: ModelItem[] = [
+      { ...item('critical', 40), color: 'var(--color-severity-critical)' },
+      item('plain', 30),
+      item('rest', 5),
+    ];
+
+    const slices = buildSlices(toned, 2, 'Other');
+
+    expect(slices.map((slice) => slice.color)).toEqual([
+      'var(--color-severity-critical)',
+      PALETTE[1],
+      'var(--color-neutral-400)',
+    ]);
   });
 
   it('gives nothing for a chart with nothing in it', () => {
@@ -64,5 +81,22 @@ describe('slicePath', () => {
   it('uses the large arc past a half turn, and stops a whole circle short of closing', () => {
     expect(slicePath(100, 0, 0, Math.PI * 1.5)).toContain('0 1 1');
     expect(slicePath(100, 0, 0, Math.PI * 2)).toContain('A100,100 0 1 1');
+  });
+
+  it("rounds a slice's corners with arcs tangent to its edges", () => {
+    const path = slicePath(100, 70, 0, Math.PI / 2, 4);
+
+    expect(path.match(/A4,4 0 0 1/g)).toHaveLength(4);
+    expect(path).toContain('A100,100 0 0 1');
+    expect(path).toContain('A70,70 0 0 0');
+  });
+
+  it("keeps a pie's centre a point and shrinks the corners of a thin slice", () => {
+    expect(slicePath(100, 0, 0, Math.PI / 2, 4)).toMatch(/L0,0 Z$/);
+    expect(slicePath(100, 0, 0, 0.01, 4)).toMatch(/A0\.\d+,0\.\d+ 0 0 1/);
+  });
+
+  it('leaves a whole circle unrounded', () => {
+    expect(slicePath(100, 70, 0, Math.PI * 2, 4)).not.toContain('A4,4');
   });
 });
