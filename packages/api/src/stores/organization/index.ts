@@ -16,6 +16,7 @@ export interface OrganizationUpsellStatus {
   dynamicScanAutomation: boolean;
   aiReporting: boolean;
   aiPii: boolean;
+  aiKnoxiq: boolean;
 }
 
 /**
@@ -57,6 +58,7 @@ interface OrganizationStore {
   selected: ApiOrganization | null;
   me: ApiOrganizationMe | null;
   select: (organization: ApiOrganization, me: ApiOrganizationMe) => void;
+  setFeature: (feature: keyof ApiOrganizationFeatures, isEnabled: boolean) => void;
   clear: () => void;
   selectedId: () => string;
 
@@ -108,6 +110,19 @@ const NO_AI_FEATURES: ApiOrganizationAiFeatures = {
 export const organizationStore = createStore<OrganizationStore>((set, get) => ({
   ...NO_ORGANIZATION_SELECTED,
   select: (organization, me) => set({ selected: organization, me }),
+
+  /*
+    A screen that turns one of the organization's own features writes it back
+    here, since the navigation and the screens around it read entitlements from
+    this store rather than from the request that changed one.
+  */
+  setFeature: (feature, isEnabled) =>
+    set(({ selected }) =>
+      selected
+        ? { selected: { ...selected, features: { ...selected.features, [feature]: isEnabled } } }
+        : {}
+    ),
+
   clear: () => set(NO_ORGANIZATION_SELECTED),
 
   features: () => get().selected?.features ?? NO_FEATURES,
@@ -128,6 +143,7 @@ export const organizationStore = createStore<OrganizationStore>((set, get) => ({
       dynamicScanAutomation: !features.dynamicscan_automation && hidesUpsell,
       aiReporting: !aiFeatures.reporting && hidesUpsell,
       aiPii: !aiFeatures.pii && hidesUpsell,
+      aiKnoxiq: !aiFeatures.knoxiq && hidesUpsell,
     };
   },
 
