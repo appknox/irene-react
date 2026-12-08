@@ -1,9 +1,9 @@
 import { akMT } from '@irene/translations/intl';
 
 import { makeFormatter } from './chart-model';
-import type { ChartSettings } from './chart-settings';
 import { Field, Section, SelectField } from './customize-controls';
 import { FIELD_CLASS } from './customize-styles';
+import type { ChartSettings } from './chart-settings';
 import type { TabProps } from './customize-series';
 
 type NumberFormat = 'plain' | 'separated' | 'compact';
@@ -31,7 +31,10 @@ const FORMAT_PATCH: Record<NumberFormat, Partial<ChartSettings>> = {
  * @param props.settings - The chart settings.
  * @param props.onPatch - Changes settings.
  */
-export function NumbersSection({ settings, onPatch }: Readonly<Pick<TabProps, 'settings' | 'onPatch'>>) {
+export function NumbersSection({
+  settings,
+  onPatch,
+}: Readonly<Pick<TabProps, 'settings' | 'onPatch'>>) {
   /* The format alone, so a multiplier does not change the sample. */
   const sample = makeFormatter({ ...settings, multiply: 1 }, false)(1234);
 
@@ -88,7 +91,9 @@ export function NumbersSection({ settings, onPatch }: Readonly<Pick<TabProps, 's
           placeholder="1"
           aria-label={akMT('reportModule.view.multiplyBy')}
           className={FIELD_CLASS}
-          onChange={(event) => onPatch({ multiply: event.target.value === '' ? 1 : event.target.value })}
+          onChange={(event) =>
+            onPatch({ multiply: event.target.value === '' ? 1 : event.target.value })
+          }
         />
       </Field>
     </Section>

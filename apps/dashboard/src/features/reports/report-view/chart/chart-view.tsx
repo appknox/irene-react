@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 
 import { akMT } from '@irene/translations/intl';
 import { cn } from '@irene/ui/cn';
+import type { ApiReportChartSummary } from '@irene/api/services/report';
 
 import type {
   ApiReportChart,
@@ -21,8 +22,9 @@ import {
 import { buildChartDataset, type ChartDataset } from './chart-dataset';
 import { ChartDownloadMenu } from './chart-download-menu';
 import { downloadChart } from './chart-export';
-import { buildChartModel } from './chart-model';
-import { ChartEmpty, ChartFigures, ChartLegend, HiddenSeriesNote } from './chart-parts';
+import { ChartFigures } from './chart-figure-tiles';
+import { buildChartModel, isLegendShown, type ChartModel } from './chart-model';
+import { ChartEmpty, ChartLegend, HiddenSeriesNote } from './chart-parts';
 import { ChartSvg } from './chart-svg';
 import { chartTitle } from './chart-title';
 import { ChartToolbar } from './chart-toolbar';
@@ -33,6 +35,7 @@ type SavedChart = ApiSavedChartSettings | null;
 
 interface ChartAreaProps {
   dataset: ChartDataset;
+  model: ChartModel;
   settings: ChartSettings;
   isCustomizeOpen: boolean;
   isEdited: boolean;
@@ -59,10 +62,17 @@ const _seriesTotals = (dataset: ChartDataset) =>
  * its full height, as the design draws it. There is no backdrop: the chart
  * stays in view and changes as the settings do.
  */
-function ChartArea({ dataset, settings, isCustomizeOpen, ...props }: Readonly<ChartAreaProps>) {
+function ChartArea({
+  dataset,
+  model,
+  settings,
+  isCustomizeOpen,
+  ...props
+}: Readonly<ChartAreaProps>) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const model = buildChartModel(dataset, settings);
   const totals = _seriesTotals(dataset);
+  /* A pie, a donut and a heatmap have a list or a scale of their own in place of a legend. */
+  const hasLegend = isLegendShown(settings, model.series.length) && !model.radial && !model.heat;
 
   const hiddenLabels = model.series
     .filter((series) => settings.hidden.includes(series.key))
@@ -96,28 +106,30 @@ function ChartArea({ dataset, settings, isCustomizeOpen, ...props }: Readonly<Ch
           )}
         </div>
 
-        <div
-          className="
-            flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border px-4
-            py-2.5
-          "
-          data-test-chart-footer
-        >
-          {settings.legend === 'on' && (
-            <ChartLegend
-              series={model.series}
-              hidden={settings.hidden}
-              totals={totals}
-              onToggle={toggleSeries}
-            />
-          )}
+        {(hasLegend || props.isUnfiltered) && (
+          <div
+            className="
+              flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border
+              px-4 py-2.5
+            "
+            data-test-chart-footer
+          >
+            {hasLegend && (
+              <ChartLegend
+                series={model.series}
+                hidden={settings.hidden}
+                totals={totals}
+                onToggle={toggleSeries}
+              />
+            )}
 
-          {props.isUnfiltered && (
-            <span className="ml-auto text-sm text-neutral-700" data-test-chart-unfiltered>
-              {akMT('reportModule.view.chartNotFiltered')}
-            </span>
-          )}
-        </div>
+            {props.isUnfiltered && (
+              <span className="ml-auto text-sm text-neutral-700" data-test-chart-unfiltered>
+                {akMT('reportModule.view.chartNotFiltered')}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {createPortal(
@@ -175,6 +187,9 @@ interface ChartViewProps {
   onCustomizeOpenChange: (open: boolean) => void;
   /** The report's title, for the name of a downloaded chart. */
   reportTitle?: string;
+  /** For a number chart: each total one build earlier, and which direction is good. */
+  previous?: ApiReportChartSummary['previous'];
+  compare?: ApiReportChartSummary['compare'];
 }
 
 /**
@@ -192,6 +207,8 @@ interface ChartViewProps {
  * @param props.isCustomizeOpen - Whether the Customize panel is open.
  * @param props.onCustomizeOpenChange - Opens or closes it.
  * @param props.reportTitle - The report's title, for the name of a downloaded chart.
+ * @param props.previous - For a number chart, each total one build earlier.
+ * @param props.compare - For a number chart, what that is against and which direction is good.
  */
 export function ChartView(props: Readonly<ChartViewProps>) {
   const { chart, rows, columns } = props;
@@ -210,6 +227,8 @@ export function ChartView(props: Readonly<ChartViewProps>) {
     dataset?.items.some((item) => Object.values(item.values).some((value) => value !== 0))
   );
 
+  const model = dataset && initial && hasData ? buildChartModel(dataset, settings) : null;
+
   const { type } = settings;
   const isEdited = JSON.stringify(settings) !== JSON.stringify(base);
 
@@ -220,18 +239,25 @@ export function ChartView(props: Readonly<ChartViewProps>) {
     if (chart.type === 'number') {
       return (
         <div className="p-4">
-          <ChartFigures chart={chart} rows={rows} columns={columns} />
+          <ChartFigures
+            chart={chart}
+            rows={rows}
+            columns={columns}
+            previous={props.previous}
+            compare={props.compare}
+          />
         </div>
       );
     }
 
-    if (!initial || !dataset || !hasData) {
+    if (!initial || !dataset || !model) {
       return <ChartEmpty />;
     }
 
     return (
       <ChartArea
         dataset={dataset}
+        model={model}
         settings={settings}
         isCustomizeOpen={props.isCustomizeOpen}
         isEdited={isEdited}
@@ -254,10 +280,22 @@ export function ChartView(props: Readonly<ChartViewProps>) {
       className="mt-4 rounded-sm border border-border bg-background"
       data-test-report-chart-view
     >
-      <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <h2 className="m-0 truncate text-base leading-5 font-bold text-foreground" title={title}>
-          {title}
-        </h2>
+      <div className="flex items-center gap-4 border-b border-border px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="m-0 truncate text-base leading-5 font-bold text-foreground" title={title}>
+            {title}
+          </h2>
+
+          {model && model.items.length < model.allCount && (
+            <p className="m-0 mt-0.5 text-sm text-foreground-muted" data-test-chart-subtitle>
+              {akMT('reportModule.view.showingOf', {
+                shown: model.items.length,
+                total: model.allCount,
+                noun: model.noun,
+              })}
+            </p>
+          )}
+        </div>
       </div>
 
       {chart.type !== 'number' && initial && dataset && hasData && (

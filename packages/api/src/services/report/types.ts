@@ -25,6 +25,20 @@ export interface ApiReportChartSummary {
   id: string;
   title: string;
   chart: ApiReportChart;
+  /**
+   * For a number chart on latest builds: each total's value one build earlier, by field. A null
+   * is a total with no earlier value; apps with a single build count as unchanged. Absent
+   * when there is nothing to compare.
+   */
+  previous?: Record<string, number | null>;
+  /** What `previous` is against: its label ("vs previous build") and, per total, which direction is good. */
+  compare?: ApiReportChartCompare;
+}
+
+/** How a number chart's change reads: the comparison's name, and per total the direction that is good news (null when neither is). */
+export interface ApiReportChartCompare {
+  label: string;
+  good: Record<string, 'up' | 'down' | null>;
 }
 
 /**

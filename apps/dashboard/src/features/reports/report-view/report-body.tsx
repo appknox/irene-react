@@ -10,9 +10,9 @@ import { FiltersPopover } from './filters-popover';
 import { ReportMessage } from './report-message';
 import { ReportBodySkeleton } from './report-skeleton';
 import { ReportTable } from './report-table';
+import { drawableCharts, type FilterCondition, type SavedCharts, type ViewColumn } from './state';
 import { nextSort, type ReportSort } from './table-sort';
 import { BODY_FRAME } from './table-styles';
-import { drawableCharts, type FilterCondition, type SavedCharts, type ViewColumn } from './state';
 
 interface ReportBodyProps {
   preview: ApiReportPreview | undefined;
@@ -133,6 +133,8 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
             columns={chart.columns}
             saved={props.charts[chart.id] ?? null}
             isUnfiltered={chart.unfiltered}
+            previous={chart.previous}
+            compare={chart.compare}
             onSavedChange={(next) => props.onChartChange(chart.id, next)}
             isCustomizeOpen={customizeOpenId === chart.id}
             onCustomizeOpenChange={(open) => setCustomizeOpenId(open ? chart.id : null)}

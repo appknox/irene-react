@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-
 import { hexToHsv, hsvToHex, parseHex } from './color';
 
 describe('parseHex', () => {

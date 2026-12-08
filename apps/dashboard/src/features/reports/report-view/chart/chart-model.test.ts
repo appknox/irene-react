@@ -145,18 +145,18 @@ describe('buildChartModel', () => {
 });
 
 describe('buildChartLayout and buildChartRows', () => {
-  it('gives lying bars 40px rows with a 210px label column, and each stacked bar its segments and total', () => {
+  it('gives lying bars 32px rows with a 210px label column, and each stacked bar its segments and total', () => {
     const model = buildChartModel(DATASET, settings());
     const layout = buildChartLayout(model, settings(), 1000);
     const [news] = buildChartRows(model, settings(), layout);
 
-    expect(layout).toMatchObject({ left: 210, rowH: 40, plotW: 738, plotH: 440 });
+    expect(layout).toMatchObject({ left: 210, rowH: 32, plotW: 738, plotH: 352 });
     expect(news?.parts.map((part) => part.text)).toEqual(['6', '7', '3', '7']);
-    expect(news?.parts[0]?.h).toBe(22);
+    expect(news?.parts[0]?.h).toBe(19);
 
     expect(news?.end).toEqual({
-      x: 210 + (23 / 25) * 738 + 10,
-      y: news?.center ? news.center + 5 : 0,
+      x: 210 + (23 / 25) * 738 + 8,
+      y: news?.center ? news.center + 4.5 : 0,
     });
 
     expect(news?.label).toBe('com.demo.news iOS: 6 Critical, 7 High, 3 Medium, 7 Low');
@@ -196,12 +196,12 @@ describe('buildChartLayout and buildChartRows', () => {
 describe('horizontal, area and bar-and-line', () => {
   const few = { ...DATASET, items: DATASET.items.slice(0, 3) };
 
-  it('lies a horizontal chart down even with few categories, in 40px rows', () => {
+  it('lies a horizontal chart down even with few categories, in 32px rows', () => {
     const model = buildChartModel(few, settings({ type: 'horizontal' }));
     const layout = buildChartLayout(model, settings({ type: 'horizontal' }), 800);
 
     expect(model).toMatchObject({ horizontal: true, stacked: true, lines: false });
-    expect(layout).toMatchObject({ left: 210, rowH: 40, plotH: 120 });
+    expect(layout).toMatchObject({ left: 210, rowH: 32, plotH: 96 });
   });
 
   it('draws an area as lines with a fill, stacked when there are several series, over data in order', () => {
@@ -223,7 +223,7 @@ describe('horizontal, area and bar-and-line', () => {
     expect(buildChartModel(few, settings({ type: 'area' })).type).toBe('stacked');
   });
 
-  it('gives bars and a line a right-hand axis of their own, and never lies the bars down', () => {
+  it('gives bars and a line a scale of their own for two panels, and never lies the bars down', () => {
     const measures = ['bars', 'line'].map((key, index) => ({
       ...SEVERITIES[index]!,
       key,
@@ -248,8 +248,73 @@ describe('horizontal, area and bar-and-line', () => {
     expect(model).toMatchObject({ combo: true, horizontal: false, domainMax: 10 });
     expect(model.comboBar?.key).toBe('bars');
     expect(model.comboLine?.key).toBe('line');
-    expect(model.rightAxis?.ticks.at(-1)).toBe(1000);
-    expect(layout.right).toBe(52);
-    expect(first?.parts.map((part) => part.key)).toEqual(['bars']);
+    expect(model.lineScale?.ticks.at(-1)).toBe(1000);
+    expect(layout.right).toBe(18);
+    expect(first?.parts).toEqual([]);
+  });
+});
+
+describe('single series bars', () => {
+  const toned: ChartDataset = {
+    ordered: false,
+    xTitle: 'Severity',
+    yTitle: 'Findings',
+    noun: 'severities',
+    series: [
+      { key: 'n', label: 'Findings', color: 'var(--color-info)', darkText: false, locked: false },
+    ],
+    items: [
+      {
+        label: 'Critical',
+        sub: '',
+        values: { n: 4 },
+        color: 'var(--color-severity-critical)',
+        darkText: false,
+      },
+      {
+        label: 'Medium',
+        sub: '',
+        values: { n: 2 },
+        color: 'var(--color-severity-medium)',
+        darkText: true,
+      },
+      { label: 'Other', sub: '', values: { n: 1 } },
+    ],
+  };
+
+  const colors = (dataset: ChartDataset, patch: Partial<ChartSettings> = {}) => {
+    const model = buildChartModel(dataset, settings({ type: 'stacked', ...patch }));
+
+    return buildChartRows(model, settings(), buildChartLayout(model, settings(), 600)).map((row) =>
+      row.parts.map((part) => [part.color, part.dark])
+    );
+  };
+
+  it("draws each bar in its category's colour, and the series' colour where it has none", () => {
+    expect(colors(toned)).toEqual([
+      [['var(--color-severity-critical)', false]],
+      [['var(--color-severity-medium)', true]],
+      [['var(--color-info)', false]],
+    ]);
+  });
+
+  it('draws grouped bars the same way', () => {
+    expect(colors(toned, { type: 'grouped' })[1]).toEqual([['var(--color-severity-medium)', true]]);
+  });
+
+  it("keeps a colour the reader picked for the series over the categories' tones", () => {
+    expect(colors(toned, { colors: { n: '#336699' } })[0]).toEqual([['#336699', false]]);
+  });
+
+  it('keeps series colours when several series are shown', () => {
+    const two: ChartDataset = {
+      ...toned,
+      series: [
+        ...toned.series,
+        { key: 'm', label: 'Fixed', color: 'var(--color-success)', darkText: false, locked: false },
+      ],
+    };
+
+    expect(colors(two)[0]).toEqual([['var(--color-info)', false]]);
   });
 });

@@ -1,3 +1,4 @@
+import { smoothPath } from './chart-curves';
 import type { ChartLayout, ChartRow } from './chart-layout';
 import type { ChartModel } from './chart-model';
 import type { ChartSettings } from './chart-settings';
@@ -11,11 +12,13 @@ interface ChartLinesProps {
 }
 
 /**
- * The line chart, for data over time, or the line of a bar-and-line chart on
- * its right-hand axis: one line per series through each period, a point on every period that grows when pointed at, the values
- * above the points while there are twelve or fewer (or All is asked for), and
- * a dashed guide down the period the pointer is on. An area also fills under
- * each line, stacked when there are several series.
+ * The line chart, for data over time: one 2px line per series through each
+ * period, with a dot (4px, ringed in the surface colour) at its latest period
+ * and, when the labels would not collide, that latest value and the series' name
+ * written beside it. Pointing at a period draws a vertical crosshair there with a
+ * dot on each series. An area fills under each line with its colour at 10%
+ * (20% when several areas stack). Values above every point are written only when
+ * Values asks for all.
  *
  * @param props.rows - The periods' geometry.
  * @param props.model - The chart model.
@@ -24,10 +27,9 @@ interface ChartLinesProps {
  * @param props.hovered - The period the pointer or keyboard is on.
  */
 export function ChartLines({ rows, model, settings, layout, hovered }: Readonly<ChartLinesProps>) {
-  const drawn = model.combo ? (model.comboLine ? [model.comboLine] : []) : model.visible;
-  const posOf = model.combo && model.rightAxis ? model.rightAxis.pos : model.pos;
-  const yOf = (value: number) => layout.top + layout.plotH * (1 - posOf(value));
-  const showValues = settings.values !== 'off' && (settings.values === 'all' || rows.length <= 12);
+  const drawn = model.visible;
+  const yOf = (value: number) => layout.top + layout.plotH * (1 - model.pos(value));
+  const showValues = settings.values === 'all';
   const guide = hovered === null ? null : rows[hovered];
   const isArea = model.type === 'area';
 
@@ -48,82 +50,110 @@ export function ChartLines({ rows, model, settings, layout, hovered }: Readonly<
     return { from: below, to: below + own(drawn[index]?.key ?? '') };
   };
 
+  const last = rows[rows.length - 1];
+
   return (
     <>
-      {drawn.map((series, index) => {
-        const ends = rows.map((row) => valueAt(row, index));
-
-        const top = rows.map(
-          (row, at) => `${at ? 'L' : 'M'}${row.center},${yOf(ends[at]?.to ?? 0)}`
-        );
-
-        const back = rows.map((row, at) => `L${row.center},${yOf(ends[at]?.from ?? 0)}`).reverse();
-
-        return (
-          <g key={series.key} data-test-chart-line={series.key}>
-            {isArea && rows.length > 0 && (
-              <path
-                d={`${top.join(' ')} ${back.join(' ')} Z`}
-                fill={series.color}
-                fillOpacity={model.stacked ? 0.45 : 0.2}
-                data-test-chart-area={series.key}
-              />
-            )}
-
-            <path
-              d={top.join(' ')}
-              fill="none"
-              stroke={series.color}
-              strokeWidth={2.5}
-              strokeLinejoin="round"
-            />
-
-            {rows.map((row, at) => {
-              const value = row.item.values[series.key] ?? 0;
-              const isActive = hovered === row.index;
-              const y = yOf(ends[at]?.to ?? 0);
-
-              return (
-                <g key={row.index}>
-                  <circle
-                    cx={row.center}
-                    cy={y}
-                    r={isActive ? 6 : 4}
-                    fill={isActive ? series.color : '#fff'}
-                    stroke={series.color}
-                    strokeWidth={2.5}
-                    style={{ transition: 'r 120ms ease-out' }}
-                  />
-
-                  {showValues && (
-                    <text
-                      x={row.center}
-                      y={y - 10}
-                      textAnchor="middle"
-                      fontSize={13}
-                      fontWeight={600}
-                      fill="#171717"
-                    >
-                      {model.fmt(value)}
-                    </text>
-                  )}
-                </g>
-              );
-            })}
-          </g>
-        );
-      })}
-
       {guide && (
         <line
           x1={guide.center}
           x2={guide.center}
           y1={layout.top}
           y2={layout.top + layout.plotH}
-          stroke="#c4c4c4"
-          strokeDasharray="3 3"
+          stroke="var(--color-neutral-300)"
+          pointerEvents="none"
+          data-test-chart-crosshair
         />
       )}
+
+      {drawn.map((series, index) => {
+        const ends = rows.map((row) => valueAt(row, index));
+
+        const top = smoothPath(
+          rows.map((row, at) => ({ x: row.center, y: yOf(ends[at]?.to ?? 0) }))
+        );
+
+        const back = smoothPath(
+          rows.map((row, at) => ({ x: row.center, y: yOf(ends[at]?.from ?? 0) })).reverse(),
+          'L'
+        );
+
+        const lastY = yOf(ends[ends.length - 1]?.to ?? 0);
+        const hoveredY = guide ? yOf(ends[guide.index]?.to ?? 0) : 0;
+
+        return (
+          <g key={series.key} data-test-chart-line={series.key}>
+            {isArea && rows.length > 0 && (
+              <path
+                d={`${top} ${back} Z`}
+                fill={series.color}
+                fillOpacity={model.stacked ? 0.2 : 0.1}
+                data-test-chart-area={series.key}
+              />
+            )}
+
+            <path
+              d={top}
+              fill="none"
+              stroke={series.color}
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+
+            {showValues &&
+              rows.map((row, at) => (
+                <text
+                  key={row.index}
+                  x={row.center}
+                  y={yOf(ends[at]?.to ?? 0) - 10}
+                  textAnchor="middle"
+                  fontSize={12}
+                  fontWeight={600}
+                  fill="var(--color-foreground)"
+                >
+                  {model.fmt(row.item.values[series.key] ?? 0)}
+                </text>
+              ))}
+
+            {last && (
+              <circle
+                cx={last.center}
+                cy={lastY}
+                r={4}
+                fill={series.color}
+                stroke="var(--color-white)"
+                strokeWidth={2}
+              />
+            )}
+
+            {last && layout.endLabels && (
+              <text x={last.center + 10} y={lastY + 4} fontSize={12} data-test-chart-end-label>
+                <tspan fontWeight={600} fill="var(--color-foreground)">
+                  {model.fmt(last.item.values[series.key] ?? 0)}
+                </tspan>
+
+                <tspan dx={6} fill="var(--color-foreground-muted)">
+                  {series.label}
+                </tspan>
+              </text>
+            )}
+
+            {guide && (
+              <circle
+                cx={guide.center}
+                cy={hoveredY}
+                r={4.5}
+                fill={series.color}
+                stroke="var(--color-white)"
+                strokeWidth={2}
+                pointerEvents="none"
+                data-test-chart-hover-dot={series.key}
+              />
+            )}
+          </g>
+        );
+      })}
     </>
   );
 }

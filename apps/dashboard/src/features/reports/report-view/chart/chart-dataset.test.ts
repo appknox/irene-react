@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ApiReportChart, ApiSavedReportColumn } from '@irene/api/services/saved-report';
 
-import { buildChartDataset } from './chart-dataset';
+import { buildChartDataset, PALETTE, TONE_COLORS } from './chart-dataset';
 
 const COLUMNS: ApiSavedReportColumn[] = [
   { field: 'month', label: 'Month', type: 'string', is_default: true },
@@ -41,7 +41,12 @@ describe('buildChartDataset', () => {
   });
 
   it('makes each value of the series column a series, severities in their fixed order and colours', () => {
-    const chart: ApiReportChart = { type: 'stacked_bar', x: 'app', y: ['findings'], series: 'risk' };
+    const chart: ApiReportChart = {
+      type: 'stacked_bar',
+      x: 'app',
+      y: ['findings'],
+      series: 'risk',
+    };
 
     const dataset = buildChartDataset(
       chart,
@@ -82,8 +87,8 @@ describe('buildChartDataset', () => {
     );
 
     expect(dataset?.items).toEqual([
-      { label: 'shop', sub: 'iOS', values: { High: 2, Low: 4 } },
-      { label: 'shop', sub: 'Android', values: { High: 1 } },
+      { label: 'shop', sub: 'iOS', platform: 'ios', values: { High: 2, Low: 4 } },
+      { label: 'shop', sub: 'Android', platform: 'android', values: { High: 1 } },
     ]);
   });
 
@@ -105,11 +110,182 @@ describe('buildChartDataset', () => {
       COLUMNS
     );
 
-    expect(platforms?.series.map((series) => series.color)).toEqual(['var(--color-android)', 'var(--color-ios)']);
+    expect(platforms?.series.map((series) => series.color)).toEqual([
+      'var(--color-android)',
+      'var(--color-ios)',
+    ]);
   });
 
   it('draws nothing for single figures or a chart without categories', () => {
-    expect(buildChartDataset({ type: 'number', x: null, y: ['uploads'], series: null }, [], COLUMNS)).toBeNull();
-    expect(buildChartDataset({ type: 'bar', x: null, y: ['uploads'], series: null }, [], COLUMNS)).toBeNull();
+    expect(
+      buildChartDataset({ type: 'number', x: null, y: ['uploads'], series: null }, [], COLUMNS)
+    ).toBeNull();
+
+    expect(
+      buildChartDataset({ type: 'bar', x: null, y: ['uploads'], series: null }, [], COLUMNS)
+    ).toBeNull();
+  });
+
+  describe('with tones from Luna', () => {
+    const rows = [
+      { month: 'Sep', risk: 'Low', findings: 1 },
+      { month: 'Sep', risk: 'Critical', findings: 2 },
+      { month: 'Oct', risk: 'High', findings: 3 },
+    ];
+
+    it('locks severity series in severity order when every series has a severity tone', () => {
+      const dataset = buildChartDataset(
+        {
+          type: 'stacked_bar',
+          x: 'month',
+          y: ['findings'],
+          series: 'risk',
+          tones: { Low: 'low', Critical: 'critical', High: 'high' },
+        },
+        rows,
+        COLUMNS
+      );
+
+      expect(dataset?.series.map((series) => [series.key, series.locked])).toEqual([
+        ['Critical', true],
+        ['High', true],
+        ['Low', true],
+      ]);
+
+      expect(dataset?.series.map((series) => series.color)).toEqual([
+        'var(--color-severity-critical)',
+        'var(--color-severity-high)',
+        'var(--color-severity-low)',
+      ]);
+    });
+
+    it('decides severity by tone, not by the name the series is written in', () => {
+      const dataset = buildChartDataset(
+        {
+          type: 'stacked_bar',
+          x: 'month',
+          y: ['findings'],
+          series: 'risk',
+          tones: { Sévère: 'critical', Moyen: 'medium' },
+        },
+        [
+          { month: 'Sep', risk: 'Moyen', findings: 1 },
+          { month: 'Sep', risk: 'Sévère', findings: 2 },
+        ],
+        COLUMNS
+      );
+
+      expect(dataset?.series.map((series) => [series.key, series.locked, series.darkText])).toEqual(
+        [
+          ['Sévère', true, false],
+          ['Moyen', true, true],
+        ]
+      );
+    });
+
+    it('colours unlocked series by tone and the rest from the palette in turn', () => {
+      const dataset = buildChartDataset(
+        {
+          type: 'bar',
+          x: 'month',
+          y: ['uploads', 'findings'],
+          series: null,
+          tones: { Findings: 'warning' },
+        },
+        [{ month: 'Sep', uploads: 1, findings: 2 }],
+        COLUMNS
+      );
+
+      expect(
+        dataset?.series.map((series) => [series.color, series.darkText, series.locked])
+      ).toEqual([
+        [PALETTE[0], false, false],
+        ['var(--color-warning)', true, false],
+      ]);
+    });
+
+    it('gives each category its tone colour and puts severity categories in severity order', () => {
+      const dataset = buildChartDataset(
+        {
+          type: 'bar',
+          x: 'risk',
+          y: ['findings'],
+          series: null,
+          tones: { Low: 'low', Critical: 'critical', Medium: 'medium' },
+        },
+        [
+          { risk: 'Low', findings: 1 },
+          { risk: 'Medium', findings: 5 },
+          { risk: 'Critical', findings: 2 },
+        ],
+        COLUMNS
+      );
+
+      expect(dataset?.items.map((item) => [item.label, item.color, item.darkText])).toEqual([
+        ['Critical', 'var(--color-severity-critical)', false],
+        ['Medium', 'var(--color-severity-medium)', true],
+        ['Low', 'var(--color-severity-low)', false],
+      ]);
+    });
+
+    it('keeps the report order of severity categories that follow each other in time', () => {
+      const dataset = buildChartDataset(
+        {
+          type: 'line',
+          x: 'risk',
+          y: ['findings'],
+          series: null,
+          tones: { Low: 'low', High: 'high' },
+        },
+        [
+          { risk: 'Low', findings: 1 },
+          { risk: 'High', findings: 2 },
+        ],
+        COLUMNS
+      );
+
+      expect(dataset?.ordered).toBe(true);
+      expect(dataset?.items.map((item) => item.label)).toEqual(['Low', 'High']);
+    });
+
+    it('leaves categories without a tone uncoloured and in the report order', () => {
+      const dataset = buildChartDataset(
+        { type: 'bar', x: 'app', y: ['findings'], series: null, tones: { shop: 'danger' } },
+        [
+          { app: 'news', findings: 1 },
+          { app: 'shop', findings: 2 },
+        ],
+        COLUMNS
+      );
+
+      expect(dataset?.items.map((item) => [item.label, item.color])).toEqual([
+        ['news', undefined],
+        ['shop', 'var(--color-danger)'],
+      ]);
+    });
+
+    it('colours platform series by tone, and every tone has a token', () => {
+      const dataset = buildChartDataset(
+        {
+          type: 'stacked_bar',
+          x: 'month',
+          y: ['uploads'],
+          series: 'platform',
+          tones: { Droid: 'android', Apple: 'ios' },
+        },
+        [
+          { month: 'Sep', platform: 'Droid', uploads: 1 },
+          { month: 'Sep', platform: 'Apple', uploads: 1 },
+        ],
+        COLUMNS
+      );
+
+      expect(dataset?.series.map((series) => series.color)).toEqual([
+        'var(--color-android)',
+        'var(--color-ios)',
+      ]);
+
+      expect(Object.keys(TONE_COLORS)).toHaveLength(13);
+    });
   });
 });

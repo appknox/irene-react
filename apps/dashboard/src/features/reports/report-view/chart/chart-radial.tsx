@@ -1,66 +1,40 @@
-import { useState, type FocusEvent, type MouseEvent } from 'react';
-
 import { akMT } from '@irene/translations/intl';
 
 import { buildSlices, slicePath } from './chart-slices';
 import { ANIMATIONS } from './chart-styles';
 import { ChartHoverCard } from './chart-tooltip';
+import { useChartHover } from './use-chart-hover';
 import { useElementWidth } from './use-element-width';
 import type { ChartModel } from './chart-model';
-import type { ChartSettings } from './chart-settings';
 
 interface ChartRadialProps {
   model: ChartModel;
-  settings: ChartSettings;
   /** A fixed height to fit into (the chat card's). */
   height?: number;
 }
 
-interface Hover {
-  index: number;
-  x: number;
-  y: number;
-}
-
 /**
- * A pie or a donut: one slice per category, the largest first, the smallest
- * grouped into "Other" past Luna's `max_slices`; the share on each slice that
- * is wide enough, the total in a donut's hole, and a list beside it naming
- * every slice with its value and share. Slices take focus and show the same
- * card as the bars.
+ * A pie or a donut: at most six parts, the largest first, the smallest grouped
+ * into "Other" past Luna's `max_slices`, with 2px gaps of surface between them.
+ * The ring carries no labels: a donut's hole has the total and what it counts, and a
+ * list beside it names every slice with its swatch, count and share. Slices take
+ * focus and show the same card as the bars.
  *
  * @param props.model - The chart model.
- * @param props.settings - The chart settings.
  * @param props.height - A fixed height to fit into.
  */
-export function ChartRadial({ model, settings, height }: Readonly<ChartRadialProps>) {
+export function ChartRadial({ model, height }: Readonly<ChartRadialProps>) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<Hover | null>(null);
   const slices = buildSlices(model.pool, model.maxSlices, akMT('reportModule.view.chartOther'));
   const isDonut = model.type === 'donut';
-  const size = Math.max(160, (height ?? 300) - 16);
+  const size = Math.max(140, Math.min(180, (height ?? 300) - 16));
   const radius = size / 2 - 4;
-  const inner = isDonut ? radius * 0.58 : 0;
+  const inner = isDonut ? radius - 26 : 0;
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+  const noun = model.valTitle.toLowerCase() || akMT('reportModule.view.chartTotal');
   const replayKey = `${model.type}|${slices.length}|${model.visible.map((series) => series.key).join(',')}`;
 
-  const onHover = (event: MouseEvent<Element> | FocusEvent<Element>, index: number) => {
-    const box = ref.current?.getBoundingClientRect();
-
-    if (!box) {
-      return;
-    }
-
-    if ('clientX' in event) {
-      setHover({ index, x: event.clientX - box.left, y: event.clientY - box.top });
-
-      return;
-    }
-
-    const at = event.currentTarget.getBoundingClientRect();
-
-    setHover({ index, x: at.left - box.left + at.width / 2, y: at.top - box.top + at.height / 2 });
-  };
+  const { hover, setHover, onHover, onLeave } = useChartHover(ref);
 
   const active = hover ? slices[hover.index] : undefined;
 
@@ -82,8 +56,6 @@ export function ChartRadial({ model, settings, height }: Readonly<ChartRadialPro
           className="block shrink-0 select-none"
         >
           {slices.map((slice, index) => {
-            const mid = (slice.start + slice.end) / 2;
-            const reach = (radius + inner) / 2;
             const isDimmed = hover !== null && hover.index !== index;
 
             return (
@@ -93,70 +65,68 @@ export function ChartRadial({ model, settings, height }: Readonly<ChartRadialPro
                 role="img"
                 aria-label={`${slice.label}: ${model.fmt(slice.value)} (${Math.round(slice.share * 100)}%)`}
                 className="outline-none [&:focus-visible>path]:stroke-neutral-950"
-                style={{ opacity: isDimmed ? 0.4 : 1, transition: 'opacity 150ms ease-out' }}
+                style={{ opacity: isDimmed ? 0.55 : 1, transition: 'opacity 150ms ease-out' }}
                 onMouseMove={(event) => onHover(event, index)}
-                onMouseLeave={() => setHover(null)}
+                onMouseLeave={onLeave}
                 onFocus={(event) => onHover(event, index)}
-                onBlur={() => setHover(null)}
+                onBlur={onLeave}
                 data-test-chart-category={slice.label}
               >
                 <path
                   key={replayKey}
                   className="rc-fade"
                   style={{ animationDelay: `${Math.min(index * 40, 320)}ms` }}
-                  d={slicePath(radius, inner, slice.start, slice.end)}
+                  d={slicePath(radius, inner, slice.start, slice.end, slices.length > 1 ? 4 : 0)}
                   fill={slice.color}
-                  stroke="#fff"
+                  stroke="var(--color-white)"
                   strokeWidth={slices.length > 1 ? 2 : 0}
                 />
-
-                {settings.values !== 'off' && slice.share >= 0.06 && (
-                  <text
-                    x={reach * Math.sin(mid)}
-                    y={-reach * Math.cos(mid) + 4.5}
-                    textAnchor="middle"
-                    fontSize={13}
-                    fontWeight={600}
-                    fill="#fff"
-                    pointerEvents="none"
-                  >
-                    {Math.round(slice.share * 100)}%
-                  </text>
-                )}
               </g>
             );
           })}
 
           {isDonut && (
             <g pointerEvents="none">
-              <text textAnchor="middle" y={-2} fontSize={22} fontWeight={700} fill="#171717">
+              <text
+                textAnchor="middle"
+                y={-2}
+                fontSize={26}
+                fontWeight={600}
+                fill="var(--color-foreground)"
+              >
                 {model.fmt(total)}
               </text>
 
-              <text textAnchor="middle" y={16} fontSize={13} fill="#8a8a8a">
-                {akMT('reportModule.view.chartTotal')}
+              <text textAnchor="middle" y={18} fontSize={11} fill="var(--color-foreground-muted)">
+                {noun}
               </text>
             </g>
           )}
         </svg>
 
-        <ul className="m-0 flex min-w-40 list-none flex-col gap-1.5 p-0" data-test-chart-slices>
+        <ul className="m-0 min-w-56 flex-1 list-none p-0" data-test-chart-slices>
           {slices.map((slice, index) => (
             <li
               key={slice.key}
-              className="flex items-center gap-2 text-base"
+              className="
+                grid grid-cols-[0.75rem_1fr_auto_2.75rem] items-center gap-2.5 border-b
+                border-neutral-100 py-1.75 text-md
+                last:border-b-0
+              "
               onMouseEnter={() => setHover({ index, x: size / 2, y: size / 2 })}
-              onMouseLeave={() => setHover(null)}
+              onMouseLeave={onLeave}
             >
-              <span className="size-2.5 shrink-0 rounded-xs" style={{ background: slice.color }} />
+              <span className="size-2.5 rounded-xs" style={{ background: slice.color }} />
 
-              <span className="max-w-48 flex-1 truncate" title={slice.label}>
+              <span className="truncate text-foreground" title={slice.label}>
                 {slice.label}
               </span>
 
-              <strong className="tabular-nums">{model.fmt(slice.value)}</strong>
+              <strong className="font-semibold text-foreground tabular-nums">
+                {model.fmt(slice.value)}
+              </strong>
 
-              <span className="w-10 text-right text-neutral-600 tabular-nums">
+              <span className="text-right text-foreground-muted tabular-nums">
                 {Math.round(slice.share * 100)}%
               </span>
             </li>

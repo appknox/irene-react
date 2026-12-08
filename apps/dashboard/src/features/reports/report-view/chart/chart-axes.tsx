@@ -5,10 +5,10 @@ import type { ChartLayout } from './chart-layout';
 import type { ChartModel } from './chart-model';
 import type { ChartSettings } from './chart-settings';
 
-const TITLE_TEXT = { fontSize: 14, fontWeight: 600, fill: '#525252' } as const;
+const TITLE_TEXT = { fontSize: 14, fontWeight: 600, fill: 'var(--color-neutral-700)' } as const;
 
-const GRID_STROKE = '#e6e6e6';
-const AXIS_STROKE = '#dcdcdc';
+const GRID_STROKE = 'var(--color-neutral-100)';
+const AXIS_STROKE = 'var(--color-neutral-200)';
 
 interface ChartAxesProps {
   model: ChartModel;
@@ -17,8 +17,8 @@ interface ChartAxesProps {
 }
 
 /**
- * The value ticks with their dashed gridlines, the axis lines and the goal
- * line, drawn under the bars.
+ * The value ticks with their hairline gridlines, the axis lines and the goal
+ * line, drawn under the bars. A ranking has no value axis: every bar says its value.
  *
  * @param props.model - The chart model.
  * @param props.settings - The chart settings.
@@ -31,55 +31,55 @@ export function ChartGrid({ model, settings, layout }: Readonly<ChartAxesProps>)
 
   return (
     <>
-      {model.ticks.map((tick) =>
-        model.horizontal ? (
-          <g key={tick}>
-            {settings.grid && (
-              <line
-                x1={xOf(tick)}
-                x2={xOf(tick)}
-                y1={layout.top}
-                y2={plotBottom}
-                stroke={GRID_STROKE}
-                strokeDasharray="3 4"
-              />
-            )}
+      {!model.ranking &&
+        model.ticks.map((tick) =>
+          model.horizontal ? (
+            <g key={tick}>
+              {settings.grid && (
+                <line
+                  x1={xOf(tick)}
+                  x2={xOf(tick)}
+                  y1={layout.top}
+                  y2={plotBottom}
+                  stroke={GRID_STROKE}
+                />
+              )}
 
-            {settings.showYLabels && (
-              <text
-                x={xOf(tick)}
-                y={layout.H - layout.bottom + 20}
-                textAnchor="middle"
-                {...TICK_TEXT}
-              >
-                {model.fmtAxis(tick)}
-              </text>
-            )}
-          </g>
-        ) : (
-          <g key={tick}>
-            {settings.grid && (
-              <line
-                x1={layout.left}
-                x2={layout.left + layout.plotW}
-                y1={yOf(tick)}
-                y2={yOf(tick)}
-                stroke={GRID_STROKE}
-                strokeDasharray="3 4"
-              />
-            )}
+              {settings.showYLabels && (
+                <text
+                  x={xOf(tick)}
+                  y={layout.H - layout.bottom + 20}
+                  textAnchor="middle"
+                  {...TICK_TEXT}
+                >
+                  {model.fmtAxis(tick)}
+                </text>
+              )}
+            </g>
+          ) : (
+            <g key={tick}>
+              {settings.grid && (
+                <line
+                  x1={layout.left}
+                  x2={layout.left + layout.plotW}
+                  y1={yOf(tick)}
+                  y2={yOf(tick)}
+                  stroke={GRID_STROKE}
+                />
+              )}
 
-            {settings.showYAxis && settings.showYLabels && (
-              <text x={layout.left - 10} y={yOf(tick) + 4} textAnchor="end" {...TICK_TEXT}>
-                {model.fmtAxis(tick)}
-              </text>
-            )}
-          </g>
-        )
-      )}
+              {settings.showYAxis && settings.showYLabels && (
+                <text x={layout.left - 10} y={yOf(tick) + 4} textAnchor="end" {...TICK_TEXT}>
+                  {model.fmtAxis(tick)}
+                </text>
+              )}
+            </g>
+          )
+        )}
 
       {model.horizontal ? (
-        settings.showXAxis && (
+        settings.showXAxis &&
+        !model.ranking && (
           <line
             x1={layout.left}
             x2={layout.left}
@@ -112,33 +112,6 @@ export function ChartGrid({ model, settings, layout }: Readonly<ChartAxesProps>)
         </>
       )}
 
-      {model.rightAxis && !model.horizontal && (
-        <>
-          {settings.showYAxis && (
-            <line
-              x1={layout.left + layout.plotW}
-              x2={layout.left + layout.plotW}
-              y1={layout.top}
-              y2={plotBottom}
-              stroke={AXIS_STROKE}
-            />
-          )}
-
-          {settings.showYLabels &&
-            model.rightAxis.ticks.map((tick) => (
-              <text
-                key={tick}
-                x={layout.left + layout.plotW + 10}
-                y={layout.top + layout.plotH * (1 - (model.rightAxis?.pos(tick) ?? 0)) + 4}
-                textAnchor="start"
-                {...TICK_TEXT}
-              >
-                {model.fmtAxis(tick)}
-              </text>
-            ))}
-        </>
-      )}
-
       {model.goal > 0 &&
         (model.horizontal ? (
           <g>
@@ -147,7 +120,7 @@ export function ChartGrid({ model, settings, layout }: Readonly<ChartAxesProps>)
               x2={xOf(model.goal)}
               y1={layout.top - 6}
               y2={plotBottom}
-              stroke="#171717"
+              stroke="var(--color-foreground)"
               strokeDasharray="5 4"
             />
 
@@ -156,7 +129,7 @@ export function ChartGrid({ model, settings, layout }: Readonly<ChartAxesProps>)
               y={layout.top - 12}
               textAnchor="middle"
               {...TICK_TEXT}
-              fill="#171717"
+              fill="var(--color-foreground)"
             >
               {akMT('reportModule.view.chartGoal', { value: model.fmt(model.goal) })}
             </text>
@@ -168,7 +141,7 @@ export function ChartGrid({ model, settings, layout }: Readonly<ChartAxesProps>)
               x2={layout.left + layout.plotW}
               y1={yOf(model.goal)}
               y2={yOf(model.goal)}
-              stroke="#171717"
+              stroke="var(--color-foreground)"
               strokeDasharray="5 4"
             />
 
@@ -177,7 +150,7 @@ export function ChartGrid({ model, settings, layout }: Readonly<ChartAxesProps>)
               y={yOf(model.goal) - 6}
               textAnchor="end"
               {...TICK_TEXT}
-              fill="#171717"
+              fill="var(--color-foreground)"
             >
               {akMT('reportModule.view.chartGoal', { value: model.fmt(model.goal) })}
             </text>
@@ -198,6 +171,7 @@ export function ChartTitles({ model, layout }: Readonly<Omit<ChartAxesProps, 'se
   return (
     <>
       {model.valTitle &&
+        !model.ranking &&
         (model.horizontal ? (
           <text
             x={layout.left + layout.plotW / 2}

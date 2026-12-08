@@ -10,7 +10,9 @@ import { akMT } from '@irene/translations/intl';
  * @param columns - The report's columns, for their names.
  */
 export function chartTitle(chart: ApiReportChart, columns: ApiSavedReportColumn[]): string {
-  const labelOf = (field: string) => columns.find((column) => column.field === field)?.label ?? field;
+  const labelOf = (field: string) =>
+    columns.find((column) => column.field === field)?.label ?? field;
+
   const measure = chart.y.map(labelOf).join(', ');
 
   if (chart.type === 'number' || !chart.x) {

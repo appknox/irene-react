@@ -27,6 +27,22 @@ export interface ApiSavedReportColumn {
   is_default: boolean;
 }
 
+/** What a chart value means, which decides its colour: a severity, a platform or a status. */
+export type ChartTone =
+  | 'critical'
+  | 'high'
+  | 'medium'
+  | 'low'
+  | 'passed'
+  | 'untested'
+  | 'android'
+  | 'ios'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'info'
+  | 'neutral';
+
 /** The chart Luna picked for the report, by fixed rules: which columns go where. */
 export interface ApiReportChart {
   type:
@@ -46,6 +62,11 @@ export interface ApiReportChart {
   series: string | null;
   /** For a pie or donut: draw the largest this many slices and group the rest. */
   max_slices?: number;
+  /**
+   * What values of the chart's x or series column mean, by the value as it appears in the
+   * rows. Reports saved before Luna sent tones have none.
+   */
+  tones?: Record<string, ChartTone>;
 }
 
 /** One filter section, as the preview takes it. */

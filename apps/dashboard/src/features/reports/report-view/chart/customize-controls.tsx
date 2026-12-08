@@ -22,16 +22,22 @@ export function Section({ title, summary, children }: Readonly<SectionProps>) {
   const id = useId();
 
   return (
-    <section aria-labelledby={id} className="border-b border-border" data-test-customize-section={title}>
+    <section
+      aria-labelledby={id}
+      className="border-b border-border"
+      data-test-customize-section={title}
+    >
       <div className="flex items-center justify-between gap-3 px-4.5 py-3.5">
         <h3 id={id} className="m-0 shrink-0 text-md leading-4.5 font-bold text-foreground">
           {title}
         </h3>
 
         {summary && (
-          <span className="
-            flex min-w-0 items-center gap-2 truncate text-sm leading-4.5 text-foreground-muted
-          ">
+          <span
+            className="
+              flex min-w-0 items-center gap-2 truncate text-sm leading-4.5 text-foreground-muted
+            "
+          >
             {summary}
           </span>
         )}
@@ -134,7 +140,14 @@ interface SelectFieldProps {
  * @param props.disabled - Keeps it where it is.
  * @param props.onChange - Receives the chosen option.
  */
-export function SelectField({ label, value, options, hint, disabled, onChange }: Readonly<SelectFieldProps>) {
+export function SelectField({
+  label,
+  value,
+  options,
+  hint,
+  disabled,
+  onChange,
+}: Readonly<SelectFieldProps>) {
   const id = useId();
 
   return (

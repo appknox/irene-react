@@ -22,7 +22,10 @@ const _clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 const _fraction = (event: PointerEvent<HTMLElement>) => {
   const box = event.currentTarget.getBoundingClientRect();
 
-  return { x: _clamp((event.clientX - box.left) / box.width), y: _clamp((event.clientY - box.top) / box.height) };
+  return {
+    x: _clamp((event.clientX - box.left) / box.width),
+    y: _clamp((event.clientY - box.top) / box.height),
+  };
 };
 
 interface ColorPickerProps {
@@ -121,14 +124,21 @@ export function ColorPicker({ value, onChange }: Readonly<ColorPickerProps>) {
       />
 
       <div className="flex items-center gap-2">
-        <span className="size-8 shrink-0 rounded-sm ring-1 ring-black/15" style={{ background: hsvToHex(hsv) }} />
+        <span
+          className="size-8 shrink-0 rounded-sm ring-1 ring-black/15"
+          style={{ background: hsvToHex(hsv) }}
+        />
 
         <input
           value={text}
           maxLength={7}
           aria-label={akMT('reportModule.view.colorHex')}
           aria-invalid={isInvalid}
-          className={cn(FIELD_CLASS, 'font-mono uppercase', isInvalid && 'border-error hover:border-error')}
+          className={cn(
+            FIELD_CLASS,
+            'font-mono uppercase',
+            isInvalid && 'border-error hover:border-error'
+          )}
           onChange={(event) => {
             const hex = parseHex(event.target.value);
 

@@ -53,7 +53,7 @@ describe('CardChart pie, donut and heatmap', () => {
 
     expect(container.querySelector('svg')).toHaveAttribute(
       'height',
-      String(CARD_CHART_HEIGHT - 16)
+      String(Math.min(180, CARD_CHART_HEIGHT - 16))
     );
 
     expect(container.querySelector('[data-test-chart-slices]')).toHaveTextContent('33%');
@@ -87,14 +87,14 @@ describe('CardChart pie, donut and heatmap', () => {
     expect(cells).toHaveLength(10);
     expect(container.querySelector('[data-test-heatmap-key]')).toBeInTheDocument();
 
-    const opacity = (key: string) =>
+    const step = (key: string) =>
       Number(
         container
-          .querySelector(`[data-test-heatmap-cell="${key}"] rect`)
-          ?.getAttribute('fill-opacity')
+          .querySelector(`[data-test-heatmap-cell="${key}"]`)
+          ?.getAttribute('data-test-heatmap-step')
       );
 
-    expect(opacity('High|e')).toBeGreaterThan(opacity('Low|a'));
+    expect(step('High|e')).toBeGreaterThan(step('Low|a'));
   });
 
   it('draws bars with a line over them for two measures', () => {

@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import type { ApiReportChartSummary } from '@irene/api/services/report';
+
 import type {
   ApiReportChart,
   ApiReportRow,
@@ -7,8 +9,9 @@ import type {
 } from '@irene/api/services/saved-report';
 
 import { buildChartDataset } from '@/features/reports/report-view/chart/chart-dataset';
+import { ChartFigures } from '@/features/reports/report-view/chart/chart-figure-tiles';
 import { buildChartModel } from '@/features/reports/report-view/chart/chart-model';
-import { ChartEmpty, ChartFigures } from '@/features/reports/report-view/chart/chart-parts';
+import { ChartEmpty } from '@/features/reports/report-view/chart/chart-parts';
 import { baseChartSettings } from '@/features/reports/report-view/chart/chart-settings';
 import { ChartSvg } from '@/features/reports/report-view/chart/chart-svg';
 import { initialChartType } from '@/features/reports/report-view/chart/chart-types';
@@ -20,6 +23,9 @@ interface CardChartProps {
   chart: ApiReportChart;
   rows: ApiReportRow[];
   columns: ApiSavedReportColumn[];
+  /** For a number chart: each total one build earlier, and which direction is good. */
+  previous?: ApiReportChartSummary['previous'];
+  compare?: ApiReportChartSummary['compare'];
 }
 
 /**
@@ -29,12 +35,22 @@ interface CardChartProps {
  * @param props.chart - Luna's choice of chart.
  * @param props.rows - The rows the chart draws.
  * @param props.columns - The report's columns, for names.
+ * @param props.previous - For a number chart, each total one build earlier.
+ * @param props.compare - For a number chart, what that is against and which direction is good.
  */
-export function CardChart({ chart, rows, columns }: Readonly<CardChartProps>) {
+export function CardChart({ chart, rows, columns, previous, compare }: Readonly<CardChartProps>) {
   const dataset = useMemo(() => buildChartDataset(chart, rows, columns), [chart, rows, columns]);
 
   if (chart.type === 'number') {
-    return <ChartFigures chart={chart} rows={rows} columns={columns} />;
+    return (
+      <ChartFigures
+        chart={chart}
+        rows={rows}
+        columns={columns}
+        previous={previous}
+        compare={compare}
+      />
+    );
   }
 
   const type = initialChartType(chart);

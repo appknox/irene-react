@@ -14,21 +14,28 @@ const COLUMNS: ApiSavedReportColumn[] = [
 
 describe('chartTitle', () => {
   it('names a chart by what it measures and what each bar is', () => {
-    expect(chartTitle({ type: 'bar', x: 'platform', y: ['apps'], series: null }, COLUMNS)).toBe('Apps by Platform');
-  });
-
-  it('names the split when the bars are split into series', () => {
-    expect(chartTitle({ type: 'stacked_bar', x: 'app', y: ['findings'], series: 'risk' }, COLUMNS)).toBe(
-      'Findings by Severity per App'
+    expect(chartTitle({ type: 'bar', x: 'platform', y: ['apps'], series: null }, COLUMNS)).toBe(
+      'Apps by Platform'
     );
   });
 
+  it('names the split when the bars are split into series', () => {
+    expect(
+      chartTitle({ type: 'stacked_bar', x: 'app', y: ['findings'], series: 'risk' }, COLUMNS)
+    ).toBe('Findings by Severity per App');
+  });
+
   it('names single figures, or a chart with no category, by what they measure', () => {
-    expect(chartTitle({ type: 'number', x: null, y: ['apps', 'findings'], series: null }, COLUMNS)).toBe('Apps, Findings');
+    expect(
+      chartTitle({ type: 'number', x: null, y: ['apps', 'findings'], series: null }, COLUMNS)
+    ).toBe('Apps, Findings');
+
     expect(chartTitle({ type: 'bar', x: null, y: ['apps'], series: null }, COLUMNS)).toBe('Apps');
   });
 
   it('falls back to the field for a column the report does not name', () => {
-    expect(chartTitle({ type: 'line', x: 'month', y: ['uploads'], series: null }, COLUMNS)).toBe('uploads by month');
+    expect(chartTitle({ type: 'line', x: 'month', y: ['uploads'], series: null }, COLUMNS)).toBe(
+      'uploads by month'
+    );
   });
 });

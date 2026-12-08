@@ -1,15 +1,7 @@
 import { akMT } from '@irene/translations/intl';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { cn } from '@irene/ui/cn';
-
-import type {
-  ApiReportChart,
-  ApiReportRow,
-  ApiSavedReportColumn,
-} from '@irene/api/services/saved-report';
-
 import { ReportMessage } from '@/features/reports/report-view/report-message';
-import { formatCellValue } from '@/features/reports/utils';
 
 import type { ChartSeries } from './chart-dataset';
 
@@ -22,9 +14,9 @@ interface ChartLegendProps {
 }
 
 /**
- * The legend in the chart card's footer, when Customize turns it on: one chip
- * per series with its colour and total, which hides or shows the series. The last
- * series shown cannot be hidden.
+ * The legend in the chart card's footer, for two series or more unless Customize
+ * turns it off: one entry per series with its swatch, name and total, which hides or
+ * shows the series. The last series shown cannot be hidden.
  *
  * @param props.series - Every series, named and coloured as drawn.
  * @param props.hidden - The hidden series' keys.
@@ -35,7 +27,10 @@ export function ChartLegend({ series, hidden, totals, onToggle }: Readonly<Chart
   const visibleCount = series.filter((entry) => !hidden.includes(entry.key)).length;
 
   return (
-    <ul className="m-0 flex list-none flex-wrap items-center gap-2 p-0" data-test-chart-legend>
+    <ul
+      className="m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0"
+      data-test-chart-legend
+    >
       {series.map((entry) => {
         const isHidden = hidden.includes(entry.key);
         const isLast = !isHidden && visibleCount === 1;
@@ -54,9 +49,8 @@ export function ChartLegend({ series, hidden, totals, onToggle }: Readonly<Chart
                   disabled={isLast}
                   className={cn(
                     `
-                      flex h-6.5 cursor-pointer items-center gap-1.5 rounded-full border
-                      border-border bg-background pr-2.5 pl-2 text-sm whitespace-nowrap
-                      transition-colors
+                      flex h-6.5 cursor-pointer items-center gap-1.5 rounded-sm px-1.5 text-sm
+                      whitespace-nowrap transition-colors
                       hover:bg-neutral-50
                       focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none
                       disabled:cursor-not-allowed
@@ -127,40 +121,5 @@ export function ChartEmpty() {
       body={akMT('reportModule.view.chartEmptyBody')}
       testId="data-test-chart-empty"
     />
-  );
-}
-
-interface ChartFiguresProps {
-  chart: ApiReportChart;
-  rows: ApiReportRow[];
-  columns: ApiSavedReportColumn[];
-}
-
-/**
- * A report that totals to single figures, such as the number of apps, shows
- * each figure on its own rather than a chart of one bar.
- *
- * @param props.chart - Luna's choice: the figures to show.
- * @param props.rows - The report's rows; the figures are in the first.
- * @param props.columns - The report's columns, for names.
- */
-export function ChartFigures({ chart, rows, columns }: Readonly<ChartFiguresProps>) {
-  const labelOf = new Map(columns.map((column) => [column.field, column.label]));
-
-  return (
-    <div className="flex flex-wrap gap-4" data-test-report-figures>
-      {chart.y.map((field) => (
-        <div
-          key={field}
-          className="flex min-w-40 flex-col gap-1 rounded-sm border border-neutral-200 p-4"
-        >
-          <span className="text-base text-neutral-600">{labelOf.get(field) ?? field}</span>
-
-          <span className="text-2xl font-bold text-foreground tabular-nums">
-            {formatCellValue(rows[0]?.[field])}
-          </span>
-        </div>
-      ))}
-    </div>
   );
 }

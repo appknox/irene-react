@@ -30,13 +30,15 @@ export interface ChartModel {
   radial: boolean;
   /** A heatmap: cells, no value axis. */
   heat: boolean;
-  /** Bars with a line over them, on a right-hand axis. */
+  /** Bars of one measure over a line of another, drawn as two panels that share the category axis. */
   combo: boolean;
+  /** A single measure in lying bars, each labelled at its tip: rank, name and a track, with no value axis. */
+  ranking: boolean;
   /** The series drawn as bars, and the one drawn as the line, in a bar-and-line chart. */
   comboBar: ChartSeries | null;
   comboLine: ChartSeries | null;
-  /** The right-hand axis of a bar-and-line chart. */
-  rightAxis: { ticks: number[]; pos: (value: number) => number } | null;
+  /** The line panel's own axis in a bar-and-line chart. */
+  lineScale: { ticks: number[]; pos: (value: number) => number } | null;
   /** Every category after sorting, before the top cut: what a pie groups into "Other". */
   pool: ModelItem[];
   maxSlices: number | undefined;
@@ -46,8 +48,21 @@ export interface ChartModel {
   fmtAxis: (value: number) => string;
   catTitle: string;
   valTitle: string;
+  /** What a category is, for "Showing 10 of 60 apps". */
+  noun: string;
   hasSub: boolean;
 }
+
+/**
+ * Whether the legend shows: always for two series or more unless Customize turned it off,
+ * and for one series only when Customize turned it on, since the title names a lone series.
+ *
+ * @param settings - The chart settings.
+ * @param seriesCount - How many series the chart has, hidden ones included.
+ * @returns True when the legend is drawn.
+ */
+export const isLegendShown = (settings: ChartSettings, seriesCount: number) =>
+  settings.legend === 'on' || (settings.legend === 'auto' && seriesCount >= 2);
 
 /**
  * Round tick values from 0 to past max, about five of them, in steps of 1, 2
@@ -226,6 +241,7 @@ export function buildChartModel(dataset: ChartDataset, settings: ChartSettings):
       ? entry.darkText
       : (readsDark(settings.colors[entry.key]) ?? entry.darkText),
     label: entry.locked ? entry.label : (settings.names[entry.key] ?? entry.label),
+    custom: !entry.locked && settings.colors[entry.key] !== undefined,
   }));
 
   const visible = series.filter((entry) => !settings.hidden.includes(entry.key));
@@ -265,7 +281,27 @@ export function buildChartModel(dataset: ChartDataset, settings: ChartSettings):
 
   const goal = (settings.goalOn && !percent && Number(settings.goalValue)) || 0;
   const isLog = settings.log && !stacked;
-  const { ticks, lo, domainMax, rangeError } = _scale(settings, Math.max(largest, goal), isLog);
+
+  const horizontal =
+    type === 'horizontal' ||
+    (!lines && !radial && !heat && !combo && !dataset.ordered && items.length > 8);
+
+  const ranking =
+    horizontal &&
+    visible.length === 1 &&
+    !percent &&
+    !isLog &&
+    !goal &&
+    settings.values !== 'off' &&
+    settings.max === '' &&
+    settings.min === '';
+
+  /* A ranking's longest bar fills its track, so its scale ends at the largest value. */
+  const scale = ranking
+    ? { ticks: [0, largest || 1], lo: 0, domainMax: largest || 1, rangeError: false }
+    : _scale(settings, Math.max(largest, goal), isLog);
+
+  const { ticks, lo, domainMax, rangeError } = scale;
 
   const pos = (value: number) => {
     const clamped = Math.min(Math.max(value, lo), domainMax);
@@ -296,16 +332,15 @@ export function buildChartModel(dataset: ChartDataset, settings: ChartSettings):
     domainMax,
     pos,
     goal,
-    horizontal:
-      type === 'horizontal' ||
-      (!lines && !radial && !heat && !combo && !dataset.ordered && items.length > 8),
+    horizontal,
+    ranking,
     lines,
     radial,
     heat,
     combo,
     comboBar,
     comboLine,
-    rightAxis: combo
+    lineScale: combo
       ? { ticks: rightTicks, pos: (value) => Math.min(Math.max(value, 0), rightTop) / rightTop }
       : null,
     pool: sorted,
@@ -320,6 +355,7 @@ export function buildChartModel(dataset: ChartDataset, settings: ChartSettings):
           measure: (settings.yTitle ?? dataset.yTitle).toLowerCase() || '—',
         })
       : (settings.yTitle ?? dataset.yTitle),
+    noun: dataset.noun,
     hasSub: dataset.items.some((item) => item.sub),
   };
 }

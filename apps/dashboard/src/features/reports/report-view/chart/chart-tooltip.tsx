@@ -29,8 +29,8 @@ export function ChartTooltip({ hover, row, model, width }: Readonly<ChartTooltip
     <div
       role="tooltip"
       className="
-        pointer-events-none absolute z-30 w-57 rounded-sm bg-[#1c1f24] px-3.5 py-3 text-base
-        text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]
+        pointer-events-none absolute z-30 w-57 rounded-md bg-neutral-900 px-3 py-2.5 text-sm
+        text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)]
       "
       style={{
         left: Math.min(Math.max(hover.x + 16, 0), width - 224),
@@ -38,7 +38,7 @@ export function ChartTooltip({ hover, row, model, width }: Readonly<ChartTooltip
       }}
       data-test-chart-tooltip
     >
-      <p className="m-0 font-bold">{item.label}</p>
+      <p className="m-0 font-semibold">{item.label}</p>
 
       {item.sub && <p className="m-0 text-neutral-300">{item.sub}</p>}
 
@@ -48,14 +48,11 @@ export function ChartTooltip({ hover, row, model, width }: Readonly<ChartTooltip
 
           return (
             <li key={series.key} className="flex items-center gap-2">
-              <span
-                className="size-2.5 rounded-xs ring-1 ring-white/40"
-                style={{ background: series.color }}
-              />
+              <span className="size-2 shrink-0 rounded-xs" style={{ background: series.color }} />
 
-              <span className="flex-1">{series.label}</span>
+              <span className="flex-1 text-neutral-300">{series.label}</span>
 
-              <strong>{model.fmt(value)}</strong>
+              <strong className="font-semibold">{model.fmt(value)}</strong>
 
               {model.stacked && (
                 <span className="w-9.5 text-right text-neutral-300">
@@ -68,10 +65,10 @@ export function ChartTooltip({ hover, row, model, width }: Readonly<ChartTooltip
       </ul>
 
       {model.stacked && (
-        <p className="m-0 mt-1.5 flex justify-between border-t border-neutral-600 pt-1.25">
-          <span>{akMT('reportModule.view.chartTotal')}</span>
+        <p className="m-0 mt-1.5 flex justify-between border-t border-neutral-700 pt-1.25">
+          <span className="text-neutral-300">{akMT('reportModule.view.chartTotal')}</span>
 
-          <strong>{model.fmt(item.total)}</strong>
+          <strong className="font-semibold">{model.fmt(item.total)}</strong>
         </p>
       )}
     </div>
@@ -101,8 +98,8 @@ export function ChartHoverCard({ x, y, width, title, rows }: Readonly<ChartHover
     <div
       role="tooltip"
       className="
-        pointer-events-none absolute z-30 w-57 rounded-sm bg-[#1c1f24] px-3.5 py-3 text-base
-        text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]
+        pointer-events-none absolute z-30 w-57 rounded-md bg-neutral-900 px-3 py-2.5 text-sm
+        text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)]
       "
       style={{
         left: Math.min(Math.max(x + 16, 0), Math.max(width - 224, 0)),
@@ -110,19 +107,16 @@ export function ChartHoverCard({ x, y, width, title, rows }: Readonly<ChartHover
       }}
       data-test-chart-tooltip
     >
-      <p className="m-0 font-bold">{title}</p>
+      <p className="m-0 font-semibold">{title}</p>
 
       <ul className="m-0 mt-1.5 flex list-none flex-col gap-0.75 p-0">
         {rows.map((row) => (
           <li key={row.label} className="flex items-center gap-2">
-            <span
-              className="size-2.5 rounded-xs ring-1 ring-white/40"
-              style={{ background: row.color }}
-            />
+            <span className="size-2 shrink-0 rounded-xs" style={{ background: row.color }} />
 
-            <span className="flex-1">{row.label}</span>
+            <span className="flex-1 text-neutral-300">{row.label}</span>
 
-            <strong>{row.value}</strong>
+            <strong className="font-semibold">{row.value}</strong>
 
             {row.share && <span className="w-9.5 text-right text-neutral-300">{row.share}</span>}
           </li>

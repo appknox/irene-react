@@ -4,6 +4,7 @@ import type {
   ApiReportChart,
   ApiReportRow,
   ApiSavedReportColumn,
+  ChartTone,
 } from '@irene/api/services/saved-report';
 
 import { isOrderedChart } from './chart-types';
@@ -17,6 +18,8 @@ export interface ChartSeries {
   darkText: boolean;
   /** Severity series keep their colours and names everywhere in Appknox. */
   locked: boolean;
+  /** Whether the reader picked its colour, which then wins over a category's tone. */
+  custom?: boolean;
 }
 
 /** One category the chart draws: an app, a month. */
@@ -24,7 +27,16 @@ export interface ChartItem {
   label: string;
   sub: string;
   values: Record<string, number>;
+  /** The colour its tone gives it, for a pie slice or a lone series' bar. */
+  color?: string;
+  /** Whether values written on its colour read dark, as on yellow. */
+  darkText?: boolean;
+  /** The platform the report's platform column names for it, which a ranking marks with a dot. */
+  platform?: Platform;
 }
+
+/** The platforms a category can carry, named as their tones. */
+export type Platform = 'android' | 'ios';
 
 /** What a report's chart is drawn from, in the design's shape. */
 export interface ChartDataset {
@@ -40,30 +52,51 @@ export interface ChartDataset {
   maxSlices?: number;
 }
 
-/** Severities in the order they stack, with their fixed colours, as the design locks them. */
-const SEVERITIES: Array<{ label: string; color: string; darkText: boolean }> = [
-  { label: 'Critical', color: 'var(--color-severity-critical)', darkText: false },
-  { label: 'High', color: 'var(--color-severity-high)', darkText: false },
-  { label: 'Medium', color: 'var(--color-severity-medium)', darkText: true },
-  { label: 'Low', color: 'var(--color-severity-low)', darkText: false },
-  { label: 'Passed', color: 'var(--color-severity-passed)', darkText: false },
-  { label: 'Untested', color: 'var(--color-severity-untested)', darkText: false },
-];
-
-/** Platforms keep the colours they have everywhere else in Appknox. */
-const PLATFORM_COLORS: Record<string, string> = {
-  android: 'var(--color-android)',
-  ios: 'var(--color-ios)',
+/** The colour of each tone, and whether values written on it read dark, as on yellow. */
+export const TONE_COLORS: Record<ChartTone, { color: string; darkText: boolean }> = {
+  critical: { color: 'var(--color-severity-critical)', darkText: false },
+  high: { color: 'var(--color-severity-high)', darkText: false },
+  medium: { color: 'var(--color-severity-medium)', darkText: true },
+  low: { color: 'var(--color-severity-low)', darkText: false },
+  passed: { color: 'var(--color-severity-passed)', darkText: false },
+  untested: { color: 'var(--color-severity-untested)', darkText: false },
+  android: { color: 'var(--color-android)', darkText: false },
+  ios: { color: 'var(--color-ios)', darkText: false },
+  success: { color: 'var(--color-success)', darkText: false },
+  warning: { color: 'var(--color-warning)', darkText: true },
+  danger: { color: 'var(--color-danger)', darkText: false },
+  info: { color: 'var(--color-info)', darkText: false },
+  neutral: { color: 'var(--color-neutral-400)', darkText: false },
 };
+
+/** Severities in the order they stack, as the design locks them. */
+const SEVERITIES = ['critical', 'high', 'medium', 'low', 'passed', 'untested'] as const;
+
+type Severity = (typeof SEVERITIES)[number];
+
+const _isSeverity = (tone: ChartTone | undefined): tone is Severity =>
+  SEVERITIES.some((severity) => severity === tone);
+
+/** What Luna's reports without tones call each severity, so older saved reports keep their colours. */
+const SEVERITY_LABELS: Record<string, Severity> = {
+  Critical: 'critical',
+  High: 'high',
+  Medium: 'medium',
+  Low: 'low',
+  Passed: 'passed',
+  Untested: 'untested',
+};
+
+/** Platforms keep the colours they have everywhere else in Appknox, for reports without tones. */
+const PLATFORM_TONES: Record<string, ChartTone> = { android: 'android', ios: 'ios' };
 
 /** The colours other series take in turn. */
 export const PALETTE = [
-  'var(--color-info)',
-  'var(--color-primary)',
-  'var(--color-teal-400)',
-  'var(--color-orange-500)',
-  'var(--color-success)',
-  'var(--color-neutral-500)',
+  'var(--color-chart-1)',
+  'var(--color-chart-2)',
+  'var(--color-chart-3)',
+  'var(--color-chart-4)',
+  'var(--color-chart-5)',
 ];
 
 const _number = (value: unknown) => {
@@ -72,29 +105,34 @@ const _number = (value: unknown) => {
   return Number.isFinite(number) ? number : 0;
 };
 
-/** The series for these names: severities in their order and colours, platforms in theirs, the rest from the palette. */
-const _series = (entries: Array<{ key: string; label: string }>): ChartSeries[] => {
-  const severities = entries.map((entry) =>
-    SEVERITIES.find((severity) => severity.label === entry.label)
-  );
+/** The tone of a value: the one Luna sent, else what its name says for the severities and platforms. */
+const _toneOf = (label: string, tones: ApiReportChart['tones']): ChartTone | undefined =>
+  tones?.[label] ?? SEVERITY_LABELS[label] ?? PLATFORM_TONES[label.toLowerCase()];
 
-  if (entries.length > 0 && severities.every(Boolean)) {
-    return SEVERITIES.flatMap((severity) => {
-      const entry = entries.find((candidate) => candidate.label === severity.label);
+/** The series for these names: severities in their order and colours, the rest by tone or from the palette. */
+const _series = (
+  entries: Array<{ key: string; label: string }>,
+  tones: ApiReportChart['tones']
+): ChartSeries[] => {
+  const toned = entries.map((entry) => ({ ...entry, tone: _toneOf(entry.label, tones) }));
 
-      return entry
-        ? [{ ...entry, color: severity.color, darkText: severity.darkText, locked: true }]
-        : [];
-    });
+  if (toned.length > 0 && toned.every((entry) => _isSeverity(entry.tone))) {
+    return SEVERITIES.flatMap((severity) =>
+      toned
+        .filter((entry) => entry.tone === severity)
+        .map((entry) => ({
+          key: entry.key,
+          label: entry.label,
+          ...TONE_COLORS[severity],
+          locked: true,
+        }))
+    );
   }
 
-  return entries.map((entry, index) => ({
+  return toned.map(({ tone, ...entry }, index) => ({
     ...entry,
-    color:
-      PLATFORM_COLORS[entry.label.toLowerCase()] ??
-      PALETTE[index % PALETTE.length] ??
-      'var(--color-info)',
-    darkText: false,
+    color: tone ? TONE_COLORS[tone].color : (PALETTE[index % PALETTE.length] ?? PALETTE[0] ?? ''),
+    darkText: tone ? TONE_COLORS[tone].darkText : false,
     locked: false,
   }));
 };
@@ -103,15 +141,43 @@ const _series = (entries: Array<{ key: string; label: string }>): ChartSeries[] 
 interface Category {
   label: string;
   sub: string;
+  platform?: Platform;
 }
+
+const _platformOf = (value: string): Platform | undefined => {
+  const lower = value.trim().toLowerCase();
+
+  return lower === 'android' || lower === 'ios' ? lower : undefined;
+};
 
 /** Adds value to the category's series, creating the category on first sight so the report's order is kept. */
 const _add = (items: Map<string, ChartItem>, category: Category, key: string, value: number) => {
   const id = `${category.label}\u0000${category.sub}`;
-  const item = items.get(id) ?? { ...category, values: {} };
+  const item: ChartItem = items.get(id) ?? { ...category, values: {} };
 
   item.values[key] = (item.values[key] ?? 0) + value;
   items.set(id, item);
+};
+
+/**
+ * Gives each category the colour its tone has, and puts categories that are all severities in
+ * severity order unless they follow each other in time.
+ */
+const _items = (items: ChartItem[], tones: ApiReportChart['tones'], ordered: boolean) => {
+  const toned = items.map((item) => {
+    const tone = tones?.[item.label];
+
+    return { item: tone ? { ...item, ...TONE_COLORS[tone] } : item, tone };
+  });
+
+  const bySeverity = !ordered && toned.length > 0 && toned.every(({ tone }) => _isSeverity(tone));
+
+  const rank = (tone: ChartTone | undefined) =>
+    SEVERITIES.findIndex((severity) => severity === tone);
+
+  return (bySeverity ? [...toned].sort((a, b) => rank(a.tone) - rank(b.tone)) : toned).map(
+    ({ item }) => item
+  );
 };
 
 /**
@@ -144,13 +210,12 @@ export function buildChartDataset(
     .filter((column) => column.is_default && ![x, chart.series, ...chart.y].includes(column.field))
     .map((column) => column.field);
 
-  const categoryOf = (row: ApiReportRow): Category => ({
-    label: formatCellValue(row[x]),
-    sub: subFields
-      .map((field) => formatCellValue(row[field]))
-      .filter(Boolean)
-      .join(' · '),
-  });
+  const categoryOf = (row: ApiReportRow): Category => {
+    const subs = subFields.map((field) => formatCellValue(row[field])).filter(Boolean);
+    const platform = subs.map(_platformOf).find(Boolean);
+
+    return { label: formatCellValue(row[x]), sub: subs.join(' · '), ...(platform && { platform }) };
+  };
 
   const items = new Map<string, ChartItem>();
   let entries: Array<{ key: string; label: string }>;
@@ -181,8 +246,8 @@ export function buildChartDataset(
     /* Several measures (one per severity, say) share no single name, so the axis goes untitled. */
     yTitle: chart.series || chart.y.length === 1 ? (labelOf.get(chart.y[0] ?? '') ?? '') : '',
     noun: xTitle.toLowerCase(),
-    series: _series(entries),
-    items: [...items.values()],
+    series: _series(entries, chart.tones),
+    items: _items([...items.values()], chart.tones, isOrderedChart(chart)),
     maxSlices: chart.max_slices,
   };
 }
