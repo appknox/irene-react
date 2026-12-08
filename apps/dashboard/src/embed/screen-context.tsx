@@ -1,11 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
 import { queryClient } from '@irene/api';
 import { getStoredSession } from '@irene/api/utils/session';
 
 import { loadConfiguration } from '@/actions/load-configuration';
-import { loadUserAndOrgContext } from '@/actions/setup-user-context';
+import { loadOrganizationContext, loadRemainingUserContext } from '@/actions/setup-user-context';
 
 /**
  * Loads what every screen of this app assumes is already there.
@@ -17,28 +17,36 @@ import { loadUserAndOrgContext } from '@/actions/setup-user-context';
  * The data alone: the support widget and the guides belong to the host page,
  * which installs its own.
  *
- * The screen renders straight away rather than being held back. Every query
- * that needs the organization is disabled until there is one, so a screen with
- * no context yet shows its own waiting state and starts fetching the moment
- * the store fills — which is what it does inside this app's own routes.
- * Holding it back would show nothing at all until the slowest of these
- * answered.
+ * The screen waits for the organization alone. Which sections of a screen
+ * exist at all turns on who this account is there, so drawing before that is
+ * known means drawing half a screen and filling the rest in after. The host
+ * keeps its own placeholder up for that one wait.
  *
- * Loaded once per session: later screens find it done.
+ * Everything else — the catalogue, the hosts the product links to, StoreKnox,
+ * the account itself — follows in the background: no screen is made of it, and
+ * a page that reads any of it asks for the same answers itself.
+ *
+ * Loaded once per session: later screens find it done and draw at once.
  *
  * @param props.children - The screen to render.
  */
 export function ScreenContext({ children }: Readonly<{ children: ReactNode }>) {
-  useQuery({
+  useSuspenseQuery({
     queryKey: ['embed', 'context'],
 
     queryFn: async () => {
       const session = getStoredSession();
 
-      await loadConfiguration(queryClient);
+      try {
+        await loadConfiguration(queryClient);
 
-      if (session) {
-        await loadUserAndOrgContext(queryClient, session.userId);
+        if (session) {
+          await loadOrganizationContext(queryClient, session.userId);
+
+          void loadRemainingUserContext(queryClient, session.userId);
+        }
+      } catch {
+        return false;
       }
 
       return true;

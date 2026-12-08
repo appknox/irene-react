@@ -1,5 +1,7 @@
 import { isDestroyed, registerDestructor } from '@ember/destroyable';
+import { service } from '@ember/service';
 import Modifier from 'ember-modifier';
+import type RouterService from '@ember/routing/router-service';
 
 import ENV from 'irene/config/environment';
 import {
@@ -28,6 +30,8 @@ interface ReactComponentModifierSignature {
  * everything around it.
  */
 export default class ReactComponentModifier extends Modifier<ReactComponentModifierSignature> {
+  @service declare router: RouterService;
+
   #component?: EmbedMountedComponent;
   #loading = false;
 
@@ -95,6 +99,18 @@ export default class ReactComponentModifier extends Modifier<ReactComponentModif
         config: this.buildConfig(),
         version: String(ENV.version),
         onReady: () => this.#takeDownPlaceholder(element, container),
+
+        /*
+          A screen may cover several of this app's routes. When it opens one this app
+          serves from another route, this app transitions there itself, so its own
+          routing, its page title and its side navigation follow the reader rather than
+          staying on the route the screen was mounted from.
+        */
+        onNavigate: (address: string) => {
+          if (address !== this.router.currentURL) {
+            this.router.transitionTo(address);
+          }
+        },
       });
     });
   }

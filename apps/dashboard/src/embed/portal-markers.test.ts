@@ -27,12 +27,12 @@ const roots = [
   host's styling and none of its own — a tooltip with no background, a dialog
   with no panel.
 */
-describe('what this app renders outside its own element', () => {
-  const portalling = roots
-    .flatMap(sourceFiles)
-    .map((path) => ({ path, source: readFileSync(path, 'utf8') }))
-    .filter(({ source }) => /createPortal\(|Primitive\.Portal/.test(source));
+const portalling = roots
+  .flatMap(sourceFiles)
+  .map((path) => ({ path, source: readFileSync(path, 'utf8') }))
+  .filter(({ source }) => /createPortal\(|Primitive\.Portal/.test(source));
 
+describe('what this app renders outside its own element', () => {
   it('finds the files that portal, so a rename fails rather than passes quietly', () => {
     expect(portalling.length).toBeGreaterThan(0);
   });
@@ -45,9 +45,9 @@ describe('what this app renders outside its own element', () => {
   );
 });
 
-describe('the portal stylesheet', () => {
-  const portals = readFileSync(resolve(import.meta.dirname, 'styles/portals.css'), 'utf8');
+const portals = readFileSync(resolve(import.meta.dirname, 'styles/portals.css'), 'utf8');
 
+describe('the portal stylesheet', () => {
   it('wins against the utilities these elements carry', () => {
     /*
       Scoping rewrites `z-50` as `[data-slot].z-50`, which outranks the
@@ -67,8 +67,26 @@ describe('the portal stylesheet', () => {
       'popover-content',
       'menu-content',
       'select-content',
+      'tooltip',
     ]) {
       expect(portals).toContain(`[data-slot='${slot}']`);
     }
   });
+});
+
+/*
+  The list above is written out, so it cannot say whether it is complete. This
+  reads the other way: every component that portals has to have one of its own
+  slots lifted. A tooltip left off the list drew behind the drawer it was
+  opened from, and the list alone agreed with itself about it.
+*/
+describe('what each portalling component is lifted by', () => {
+  it.each(portalling.map(({ path, source }) => [path.split('/src/')[1] ?? path, source]))(
+    'lifts a slot %s renders',
+    (_name, source) => {
+      const slots = [...source.matchAll(/data-slot="([^"]+)"/g)].map(([, slot]) => slot);
+
+      expect(slots.some((slot) => portals.includes(`[data-slot='${slot}']`))).toBe(true);
+    }
+  );
 });

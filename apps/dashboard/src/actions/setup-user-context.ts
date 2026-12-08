@@ -128,12 +128,55 @@ function _installChatSupport(user: ApiUser) {
 }
 
 /**
+ * Loads what a screen cannot be drawn without: the organization, and what this
+ * account may do in it.
+ *
+ * Which sections of a screen exist at all turns on this, so it is the one wait
+ * a screen has to sit through. Everything else follows it in the background.
+ *
+ * @param queryClient - The cache to load through.
+ * @param userId - The user id the session carries.
+ */
+export async function loadOrganizationContext(queryClient: QueryClient, userId: number) {
+  const organizations = await queryClient.query(organizationsOptions());
+
+  await _selectOrganization(queryClient, organizations, userId);
+}
+
+/**
+ * Loads the rest of what the signed-in pages read: the hosts the product links
+ * to, the vulnerability catalogue, StoreKnox and the account itself.
+ *
+ * None of it decides what a screen is made of, so a screen need not wait for
+ * it: a page that reads any of it asks for the same answers itself and draws
+ * when they arrive.
+ *
+ * @param queryClient - The cache to load through.
+ * @param userId - The user id the session carries.
+ * @returns The signed-in account.
+ */
+export async function loadRemainingUserContext(queryClient: QueryClient, userId: number) {
+  const [dashboardConfiguration, vulnerabilities] = await Promise.all([
+    queryClient.query(dashboardConfigurationOptions()),
+    queryClient.query(vulnerabilitiesOptions()),
+  ]);
+
+  configurationStore.getState().setDashboardConfiguration(dashboardConfiguration);
+  vulnerabilityStore.getState().load(vulnerabilities);
+
+  await _loadStoreknoxOrganization(queryClient);
+
+  const user = await queryClient.query(userOptions(userId));
+  await _applyUserLocale(user);
+
+  return user;
+}
+
+/**
  * Loads what every signed-in page reads, and nothing a page owns.
  *
- * The organizations, the hosts the product links to, and the vulnerability
- * catalogue are asked for together, since none describes the other. StoreKnox
- * follows and may fail. The account comes last, and its language is applied
- * once known.
+ * The organization comes first, since what a page is made of turns on it, and
+ * the rest follows.
  *
  * Separate from `setupUserAndOrgContext` for a screen rendered inside another
  * application: the page there belongs to the host, which installs the support
@@ -144,22 +187,9 @@ function _installChatSupport(user: ApiUser) {
  * @returns The signed-in account.
  */
 export async function loadUserAndOrgContext(queryClient: QueryClient, userId: number) {
-  const [organizations, dashboardConfiguration, vulnerabilities] = await Promise.all([
-    queryClient.query(organizationsOptions()),
-    queryClient.query(dashboardConfigurationOptions()),
-    queryClient.query(vulnerabilitiesOptions()),
-  ]);
+  await loadOrganizationContext(queryClient, userId);
 
-  configurationStore.getState().setDashboardConfiguration(dashboardConfiguration);
-  vulnerabilityStore.getState().load(vulnerabilities);
-
-  await _selectOrganization(queryClient, organizations, userId);
-  await _loadStoreknoxOrganization(queryClient);
-
-  const user = await queryClient.query(userOptions(userId));
-  await _applyUserLocale(user);
-
-  return user;
+  return loadRemainingUserContext(queryClient, userId);
 }
 
 /**

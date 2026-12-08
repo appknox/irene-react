@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { Suspense } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { clearStoredSession, storeSession } from '@irene/api/utils/session';
@@ -14,9 +15,11 @@ import { ScreenContext } from './screen-context';
 function renderInContext() {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <ScreenContext>
-        <p>screen</p>
-      </ScreenContext>
+      <Suspense fallback={<p>waiting</p>}>
+        <ScreenContext>
+          <p>screen</p>
+        </ScreenContext>
+      </Suspense>
     </QueryClientProvider>
   );
 }
@@ -26,27 +29,39 @@ afterEach(() => {
 });
 
 describe('ScreenContext', () => {
-  it('renders the screen straight away rather than holding it back', () => {
+  /* Which sections exist turns on the account's standing, so it waits for that. */
+  it('holds the screen back until the organization is known', () => {
     storeSession({ token: 'tok', userId: 7, b64token: 'b64' });
 
     renderInContext();
 
-    expect(screen.getByText('screen')).toBeInTheDocument();
+    expect(screen.getByText('waiting')).toBeInTheDocument();
+    expect(screen.queryByText('screen')).not.toBeInTheDocument();
   });
 
-  it('renders the screen when nobody is signed in', () => {
+  it('draws the screen once the organization has been read', async () => {
+    storeSession({ token: 'tok', userId: 7, b64token: 'b64' });
+
+    renderInContext();
+
+    expect(await screen.findByText('screen')).toBeInTheDocument();
+  });
+
+  /* Nothing to read for: the screen is the sign-in page's business, not this one's. */
+  it('draws the screen when nobody is signed in', async () => {
     clearStoredSession();
 
     renderInContext();
 
-    expect(screen.getByText('screen')).toBeInTheDocument();
+    expect(await screen.findByText('screen')).toBeInTheDocument();
   });
 
-  it('keeps the screen rendered while the context it needs loads', async () => {
-    storeSession({ token: 'tok', userId: 7, b64token: 'b64' });
+  /* A context that cannot be read must not blank the host's page. */
+  it('draws the screen even where the context cannot be read', async () => {
+    storeSession({ token: 'tok', userId: 404, b64token: 'b64' });
 
     renderInContext();
 
-    await waitFor(() => expect(screen.getByText('screen')).toBeInTheDocument());
+    expect(await screen.findByText('screen')).toBeInTheDocument();
   });
 });

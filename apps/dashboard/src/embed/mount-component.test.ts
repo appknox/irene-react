@@ -109,7 +109,9 @@ describe('a host that draws the placeholder itself', () => {
     });
 
     await waitFor(() => expect(element.textContent).toContain('test:'));
-    expect(onReady).toHaveBeenCalled();
+
+    /* Told a frame after the screen is painted, not in the effect that draws it. */
+    await waitFor(() => expect(onReady).toHaveBeenCalled());
   });
 
   it('is handed no placeholder of its own, so only one is ever on screen', () => {

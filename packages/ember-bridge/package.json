@@ -4,12 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    "./migrated-routes": "./src/migrated-routes.ts",
-    "./match": "./src/match.ts",
-    "./redirect-loop-guard": "./src/redirect-loop-guard.ts",
-    "./handover": "./src/handover.ts",
-    "./proxy": "./src/proxy.ts",
-    "./dist/migrated-routes.cjs": "./dist/migrated-routes.cjs"
+    "./dist/migrated-routes.cjs": "./dist/migrated-routes.cjs",
+    "./*": "./src/*.ts"
   },
   "scripts": {
     "build": "vite build --config vite.migrated-routes.config.ts",
