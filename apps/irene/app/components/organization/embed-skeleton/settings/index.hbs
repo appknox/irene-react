@@ -1,0 +1,15 @@
+{{!
+  The organization's settings while the React bundle is on its way: four tabs, and the
+  settings themselves under them, which this app already draws for its own loading state.
+}}
+<Organization::EmbedSkeleton
+  @trail={{true}}
+  @tabs={{array
+    (hash width='150px')
+    (hash width='85px')
+    (hash width='115px')
+    (hash width='150px')
+  }}
+>
+  <Organization::Settings::SkeletonLoader />
+</Organization::EmbedSkeleton>

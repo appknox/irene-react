@@ -1,0 +1,23 @@
+/* The columns the namespaces list is laid out in, which the stand-in follows. */
+.cell-0 {
+  width: 40%;
+}
+
+.cell-1 {
+  width: 30%;
+}
+
+.cell-2 {
+  width: 30%;
+}
+
+.header-row {
+  background-color: var(--background-light);
+  border: 1px solid var(--border-color-1);
+  box-sizing: border-box;
+}
+
+.row {
+  border-bottom: 1px solid var(--border-color-1);
+  box-sizing: border-box;
+}

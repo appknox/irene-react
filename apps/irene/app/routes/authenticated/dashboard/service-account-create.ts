@@ -1,5 +1,4 @@
 import { service } from '@ember/service';
-import type Store from 'ember-data/store';
 import type RouterService from '@ember/routing/router-service';
 
 import { ScrollToTop } from 'irene/utils/scroll-to-top';
@@ -10,7 +9,6 @@ import type OrganizationService from 'irene/services/organization';
 export default class AuthenticatedDashboardServiceAccountCreateRoute extends ScrollToTop(
   AkBreadcrumbsRoute
 ) {
-  @service declare store: Store;
   @service declare router: RouterService;
   @service declare me: MeService;
   @service declare organization: OrganizationService;
@@ -37,11 +35,9 @@ export default class AuthenticatedDashboardServiceAccountCreateRoute extends Scr
     this.router.transitionTo('authenticated.dashboard.projects');
   }
 
-  async model({ duplicate: id }: { duplicate: string | null }) {
-    return {
-      duplicateServiceAccount: id
-        ? await this.store.findRecord('service-account', id)
-        : null,
-    };
-  }
+  /*
+    No model of its own. The screen this route draws is React's, and it reads the
+    account being copied itself: a record fetched here would be a second read of the
+    same thing, and the transition would wait on it before anything was drawn.
+  */
 }
