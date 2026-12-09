@@ -11,16 +11,17 @@
      specificity — so layered utilities would lose to the host's reset and
      draw nothing.
 
-  2. The base layer's *document* rules may not apply to the host's document.
-     `html { font-size: 14px }` would rescale every page the host renders, so
-     those are pointed at the mounted element instead.
+  2. The base layer may not apply to the host's document. `html { font-size:
+     14px }` would rescale every page the host renders, so document rules are
+     pointed at the mounted element instead.
 
-     Its element rules are left alone. They have to be: a drawer, a menu or a
-     date picker renders through a portal into `document.body`, outside the
-     mounted element, and a scoped reset would never reach it — form controls
-     there would keep the browser's own borders and fonts. The host already
-     ships an equivalent reset, so applying this one document-wide changes
-     little, where confining it visibly breaks everything that portals.
+     Preflight's element rules are confined the same way the utilities are.
+     Left document-wide they restyle the host's own markup — `svg { display:
+     block }` alone pushes the icon out of every toast irene raises, and the
+     list, table and form resets land just as widely. Confining them to the
+     mount alone would miss what renders through a portal, so the scope covers
+     a portal's contents too; every portal root carries a `data-slot`, which
+     `portal-markers.test.ts` holds it to.
 */
 
 /** What the host marks the element it mounts into with. */
@@ -115,6 +116,23 @@ function scopeSelector(selector: string): string {
 }
 
 /**
+ * Confines a base rule to what this app renders.
+ *
+ * Only the descendant form: a type selector cannot follow an attribute
+ * selector in one compound, so `[data-slot]svg` would not parse. A portal's
+ * own root is a plain element the reset has nothing to say about.
+ *
+ * @param selector - The selector as written.
+ * @returns The selector, pointed at the mount where it named the document and
+ *   confined to this app otherwise.
+ */
+function scopeBaseSelector(selector: string): string {
+  const trimmed = selector.trim();
+
+  return DOCUMENT_SELECTORS.has(trimmed) ? MOUNT_SCOPE : `${UTILITY_SCOPE} ${trimmed}`;
+}
+
+/**
  * Confines a utility to what this app renders.
  *
  * Written twice: once for what the mount and the portals contain, and once for
@@ -177,7 +195,7 @@ function scopeRules(css: string, rewrite: (selector: string) => string = scopeSe
  */
 function unwrap(layer: string, body: string): string {
   if (layer === 'base') {
-    return scopeRules(body);
+    return scopeRules(body, scopeBaseSelector);
   }
 
   /* Named classes, which the host has its own meanings for. */
@@ -191,8 +209,8 @@ function unwrap(layer: string, body: string): string {
 /**
  * Rewrites the built stylesheet so a host page can load it.
  *
- * Unwraps every cascade layer, pointing the base layer's document rules at the
- * mount and confining the named classes to what this app renders.
+ * Unwraps every cascade layer, pointing document rules at the mount and
+ * confining everything else to what this app renders.
  *
  * @param css - The built stylesheet.
  * @returns The stylesheet, unlayered and scoped.

@@ -36,18 +36,29 @@ describe('scopeEmbedCss', () => {
       expect(css).toBe(':where([data-react-root]){font-size:14px}');
     });
 
-    /* A drawer or a date picker renders into document.body, outside the mount,
-       and a scoped reset would never reach it. */
-    it('leaves element rules alone, so what renders through a portal keeps them', () => {
+    /* Left document-wide, `svg{display:block}` restyles the host's own icons. */
+    it('confines an element rule to what this app renders', () => {
       const css = scopeEmbedCss('@layer base{button,input{border:0}}');
 
-      expect(css).toBe('button,input{border:0}');
+      expect(css).toBe(
+        ':where([data-react-root],[data-slot]) button,' +
+          ':where([data-react-root],[data-slot]) input{border:0}'
+      );
+    });
+
+    /* A drawer or a date picker renders into document.body, outside the mount. */
+    it('reaches what renders through a portal, which carries the marker', () => {
+      const css = scopeEmbedCss('@layer base{svg{display:block}}');
+
+      expect(css).toContain('[data-slot]');
     });
 
     it('scopes the document selector in a list without touching its neighbours', () => {
       const css = scopeEmbedCss('@layer base{html,button{margin:0}}');
 
-      expect(css).toBe(':where([data-react-root]),button{margin:0}');
+      expect(css).toBe(
+        ':where([data-react-root]),:where([data-react-root],[data-slot]) button{margin:0}'
+      );
     });
 
     it('carries custom properties declared on the document across to the mount', () => {
