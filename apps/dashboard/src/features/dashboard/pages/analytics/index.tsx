@@ -7,6 +7,7 @@ import type { AkDateRange } from '@irene/ui/ak-date-range-picker';
 import { useOrganization } from '@/hooks/use-organization';
 import { scanCountOptions } from '@/queries/analytics';
 
+import { AnalyticsPageHeader } from './components/page-header';
 import { ScanActivity } from './components/scan-activity';
 import { ScanPosture } from './components/scan-posture';
 import { TopIssues } from './components/top-issues';
@@ -15,7 +16,9 @@ import { TopIssues } from './components/top-issues';
  * What the organization's scanning adds up to, read top to bottom.
  *
  * The page answers three questions in the order they are asked: how much has
- * been scanned and of what kind, when it was scanned, and what it found. Each
+ * been scanned and of what kind, what the scanning found, and when it
+ * happened. What was found comes before when it happened, because a reader
+ * opens this page to learn what to fix rather than to audit a calendar. Each
  * answer takes the full width, so none of them is cramped into half a row to
  * keep another company.
  */
@@ -27,12 +30,14 @@ export function AnalyticsPage() {
   const [range, setRange] = useState<AkDateRange>(yearToDateRange);
 
   return (
-    <div className="flex flex-col gap-3 p-4" data-test-analytics-page>
+    <div className="flex flex-col gap-4 p-4" data-test-analytics-page>
+      <AnalyticsPageHeader />
+
       <ScanPosture scanCount={scanCount} isPending={isPending} />
 
-      <ScanActivity range={range} onRangeChange={setRange} />
-
       <TopIssues />
+
+      <ScanActivity range={range} onRangeChange={setRange} />
     </div>
   );
 }

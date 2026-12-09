@@ -73,6 +73,7 @@ Two layers, deliberately separate:
   --color-primary-strong: var(--color-red-600);
   --color-primary-hover: var(--color-red-600);
   --color-primary-foreground: var(--color-white);
+  --color-primary-surface: var(--color-red-50);
 
   --color-secondary: #424651;
   --color-secondary-foreground: var(--color-white);
@@ -122,6 +123,28 @@ Two layers, deliberately separate:
   --color-ai: var(--color-teal-400);
   --color-ai-hover: var(--color-teal-500);
   --color-ai-foreground: var(--color-white);
+
+  /* ---------------------------------------------------------------------
+     Charts — how a measured quantity is drawn.
+
+     Blue, and deliberately clear of the severity reds below: a chart says
+     how much, not how bad, and a volume shaded in the hue that means
+     critical reads as a problem rather than a count.
+
+     The scan ramp is the chart base tinted towards white at 28%, 50% and
+     75%, written out as the colours those mixes make. A chart is drawn into
+     its own tree from a value read off an element, and `color-mix` does not
+     survive being read back that way.
+     --------------------------------------------------------------------- */
+  --color-chart-base: var(--color-blue-500);
+  --color-chart-bar: #0a5db0;
+  --color-chart-a: #0a5db0;
+  --color-chart-b: #9cc7ee;
+
+  --color-scan-day-1: #badbf5;
+  --color-scan-day-2: #84beed;
+  --color-scan-day-3: #469ee4;
+  --color-scan-day-4: var(--color-chart-base);
 
   /* ---------------------------------------------------------------------
      Severity — how a finding is ranked. A scan reports counts at each.

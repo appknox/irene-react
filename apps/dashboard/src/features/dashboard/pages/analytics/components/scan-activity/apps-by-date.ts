@@ -55,3 +55,32 @@ export const countFilesByDate = (appsByDate: Map<string, ScannedApp[]>) =>
     day,
     value: apps.reduce((sum, app) => sum + app.count, 0),
   }));
+
+/** What a span of scanning adds up to. */
+export interface ActivitySummary {
+  scanned: number;
+  busiestDay?: { day: string; value: number };
+}
+
+/**
+ * What the span adds up to, and which day carried most of it.
+ *
+ * The strip shades a day by how busy it was but names no number, so the one
+ * figure a reader takes from it — how much was scanned, and when the peak was
+ * — is stated above it instead of being counted off the cells.
+ *
+ * @param filesByDate - How many files each date carried.
+ * @returns The total, and the busiest date where any date had scanning.
+ */
+export function summariseActivity(
+  filesByDate: Array<{ day: string; value: number }>
+): ActivitySummary {
+  return filesByDate.reduce<ActivitySummary>(
+    (summary, entry) => ({
+      scanned: summary.scanned + entry.value,
+      busiestDay:
+        !summary.busiestDay || entry.value > summary.busiestDay.value ? entry : summary.busiestDay,
+    }),
+    { scanned: 0 }
+  );
+}

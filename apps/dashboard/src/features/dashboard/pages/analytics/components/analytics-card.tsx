@@ -5,9 +5,11 @@ import { cn } from '@irene/ui/cn';
 
 interface AnalyticsCardProps {
   title: string;
+  subtitle?: string;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
+  isFlush?: boolean;
 }
 
 /**
@@ -16,16 +18,23 @@ interface AnalyticsCardProps {
  * One component rather than one per panel, so the page reads as a set rather
  * than four boxes that happen to be near each other.
  *
+ * The heading sits on the same side margin as what it heads, so a title, the
+ * line explaining it and the figure below all start on one edge.
+ *
  * @param props.title - What the panel shows.
+ * @param props.subtitle - How to read the figure, for a panel that needs saying.
  * @param props.actions - Controls for the panel, opposite the heading.
  * @param props.children - The figure itself.
  * @param props.className - Laid out by the page.
+ * @param props.isFlush - Whether the figure runs to the card's edges, as a table does.
  */
 export function AnalyticsCard({
   title,
+  subtitle,
   actions,
   children,
   className,
+  isFlush = false,
 }: Readonly<AnalyticsCardProps>) {
   return (
     <section
@@ -37,18 +46,26 @@ export function AnalyticsCard({
     >
       <header
         className="
-          flex min-h-11 items-center justify-between gap-4 border-b border-divider-strong px-3.5
-          py-2
+          flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-divider-strong
+          px-5 py-3
         "
       >
-        <AkTypography variant="subtitle1" fontWeight="medium">
-          {title}
-        </AkTypography>
+        <div className="flex min-w-0 flex-col gap-1">
+          <AkTypography variant="subtitle1" fontWeight="medium">
+            {title}
+          </AkTypography>
+
+          {subtitle && (
+            <AkTypography variant="body1" color="textSecondary" data-test-analytics-card-subtitle>
+              {subtitle}
+            </AkTypography>
+          )}
+        </div>
 
         {actions}
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col p-3">{children}</div>
+      <div className={cn('flex min-h-0 flex-1 flex-col', !isFlush && 'px-5 py-4')}>{children}</div>
     </section>
   );
 }

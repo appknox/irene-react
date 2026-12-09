@@ -5,11 +5,13 @@ import { akMT } from '@irene/translations/intl';
 import { buildRecentIssue, buildVulnerability } from '@tests/factories';
 
 import {
+  countByScanType,
   describeIssues,
-  formatIssueBarLabel,
-  formatIssueTooltip,
-  getIssueAtRow,
+  filterByScanType,
+  getLargestCount,
+  getScanTypeIcon,
   rankIssues,
+  sortIssues,
 } from './describe-issues';
 
 describe('describeIssues', () => {
@@ -61,13 +63,13 @@ describe('describeIssues', () => {
 });
 
 describe('rankIssues', () => {
-  it('orders the issues commonest first', () => {
+  it('numbers the issues in the order it was given them', () => {
     const ranked = rankIssues([
       { name: 'Unused Permissions', count: 12, scanTypes: [] },
       { name: 'Insecure Storage', count: 48, scanTypes: [] },
     ]);
 
-    expect(ranked.map((issue) => issue.name)).toEqual(['Insecure Storage', 'Unused Permissions']);
+    expect(ranked.map((issue) => issue.name)).toEqual(['Unused Permissions', 'Insecure Storage']);
   });
 
   it('numbers the issues from one', () => {
@@ -101,69 +103,128 @@ describe('rankIssues', () => {
   });
 });
 
-describe('formatIssueTooltip', () => {
-  it('names the issue and how many files carry it', () => {
-    const tooltip = formatIssueTooltip({ name: 'Unused Permissions', count: 12, scanTypes: [] });
+describe('getLargestCount', () => {
+  it('returns the largest count in the ranking', () => {
+    const issues = [
+      { name: 'Unused Permissions', count: 12, scanTypes: [] },
+      { name: 'Insecure Storage', count: 40, scanTypes: [] },
+      { name: 'Tapjacking', count: 7, scanTypes: [] },
+    ];
 
-    expect(tooltip).toContain('Unused Permissions');
-    expect(tooltip).toContain('12');
+    expect(getLargestCount(issues)).toBe(40);
   });
 
-  it('lists the scans that find it', () => {
-    const tooltip = formatIssueTooltip({
-      name: 'Unused Permissions',
-      count: 12,
-      scanTypes: [akMT('static'), akMT('api')],
-    });
-
-    expect(tooltip).toContain(`${akMT('static')}, ${akMT('api')}`);
-  });
-
-  it('says nothing of scans for an issue the catalogue lists none for', () => {
-    const tooltip = formatIssueTooltip({ name: 'Unused Permissions', count: 12, scanTypes: [] });
-
-    expect(tooltip.endsWith(akMT('files'))).toBe(true);
-  });
-
-  it('says nothing for a row drawn from no issue', () => {
-    expect(formatIssueTooltip()).toBe('');
+  it('returns zero for an empty ranking', () => {
+    expect(getLargestCount([])).toBe(0);
   });
 });
 
-describe('formatIssueBarLabel', () => {
-  it('writes the count and what it counts', () => {
-    const label = formatIssueBarLabel({ name: 'Unused Permissions', count: 12, scanTypes: [] });
+describe('sortIssues', () => {
+  const issues = [
+    { name: 'Unused Permissions', count: 12, scanTypes: [] },
+    { name: 'Insecure Storage', count: 48, scanTypes: [] },
+    { name: 'Tapjacking', count: 48, scanTypes: [] },
+  ];
 
-    expect(label).toBe(`{count|12} {unit|${akMT('files')}}`);
+  it('orders the issues commonest first by files affected', () => {
+    expect(sortIssues(issues, 'files').map((issue) => issue.name)).toEqual([
+      'Insecure Storage',
+      'Tapjacking',
+      'Unused Permissions',
+    ]);
   });
 
-  it('writes a chip for each scan that finds it', () => {
-    const label = formatIssueBarLabel({
-      name: 'Unused Permissions',
-      count: 12,
-      scanTypes: [akMT('static'), akMT('api')],
-    });
-
-    expect(label).toContain(`{chip|${akMT('static')}} {chip|${akMT('api')}}`);
+  it('orders the issues alphabetically by name', () => {
+    expect(sortIssues(issues, 'name').map((issue) => issue.name)).toEqual([
+      'Insecure Storage',
+      'Tapjacking',
+      'Unused Permissions',
+    ]);
   });
 
-  it('writes nothing for a bar drawn from no issue', () => {
-    expect(formatIssueBarLabel()).toBe('');
+  it('breaks a tie on name with the commoner issue first', () => {
+    const tied = [
+      { name: 'Aardvark', count: 2, scanTypes: [] },
+      { name: 'Aardvark', count: 9, scanTypes: [] },
+    ];
+
+    expect(sortIssues(tied, 'name').map((issue) => issue.count)).toEqual([9, 2]);
+  });
+
+  it('leaves the array it was given untouched', () => {
+    sortIssues(issues, 'files');
+
+    expect(issues[0].name).toBe('Unused Permissions');
+  });
+
+  it('orders nothing when there are no issues', () => {
+    expect(sortIssues([], 'files')).toEqual([]);
   });
 });
 
-describe('getIssueAtRow', () => {
-  it('answers the issue the row was drawn from', () => {
-    const ranked = rankIssues([{ name: 'Insecure Storage', count: 48, scanTypes: [] }]);
+describe('filterByScanType', () => {
+  const issues = [
+    { name: 'Unused Permissions', count: 12, scanTypes: [akMT('static')] },
+    { name: 'Insecure Storage', count: 48, scanTypes: [akMT('static'), akMT('api')] },
+    { name: 'Tapjacking', count: 7, scanTypes: [akMT('dynamic')] },
+  ];
 
-    expect(getIssueAtRow(ranked, { dataIndex: 0 })?.name).toBe('Insecure Storage');
+  it('keeps only the issues that kind of scan finds', () => {
+    expect(filterByScanType(issues, akMT('static')).map((issue) => issue.name)).toEqual([
+      'Unused Permissions',
+      'Insecure Storage',
+    ]);
   });
 
-  it('answers nothing where the formatter was handed no row', () => {
-    expect(getIssueAtRow([])).toBeUndefined();
+  it('keeps an issue more than one kind of scan finds', () => {
+    expect(filterByScanType(issues, akMT('api')).map((issue) => issue.name)).toEqual([
+      'Insecure Storage',
+    ]);
   });
 
-  it('answers nothing where the row points past the ranking', () => {
-    expect(getIssueAtRow([], { dataIndex: 3 })).toBeUndefined();
+  it('keeps every issue when no kind is named', () => {
+    expect(filterByScanType(issues)).toHaveLength(3);
+  });
+
+  it('keeps nothing when no issue comes from that kind', () => {
+    expect(filterByScanType(issues, akMT('manual'))).toEqual([]);
+  });
+});
+
+describe('countByScanType', () => {
+  const issues = [
+    { name: 'Unused Permissions', count: 12, scanTypes: [akMT('static')] },
+    { name: 'Insecure Storage', count: 48, scanTypes: [akMT('static'), akMT('api')] },
+    { name: 'Tapjacking', count: 7, scanTypes: [akMT('dynamic')] },
+  ];
+
+  it('counts the issues each kind of scan finds', () => {
+    expect(countByScanType(issues)).toEqual([
+      { scanType: akMT('static'), count: 2 },
+      { scanType: akMT('dynamic'), count: 1 },
+      { scanType: akMT('api'), count: 1 },
+    ]);
+  });
+
+  it('leaves out a kind of scan no issue comes from', () => {
+    expect(countByScanType(issues).map((entry) => entry.scanType)).not.toContain(akMT('manual'));
+  });
+
+  it('counts nothing when there are no issues', () => {
+    expect(countByScanType([])).toEqual([]);
+  });
+});
+
+describe('getScanTypeIcon', () => {
+  it('gives each kind of scan a mark of its own', () => {
+    const icons = [akMT('static'), akMT('dynamic'), akMT('api'), akMT('manual')].map((scanType) =>
+      getScanTypeIcon(scanType)
+    );
+
+    expect(new Set(icons).size).toBe(icons.length);
+  });
+
+  it('marks a kind this build has no name for rather than leaving it bare', () => {
+    expect(getScanTypeIcon('Quantum scan')).toBe('lucide:scan-search');
   });
 });

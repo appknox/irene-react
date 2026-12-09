@@ -1,6 +1,11 @@
+import type { ReactNode } from 'react';
+
 import { akMT } from '@irene/translations/intl';
+import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTypography } from '@irene/ui/ak-typography';
+import { cn } from '@irene/ui/cn';
 import type { ApiScanCount } from '@irene/api/services/analytics';
+import type { IconName } from '@irene/ui/icons/sets';
 
 import { AnalyticsEmpty } from './analytics-empty';
 import { ScanPostureSkeleton } from './analytics-skeletons';
@@ -10,22 +15,145 @@ interface ScanPostureProps {
   isPending: boolean;
 }
 
+interface StatTileProps {
+  label: string;
+  value: number;
+  icon: IconName;
+  sub?: string;
+  className?: string;
+  children?: ReactNode;
+}
+
 /** How large a share one count is of the total, as a whole percent. */
 const getSharePercent = (part: number, total: number) =>
   total > 0 ? Math.round((part / total) * 100) : 0;
 
 /**
+ * One figure, named and iconed.
+ *
+ * @param props.label - What the figure counts.
+ * @param props.value - The count itself.
+ * @param props.icon - The mark beside the label.
+ * @param props.sub - What the figure is called elsewhere in the product.
+ * @param props.className - Where the tile sits in the row.
+ * @param props.children - A breakdown below the figure, for a tile that has one.
+ */
+function StatTile({ label, value, icon, sub, className, children }: Readonly<StatTileProps>) {
+  return (
+    <li
+      className={cn(
+        `
+          flex min-w-0 list-none flex-col justify-start rounded-sm border border-border
+          bg-background px-5 py-4 shadow-3
+        `,
+        className
+      )}
+      data-test-stat-tile
+    >
+      <div className="flex items-center justify-between gap-2">
+        <AkTypography variant="body1" fontWeight="medium" color="textSecondary">
+          {label}
+        </AkTypography>
+
+        {/* The mark sits on a tile of its own, so it reads as a label rather than as a control. */}
+        <span
+          className="
+            flex size-9 shrink-0 items-center justify-center rounded-lg bg-neutral-100
+            text-neutral-800
+          "
+        >
+          <AkIcon name={icon} className="size-4.5" />
+        </span>
+      </div>
+
+      <AkTypography
+        variant="h2"
+        className="tabular-nums"
+        fontWeight="bold"
+        data-test-stat-tile-value
+      >
+        {value.toLocaleString()}
+      </AkTypography>
+
+      {sub && (
+        <AkTypography variant="body1" color="textSecondary" className="leading-5">
+          {sub}
+        </AkTypography>
+      )}
+
+      {children && <div className="pt-4">{children}</div>}
+    </li>
+  );
+}
+
+/**
+ * How the scanning divides between the two platforms.
+ *
+ * Two values against one whole, so they are drawn along a single bar rather
+ * than as a ring: the lengths are compared directly and the tile keeps its
+ * height for the total above it.
+ *
+ * @param props.androidCount - How many were Android.
+ * @param props.iosCount - How many were iOS.
+ * @param props.total - What the two divide.
+ */
+function PlatformSplit({
+  androidCount,
+  iosCount,
+  total,
+}: Readonly<{ androidCount: number; iosCount: number; total: number }>) {
+  const androidShare = getSharePercent(androidCount, total);
+  const iosShare = 100 - androidShare;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        className="flex h-2 overflow-hidden rounded-full bg-divider"
+        role="img"
+        aria-label={akMT('analyticsModule.platformSplit')}
+        data-test-platform-split
+      >
+        <div className="bg-chart-a" style={{ width: `${androidShare}%` }} />
+
+        <div className="flex-1 bg-chart-b" />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <span className="flex items-center gap-1.5">
+          <span className="size-2 rounded-full bg-chart-a" />
+
+          <AkTypography tag="span" variant="body2">
+            {akMT('android')}
+          </AkTypography>
+
+          <AkTypography tag="span" variant="body2" color="textSecondary">
+            {androidCount.toLocaleString()} · {androidShare}%
+          </AkTypography>
+        </span>
+
+        <span className="flex items-center gap-1.5">
+          <span className="size-2 rounded-full bg-chart-b" />
+
+          <AkTypography tag="span" variant="body2">
+            {akMT('ios')}
+          </AkTypography>
+
+          <AkTypography tag="span" variant="body2" color="textSecondary">
+            {iosCount.toLocaleString()} · {iosShare}%
+          </AkTypography>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
  * The headline: everything scanned, how it divides, and what scans found it.
  *
- * The platform split is a single bar rather than a ring. Two values compared
- * against a whole read along one line, and the bar leaves the total room to be
- * the largest thing on the page, which is what a reader opens this for.
- *
- * The four scan types are read here rather than plotted in a panel of their
- * own: they are four numbers, and four numbers are read as numbers. They are
- * not drawn against the total beside them, because the server counts them over
- * files it excludes offensive-security submissions from, while the total
- * counts every file in every active project.
+ * One tile per figure in a single row, the total twice as wide because the
+ * platform split is read inside it. The four scan types are counted over files
+ * the server excludes offensive-security submissions from, while the total
+ * counts every file in every active project, so they are not drawn against it.
  *
  * @param props.scanCount - The counts, absent until they arrive.
  * @param props.isPending - Whether the counts are still being read.
@@ -35,37 +163,40 @@ export function ScanPosture({ scanCount, isPending }: Readonly<ScanPostureProps>
   const androidCount = scanCount?.total_android_scan_count ?? 0;
   const iosCount = scanCount?.total_ios_scan_count ?? 0;
 
-  const androidShare = getSharePercent(androidCount, total);
-
-  /*
-    The scan types run cool to warm along the palette, and clear of the red the
-    calendar and the ranking are drawn in, so a tint here is never mistaken for
-    a measure there.
-  */
-  const scanTypes = [
+  const scanTypes: Array<{
+    id: string;
+    label: string;
+    sub: string;
+    icon: IconName;
+    count: number;
+  }> = [
     {
       id: 'static',
       label: akMT('static'),
+      sub: akMT('analyticsModule.sast'),
+      icon: 'lucide:file-code-corner',
       count: scanCount?.static_scan_count ?? 0,
-      colourVariable: '--color-blue-900',
     },
     {
       id: 'dynamic',
       label: akMT('dynamic'),
+      sub: akMT('analyticsModule.dast'),
+      icon: 'lucide:radar',
       count: scanCount?.dynamic_scan_count ?? 0,
-      colourVariable: '--color-teal-500',
     },
     {
       id: 'api',
       label: akMT('api'),
+      sub: akMT('analyticsModule.apiSecurity'),
+      icon: 'lucide:webhook',
       count: scanCount?.api_scan_count ?? 0,
-      colourVariable: '--color-green-500',
     },
     {
       id: 'manual',
       label: akMT('manual'),
+      sub: akMT('analyticsModule.manualScan'),
+      icon: 'lucide:user-search',
       count: scanCount?.manual_scan_count ?? 0,
-      colourVariable: '--color-yellow-700',
     },
   ];
 
@@ -85,96 +216,29 @@ export function ScanPosture({ scanCount, isPending }: Readonly<ScanPostureProps>
   }
 
   return (
-    <section
-      className="flex flex-col rounded-sm border border-border bg-background shadow-3"
+    <ul
+      className="m-0 grid grid-cols-2 gap-4 p-0 lg:grid-cols-6"
+      aria-label={akMT('analyticsModule.scanTotals')}
       data-test-scan-posture
     >
-      <div className="flex flex-col gap-4 px-5 py-4.5 md:flex-row md:items-center md:gap-10">
-        <div className="flex shrink-0 flex-col">
-          <AkTypography variant="h1" fontWeight="bold" className="leading-none">
-            {total.toLocaleString()}
-          </AkTypography>
-
-          <AkTypography variant="body2" color="textSecondary">
-            {akMT('analyticsModule.scansTotal')}
-          </AkTypography>
-        </div>
-
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <AkTypography variant="body3" color="textSecondary">
-            {akMT('analyticsModule.platformSplit')}
-          </AkTypography>
-
-          <div
-            className="flex h-2.5 w-full overflow-hidden rounded-full bg-divider"
-            data-test-platform-split
-          >
-            <div className="bg-primary" style={{ width: `${androidShare}%` }} />
-
-            <div className="flex-1 bg-info" />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-primary" />
-
-              <AkTypography tag="span" variant="body2">
-                {akMT('android')}
-              </AkTypography>
-
-              <AkTypography tag="span" variant="body2" color="textSecondary">
-                {androidCount.toLocaleString()} · {androidShare}%
-              </AkTypography>
-            </span>
-
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-info" />
-
-              <AkTypography tag="span" variant="body2">
-                {akMT('ios')}
-              </AkTypography>
-
-              <AkTypography tag="span" variant="body2" color="textSecondary">
-                {iosCount.toLocaleString()} · {100 - androidShare}%
-              </AkTypography>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <ul
-        className="grid grid-cols-2 gap-px border-t border-divider bg-divider sm:grid-cols-4"
-        data-test-scan-coverage
+      <StatTile
+        label={akMT('analyticsModule.totalScans')}
+        value={total}
+        icon="lucide:scan-search"
+        className="col-span-2"
       >
-        {scanTypes.map((scanType) => (
-          <li
-            key={scanType.id}
-            className="flex flex-col gap-1.5 border-l-3 px-5 py-3.5"
-            style={{
-              borderLeftColor: `var(${scanType.colourVariable})`,
-              backgroundImage: `linear-gradient(to right, color-mix(in oklab, var(${scanType.colourVariable}) 12%, var(--color-background)), var(--color-background))`,
-            }}
-            data-test-scan-coverage-row={scanType.id}
-          >
-            <AkTypography
-              variant="body3"
-              className="uppercase"
-              style={{ color: `var(${scanType.colourVariable})` }}
-            >
-              {scanType.label}
-            </AkTypography>
+        <PlatformSplit androidCount={androidCount} iosCount={iosCount} total={total} />
+      </StatTile>
 
-            <AkTypography
-              variant="h4"
-              fontWeight="bold"
-              className="leading-none tabular-nums"
-              data-test-scan-coverage-count
-            >
-              {scanType.count.toLocaleString()}
-            </AkTypography>
-          </li>
-        ))}
-      </ul>
-    </section>
+      {scanTypes.map((scanType) => (
+        <StatTile
+          key={scanType.id}
+          label={scanType.label}
+          value={scanType.count}
+          sub={scanType.sub}
+          icon={scanType.icon}
+        />
+      ))}
+    </ul>
   );
 }

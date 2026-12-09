@@ -116,6 +116,18 @@ export default defineConfig([
             //   message: 'Hardcoded value. Use a token from packages/ui/styles/theme.css.',
             // },
             {
+              /*
+                `grey` and `text-secondary` are irene's names, not this design
+                system's. Tailwind has no token behind them, so it generates no
+                rule and the element silently renders unstyled — which is how
+                the analytics stat tiles lost their icon backgrounds.
+              */
+              pattern: String.raw`(^|:)[a-z-]+-(grey-\d+|text-(primary|secondary))\b`,
+              message:
+                'No such token. Use the neutral ramp (neutral-100) or a semantic colour ' +
+                '(foreground-muted) from packages/ui/styles/theme.css.',
+            },
+            {
               // (?!var\() lets a class reference a runtime custom property,
               // like the values Radix sets on a popover.
               pattern: String.raw`(^|:)rounded(-(s|e|t|r|b|l|ss|se|ee|es|tl|tr|br|bl))?-\[(?!var\()`,

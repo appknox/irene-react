@@ -1,0 +1,98 @@
+.analytics-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  background-color: var(--background-main);
+  border: 1px solid var(--border-color-1);
+  border-radius: 4px;
+  box-shadow: var(--box-shadow-3);
+  box-sizing: border-box;
+}
+
+.card-heading {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-color-1);
+}
+
+/* The side margin every row of a card sits on, heading and figure alike. */
+.card-body {
+  padding: 16px 20px;
+}
+
+.page-heading {
+  padding: 14px 20px;
+}
+
+.stat-tile {
+  padding: 16px 20px;
+}
+
+/* The totals band: the total spans two columns, the four kinds of scan take one each. */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.stat-tile-total {
+  grid-column: span 2;
+}
+
+/* The ranking's columns, which its rows and its column names both sit on. */
+.issue-row {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  grid-template-columns: 28px minmax(0, 1.2fr) 112px minmax(120px, 1fr) 72px;
+  border-top: 1px solid var(--border-color-1);
+
+  @media (max-width: 1023px) {
+    grid-template-columns: 24px minmax(0, 1fr) 72px;
+  }
+}
+
+.issue-head {
+  padding: 10px 20px;
+  border-top: none;
+  border-bottom: 1px solid var(--border-color-1);
+  background-color: var(--background-light);
+}
+
+/* The column names carry the border between them and the first row. */
+.issue-rows .issue-row:first-child {
+  border-top: none;
+}
+
+.issue-filters {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-color-1);
+}
+
+.issue-toggle {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-color-1);
+}
+
+/* The two columns a narrow row drops, which carry no placeholder either. */
+@media (max-width: 1023px) {
+  .wide-only {
+    display: none;
+  }
+}

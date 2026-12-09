@@ -98,18 +98,18 @@ export function DayDetailDrawer({ day, apps, onClose }: Readonly<DayDetailDrawer
 
               <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-divider">
                 <div
-                  className="bg-primary"
+                  className="bg-chart-a"
                   style={{
                     width: `${scannedAppsCount > 0 ? Math.round((androidAppsCount / scannedAppsCount) * 100) : 0}%`,
                   }}
                 />
 
-                <div className="flex-1 bg-info" />
+                <div className="flex-1 bg-chart-b" />
               </div>
 
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
                 <span className="flex items-center gap-1.5">
-                  <span className="size-2 rounded-full bg-primary" />
+                  <span className="size-2 rounded-full bg-chart-a" />
 
                   <AkTypography tag="span" variant="body2" color="textSecondary">
                     {akMT('android')} · {androidAppsCount.toLocaleString()}
@@ -117,7 +117,7 @@ export function DayDetailDrawer({ day, apps, onClose }: Readonly<DayDetailDrawer
                 </span>
 
                 <span className="flex items-center gap-1.5">
-                  <span className="size-2 rounded-full bg-info" />
+                  <span className="size-2 rounded-full bg-chart-b" />
 
                   <AkTypography tag="span" variant="body2" color="textSecondary">
                     {akMT('ios')} · {(scannedAppsCount - androidAppsCount).toLocaleString()}

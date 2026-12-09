@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildAppScan } from '@tests/factories';
 
-import { countFilesByDate, groupAppsByDate } from './apps-by-date';
+import { countFilesByDate, groupAppsByDate, summariseActivity } from './apps-by-date';
 
 describe('groupAppsByDate', () => {
   it('keys each app by the UTC date it was scanned on', () => {
@@ -92,5 +92,34 @@ describe('countFilesByDate', () => {
     ]);
 
     expect(countFilesByDate(byDate)).toHaveLength(2);
+  });
+});
+
+describe('summariseActivity', () => {
+  const span = [
+    { day: '2026-03-04', value: 12 },
+    { day: '2026-03-06', value: 87 },
+    { day: '2026-03-09', value: 40 },
+  ];
+
+  it('adds up everything scanned over the span', () => {
+    expect(summariseActivity(span).scanned).toBe(139);
+  });
+
+  it('names the day that carried the most', () => {
+    expect(summariseActivity(span).busiestDay).toEqual({ day: '2026-03-06', value: 87 });
+  });
+
+  it('keeps the earlier day when two carried the same', () => {
+    const tied = [
+      { day: '2026-03-04', value: 50 },
+      { day: '2026-03-06', value: 50 },
+    ];
+
+    expect(summariseActivity(tied).busiestDay?.day).toBe('2026-03-04');
+  });
+
+  it('counts nothing and names no day for a span with no scanning', () => {
+    expect(summariseActivity([])).toEqual({ scanned: 0, busiestDay: undefined });
   });
 });

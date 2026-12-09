@@ -268,10 +268,15 @@ export const mi = ['select'] as const;
 /** https://icon-sets.iconify.design/lucide/ */
 export const lucide = [
   'circle-check',
+  'file-code-corner',
   'info',
   'loader-circle',
   'octagon-x',
+  'radar',
+  'scan-search',
   'triangle-alert',
+  'user-search',
+  'webhook',
   'x',
 ] as const;
 

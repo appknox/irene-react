@@ -1,0 +1,150 @@
+{{!
+  The analytics page while the React bundle is on its way: the heading, the band of scan
+  totals, the ranking of issues and the activity calendar, each at the size it will take.
+
+  Drawn the moment the route is entered, so the wait has a picture from the first paint
+  rather than after a bundle has been fetched and parsed. The React screen takes the whole
+  thing down once it has content.
+}}
+<div local-class='analytics-page' data-test-analytics-embed-skeleton>
+  <AkStack @direction='column' @spacing='0.5' local-class='card page-heading'>
+    <AkSkeleton @width='144px' @height='24px' />
+
+    <AkSkeleton @width='384px' @height='18px' />
+  </AkStack>
+
+  <div local-class='stat-grid' data-test-analytics-embed-skeleton-totals>
+    <AkStack
+      @direction='column'
+      @spacing='0.5'
+      local-class='card stat-tile stat-tile-total'
+    >
+      <AkStack @alignItems='center' @justifyContent='space-between' @spacing='1'>
+        <AkSkeleton @width='96px' @height='20px' />
+
+        <AkSkeleton @variant='rectangular' @width='36px' @height='36px' />
+      </AkStack>
+
+      <AkSkeleton @width='112px' @height='36px' />
+
+      <AkStack @direction='column' @spacing='1' class='pt-2'>
+        <AkSkeleton @height='8px' />
+
+        <AkStack @alignItems='center' @spacing='3'>
+          {{#each (array 0 1)}}
+            <AkStack @alignItems='center' @spacing='1.5'>
+              <AkSkeleton @variant='circular' @width='8px' @height='8px' />
+
+              <AkSkeleton @width='96px' @height='16px' />
+            </AkStack>
+          {{/each}}
+        </AkStack>
+      </AkStack>
+    </AkStack>
+
+    {{#each (array 0 1 2 3)}}
+      <AkStack
+        @direction='column'
+        @spacing='0.5'
+        local-class='card stat-tile'
+        data-test-analytics-embed-skeleton-tile
+      >
+        <AkStack @alignItems='center' @justifyContent='space-between' @spacing='1'>
+          <AkSkeleton @width='70px' @height='20px' />
+
+          <AkSkeleton @variant='rectangular' @width='36px' @height='36px' />
+        </AkStack>
+
+        <AkSkeleton @width='112px' @height='36px' />
+
+        <AkSkeleton @width='80px' @height='20px' />
+      </AkStack>
+    {{/each}}
+  </div>
+
+  <div local-class='card'>
+    <div local-class='card-heading'>
+      <AkStack @direction='column' @spacing='0.5'>
+        <AkSkeleton @width='176px' @height='20px' />
+
+        <AkSkeleton @width='256px' @height='20px' />
+      </AkStack>
+
+      <AkSkeleton @width='128px' @height='20px' />
+    </div>
+
+    <AkStack
+      @alignItems='center'
+      @justifyContent='space-between'
+      @spacing='2'
+      local-class='issue-filters'
+    >
+      <AkStack @alignItems='center' @spacing='1'>
+        {{#each (array 0 1 2)}}
+          <AkSkeleton @width='112px' @height='30px' />
+        {{/each}}
+      </AkStack>
+
+      <AkSkeleton @variant='rectangular' @width='176px' @height='30px' />
+    </AkStack>
+
+    <div local-class='issue-row issue-head'>
+      <AkSkeleton @width='16px' @height='16px' />
+
+      <AkSkeleton @width='64px' @height='16px' />
+
+      <AkSkeleton @width='80px' @height='16px' local-class='wide-only' />
+
+      <AkSkeleton @width='96px' @height='16px' local-class='wide-only' />
+
+      <AkSkeleton @width='40px' @height='16px' />
+    </div>
+
+    <div local-class='issue-rows'>
+      {{#each (array 0 1 2 3 4)}}
+        <div
+          local-class='issue-row'
+          data-test-analytics-embed-skeleton-issue
+        >
+          <AkSkeleton @width='16px' @height='16px' />
+
+          <AkSkeleton @height='20px' />
+
+          <AkSkeleton @width='96px' @height='22px' local-class='wide-only' />
+
+          <AkSkeleton @height='8px' local-class='wide-only' />
+
+          <AkSkeleton @width='48px' @height='20px' />
+        </div>
+      {{/each}}
+    </div>
+
+    <AkStack local-class='issue-toggle'>
+      <AkSkeleton @width='140px' @height='20px' />
+    </AkStack>
+  </div>
+
+  <div local-class='card'>
+    <div local-class='card-heading'>
+      <AkSkeleton @width='176px' @height='20px' />
+
+      <AkSkeleton @variant='rectangular' @width='196px' @height='30px' />
+    </div>
+
+    <AkStack @direction='column' @spacing='1.5' local-class='card-body'>
+      <AkSkeleton @width='384px' @height='20px' />
+
+      <AkSkeleton @height='176px' />
+
+      <AkStack @alignItems='center' @justifyContent='flex-end' @spacing='1'>
+        <AkSkeleton @width='32px' @height='12px' />
+
+        {{#each (array 0 1 2 3 4)}}
+          <AkSkeleton @width='16px' @height='16px' />
+        {{/each}}
+
+        <AkSkeleton @width='32px' @height='12px' />
+      </AkStack>
+    </AkStack>
+  </div>
+</div>

@@ -5,6 +5,7 @@ import { AkTypography } from '@irene/ui/ak-typography';
 import { getCSSVariableValue } from '@irene/ui/css-variable';
 
 import { CalendarTooltip, type PointerPosition } from './calendar-tooltip';
+import { dayColours, emptyDayColour } from './day-colours';
 import type { ScannedApp } from './apps-by-date';
 import type { YearSegment } from './ranges';
 
@@ -23,8 +24,14 @@ interface YearStripProps {
   onDayClick: (day: string) => void;
 }
 
-/** The room the weekday ticks need, before the days begin. */
-const DAYS_START_PADDING = 32;
+/**
+ * The room the weekday names take, which is where the days begin.
+ *
+ * The calendar draws those names at its own left edge and shifts the days by
+ * this, so the strip carries no left margin: a margin would move the names in
+ * from the card's text and leave them indented against everything above them.
+ */
+const WEEKDAY_LEGEND_WIDTH = 72;
 
 /**
  * The theme the strips are drawn in, read from the page's own tokens.
@@ -66,14 +73,6 @@ function calendarTheme() {
   };
 }
 
-/** The ramp a day is shaded along, lightest for one scan. */
-const dayColours = () => [
-  getCSSVariableValue('--color-red-50', '#ffeeed'),
-  getCSSVariableValue('--color-red-100', '#ffd1d4'),
-  getCSSVariableValue('--color-primary', '#ff4d3f'),
-  getCSSVariableValue('--color-red-600', '#e23123'),
-];
-
 /**
  * Builds what the calendar calls with the day it is drawing.
  *
@@ -112,7 +111,7 @@ export function YearStrip({
         <AkTypography
           variant="body3"
           className="text-neutral-500 tabular-nums"
-          style={{ paddingLeft: DAYS_START_PADDING }}
+          style={{ paddingLeft: WEEKDAY_LEGEND_WIDTH }}
         >
           {segment.year}
         </AkTypography>
@@ -127,7 +126,8 @@ export function YearStrip({
           data={filesByDate}
           theme={calendarTheme()}
           weekdayTicks={[1, 3, 5]}
-          margin={{ top: 32, right: 16, bottom: 8, left: DAYS_START_PADDING }}
+          margin={{ top: 32, right: 16, bottom: 8, left: 0 }}
+          weekdayLegendOffset={WEEKDAY_LEGEND_WIDTH}
           onClick={({ day }) => onDayClick(day)}
           from={segment.from}
           to={segment.to}
@@ -136,7 +136,7 @@ export function YearStrip({
           daySpacing={0}
           dayRadius={3}
           tooltip={renderCalendarTooltip(appsByDate, pointer)}
-          emptyColor={getCSSVariableValue('--color-neutral-100', '#f5f5f5')}
+          emptyColor={emptyDayColour()}
           dayBorderColor={getCSSVariableValue('--color-background', '#ffffff')}
         />
       </div>

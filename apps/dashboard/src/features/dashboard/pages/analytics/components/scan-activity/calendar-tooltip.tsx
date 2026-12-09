@@ -39,6 +39,7 @@ export function CalendarTooltip({ day, apps, pointer }: Readonly<CalendarTooltip
   const tooltipShownApps = apps.slice(0, 15);
   const unshownApps = apps.length - tooltipShownApps.length;
 
+  /* The slot is what the embed stylesheet lifts: a portal leaves the mounted element behind. */
   return createPortal(
     <div
       className="
@@ -46,6 +47,7 @@ export function CalendarTooltip({ day, apps, pointer }: Readonly<CalendarTooltip
         px-3.5 py-3 font-mono text-background shadow-9
       "
       style={getTooltipStyle(pointer)}
+      data-slot="tooltip"
       data-test-calendar-tooltip
     >
       <div className="flex items-baseline justify-between gap-4">

@@ -27,6 +27,7 @@ export const scanCountOptions = (orgId: number | string) =>
     queryKey: analyticsKeys.scanCount(orgId),
     queryFn: () => AnalyticsService.getScanCount(orgId),
     enabled: Boolean(orgId),
+    retry: false,
   });
 
 /**
@@ -46,6 +47,7 @@ export const appScansOptions = (orgId: number | string, startDate: string, endDa
     queryFn: () =>
       AnalyticsService.getAppScans(orgId, { start_date: startDate, end_date: endDate }),
     enabled: Boolean(orgId),
+    retry: false,
   });
 
 /**
@@ -59,4 +61,5 @@ export const recentIssuesOptions = (orgId: number | string) =>
     queryKey: analyticsKeys.recentIssues(orgId),
     queryFn: () => AnalyticsService.getRecentIssues(orgId, { limit: TOP_ISSUES_LIMIT, offset: 0 }),
     enabled: Boolean(orgId),
+    retry: false,
   });
