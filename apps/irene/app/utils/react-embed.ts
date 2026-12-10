@@ -18,11 +18,14 @@ export interface EmbedMountedComponent {
   destroy(): void;
 }
 
-interface ReactEmbed {
+export interface ReactEmbed {
   mountIreneComponent(
     element: HTMLElement,
     options: EmbedComponentOptions
   ): EmbedMountedComponent;
+
+  /** Tells the other app that a subject changed, named as its counter is. */
+  raiseWebsocketSignal(signal: string): void;
 }
 
 /**

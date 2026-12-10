@@ -19,6 +19,11 @@
  * ```ts
  * ['/dashboard/settings', '/dashboard/settings/*']
  * ```
+ *
+ * A screen React draws inside an Ember route does not belong here. The
+ * organization pages are built in React but mounted by Ember's own routes, so
+ * the address stays Ember's and a reader opening one is handed over to it
+ * rather than served a second copy without its chrome.
  */
 export const REACT_OWNED_PATHS: readonly string[] = [];
 

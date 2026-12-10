@@ -96,3 +96,17 @@ describe('SubmissionService.getSubmissions', () => {
     expect(getApiErrorStatus(error)).toBe(HTTP_STATUS_CODES.FORBIDDEN);
   });
 });
+
+describe('SubmissionService.getSubmission', () => {
+  it('reads one upload, which is where a store-pulled file came from', async () => {
+    const submission = buildSubmission({ id: 77 });
+
+    server.use(
+      http.get(buildAPITestURL(SubmissionEndpoints.detail(77)), () =>
+        HttpResponse.json(submission)
+      )
+    );
+
+    await expect(SubmissionService.getSubmission(77)).resolves.toEqual(submission);
+  });
+});

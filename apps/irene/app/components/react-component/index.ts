@@ -1,5 +1,7 @@
 import Component from '@glimmer/component';
 
+import type { RealtimeSignal } from 'irene/modifiers/react-component';
+
 export interface ReactComponentSignature {
   Element: HTMLDivElement;
 
@@ -9,6 +11,12 @@ export interface ReactComponentSignature {
 
     /** What to render it with. */
     props?: Record<string, unknown>;
+
+    /**
+     * Which realtime counters the screen needs, named as this app tracks them,
+     * e.g. `PrivacyReportCounter`. They are forwarded to it as they arrive here.
+     */
+    signals?: RealtimeSignal[];
   };
 
   Blocks: {

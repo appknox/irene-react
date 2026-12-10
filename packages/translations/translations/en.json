@@ -1903,7 +1903,12 @@
     "trackers": "Trackers",
     "turnOnSettingsDesc": "This feature was disabled by someone in your organization. To reactivate it, you can either go to Organization Settings (if you have access), if not, reach out to an Appknox Owner within your organization.",
     "unsavedChanges": "Are you sure you want to continue without saving the <strong>{tab} changes</strong>?",
-    "viewScanDetails": "View Scan Details"
+    "viewScanDetails": "View Scan Details",
+    "reportDisabledInProgress": "Privacy analysis is still in progress.",
+    "piiInProgressHeading": "PII Analysis is in progress.",
+    "piiInProgressDescription": "PII analysis is still running. Refresh the page once it completes to see the results.",
+    "piiFailedHeading": "Uh oh..looks like the PII Analysis could not be completed.",
+    "andMore": "+{count} more"
   },
   "problemWhileDeletingDomain": "Problem while deleting domain",
   "problemWhileDeletingEmail": "Problem while deleting email",
@@ -3252,5 +3257,10 @@
     "downloadApp": "Download App",
     "purgeApiAnalyses": "Purge API Analyses"
   },
-  "partnerDashboard": "Partner Dashboard"
+  "partnerDashboard": "Partner Dashboard",
+  "copyPassword": "Copy Password",
+  "paginationRange": "{start}-{end} of {total} {label}",
+  "windows": "Windows",
+  "copyToClipboard": "Copy to clipboard",
+  "knowMore": "Know More"
 }

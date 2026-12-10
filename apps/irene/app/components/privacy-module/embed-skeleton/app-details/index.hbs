@@ -1,0 +1,48 @@
+{{!
+  The frame one app's findings sit in, while the React bundle is on its way.
+
+  Drawn the moment the route is entered: the card naming the app, the row of tabs, and
+  the list under them. The React screen takes the whole thing down once it has content.
+}}
+<div data-test-privacy-embed-skeleton-app-details>
+  <AkStack
+    @width='full'
+    @alignItems='center'
+    @justifyContent='space-between'
+    local-class='card'
+    class='p-3'
+  >
+    <AkStack @alignItems='center' @spacing='1.5'>
+      <AkSkeleton @variant='rounded' @width='40px' @height='40px' />
+
+      <AkStack @direction='column' @spacing='0.5'>
+        <AkSkeleton @width='180px' @height='16px' />
+
+        <AkSkeleton @width='115px' @height='16px' />
+      </AkStack>
+    </AkStack>
+
+    <AkSkeleton @variant='rectangular' @width='125px' @height='36px' />
+  </AkStack>
+
+  <AkStack @alignItems='center' @spacing='3' class='mt-3 px-2'>
+    {{#each this.tabs as |tab|}}
+      <AkStack @alignItems='center' @spacing='1' class='py-3'>
+        <AkSkeleton @width={{tab.width}} @height='14px' />
+
+        <AkSkeleton @variant='rectangular' @width='24px' @height='20px' />
+      </AkStack>
+    {{/each}}
+  </AkStack>
+
+  <AkStack @direction='column' @spacing='2' local-class='card' class='p-3'>
+    {{#each this.rows as |row|}}
+      <AkSkeleton
+        data-test-privacy-embed-skeleton-row={{row}}
+        @variant='rectangular'
+        @width='100%'
+        @height='44px'
+      />
+    {{/each}}
+  </AkStack>
+</div>

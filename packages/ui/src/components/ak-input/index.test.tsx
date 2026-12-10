@@ -69,7 +69,11 @@ describe('errors', () => {
     const input = screen.getByRole('textbox');
 
     expect(input).toHaveAttribute('aria-invalid', 'true');
-    expect(input).toHaveClass('aria-invalid:border-danger');
+
+    /* The box is drawn around the field and its controls, so it carries the error. */
+    expect(document.querySelector('[data-slot="input-field"]')).toHaveClass(
+      'has-[input[aria-invalid=true]]:border-danger'
+    );
   });
 
   it('renders no message from hasError alone', () => {

@@ -1,11 +1,12 @@
 {{page-title (t 'appDetails')}}
 
-<PrivacyModule::AppDetails::Note />
-
+{{! The header and all four tabs are one React screen, rendered once for every tab: the
+    address says which tab is being read, and choosing another transitions this app's
+    route rather than putting the screen up again. The child templates draw nothing. }}
 <PageWrapper>
-  <PrivacyModule::AppDetails::Header @app={{@model.privacyProject}} />
+  <AkBreadcrumbs::AutoTrail class='pb-3' />
 
-  {{#if @model.scanCompleted}}
-    {{outlet}}
-  {{/if}}
+  <PrivacyModule::ReactAppDetails
+    @privacyProjectId={{@model.privacyProject.id}}
+  />
 </PageWrapper>

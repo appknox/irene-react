@@ -1,0 +1,14 @@
+{{!
+  One app's privacy findings, drawn by the React app inside this one.
+
+  The tab being read comes from this app's address, and choosing another is handed back,
+  so each tab keeps the address it has always had and can still be linked to.
+}}
+<ReactComponent
+  @name='PrivacyAppDetails'
+  @props={{this.props}}
+  {{! The report is built on the server, which says so over the socket this app holds. }}
+  @signals={{array 'PrivacyReportCounter'}}
+>
+  <PrivacyModule::EmbedSkeleton::AppDetails />
+</ReactComponent>

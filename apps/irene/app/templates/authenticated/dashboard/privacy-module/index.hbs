@@ -1,5 +1,7 @@
 {{page-title (t 'appList')}}
 
+{{! The list is one React screen. This app keeps the route and the address: opening a
+    row is handed back here, so the transition is this app's. }}
 <PageWrapper>
-  <PrivacyModule::AppList @queryParams={{@model.queryParams}} />
+  <PrivacyModule::ReactAppList @queryParams={{@model.queryParams}} />
 </PageWrapper>

@@ -1,0 +1,14 @@
+{{!
+  The app list, drawn by the React app inside this one.
+
+  This app keeps the route and the address: opening a row is handed back here, so the
+  transition is this app's and the back button behaves as it always has.
+}}
+<ReactComponent
+  @name='PrivacyAppList'
+  @props={{this.props}}
+  {{! The report is built on the server, which says so over the socket this app holds. }}
+  @signals={{array 'PrivacyReportCounter'}}
+>
+  <PrivacyModule::EmbedSkeleton::AppList />
+</ReactComponent>

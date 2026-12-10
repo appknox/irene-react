@@ -8,6 +8,15 @@ export const OrganizationEndpoints = {
   me: (organizationId: number | string) =>
     `${API_NAMESPACES.v1}/organizations/${encodeURIComponent(organizationId)}/me` as const,
 
+  /**
+   * Which AI features the organization has switched on.
+   *
+   * Separate from the entitlements on the organization itself: those say what
+   * was bought, this says what the organization chose to turn on.
+   */
+  aiFeatures: (organizationId: number | string) =>
+    `${API_NAMESPACES.v1}/organizations/${encodeURIComponent(organizationId)}/ai_features` as const,
+
   /** One member's standing: their role, when they joined, and when they were last seen. */
   member: (organizationId: number | string, userId: number | string) =>
     `${API_NAMESPACES.v1}/organizations/${encodeURIComponent(organizationId)}/members/${encodeURIComponent(userId)}` as const,

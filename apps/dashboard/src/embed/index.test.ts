@@ -6,6 +6,7 @@ describe('the embed entry point', () => {
 
     expect(globalThis.__ireneEmbed).toStrictEqual({
       mountIreneComponent: expect.any(Function),
+      raiseWebsocketSignal: expect.any(Function),
     });
   });
 });

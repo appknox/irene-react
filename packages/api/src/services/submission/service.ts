@@ -25,4 +25,13 @@ export default class SubmissionService {
 
     return tagPaginatedRecordsForCaching('submission', transformPaginatedResponse(response));
   };
+
+  /**
+   * Fetches one upload, which is where a file pulled from a store came from.
+   *
+   * @param id - The submission id, as the file names it.
+   * @returns The submission.
+   */
+  public static readonly getSubmission = (id: number | string) =>
+    apiRequest.get<ApiSubmission>(SubmissionEndpoints.detail(id));
 }
