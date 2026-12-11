@@ -23,7 +23,6 @@ import {
 
 import { DeleteReportDialog } from '@/features/reports/components/delete-report-dialog';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
-import { drawableCharts } from '@/features/reports/report-view/state';
 import { MoreMenu } from '@/features/reports/report-view/more-menu';
 import { ReportBody } from '@/features/reports/report-view/report-body';
 import { SaveChangesDrawer } from '@/features/reports/report-view/save-changes-drawer';
@@ -123,7 +122,6 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
             <DownloadDrawer
               defaultType={null}
               disabled={!page.data || page.data.pagination.count === 0}
-              hasChart={drawableCharts(page.data).length > 0}
               getUrl={(type) =>
                 SavedReportService.getSavedReportDownloadUrl(report.id, {
                   report_type: type,

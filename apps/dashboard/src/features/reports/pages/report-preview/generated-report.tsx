@@ -13,7 +13,6 @@ import { akNotify } from '@irene/ui/notify';
 import { reportPreviewOptions } from '@/features/reports/queries/reports';
 import { savedReportKeys, savedReportsOptions } from '@/features/reports/queries/saved-reports';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
-import { drawableCharts } from '@/features/reports/report-view/state';
 import { EditableTitle } from '@/features/reports/report-view/editable-title';
 import { MoreMenu } from '@/features/reports/report-view/more-menu';
 import { ReportBody } from '@/features/reports/report-view/report-body';
@@ -86,7 +85,6 @@ export function GeneratedReport({ report }: Readonly<{ report: ApiReport }>) {
             <DownloadDrawer
               defaultType={report.report_type}
               disabled={!page.data || page.data.pagination.count === 0}
-              hasChart={drawableCharts(page.data).length > 0}
               getUrl={(type) =>
                 ReportService.getReportDownloadUrl(report.id, {
                   report_type: type,
