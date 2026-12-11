@@ -14,12 +14,10 @@ import { unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
-import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
 import { akNotify } from '@irene/ui/notify';
 import CsvIcon from '@irene/ui/svgs/csv-icon.svg?react';
-import PdfIcon from '@irene/ui/svgs/pdf-report.svg?react';
 import XlsxIcon from '@irene/ui/svgs/xlsx-icon.svg?react';
 
 import { getLunaErrorMessage } from '@/features/reports/utils';
@@ -29,26 +27,15 @@ import { isWebUrl } from '@/utils/web-url';
 /** The file formats Luna can make. */
 export type ReportFileType = 'csv' | 'xlsx';
 
-/** What can be picked in the drawer: a format Luna makes, or the PDF, which it cannot make yet. */
-type DrawerFormat = ReportFileType | 'pdf';
-
 /** A row in the drawer. */
 interface FormatRow {
-  type: DrawerFormat;
+  type: ReportFileType;
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
   description: string;
 }
 
-/* The order the design lists them in: the document first, then the data files. */
-const _formatRows = (hasChart: boolean): FormatRow[] => [
-  {
-    type: 'pdf',
-    Icon: PdfIcon,
-    /* The PDF holds the table and the chart when the report draws one, and the table alone when it does not. */
-    description: hasChart
-      ? akMT('reportModule.view.pdfChartDescription')
-      : akMT('reportModule.view.pdfTableDescription'),
-  },
+/* The order the design lists them in. */
+const _formatRows: FormatRow[] = [
   { type: 'xlsx', Icon: XlsxIcon, description: akMT('reportModule.view.xlsxDescription') },
   { type: 'csv', Icon: CsvIcon, description: akMT('reportModule.view.csvDescription') },
 ];
@@ -74,8 +61,6 @@ function _RadioMark({ checked }: Readonly<{ checked: boolean }>) {
 interface DownloadDrawerProps {
   defaultType: ReportFileType | null;
   disabled: boolean;
-  /** Whether the report draws a chart, which decides what its PDF holds. */
-  hasChart?: boolean;
   defaultOpen?: boolean;
   /** Controls the drawer from outside, for a caller with its own trigger such as a menu item; the drawer then has none. */
   open?: boolean;
@@ -88,12 +73,10 @@ interface DownloadDrawerProps {
  *
  * Luna answers with a short-lived signed link, which is downloaded in place (the
  * page never navigates, so the unsaved-changes guard stays quiet) and only when
- * it is a web address. The PDF can be picked, to see what it will hold, but
- * Download stays off for it, saying it is coming soon, until Luna can make one.
+ * it is a web address.
  *
  * @param props.defaultType - The format picked first: the one the question asked for, if any.
  * @param props.disabled - Whether there is nothing to download.
- * @param props.hasChart - Whether the report draws a chart, so its PDF would hold the chart rather than the table.
  * @param props.defaultOpen - Opens the drawer on mount, for a download the reader asked for in words.
  * @param props.open - Controls the drawer from outside, which then has no trigger of its own.
  * @param props.onOpenChange - Receives the drawer being opened or closed when it is controlled.
@@ -102,7 +85,6 @@ interface DownloadDrawerProps {
 export function DownloadDrawer({
   defaultType,
   disabled,
-  hasChart = false,
   defaultOpen = false,
   open: controlledOpen,
   onOpenChange,
@@ -111,8 +93,7 @@ export function DownloadDrawer({
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = controlledOpen ?? ownOpen;
   const setOpen = onOpenChange ?? setOwnOpen;
-  const [type, setType] = useState<DrawerFormat>(defaultType ?? 'xlsx');
-  const isPdf = type === 'pdf';
+  const [type, setType] = useState<ReportFileType>(defaultType ?? 'xlsx');
 
   const download = useMutation({
     mutationFn: (fileType: ReportFileType) => getUrl(fileType),
@@ -161,7 +142,7 @@ export function DownloadDrawer({
             aria-label={akMT('downloadReport')}
             className="flex flex-col border-t border-border"
           >
-            {_formatRows(hasChart).map(({ type: option, Icon, description }) => {
+            {_formatRows.map(({ type: option, Icon, description }) => {
               const isChecked = type === option;
 
               return (
@@ -210,19 +191,13 @@ export function DownloadDrawer({
             {akMT('cancel')}
           </AkButton>
 
-          {/* A disabled button takes no pointer, so the wrapper is what shows the coming-soon note on hover. */}
-          <AkTooltip title={akMT('reportModule.view.pdfComingSoon')} disabled={!isPdf} arrow>
-            <span className={cn('inline-flex', isPdf && 'cursor-not-allowed')} tabIndex={isPdf ? 0 : undefined}>
-              <AkButton
-                disabled={isPdf}
-                loading={download.isPending}
-                onClick={() => type !== 'pdf' && download.mutate(type)}
-                data-test-report-download-confirm
-              >
-                {akMT('download')}
-              </AkButton>
-            </span>
-          </AkTooltip>
+          <AkButton
+            loading={download.isPending}
+            onClick={() => download.mutate(type)}
+            data-test-report-download-confirm
+          >
+            {akMT('download')}
+          </AkButton>
         </AkDrawerFooter>
       </AkDrawerContent>
     </AkDrawer>

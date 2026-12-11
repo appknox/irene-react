@@ -11,7 +11,6 @@ import type { IconName } from '@irene/ui/icons/sets';
 import { takeTurnLive } from '@/features/reports/chat/live-turns';
 import { useReportActions } from '@/features/reports/chat/use-report-actions';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
-import { drawableCharts } from '@/features/reports/report-view/state';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
 
 interface ActionCardProps {
@@ -109,7 +108,6 @@ function ReportAction({
           defaultType={action.report_type ?? null}
           defaultOpen={openedOnMount}
           disabled={!actions.preview.data || actions.preview.data.pagination.count === 0}
-          hasChart={drawableCharts(actions.preview.data).length > 0}
           getUrl={actions.getDownloadUrl}
         />
       </ActionFrame>
