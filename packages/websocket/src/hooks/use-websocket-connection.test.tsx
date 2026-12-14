@@ -79,6 +79,19 @@ describe('useWebsocketConnection', () => {
     );
   });
 
+  it('shows nothing for an app that passes no noticeHandlers, since its host draws them', () => {
+    renderHook(() => useWebsocketConnection({ socketId: 'a-room', transport }), {
+      wrapper: withProviders,
+    });
+
+    const [, handleMessage] =
+      channel.on.mock.calls.find(([event]) => event === WEBSOCKET_EVENTS.message) ?? [];
+
+    handleMessage?.({ message: 'A scan finished', notifyType: 0 });
+
+    expect(noticeHandlers.onMessage).not.toHaveBeenCalled();
+  });
+
   it('drops every handler when the session ends', () => {
     const { unmount } = renderForRoom('a-room');
 

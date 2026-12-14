@@ -111,6 +111,24 @@ keeping the Ember loading UI as the placeholder:
 </ReactComponent>
 ```
 
+The screen has no router here, so anything the URL would carry is passed as
+props and anything that changes the URL is handed back as a callback. Ember
+owns the address and performs the transition:
+
+```hbs
+<ReactComponent @name='Organization' @props={{this.props}}>
+```
+
+```ts
+get props() {
+  return { params: this.params, onParamsChange: this.changeParams, openMember: this.openMember };
+}
+```
+
+Hold the query params in the component rather than reading them back off the
+address: the route reads them once in its model hook, and writing them is what
+keeps the URL shareable, not what tells the screen to redraw.
+
 Leave the route's own `{{page-title}}` alone unless the React screen switches
 panes without the Ember route changing — then the screen names the browser tab
 itself and the Ember template's title is removed.
@@ -140,6 +158,16 @@ name that does not change, so hard-reload irene when checking by hand.
 - One page per branch. A path you did not migrate stays out of the list.
 - The embed tests stand in their own page for the registry, so they pass whatever
   a branch has registered. Registering a screen does not mean updating them.
+- An embedded screen opens its own socket: `EmbedWebsocketProvider` in
+  `apps/dashboard/src/embed/` holds the connection for as long as a screen is
+  mounted, so `useWebsocketSignal` and `useWebsocketRecord` work there with no
+  wiring from the host. The host's own connection is separate and neither
+  forwards to the other.
+- A record the server names rather than sends — an `object` event — reaches a
+  screen only if its type is in `API_RECORD_TYPES`, mapped in
+  `_RECORD_TYPE_BY_OBJECT_TYPE`, and the service tags the response with
+  `tagRecordForCaching`. Without all three the event is dropped and the screen
+  sits on what it last read.
 - The screens that only redirect — `/`, `/dashboard`, `/partner`, `/security` —
   are the Ember app's until the list says otherwise, and reach it through
   `redirectToPage`. Point a redirect at a React route only once that path is in

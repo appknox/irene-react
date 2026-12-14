@@ -4,9 +4,13 @@ import { AkIcon } from '@irene/ui/ak-icon';
 import { cn } from '@irene/ui/cn';
 
 /**
- * The spinner shown while something is loading. Colour follows `currentColor`.
+ * The spinner shown while something is loading.
  *
- * @param props.className - Sets the size, defaulting to the text size.
+ * It is drawn in the primary colour, as irene draws its own loader, and
+ * `text-current` hands it back to whatever it sits in — the text of a filled
+ * button, for one.
+ *
+ * @param props.className - Sets the size and the colour, which default to the text size and the primary.
  */
 function AkSpinner({ className, ...props }: Omit<ComponentProps<typeof AkIcon>, 'name'>) {
   return (
@@ -15,7 +19,7 @@ function AkSpinner({ className, ...props }: Omit<ComponentProps<typeof AkIcon>, 
       role="status"
       aria-label="Loading"
       aria-hidden={false}
-      className={cn('size-4 animate-spin', className)}
+      className={cn('size-4 animate-spin text-primary', className)}
       {...props}
     />
   );

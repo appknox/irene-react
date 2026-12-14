@@ -8,6 +8,7 @@ type AkInputProps = ComponentProps<'input'> & {
   hasError?: boolean;
   errorMessage?: ReactNode;
   wrapperClassName?: string;
+  rightAdornment?: ReactNode;
 };
 
 /**
@@ -20,7 +21,10 @@ type AkInputProps = ComponentProps<'input'> & {
  *
  * @param props.hasError - Colours the border without showing a message.
  * @param props.errorMessage - The message under the field.
- * @param props.wrapperClassName - Classes for the wrapper.
+ * @param props.className - Classes for the field itself, inside the box drawn around it.
+ * @param props.wrapperClassName - Classes for the wrapper, which is what lays the field out.
+ * @param props.rightAdornment - A control drawn inside the field's trailing edge, such as a
+ * copy button. A password field draws its own reveal control there instead.
  */
 function AkInput({
   className,
@@ -28,6 +32,7 @@ function AkInput({
   type,
   hasError,
   errorMessage,
+  rightAdornment,
   'aria-invalid': ariaInvalid,
   ...props
 }: AkInputProps) {
@@ -40,29 +45,42 @@ function AkInput({
 
   return (
     <div className={cn('grid w-full gap-1', wrapperClassName)}>
-      <div className="relative">
+      {/*
+        The controls sit beside the text rather than over it, so what is typed is never
+        hidden behind them: the box is drawn around both, and the field takes what is
+        left. It is how irene lays its own text field out.
+      */}
+      <div
+        data-slot="input-field"
+        className={cn(
+          'flex h-9 w-full min-w-0 items-center rounded-sm border border-input bg-transparent',
+          'shadow-xs transition-[color,box-shadow]',
+          `
+            focus-within:border-border-strong focus-within:ring-[3px]
+            focus-within:ring-border-strong/40
+          `,
+          'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:border-neutral-100',
+          'has-[input:disabled]:bg-neutral-100',
+          `
+            has-[input[aria-invalid=true]]:border-danger
+            has-[input[aria-invalid=true]]:ring-danger/20
+          `,
+          'dark:bg-input/30'
+        )}
+      >
         <input
           type={inputType}
           data-slot="input"
           aria-invalid={invalid}
           className={cn(
-            'h-9 w-full min-w-0 rounded-sm border border-input bg-transparent px-3 py-1 text-base',
-            'shadow-xs transition-[color,box-shadow] outline-none',
+            'h-full w-full min-w-0 bg-transparent px-3 py-1 text-base outline-none',
             'selection:bg-primary selection:text-primary-foreground',
             `
               file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm
               file:font-medium
             `,
             'file:text-foreground placeholder:text-base placeholder:text-muted-foreground',
-            'disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-neutral-100',
-            'disabled:bg-neutral-100 disabled:text-foreground',
-            'dark:bg-input/30',
-            `
-              focus-visible:border-border-strong focus-visible:ring-[3px]
-              focus-visible:ring-border-strong/40
-            `,
-            'aria-invalid:border-danger aria-invalid:ring-danger/20',
-            isPassword && 'pr-9',
+            'disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-foreground',
             className
           )}
           {...props}
@@ -77,10 +95,7 @@ function AkInput({
             disabled={props.disabled}
             data-slot="input-reveal"
             className={cn(
-              `
-                absolute inset-y-0 right-0 flex cursor-pointer items-center px-3
-                text-foreground-muted
-              `,
+              'flex shrink-0 cursor-pointer items-center px-3 text-foreground-muted',
               'transition-colors hover:text-foreground disabled:pointer-events-none'
             )}
           >
@@ -89,6 +104,12 @@ function AkInput({
               className="size-4"
             />
           </button>
+        )}
+
+        {!isPassword && rightAdornment && (
+          <span data-slot="input-adornment" className="flex shrink-0 items-center pr-1">
+            {rightAdornment}
+          </span>
         )}
       </div>
 

@@ -7,6 +7,8 @@ import { AkToaster } from '@irene/ui/ak-toaster';
 
 import { NormalizationProvider } from '@/components/normalization-provider';
 
+import { EmbedWebsocketProvider } from './websocket-provider';
+
 /**
  * Everything a component from this app needs around it, wherever it renders.
  *
@@ -21,7 +23,7 @@ export function EmbedProviders({ children }: Readonly<{ children: ReactNode }>) 
     <TranslationsProvider>
       <NormalizationProvider queryClient={queryClient}>
         <QueryClientProvider client={queryClient}>
-          {children}
+          <EmbedWebsocketProvider>{children}</EmbedWebsocketProvider>
 
           <AkToaster />
         </QueryClientProvider>

@@ -11,9 +11,15 @@ import { useEventCallback } from './use-event-callback';
 /** What an app tells the connection about itself. */
 interface WebsocketConnectionOptions {
   socketId: string | null | undefined;
-  noticeHandlers: WebsocketNoticeHandlers;
+  noticeHandlers?: WebsocketNoticeHandlers;
   transport?: WebsocketTransport;
 }
+
+/** Nothing shown, for an app whose notices are drawn by the page it renders in. */
+const _NO_NOTICES: WebsocketNoticeHandlers = {
+  onMessage: () => undefined,
+  onUnreadCount: () => undefined,
+};
 
 /**
  * Opens the account's connection, and keeps the cache in step while it is open.
@@ -27,12 +33,12 @@ interface WebsocketConnectionOptions {
  * or nothing at all, and their rows update themselves.
  *
  * @param options.socketId - The room the account's events arrive in.
- * @param options.noticeHandlers - What this app does with a message and an unread count.
+ * @param options.noticeHandlers - What this app does with a message and an unread count. Left out, neither is shown.
  * @param options.transport - How the room is carried. The installed transport unless a caller names one.
  */
 export function useWebsocketConnection({
   socketId,
-  noticeHandlers,
+  noticeHandlers = _NO_NOTICES,
   transport = websocketTransport(),
 }: WebsocketConnectionOptions) {
   const cache = useNormalizedRecordCache();

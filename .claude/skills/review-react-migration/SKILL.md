@@ -61,6 +61,7 @@ redundant.
 - [ ] A request that can hang carries `AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS)`.
 - [ ] A record held in more than one list is written through the normalizer, not patched in each cache by hand.
 - [ ] Realtime updates use `@irene/websocket`'s hooks; no bare `new WebSocket` and no polling loop beside one.
+- [ ] A screen the server reports on over an `object` event has its record type in `API_RECORD_TYPES`, mapped in `_RECORD_TYPE_BY_OBJECT_TYPE`, and its response tagged with `tagRecordForCaching` — all three, or the event is dropped.
 
 ## 5. Forms
 

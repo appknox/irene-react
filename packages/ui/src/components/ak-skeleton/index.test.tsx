@@ -13,8 +13,18 @@ describe('AkSkeleton', () => {
   it('renders full width and one line of height by default', () => {
     const { container } = render(<AkSkeleton />);
 
-    expect(skeleton(container)?.style.width).toBe('100%');
-    expect(skeleton(container)?.style.height).toBe('1.2rem');
+    expect(skeleton(container)).toHaveClass('w-full', 'h-[1.2rem]');
+  });
+
+  it('is sized by the classes it is given, which an inline default would have beaten', () => {
+    const { container } = render(<AkSkeleton className="h-5 w-43.75" />);
+
+    const element = skeleton(container);
+
+    expect(element).toHaveClass('h-5', 'w-43.75');
+    expect(element).not.toHaveClass('w-full', 'h-[1.2rem]');
+    expect(element?.style.width).toBe('');
+    expect(element?.style.height).toBe('');
   });
 
   it('takes any CSS width and height', () => {

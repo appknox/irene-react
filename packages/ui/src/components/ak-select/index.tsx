@@ -54,11 +54,20 @@ function AkSelectTrigger({
   );
 }
 
+/*
+  The list is a portal in the page but a child of the select in React's own tree, where
+  an event still travels. What happens in it would otherwise reach whatever the select
+  sits in: choosing an option inside a row that opens on a click would open that row too.
+  The click and the keys therefore stop here, once the list has done what it does with them.
+*/
 function AkSelectContent({
   className,
   children,
-  position = 'item-aligned',
-  align = 'center',
+  position = 'popper',
+  align = 'start',
+  sideOffset = 4,
+  onClick,
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
@@ -68,7 +77,7 @@ function AkSelectContent({
         className={cn(
           'relative z-50 max-h-(--radix-select-content-available-height) min-w-28',
           'origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto',
-          'rounded-sm border bg-popover text-popover-foreground shadow-md',
+          'rounded-sm border bg-popover font-sans text-popover-foreground shadow-md',
           'data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2',
           'data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
           'data-[state=closed]:animate-out data-[state=closed]:fade-out-0',
@@ -86,15 +95,21 @@ function AkSelectContent({
         )}
         position={position}
         align={align}
+        sideOffset={sideOffset}
+        onClick={(event) => {
+          onClick?.(event);
+          event.stopPropagation();
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          event.stopPropagation();
+        }}
         {...props}
       >
         <AkSelectScrollUpButton />
 
         <SelectPrimitive.Viewport
-          className={cn(
-            'p-1',
-            position === 'popper' && 'h-(--radix-select-trigger-height) w-full scroll-my-1'
-          )}
+          className={cn('p-1', position === 'popper' && 'w-full scroll-my-1')}
         >
           {children}
         </SelectPrimitive.Viewport>

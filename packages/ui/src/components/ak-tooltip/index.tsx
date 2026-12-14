@@ -6,7 +6,8 @@ import { cn } from '@irene/ui/cn';
 
 import { akTooltipVariants } from './variants';
 
-type AkTooltipProps = ComponentProps<typeof TooltipPrimitive.Content> &
+/* The content's own `title` attribute is dropped: this one is what it holds, markup and all. */
+type AkTooltipProps = Omit<ComponentProps<typeof TooltipPrimitive.Content>, 'title'> &
   VariantProps<typeof akTooltipVariants> & {
     title: ReactNode;
     children: ReactNode;
@@ -27,6 +28,7 @@ type AkTooltipProps = ComponentProps<typeof TooltipPrimitive.Content> &
  * @param props.disabled - Renders the child without a tooltip.
  * @param props.color - Which surface it is drawn on.
  * @param props.arrow - Draws a pointer at the trigger.
+ * @param props.arrowPadding - How close to a corner that pointer may be drawn.
  * @param props.delayDuration - How long the pointer rests before it opens.
  */
 function AkTooltip({
@@ -38,6 +40,7 @@ function AkTooltip({
   delayDuration = 0,
   className,
   sideOffset = 6,
+  arrowPadding = 8,
   ...props
 }: AkTooltipProps) {
   if (disabled) {
@@ -55,19 +58,25 @@ function AkTooltip({
           <TooltipPrimitive.Content
             data-slot="tooltip"
             sideOffset={sideOffset}
+            arrowPadding={arrowPadding}
             className={cn(akTooltipVariants({ color }), className)}
             {...props}
           >
             {title}
 
-            {/* Radix draws the triangle and places it per side, so it only takes a fill. */}
             {arrow && (
-              <TooltipPrimitive.Arrow
-                data-slot="tooltip-arrow"
-                width={10}
-                height={5}
-                className={color === 'light' ? 'fill-background' : 'fill-background-inverse'}
-              />
+              <TooltipPrimitive.Arrow asChild width={14} height={7} data-slot="tooltip-arrow">
+                <div className="relative -mt-px h-1.75 w-3.5 overflow-hidden">
+                  <div
+                    className={cn(
+                      'absolute top-0 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45',
+                      color === 'light'
+                        ? 'border border-border bg-background'
+                        : 'bg-background-inverse'
+                    )}
+                  />
+                </div>
+              </TooltipPrimitive.Arrow>
             )}
           </TooltipPrimitive.Content>
         </TooltipPrimitive.Portal>
