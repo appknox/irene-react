@@ -1,7 +1,6 @@
-{{page-title (t 'appDetails')}}
-
 {{! The trail, the header and all four tabs are one React screen, rendered once for every
     tab: the address says which tab is being read. That screen draws the page itself,
     banner and gutters included, so it stands in place of the page wrapper rather than
-    inside it. The child templates draw nothing. }}
+    inside it, and it names the browser tab after the open tab. The child templates draw
+    nothing. }}
 <PrivacyModule::ReactAppDetails />
