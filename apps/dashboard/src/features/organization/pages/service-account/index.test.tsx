@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Fragment } from 'react';
@@ -236,9 +236,9 @@ describe('the service account list', () => {
 
     expect(question).toHaveTextContent('CI uploads');
 
-    const box = document.querySelector('[data-test-confirm-box]') as HTMLElement;
-
-    await user.click(within(box).getByText(akMT('delete')));
+    await user.click(
+      document.querySelector('[data-test-service-account-confirm-drawer-confirm]') as HTMLElement
+    );
 
     await waitFor(() => expect(withdrawn).toBe(true));
 
@@ -264,11 +264,15 @@ describe('the service account list', () => {
     await user.click(await screen.findByLabelText(`${akMT('moreOptions')} CI uploads`));
     await user.click(await screen.findByText(akMT('delete')));
 
-    const box = (await waitFor(() =>
-      document.querySelector('[data-test-confirm-box]')
-    )) as HTMLElement;
+    const confirm = (await waitFor(() => {
+      const button = document.querySelector('[data-test-service-account-confirm-drawer-confirm]');
 
-    await user.click(within(box).getByText(akMT('delete')));
+      expect(button).not.toBeNull();
+
+      return button;
+    })) as HTMLElement;
+
+    await user.click(confirm);
 
     expect(await screen.findByText('In use by a pipeline')).toBeInTheDocument();
   });
