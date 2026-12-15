@@ -4,6 +4,8 @@
   {{outlet}}
 {{else}}
   <PageWrapper>
-    <PrivacyModule::Upselling />
+    <ReactComponent @name='PrivacyUpselling'>
+      <PrivacyModule::EmbedSkeleton::Upselling />
+    </ReactComponent>
   </PageWrapper>
 {{/if}}

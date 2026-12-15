@@ -1,0 +1,91 @@
+{{!
+  The frame the app list sits in, while the React bundle is on its way.
+
+  Drawn the moment the route is entered, so the wait has a picture from the first paint
+  rather than after a bundle has been fetched and parsed. It is built to the same
+  measurements as the screen it stands for — the heading card and its controls, then the
+  table at its own column widths — so nothing moves when the React screen takes over.
+  The pagination bar is left out: that screen draws none until it knows how many rows
+  there are.
+}}
+<div local-class='page' data-test-privacy-embed-skeleton-app-list>
+  <div local-class='container'>
+    <div local-class='card'>
+      <AkStack
+        @width='full'
+        @alignItems='center'
+        @justifyContent='space-between'
+        @spacing='2'
+        local-class='heading'
+      >
+        <AkStack @direction='column' @spacing='0.5'>
+          <AkSkeleton @width='150px' @height='14px' />
+
+          <AkSkeleton @width='320px' @height='14px' />
+        </AkStack>
+
+        <AkStack @alignItems='center' local-class='heading-controls'>
+          <AkSkeleton @variant='rectangular' @width='200px' @height='32px' />
+
+          <AkSkeleton @variant='rectangular' @width='32px' @height='32px' />
+        </AkStack>
+      </AkStack>
+
+      <AkDivider @color='dark' />
+
+      <AkStack @alignItems='center' local-class='filters'>
+        <AkSkeleton @variant='rectangular' @width='132px' @height='32px' />
+      </AkStack>
+    </div>
+
+    <table local-class='table'>
+      <thead>
+        <tr>
+          <th local-class='platform centered'>{{t 'platform'}}</th>
+          <th local-class='application'>{{t 'application'}}</th>
+          <th local-class='scanned'>{{t 'privacyModule.lastScannedOn'}}</th>
+          <th local-class='status centered'>{{t 'status'}}</th>
+          <th local-class='action centered'>{{t 'action'}}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {{#each this.rows as |row|}}
+          <tr data-test-privacy-embed-skeleton-row={{row}}>
+            <td local-class='centered'>
+              <AkSkeleton @variant='circular' @width='21px' @height='21px' />
+            </td>
+
+            <td>
+              <AkStack @alignItems='center' @spacing='1.5'>
+                <AkSkeleton @variant='rounded' @width='40px' @height='40px' />
+
+                <AkStack @direction='column' @spacing='0.5'>
+                  <AkSkeleton @width='128px' @height='14px' />
+
+                  <AkSkeleton @width='96px' @height='14px' />
+                </AkStack>
+              </AkStack>
+            </td>
+
+            <td>
+              <AkStack @alignItems='center' local-class='scanned-cell'>
+                <AkSkeleton @variant='circular' @width='10px' @height='10px' />
+
+                <AkSkeleton @width='88px' @height='14px' />
+              </AkStack>
+            </td>
+
+            <td local-class='centered'>
+              <AkSkeleton @variant='rectangular' @width='88px' @height='22px' />
+            </td>
+
+            <td local-class='centered'>
+              <AkSkeleton @variant='circular' @width='31px' @height='31px' />
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</div>

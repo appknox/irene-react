@@ -1,0 +1,56 @@
+/* The gutters and width the React screen holds itself to, so the swap moves nothing. */
+.page {
+  width: 100%;
+  padding: 1em 1.5em 1.5em 1.5em;
+  box-sizing: border-box;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.card {
+  background-color: var(--background-main);
+  border: 1px solid var(--border-color-1);
+  box-sizing: border-box;
+}
+
+/* What the trail, the card and the tabs stand off from what follows them. */
+.trail {
+  margin-bottom: 1.5em;
+}
+
+.summary {
+  margin-bottom: 2em;
+}
+
+.tabs {
+  margin-bottom: 1em;
+}
+
+.summary-header {
+  padding: 1em;
+  box-sizing: border-box;
+}
+
+.summary-row {
+  padding: 1.2857em 1em;
+  box-sizing: border-box;
+}
+
+/* The height and gutters AkTabs draws a tab at. */
+.tab {
+  height: 2.857em;
+  padding: 0 1.1428em;
+  box-sizing: border-box;
+}
+
+/* One finding, at the height the trackers list draws its rows. */
+.row {
+  padding: 1em;
+  box-sizing: border-box;
+}

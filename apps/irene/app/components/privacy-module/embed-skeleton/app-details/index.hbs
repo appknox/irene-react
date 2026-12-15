@@ -1,0 +1,76 @@
+{{!
+  The frame one app's findings sit in, while the React bundle is on its way.
+
+  Drawn the moment the route is entered, and built to the same measurements as the screen
+  it stands for — the page's gutters and width, the trail, the card naming the app, the
+  row of tabs and the findings under them — so nothing moves when the React screen takes
+  the placeholder down.
+}}
+<div local-class='page' data-test-privacy-embed-skeleton-app-details>
+  <div local-class='container'>
+    <div local-class='trail'>
+      <AkSkeleton @width='220px' @height='16px' />
+    </div>
+
+    <div local-class='card summary'>
+      <AkStack
+        @width='full'
+        @alignItems='center'
+        @justifyContent='space-between'
+        local-class='summary-header'
+      >
+        <AkStack @alignItems='center' @spacing='1.5'>
+          <AkSkeleton @variant='rounded' @width='40px' @height='40px' />
+
+          <AkStack @direction='column' @spacing='0.5'>
+            <AkSkeleton @width='180px' @height='16px' />
+
+            <AkSkeleton @width='115px' @height='16px' />
+          </AkStack>
+        </AkStack>
+
+        <AkSkeleton @variant='rounded' @width='125px' @height='36px' />
+      </AkStack>
+
+      <AkDivider @color='dark' />
+
+      <AkStack
+        @width='full'
+        @alignItems='center'
+        @justifyContent='space-between'
+        local-class='summary-row'
+      >
+        <AkSkeleton @width='115px' @height='16px' />
+
+        <AkSkeleton @width='25px' @height='16px' />
+      </AkStack>
+    </div>
+
+    <AkStack @alignItems='center' local-class='tabs'>
+      {{#each this.tabs as |tab|}}
+        <AkStack @alignItems='center' @spacing='1' local-class='tab'>
+          <AkSkeleton @width={{tab.width}} @height='16px' />
+
+          <AkSkeleton @variant='rectangular' @width='24px' @height='20px' />
+        </AkStack>
+      {{/each}}
+    </AkStack>
+
+    <div local-class='card'>
+      {{#each this.rows as |row|}}
+        <AkStack
+          @direction='column'
+          @spacing='1'
+          local-class='row'
+          data-test-privacy-embed-skeleton-row={{row}}
+        >
+          <AkSkeleton @width='180px' @height='21px' />
+
+          <AkSkeleton @variant='rectangular' @width='120px' @height='22px' />
+        </AkStack>
+
+        <AkDivider />
+      {{/each}}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+{{!
+  The app list, drawn by the React app inside this one.
+
+  That app reads what the list is narrowed to off the address and writes it back there,
+  so nothing is handed to it here. Opening a row leaves this app's route, which that app
+  reports so this app transitions and the back button behaves as it always has.
+}}
+<ReactComponent @name='PrivacyAppList'>
+  <PrivacyModule::EmbedSkeleton::AppList />
+</ReactComponent>
