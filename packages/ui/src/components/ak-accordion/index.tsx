@@ -66,15 +66,21 @@ function AkAccordion({
           <Heading>
             <AccordionPrimitive.Trigger
               data-slot="accordion-trigger"
-              className={cn(akAccordionTriggerVariants({ variant }), summaryClassName)}
+              className={cn(
+                akAccordionTriggerVariants({ variant, disabled: disabled || undefined }),
+                summaryClassName
+              )}
             >
-              <AkTypography tag="span" variant="subtitle1">
+              <AkTypography tag="span" variant="subtitle1" color="inherit">
                 {summaryText}
               </AkTypography>
 
               <AkIcon
                 name="material-symbols:arrow-drop-down"
-                className="size-6 transition-transform group-data-[state=open]/accordion:rotate-180"
+                className="
+                  size-5.25 transition-transform duration-200
+                  group-data-[state=open]/accordion:-rotate-180
+                "
               />
             </AccordionPrimitive.Trigger>
           </Heading>

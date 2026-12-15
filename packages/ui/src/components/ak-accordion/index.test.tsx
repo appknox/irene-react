@@ -95,3 +95,35 @@ describe('AkAccordion heading', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Overview' })).toBeInTheDocument();
   });
 });
+
+describe('the summary bar', () => {
+  it('draws the secondary bar unless another variant is asked for', () => {
+    render(<AkAccordion summaryText="Overview">Details</AkAccordion>);
+
+    expect(screen.getByRole('button', { name: 'Overview' })).toHaveClass('bg-background-subtle');
+  });
+
+  it('draws the primary bar in the primary colour', () => {
+    render(
+      <AkAccordion summaryText="Overview" variant="primary">
+        Details
+      </AkAccordion>
+    );
+
+    expect(screen.getByRole('button', { name: 'Overview' })).toHaveClass('text-primary');
+  });
+
+  /* Whatever variant it was given, a disabled bar is drawn as the secondary one. */
+  it('draws a disabled bar as the secondary one, in the muted colour', () => {
+    render(
+      <AkAccordion summaryText="Overview" variant="primary" disabled>
+        Details
+      </AkAccordion>
+    );
+
+    const summary = screen.getByRole('button', { name: 'Overview' });
+
+    expect(summary).toHaveClass('bg-background-subtle');
+    expect(summary).toHaveClass('text-foreground-muted');
+  });
+});
