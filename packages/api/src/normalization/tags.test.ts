@@ -2,8 +2,11 @@ import { faker } from '@faker-js/faker';
 import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import type { ApiPage } from '@irene/api/utils/pagination';
+
 import {
   API_RECORD_TYPE_FIELD,
+  patchPaginationItem,
   prependRecordToPage,
   tagPaginatedRecordsForCaching,
   tagRecordForCaching,
@@ -127,5 +130,39 @@ describe('prependRecordToPage', () => {
     prependRecordToPage(queryClient, ['file', 'list'], 'file', { id: 1 });
 
     expect(queryClient.getQueryData(['file', 'list'])).toBeUndefined();
+  });
+});
+
+describe('patchPaginationItem', () => {
+  const page: ApiPage<{ id: number; name: string }> = {
+    items: [
+      { id: 1, name: 'one' },
+      { id: 2, name: 'two' },
+    ],
+    count: 2,
+    hasNext: false,
+    hasPrevious: false,
+    nextUrl: null,
+    previousUrl: null,
+  };
+
+  it('changes only the row it names', () => {
+    expect(patchPaginationItem(page, 2, { name: 'changed' })).toMatchObject({
+      count: 2,
+      items: [
+        { id: 1, name: 'one' },
+        { id: 2, name: 'changed' },
+      ],
+    });
+  });
+
+  it('leaves a page alone where it holds no such row', () => {
+    expect(patchPaginationItem(page, 9, { name: 'changed' })).toMatchObject(page);
+  });
+
+  it('writes nothing where nothing has read the page', () => {
+    expect(
+      patchPaginationItem<{ id: number; name: string }>(undefined, 1, { name: 'changed' })
+    ).toBeUndefined();
   });
 });
