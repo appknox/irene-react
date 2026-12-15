@@ -93,7 +93,8 @@ export function SavedReportView({ report }: Readonly<{ report: ApiSavedReport }>
         crumb={report.name}
         parent={{ label: akMT('reportModule.savedReports.title'), to: '/dashboard/reports/saved' }}
         title={<RenameReport report={report} />}
-        query={report.query}
+        /* What the report holds, as on the page it was saved from; a report generated without one shows the question. */
+        query={report.description || report.query}
         saveState={saveState}
         meta={<ReportDataMeta updatedAt={formatDateTime(report.updated_on, 'dateTime')} />}
         actions={

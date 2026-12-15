@@ -48,8 +48,27 @@ describe('SavedReportPage', () => {
     await openReport(report);
 
     expect(await screen.findByRole('heading', { name: report.name })).toBeInTheDocument();
-    expect(screen.getByText(report.query)).toBeInTheDocument();
+    expect(screen.getByText(report.description)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: akMT('reportModule.view.saved') })).toBeDisabled();
+  });
+
+  it('keeps the description it was saved with, not the question', async () => {
+    const report = buildSavedReport();
+
+    mockSavedReport(report);
+    await openReport(report);
+
+    expect(await screen.findByText(report.description)).toBeInTheDocument();
+    expect(screen.queryByText(report.query)).not.toBeInTheDocument();
+  });
+
+  it('shows the question when the report has no description', async () => {
+    const report = buildSavedReport({ description: '' });
+
+    mockSavedReport(report);
+    await openReport(report);
+
+    expect(await screen.findByText(report.query)).toBeInTheDocument();
   });
 
   it('places the report under Saved reports in the breadcrumb, by its name', async () => {
@@ -469,7 +488,7 @@ describe('SavedReportPage', () => {
     mockSavedReport(report);
     await openReport(report);
 
-    await screen.findByText(report.query);
+    await screen.findByText(report.description);
 
     expect(document.querySelector('[data-test-side-nav-item="saved-reports"]')).toHaveAttribute(
       'aria-current',
