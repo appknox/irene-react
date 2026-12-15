@@ -60,6 +60,11 @@ Two layers, deliberately separate:
   --color-blue-900: #2141b4;
 
   --color-orange-500: #f98746;
+
+  /* The report assistant's mark: a sparkle filled with this gradient, from red-orange to amber. */
+  --color-ai-gradient-start: #ff5a1f;
+  --color-ai-gradient-middle: #ff8a2b;
+  --color-ai-gradient-end: #ffb84d;
   --color-cyan-400: #46cef9;
 
   --color-teal-400: #14badc;
@@ -233,6 +238,8 @@ Two layers, deliberately separate:
   /* Its body2 and subtitle2, between sm and base. */
   --text-md: 13px;
   --text-base: 14px;
+  /* The report assistant's lead lines: the empty page's subtitle and the step it is working on. */
+  --text-lead: 15px;
   --text-lg: 16px;
   --text-xl: 18px;
   --text-2xl: 20px;
@@ -253,6 +260,73 @@ Two layers, deliberately separate:
      Motion
      --------------------------------------------------------------------- */
   --animate-shimmer: shimmer 2.2s linear infinite;
+
+  /* The report assistant: its mark turns and breathes while it works, its step title shimmers, its notes type out behind a caret, and the question box docks under the conversation once it starts. */
+  --animate-ai-turn: ai-turn 8s linear infinite;
+  --animate-ai-breathe: ai-breathe 2.4s ease-in-out infinite;
+  --animate-ai-text: ai-text 2.2s linear infinite;
+  --animate-ai-caret: ai-caret 0.9s step-end infinite;
+  --animate-dock-in: dock-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  --animate-rise-in: rise-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes ai-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes ai-breathe {
+    0%,
+    100% {
+      opacity: 0.85;
+      transform: scale(0.86);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes ai-text {
+    from {
+      background-position: 150% 0;
+    }
+
+    to {
+      background-position: -50% 0;
+    }
+  }
+
+  @keyframes ai-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dock-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   @keyframes shimmer {
     from {

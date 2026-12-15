@@ -37,7 +37,10 @@ const renderPage = () => {
   document.body.appendChild(scroller);
 
   /* The open header's height is read on mount, so it is set on the element React will reuse. */
-  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 160 });
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+    configurable: true,
+    get: () => 160,
+  });
 
   const view = render(<Page />, { container: scroller.appendChild(header) });
 

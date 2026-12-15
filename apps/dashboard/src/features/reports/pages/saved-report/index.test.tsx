@@ -361,7 +361,7 @@ describe('SavedReportPage', () => {
       })
     );
 
-    expect(await screen.findByText(akMT('reportModule.describeTheReport'))).toBeInTheDocument();
+    expect(await screen.findByText(akMT('reportModule.chat.empty.title'))).toBeInTheDocument();
   });
 
   it('says when the report was last updated', async () => {
@@ -439,7 +439,7 @@ describe('SavedReportPage', () => {
       })
     );
 
-    expect(await screen.findByText(akMT('reportModule.describeTheReport'))).toBeInTheDocument();
+    expect(await screen.findByText(akMT('reportModule.chat.empty.title'))).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: akMT('undo') })).toBeInTheDocument();
   });
 

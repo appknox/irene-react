@@ -18,6 +18,7 @@ import { chartTitle } from '@/features/reports/report-view/chart/chart-title';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
 import { ReportMessage } from '@/features/reports/report-view/report-message';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
+import { drawableCharts } from '@/features/reports/report-view/state';
 import { formatCellValue, getLunaErrorMessage } from '@/features/reports/utils';
 
 interface ReportCardProps {

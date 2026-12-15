@@ -62,7 +62,9 @@ describe('ReportTable', () => {
       'noResults'
     );
 
-    await userEvent.click(screen.getByRole('button', { name: akMT('reportModule.view.clearFilters') }));
+    await userEvent.click(
+      screen.getByRole('button', { name: akMT('reportModule.view.clearFilters') })
+    );
 
     expect(onClearFilters).toHaveBeenCalled();
   });

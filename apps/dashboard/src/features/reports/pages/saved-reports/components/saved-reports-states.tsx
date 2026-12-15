@@ -54,7 +54,13 @@ export function NoMatch({ onClear }: Readonly<{ onClear: () => void }>) {
       body={akMT('reportModule.savedReports.noMatchBody')}
       testId="data-test-saved-reports-no-match"
     >
-      <AkButton variant="outlined" color="neutral" size="sm" onClick={onClear} data-test-saved-reports-clear>
+      <AkButton
+        variant="outlined"
+        color="neutral"
+        size="sm"
+        onClick={onClear}
+        data-test-saved-reports-clear
+      >
         {akMT('reportModule.savedReports.clearSearch')}
       </AkButton>
     </ReportMessage>

@@ -1,12 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
-import { AkMenu, AkMenuContent, AkMenuItem, AkMenuTrigger } from '@irene/ui/ak-menu';
-
 import { SavedReportService, type ApiSavedReportSummary } from '@irene/api/services/saved-report';
 import { unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
+import { AkMenu, AkMenuContent, AkMenuItem, AkMenuTrigger } from '@irene/ui/ak-menu';
 import { akNotify } from '@irene/ui/notify';
 
 import { DeleteReportDialog } from '@/features/reports/components/delete-report-dialog';
@@ -83,14 +82,28 @@ export function SavedReportActions({ report, onRename }: Readonly<SavedReportAct
           align="end"
           onCloseAutoFocus={(event) => opensSomething.current && event.preventDefault()}
         >
-          <AkMenuItem className={ITEM_CLASS} onSelect={thenOpen(onRename)} data-test-saved-reports-rename-item>
+          <AkMenuItem
+            className={ITEM_CLASS}
+            onSelect={thenOpen(onRename)}
+            data-test-saved-reports-rename-item
+          >
             <AkIcon name="lucide:pencil" aria-hidden className="size-3.75" />
             {akMT('reportModule.savedReports.renameShort')}
           </AkMenuItem>
 
-          <AkMenuItem className={ITEM_CLASS} onSelect={() => pin.mutate()} data-test-saved-reports-pin-item>
-            <AkIcon name={report.pinned ? 'lucide:pin-off' : 'lucide:pin'} aria-hidden className="size-3.75" />
-            {report.pinned ? akMT('reportModule.savedReports.unpin') : akMT('reportModule.savedReports.pin')}
+          <AkMenuItem
+            className={ITEM_CLASS}
+            onSelect={() => pin.mutate()}
+            data-test-saved-reports-pin-item
+          >
+            <AkIcon
+              name={report.pinned ? 'lucide:pin-off' : 'lucide:pin'}
+              aria-hidden
+              className="size-3.75"
+            />
+            {report.pinned
+              ? akMT('reportModule.savedReports.unpin')
+              : akMT('reportModule.savedReports.pin')}
           </AkMenuItem>
 
           <AkMenuItem

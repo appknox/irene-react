@@ -114,7 +114,10 @@ describe('a conversation read from Luna', () => {
 
     await renderAtRoute(`/dashboard/reports/generate/${conversation.id}`);
 
-    expect(await screen.findByText('Running the query')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Running the query', { selector: '[data-shimmer]' })
+    ).toBeInTheDocument();
+
     expect(await screen.findByText('All done', undefined, { timeout: 5000 })).toBeInTheDocument();
     expect(afters.slice(0, 2)).toEqual(['0', '1']);
   }, 12000);

@@ -29,20 +29,41 @@ const names = (reports: Array<{ name: string }>) => reports.map((report) => repo
 
 describe('arrangeSavedReports', () => {
   it('orders by last change, by creation, or by name as a person reads it', () => {
-    expect(names(arrangeSavedReports(REPORTS, '', 'updated'))).toEqual(['Report 10', 'Report 2', 'apps per platform']);
-    expect(names(arrangeSavedReports(REPORTS, '', 'created'))).toEqual(['apps per platform', 'Report 2', 'Report 10']);
-    expect(names(arrangeSavedReports(REPORTS, '', 'name'))).toEqual(['apps per platform', 'Report 2', 'Report 10']);
+    expect(names(arrangeSavedReports(REPORTS, '', 'updated'))).toEqual([
+      'Report 10',
+      'Report 2',
+      'apps per platform',
+    ]);
+
+    expect(names(arrangeSavedReports(REPORTS, '', 'created'))).toEqual([
+      'apps per platform',
+      'Report 2',
+      'Report 10',
+    ]);
+
+    expect(names(arrangeSavedReports(REPORTS, '', 'name'))).toEqual([
+      'apps per platform',
+      'Report 2',
+      'Report 10',
+    ]);
   });
 
   it('keeps pinned reports on top in every order', () => {
-    const reports = REPORTS.map((report) => ({ ...report, pinned: report.name === 'apps per platform' }));
+    const reports = REPORTS.map((report) => ({
+      ...report,
+      pinned: report.name === 'apps per platform',
+    }));
 
     expect(names(arrangeSavedReports(reports, '', 'updated'))[0]).toBe('apps per platform');
     expect(names(arrangeSavedReports(reports, '', 'created'))[0]).toBe('apps per platform');
   });
 
   it('finds the search in the name or the question, ignoring case and outer spaces', () => {
-    expect(names(arrangeSavedReports(REPORTS, '  REPORT ', 'name'))).toEqual(['Report 2', 'Report 10']);
+    expect(names(arrangeSavedReports(REPORTS, '  REPORT ', 'name'))).toEqual([
+      'Report 2',
+      'Report 10',
+    ]);
+
     expect(names(arrangeSavedReports(REPORTS, 'critical', 'name'))).toEqual(['Report 2']);
     expect(arrangeSavedReports(REPORTS, 'nothing like this', 'name')).toEqual([]);
   });

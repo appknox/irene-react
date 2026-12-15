@@ -1,14 +1,9 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
 
-import type { ApiSavedReportColumn } from '@irene/api/services/saved-report';
 import { akMT } from '@irene/translations/intl';
-
-import {
-  formatCellValue,
-  getLunaErrorMessage,
-  getVisibleColumns,
-} from '@/features/reports/utils';
+import { formatCellValue, getLunaErrorMessage, getVisibleColumns } from '@/features/reports/utils';
+import type { ApiSavedReportColumn } from '@irene/api/services/saved-report';
 
 const COLUMNS: ApiSavedReportColumn[] = [
   { field: 'month', label: 'Month', type: 'string', is_default: true },
@@ -29,7 +24,11 @@ const refusal = (data: unknown) =>
 
 describe('getVisibleColumns', () => {
   it('shows the report’s defaults when the view names no columns', () => {
-    expect(getVisibleColumns(COLUMNS, {}).map((c) => c.field)).toEqual(['month', 'platform', 'uploads']);
+    expect(getVisibleColumns(COLUMNS, {}).map((c) => c.field)).toEqual([
+      'month',
+      'platform',
+      'uploads',
+    ]);
   });
 
   it('shows every column when none is a default', () => {
@@ -39,10 +38,9 @@ describe('getVisibleColumns', () => {
   });
 
   it('follows the view’s order and skips names the report no longer has', () => {
-    expect(getVisibleColumns(COLUMNS, { columns: ['uploads', 'gone', 'id'] }).map((c) => c.field)).toEqual([
-      'uploads',
-      'id',
-    ]);
+    expect(
+      getVisibleColumns(COLUMNS, { columns: ['uploads', 'gone', 'id'] }).map((c) => c.field)
+    ).toEqual(['uploads', 'id']);
   });
 });
 

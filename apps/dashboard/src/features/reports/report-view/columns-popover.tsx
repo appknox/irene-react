@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
-import { AkPopover, AkPopoverContent, AkPopoverTrigger } from '@irene/ui/ak-popover';
-
 import { akMT } from '@irene/translations/intl';
-import { cn } from '@irene/ui/cn';
 import { AkIcon } from '@irene/ui/ak-icon';
+import { AkPopover, AkPopoverContent, AkPopoverTrigger } from '@irene/ui/ak-popover';
+import { cn } from '@irene/ui/cn';
 
 import { ToolbarChip } from './body-toolbar';
 import { PopoverHeader, PopoverLinkButton } from './popover-parts';
@@ -44,10 +43,18 @@ function ColumnCheckbox({
   checked,
   locked,
   onChange,
-}: Readonly<{ label: string; checked: boolean; locked: boolean; onChange: (checked: boolean) => void }>) {
+}: Readonly<{
+  label: string;
+  checked: boolean;
+  locked: boolean;
+  onChange: (checked: boolean) => void;
+}>) {
   return (
     <label
-      className={cn('flex min-w-0 flex-1 items-start gap-3 py-1.75', locked ? 'cursor-not-allowed' : 'cursor-pointer')}
+      className={cn(
+        'flex min-w-0 flex-1 items-start gap-3 py-1.75',
+        locked ? 'cursor-not-allowed' : 'cursor-pointer'
+      )}
     >
       <input
         type="checkbox"
@@ -88,7 +95,12 @@ function ColumnCheckbox({
  * @param props.onChange - Receives the new columns.
  * @param props.onReset - Goes back to the report's own columns.
  */
-export function ColumnsPopover({ columns, isChanged, onChange, onReset }: Readonly<ColumnsPopoverProps>) {
+export function ColumnsPopover({
+  columns,
+  isChanged,
+  onChange,
+  onReset,
+}: Readonly<ColumnsPopoverProps>) {
   const [search, setSearch] = useState('');
   const [dragged, setDragged] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
@@ -98,13 +110,20 @@ export function ColumnsPopover({ columns, isChanged, onChange, onReset }: Readon
   const selectedCount = columns.filter((column) => column.selected).length;
   const isMany = columns.length > MANY_COLUMNS;
   const query = search.trim().toLowerCase();
-  const shown = query ? columns.filter((column) => column.label.toLowerCase().includes(query)) : columns;
+
+  const shown = query
+    ? columns.filter((column) => column.label.toLowerCase().includes(query))
+    : columns;
+
   const canReorder = !query;
 
   /* After a move with the keyboard, focus follows the column to its new place. */
   useEffect(() => {
     if (keyboardMoved.current) {
-      listRef.current?.querySelector<HTMLElement>(`[data-grip="${CSS.escape(keyboardMoved.current)}"]`)?.focus();
+      listRef.current
+        ?.querySelector<HTMLElement>(`[data-grip="${CSS.escape(keyboardMoved.current)}"]`)
+        ?.focus();
+
       keyboardMoved.current = null;
     }
   });
@@ -146,7 +165,10 @@ export function ColumnsPopover({ columns, isChanged, onChange, onReset }: Readon
         <PopoverHeader
           title={
             isMany
-              ? akMT('reportModule.view.columnsCount', { shown: selectedCount, total: columns.length })
+              ? akMT('reportModule.view.columnsCount', {
+                  shown: selectedCount,
+                  total: columns.length,
+                })
               : akMT('reportModule.view.selectedColumnsTitle')
           }
         >
@@ -195,7 +217,10 @@ export function ColumnsPopover({ columns, isChanged, onChange, onReset }: Readon
           </div>
         )}
 
-        <ul ref={listRef} className="m-0 max-h-[min(52vh,420px)] min-h-0 flex-1 list-none overflow-y-auto p-1.5">
+        <ul
+          ref={listRef}
+          className="m-0 max-h-[min(52vh,420px)] min-h-0 flex-1 list-none overflow-y-auto p-1.5"
+        >
           {shown.length === 0 && (
             <li className="px-2.5 py-3.5 text-base text-foreground-muted">
               {akMT('reportModule.view.noColumnMatches', { search: search.trim() })}
@@ -234,7 +259,10 @@ export function ColumnsPopover({ columns, isChanged, onChange, onReset }: Readon
                 className={cn(
                   'group flex items-center gap-0.5 rounded-sm pr-0.5 hover:bg-neutral-100',
                   dragged === index && 'opacity-40',
-                  over === index && dragged !== null && dragged !== index && 'shadow-[0_-2px_0_var(--color-primary)]'
+                  over === index &&
+                    dragged !== null &&
+                    dragged !== index &&
+                    'shadow-[0_-2px_0_var(--color-primary)]'
                 )}
                 data-test-report-column={column.field}
               >
@@ -270,10 +298,12 @@ export function ColumnsPopover({ columns, isChanged, onChange, onReset }: Readon
           })}
         </ul>
 
-        <p className="
-          m-0 border-t border-divider-strong px-3.5 py-2.25 text-md leading-4.5
-          text-foreground-muted
-        ">
+        <p
+          className="
+            m-0 border-t border-divider-strong px-3.5 py-2.25 text-md leading-4.5
+            text-foreground-muted
+          "
+        >
           {akMT('reportModule.view.columnsHelp')}
         </p>
       </AkPopoverContent>

@@ -152,101 +152,101 @@ export function ReportTable(props: Readonly<ReportTableProps>) {
           </ReportMessage>
         </div>
       ) : (
-      <div className={cn(isWide && 'overflow-x-auto')}>
-        <table
-          className={cn('w-full border-collapse', !isWide && 'table-fixed')}
-          aria-busy={isLoading || undefined}
-        >
-          <caption className="sr-only">{title}</caption>
+        <div className={cn(isWide && 'overflow-x-auto')}>
+          <table
+            className={cn('w-full border-collapse', !isWide && 'table-fixed')}
+            aria-busy={isLoading || undefined}
+          >
+            <caption className="sr-only">{title}</caption>
 
-          <thead>
-            <tr>
-              {columns.map((column, index) => {
-                const direction = sort?.field === column.field ? sort.direction : null;
+            <thead>
+              <tr>
+                {columns.map((column, index) => {
+                  const direction = sort?.field === column.field ? sort.direction : null;
 
-                return (
-                  <th
-                    key={column.field}
-                    scope="col"
-                    aria-sort={
-                      direction === 'asc'
-                        ? 'ascending'
-                        : direction === 'desc'
-                          ? 'descending'
-                          : 'none'
-                    }
-                    className={cn(HEAD_CELL, pinned(index, 'bg-neutral-100'))}
-                  >
-                    <button
-                      type="button"
-                      title={akMT('reportModule.view.sortBy', { column: column.label })}
-                      className={cn(
-                        `
-                          group flex w-full items-center justify-between gap-2 px-4.25 py-2.5
-                          text-left
-                          hover:bg-neutral-200/70
-                          focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none
-                          focus-visible:ring-inset
-                        `,
-                        /* The label is cut, not wrapped, so it cannot widen its column past the cells' limit. */
-                        isWide && 'max-w-90 min-w-50'
-                      )}
-                      onClick={() => props.onSort(column.field)}
-                      data-test-report-sort={column.field}
+                  return (
+                    <th
+                      key={column.field}
+                      scope="col"
+                      aria-sort={
+                        direction === 'asc'
+                          ? 'ascending'
+                          : direction === 'desc'
+                            ? 'descending'
+                            : 'none'
+                      }
+                      className={cn(HEAD_CELL, pinned(index, 'bg-neutral-100'))}
                     >
-                      <span className="truncate">{column.label}</span>
-
-                      <AkIcon
-                        name={
-                          direction === 'asc'
-                            ? 'lucide:arrow-up'
-                            : direction === 'desc'
-                              ? 'lucide:arrow-down'
-                              : 'lucide:chevrons-up-down'
-                        }
+                      <button
+                        type="button"
+                        title={akMT('reportModule.view.sortBy', { column: column.label })}
                         className={cn(
-                          'size-3.5 shrink-0',
-                          direction
-                            ? 'text-foreground'
-                            : `
-                              text-neutral-500 opacity-0 transition-opacity
-                              group-hover:opacity-100
-                              group-focus-visible:opacity-100
-                            `
+                          `
+                            group flex w-full items-center justify-between gap-2 px-4.25 py-2.5
+                            text-left
+                            hover:bg-neutral-200/70
+                            focus-visible:ring-2 focus-visible:ring-primary
+                            focus-visible:outline-none focus-visible:ring-inset
+                          `,
+                          /* The label is cut, not wrapped, so it cannot widen its column past the cells' limit. */
+                          isWide && 'max-w-90 min-w-50'
                         )}
-                      />
-                    </button>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-
-          <tbody>
-            {isLoading && <TableSkeletonRows columns={columns} pinned={pinned} />}
-
-            {!isLoading &&
-              sortedRows.map((row, rowIndex) => (
-                <tr key={offset + rowIndex}>
-                  {columns.map((column, index) => {
-                    const text = _cellText(row[column.field], column.type);
-
-                    return (
-                      <td
-                        key={column.field}
-                        className={cn(BODY_CELL, 'align-top', pinned(index, 'bg-background'))}
+                        onClick={() => props.onSort(column.field)}
+                        data-test-report-sort={column.field}
                       >
-                        <div className={cn(isWide && WIDE_CELL)}>
-                          <CellText text={text} />
-                        </div>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-          </tbody>
-        </table>
-      </div>
+                        <span className="truncate">{column.label}</span>
+
+                        <AkIcon
+                          name={
+                            direction === 'asc'
+                              ? 'lucide:arrow-up'
+                              : direction === 'desc'
+                                ? 'lucide:arrow-down'
+                                : 'lucide:chevrons-up-down'
+                          }
+                          className={cn(
+                            'size-3.5 shrink-0',
+                            direction
+                              ? 'text-foreground'
+                              : `
+                                text-neutral-500 opacity-0 transition-opacity
+                                group-hover:opacity-100
+                                group-focus-visible:opacity-100
+                              `
+                          )}
+                        />
+                      </button>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+
+            <tbody>
+              {isLoading && <TableSkeletonRows columns={columns} pinned={pinned} />}
+
+              {!isLoading &&
+                sortedRows.map((row, rowIndex) => (
+                  <tr key={offset + rowIndex}>
+                    {columns.map((column, index) => {
+                      const text = _cellText(row[column.field], column.type);
+
+                      return (
+                        <td
+                          key={column.field}
+                          className={cn(BODY_CELL, 'align-top', pinned(index, 'bg-background'))}
+                        >
+                          <div className={cn(isWide && WIDE_CELL)}>
+                            <CellText text={text} />
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <ReportPagination

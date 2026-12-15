@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ViewColumn } from './state';
 import { nextSort, sortRows } from './table-sort';
+import type { ViewColumn } from './state';
 
 const column = (field: string, type: string): ViewColumn => ({
   field,
@@ -10,7 +10,11 @@ const column = (field: string, type: string): ViewColumn => ({
   selected: true,
 });
 
-const COLUMNS = [column('app', 'string'), column('findings', 'integer'), column('severity', 'string')];
+const COLUMNS = [
+  column('app', 'string'),
+  column('findings', 'integer'),
+  column('severity', 'string'),
+];
 
 const ROWS = [
   { app: 'wallet', findings: 9, severity: 'Low' },
@@ -36,32 +40,26 @@ describe('sortRows', () => {
   });
 
   it('sorts numbers as numbers and text without regard to case', () => {
-    expect(sortRows(ROWS, { field: 'findings', direction: 'desc' }, COLUMNS).map((row) => row.findings)).toEqual([
-      12, 9, 2,
-    ]);
+    expect(
+      sortRows(ROWS, { field: 'findings', direction: 'desc' }, COLUMNS).map((row) => row.findings)
+    ).toEqual([12, 9, 2]);
 
-    expect(sortRows(ROWS, { field: 'app', direction: 'asc' }, COLUMNS).map((row) => row.app)).toEqual([
-      'Bank',
-      'shop',
-      'wallet',
-    ]);
+    expect(
+      sortRows(ROWS, { field: 'app', direction: 'asc' }, COLUMNS).map((row) => row.app)
+    ).toEqual(['Bank', 'shop', 'wallet']);
   });
 
   it('sorts severities by how serious they are, as the design does', () => {
-    expect(sortRows(ROWS, { field: 'severity', direction: 'asc' }, COLUMNS).map((row) => row.severity)).toEqual([
-      'Critical',
-      'Medium',
-      'Low',
-    ]);
+    expect(
+      sortRows(ROWS, { field: 'severity', direction: 'asc' }, COLUMNS).map((row) => row.severity)
+    ).toEqual(['Critical', 'Medium', 'Low']);
   });
 
   it('puts empty values last whichever way it sorts', () => {
     const rows = [{ app: null }, { app: 'b' }, { app: 'a' }];
 
-    expect(sortRows(rows, { field: 'app', direction: 'desc' }, COLUMNS).map((row) => row.app)).toEqual([
-      'b',
-      'a',
-      null,
-    ]);
+    expect(
+      sortRows(rows, { field: 'app', direction: 'desc' }, COLUMNS).map((row) => row.app)
+    ).toEqual(['b', 'a', null]);
   });
 });

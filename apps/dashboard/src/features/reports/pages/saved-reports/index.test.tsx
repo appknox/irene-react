@@ -9,8 +9,8 @@ import { HTTP_STATUS_CODES } from '@irene/constants';
 import { akMT } from '@irene/translations/intl';
 
 import { buildSavedReport, buildSavedReportSummary, buildSession } from '@tests/factories';
-import { lunaRefusal, mockReporting, mockSavedReport, mockSavedReportList } from '@tests/reports';
 import { renderAtRoute } from '@tests/render';
+import { lunaRefusal, mockReporting, mockSavedReport, mockSavedReportList } from '@tests/reports';
 import { buildAPITestURL, server } from '@tests/server';
 
 const openSavedReports = () => renderAtRoute('/dashboard/reports/saved');
@@ -44,11 +44,17 @@ const REPORTS = [
 
 /** The report names in the table, top to bottom. */
 const listedNames = () =>
-  screen.getAllByRole('row').slice(1).map((row) => within(row).getByRole('link').textContent);
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getByRole('link').textContent);
 
 /** Opens a report's ⋯ menu and picks an action. */
 const pickAction = async (name: string, action: string) => {
-  await userEvent.click(screen.getByRole('button', { name: akMT('reportModule.savedReports.moreFor', { name }) }));
+  await userEvent.click(
+    screen.getByRole('button', { name: akMT('reportModule.savedReports.moreFor', { name }) })
+  );
+
   await userEvent.click(await screen.findByRole('menuitem', { name: action }));
 };
 
@@ -62,8 +68,11 @@ describe('SavedReportsPage', () => {
     mockSavedReportList(REPORTS);
     await openSavedReports();
 
-    expect(await screen.findByRole('heading', { name: akMT('reportModule.savedReports.title') })).toBeInTheDocument();
-    expect(await screen.findByText(akMT('reportModule.savedReports.countIntro', { count: 3 }))).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: akMT('reportModule.savedReports.title') })
+    ).toBeInTheDocument();
+
+    expect(await screen.findByText(akMT('reportModule.savedReports.intro'))).toBeInTheDocument();
 
     expect(listedNames()).toEqual([
       expect.stringContaining('Zero day findings'),
@@ -75,7 +84,10 @@ describe('SavedReportsPage', () => {
 
     expect(pinned).toHaveAttribute('href', '/dashboard/reports/saved/9');
     expect(within(pinned).getByText(akMT('reportModule.savedReports.pinned'))).toBeInTheDocument();
-    expect(screen.getByText(akMT('reportModule.savedReports.count', { count: 3 }))).toBeInTheDocument();
+
+    expect(
+      screen.getByText(akMT('reportModule.savedReports.count', { count: 3 }))
+    ).toBeInTheDocument();
   });
 
   it('sorts by creation or by name from the Sort menu, keeping the pinned report on top', async () => {
@@ -84,17 +96,26 @@ describe('SavedReportsPage', () => {
     await screen.findByRole('link', { name: 'Apps per platform' });
 
     await userEvent.click(screen.getByRole('button', { name: /Sort/ }));
-    await userEvent.click(await screen.findByRole('menuitemradio', { name: akMT('reportModule.savedReports.sortCreated') }));
+
+    await userEvent.click(
+      await screen.findByRole('menuitemradio', {
+        name: akMT('reportModule.savedReports.sortCreated'),
+      })
+    );
 
     expect(listedNames().slice(1)).toEqual(['Apps per platform', 'Uploads per month']);
 
     await userEvent.click(screen.getByRole('button', { name: /Sort/ }));
 
     expect(
-      await screen.findByRole('menuitemradio', { name: akMT('reportModule.savedReports.sortCreated') })
+      await screen.findByRole('menuitemradio', {
+        name: akMT('reportModule.savedReports.sortCreated'),
+      })
     ).toHaveAttribute('aria-checked', 'true');
 
-    await userEvent.click(screen.getByRole('menuitemradio', { name: akMT('reportModule.savedReports.sortName') }));
+    await userEvent.click(
+      screen.getByRole('menuitemradio', { name: akMT('reportModule.savedReports.sortName') })
+    );
 
     expect(listedNames()[0]).toContain('Zero day findings');
     expect(listedNames().slice(1)).toEqual(['Apps per platform', 'Uploads per month']);
@@ -104,12 +125,17 @@ describe('SavedReportsPage', () => {
     mockSavedReportList(REPORTS);
     await openSavedReports();
 
-    const search = await screen.findByRole('searchbox', { name: akMT('reportModule.savedReports.searchLabel') });
+    const search = await screen.findByRole('searchbox', {
+      name: akMT('reportModule.savedReports.searchLabel'),
+    });
 
     await userEvent.type(search, 'critical');
 
     expect(listedNames()).toEqual([expect.stringContaining('Zero day findings')]);
-    expect(screen.getByText(akMT('reportModule.savedReports.showingOf', { shown: 1, count: 3 }))).toBeInTheDocument();
+
+    expect(
+      screen.getByText(akMT('reportModule.savedReports.showingOf', { shown: 1, count: 3 }))
+    ).toBeInTheDocument();
 
     await userEvent.keyboard('{Escape}');
 
@@ -126,7 +152,9 @@ describe('SavedReportsPage', () => {
     expect(screen.getByText(akMT('reportModule.savedReports.noMatchTitle'))).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: akMT('reportModule.savedReports.clearSearch') }));
+    await userEvent.click(
+      screen.getByRole('button', { name: akMT('reportModule.savedReports.clearSearch') })
+    );
 
     expect(screen.getByRole('searchbox')).toHaveValue('');
     expect(listedNames()).toHaveLength(3);
@@ -143,7 +171,9 @@ describe('SavedReportsPage', () => {
     await pickAction('Uploads per month', akMT('reportModule.savedReports.renameShort'));
     await userEvent.keyboard('{Escape}');
 
-    expect(screen.getByRole('heading', { name: akMT('reportModule.savedReports.title') })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: akMT('reportModule.savedReports.title') })
+    ).toBeInTheDocument();
 
     await userEvent.click(screen.getByText(/Nov 20, 2026/));
 
@@ -167,7 +197,9 @@ describe('SavedReportsPage', () => {
     await screen.findByRole('link', { name: 'Apps per platform' });
     await pickAction('Apps per platform', akMT('reportModule.savedReports.renameShort'));
 
-    const field = screen.getByRole('textbox', { name: akMT('reportModule.savedReports.reportName') });
+    const field = screen.getByRole('textbox', {
+      name: akMT('reportModule.savedReports.reportName'),
+    });
 
     expect(field).toHaveFocus();
 
@@ -175,7 +207,12 @@ describe('SavedReportsPage', () => {
     await userEvent.type(field, 'Apps by platform{Enter}');
 
     await waitFor(() => expect(body).toEqual({ name: 'Apps by platform' }));
-    await waitFor(() => expect(screen.queryByRole('textbox', { name: akMT('reportModule.savedReports.reportName') })).not.toBeInTheDocument());
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('textbox', { name: akMT('reportModule.savedReports.reportName') })
+      ).not.toBeInTheDocument()
+    );
   });
 
   it('keeps the field open with the reason when a name is empty or refused, and Escape keeps the old name', async () => {
@@ -191,17 +228,24 @@ describe('SavedReportsPage', () => {
     await screen.findByRole('link', { name: 'Apps per platform' });
     await pickAction('Apps per platform', akMT('reportModule.savedReports.renameShort'));
 
-    const field = screen.getByRole('textbox', { name: akMT('reportModule.savedReports.reportName') });
+    const field = screen.getByRole('textbox', {
+      name: akMT('reportModule.savedReports.reportName'),
+    });
 
     await userEvent.clear(field);
     await userEvent.keyboard('{Enter}');
 
-    expect(screen.getByRole('alert')).toHaveTextContent(akMT('reportModule.savedReports.nameRequired'));
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      akMT('reportModule.savedReports.nameRequired')
+    );
+
     expect(field).toHaveAttribute('aria-invalid', 'true');
 
     await userEvent.type(field, 'Uploads per month{Enter}');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('A saved report already has this name.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'A saved report already has this name.'
+    );
 
     await userEvent.keyboard('{Escape}');
 
@@ -238,19 +282,29 @@ describe('SavedReportsPage', () => {
 
     expect(drawer).toHaveTextContent('Delete the report Apps per platform?');
 
-    await userEvent.click(within(drawer).getByRole('button', { name: akMT('reportModule.savedReports.keepIt') }));
+    await userEvent.click(
+      within(drawer).getByRole('button', { name: akMT('reportModule.savedReports.keepIt') })
+    );
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.getByRole('heading', { name: akMT('reportModule.savedReports.title') })).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('heading', { name: akMT('reportModule.savedReports.title') })
+    ).toBeInTheDocument();
   });
 
   it('explains how to save a report while there are none, with a way to start one', async () => {
     await openSavedReports();
 
-    expect(await screen.findByText(akMT('reportModule.savedReports.emptyTitle'))).toBeInTheDocument();
+    expect(
+      await screen.findByText(akMT('reportModule.savedReports.emptyTitle'))
+    ).toBeInTheDocument();
+
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
 
-    for (const link of screen.getAllByRole('link', { name: akMT('reportModule.savedReports.newReport') })) {
+    for (const link of screen.getAllByRole('link', {
+      name: akMT('reportModule.savedReports.newReport'),
+    })) {
       expect(link).toHaveAttribute('href', '/dashboard/reports/generate');
     }
   });
@@ -264,6 +318,8 @@ describe('SavedReportsPage', () => {
 
     await openSavedReports();
 
-    expect(await screen.findByText(akMT('reportModule.savedReports.loadFailedTitle'))).toBeInTheDocument();
+    expect(
+      await screen.findByText(akMT('reportModule.savedReports.loadFailedTitle'))
+    ).toBeInTheDocument();
   });
 });

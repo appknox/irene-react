@@ -6,8 +6,12 @@ import { unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { cn } from '@irene/ui/cn';
 
+import {
+  buildReportNameSchema,
+  REPORT_NAME_MAX_LENGTH,
+} from '@/features/reports/schemas/report-name';
+
 import { savedReportKeys } from '@/features/reports/queries/saved-reports';
-import { buildReportNameSchema, REPORT_NAME_MAX_LENGTH } from '@/features/reports/schemas/report-name';
 import { getLunaErrorMessage } from '@/features/reports/utils';
 
 interface RenameInPlaceProps {
@@ -87,7 +91,10 @@ export function RenameInPlace({ report, onDone, size = 'row' }: Readonly<RenameI
   };
 
   return (
-    <div className={cn('min-w-0 flex-1', size === 'title' && 'max-w-160')} data-test-saved-reports-rename>
+    <div
+      className={cn('min-w-0 flex-1', size === 'title' && 'max-w-160')}
+      data-test-saved-reports-rename
+    >
       <input
         autoFocus
         value={value}

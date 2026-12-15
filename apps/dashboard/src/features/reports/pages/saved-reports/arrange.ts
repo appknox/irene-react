@@ -34,7 +34,10 @@ export function arrangeSavedReports(
 
   return reports
     .filter(
-      (report) => !needle || report.name.toLowerCase().includes(needle) || report.query.toLowerCase().includes(needle)
+      (report) =>
+        !needle ||
+        report.name.toLowerCase().includes(needle) ||
+        report.query.toLowerCase().includes(needle)
     )
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || COMPARE[sort](a, b));
 }

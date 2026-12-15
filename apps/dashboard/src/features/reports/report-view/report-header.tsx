@@ -6,6 +6,8 @@ import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
 
+import { AiMark } from '@/features/reports/chat/components/ai-mark';
+
 import { FOLD_TRANSITION } from './header-styles';
 import { useCollapseOnScroll } from './use-collapse-on-scroll';
 
@@ -186,10 +188,7 @@ export function ReportHeader(props: Readonly<ReportHeaderProps>) {
             className="mt-2 flex max-w-190 items-start gap-2 leading-4.75 text-neutral-700"
             data-test-report-query
           >
-            <AkIcon
-              name="material-symbols:auto-awesome-outline"
-              className="mt-0.75 size-3.5 shrink-0 text-info"
-            />
+            <AiMark size={16} className="mt-0.5" />
 
             <span className="sr-only">{akMT('reportModule.view.query')}</span>
 

@@ -12,6 +12,7 @@ import { takeTurnLive } from '@/features/reports/chat/live-turns';
 import { useReportActions } from '@/features/reports/chat/use-report-actions';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
+import { drawableCharts } from '@/features/reports/report-view/state';
 
 interface ActionCardProps {
   turnId: number;

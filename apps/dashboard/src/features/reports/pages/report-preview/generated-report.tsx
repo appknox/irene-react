@@ -18,7 +18,7 @@ import { MoreMenu } from '@/features/reports/report-view/more-menu';
 import { ReportBody } from '@/features/reports/report-view/report-body';
 import { ReportDataMeta, ReportHeader } from '@/features/reports/report-view/report-header';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
-import { getFreeReportName } from '@/features/reports/report-view/state';
+import { drawableCharts, getFreeReportName } from '@/features/reports/report-view/state';
 import { FIRST_PAGE, useReportView } from '@/features/reports/report-view/use-report-view';
 import { REPORT_NAME_MAX_LENGTH } from '@/features/reports/schemas/report-name';
 import { getLunaErrorMessage } from '@/features/reports/utils';

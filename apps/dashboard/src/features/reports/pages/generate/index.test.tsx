@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -11,6 +11,7 @@ import { setReportChatSource } from '@/features/reports/chat/data-source';
 import { apiReportChatSource } from '@/features/reports/chat/data-source/api';
 import { createMockReportChatSource } from '@/features/reports/chat/data-source/mock';
 import { MOCK_REPORT_TITLE } from '@/features/reports/chat/data-source/mock-fixtures';
+import { findTemplate } from '@/features/reports/pages/templates/templates';
 import { buildOrganizationMe, buildSession } from '@tests/factories';
 import { renderAtRoute } from '@tests/render';
 import { mockReporting } from '@tests/reports';
@@ -39,36 +40,53 @@ describe('GeneratePage', () => {
 
   afterAll(() => setReportChatSource(apiReportChatSource));
 
-  it('asks for the message with the example prompts', async () => {
+  it('asks for the message with the predefined templates', async () => {
     await renderAtRoute(GENERATE);
 
     expect(await composer()).toBeEnabled();
-    expect(screen.getByText(akMT('reportModule.examples.scan.prompt1'))).toBeInTheDocument();
+
+    const templates = screen.getByRole('group', {
+      name: akMT('reportModule.chat.empty.templatesLabel'),
+    });
+
+    expect(
+      within(templates).getByRole('button', {
+        name: akMT('reportModule.templates.items.allProjects.name'),
+      })
+    ).toBeInTheDocument();
 
     expect(
       screen.getByRole('button', { name: akMT('reportModule.chat.composer.send') })
     ).toBeDisabled();
   });
 
-  it('switches the examples by category', async () => {
+  it('links Browse all to the page of every template', async () => {
     await renderAtRoute(GENERATE);
     await composer();
 
-    await userEvent.click(screen.getByRole('combobox', { name: akMT('reportModule.category') }));
-
-    await userEvent.click(
-      await screen.findByRole('option', { name: akMT('reportModule.examples.sbom.label') })
-    );
-
-    expect(await screen.findByText(akMT('reportModule.examples.sbom.prompt1'))).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: akMT('reportModule.chat.empty.browseAll') })
+    ).toHaveAttribute('href', '/dashboard/reports/templates');
   });
 
-  it('pastes an example into the composer', async () => {
+  it('asks a template as the first message when one is picked', async () => {
     await renderAtRoute(GENERATE);
 
-    await userEvent.click(await screen.findByText(akMT('reportModule.examples.scan.prompt2')));
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: akMT('reportModule.templates.items.criticalByApp.name'),
+      })
+    );
 
-    expect(await composer()).toHaveValue(akMT('reportModule.examples.scan.prompt2'));
+    expect(
+      await screen.findByText(findTemplate('criticalByApp')?.prompt ?? '')
+    ).toBeInTheDocument();
+  });
+
+  it('asks the template named in the address as the first message', async () => {
+    await renderAtRoute(`${GENERATE}?template=sbomSummary`);
+
+    expect(await screen.findByText(findTemplate('sbomSummary')?.prompt ?? '')).toBeInTheDocument();
   });
 
   it('refuses a message over 400 characters', async () => {
@@ -95,7 +113,10 @@ describe('GeneratePage', () => {
       })
     ).toBeInTheDocument();
 
-    expect(await screen.findByText(akMT('reportModule.chat.thinking'))).toBeInTheDocument();
+    expect(
+      await screen.findByText(akMT('reportModule.chat.thinking'), { selector: '[data-shimmer]' })
+    ).toBeInTheDocument();
+
     expect(screen.getAllByRole('button', { name: akMT('reportModule.chat.stop') })).toHaveLength(1);
     expect(document.querySelector('[data-test-assistant-skeleton]')).not.toBeInTheDocument();
     expect(document.querySelector('[data-test-report-pending]')).not.toBeInTheDocument();
@@ -120,7 +141,7 @@ describe('GeneratePage', () => {
   it('shows a reply-only turn as plain text, with no card, no error, and the composer ready for the next message', async () => {
     await renderAtRoute(GENERATE);
     await say('hello');
-    await screen.findByText(akMT('reportModule.chat.thinking'));
+    await screen.findByText(akMT('reportModule.chat.thinking'), { selector: '[data-shimmer]' });
 
     clock += 10_000;
 
@@ -150,7 +171,7 @@ describe('GeneratePage', () => {
   it('queues messages typed while a turn runs, with Enter or Cmd+Enter alike, and each can be removed', async () => {
     await renderAtRoute(GENERATE);
     await say('Show open findings by severity');
-    await screen.findByText(akMT('reportModule.chat.thinking'));
+    await screen.findByText(akMT('reportModule.chat.thinking'), { selector: '[data-shimmer]' });
 
     await say('Only Android', '{Enter}');
 
@@ -191,7 +212,7 @@ describe('GeneratePage', () => {
   it('queues the words of a message again from Rerun while a turn runs', async () => {
     await renderAtRoute(GENERATE);
     await say('Show open findings by severity');
-    await screen.findByText(akMT('reportModule.chat.thinking'));
+    await screen.findByText(akMT('reportModule.chat.thinking'), { selector: '[data-shimmer]' });
 
     await userEvent.click(
       await screen.findByRole('button', { name: akMT('reportModule.chat.actions.rerun') })
@@ -207,7 +228,7 @@ describe('GeneratePage', () => {
   it('stops the running turn', async () => {
     await renderAtRoute(GENERATE);
     await say('Show open findings by severity');
-    await screen.findByText(akMT('reportModule.chat.thinking'));
+    await screen.findByText(akMT('reportModule.chat.thinking'), { selector: '[data-shimmer]' });
     await userEvent.click(screen.getByRole('button', { name: akMT('reportModule.chat.stop') }));
 
     expect(

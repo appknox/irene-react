@@ -80,7 +80,7 @@ describe('AssistantMessage', () => {
     expect(screen.getByText('Running the query')).toBeInTheDocument();
   });
 
-  it('shows the current step as shimmer text while running, and the steps when opened', async () => {
+  it('shows the current step as shimmer text while running, and the steps it has done, which fold away', async () => {
     const turn = buildTurn({
       status: ENUMS.AI_REPORTING_REQUEST_STATUS.PROCESSING,
       kind: null,
@@ -90,14 +90,29 @@ describe('AssistantMessage', () => {
 
     renderTurn(turn, [turn], { [turn.id]: ['Understanding your question', 'Looking up the data'] });
 
-    expect(screen.getByText('Looking up the data')).toHaveAttribute('data-shimmer', 'true');
+    expect(
+      screen.getByText('Looking up the data', { selector: '[data-shimmer]' })
+    ).toBeInTheDocument();
 
     expect(
       screen.queryByRole('button', { name: akMT('reportModule.chat.stop') })
     ).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { expanded: false }));
-    expect(screen.getByText('Understanding your question')).toBeInTheDocument();
+    const steps = () => document.querySelector('[data-test-progress-steps]');
+
+    expect(await screen.findByText('Understanding your question')).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: akMT('reportModule.chat.hideSteps') })
+    );
+
+    expect(steps()).not.toBeVisible();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: akMT('reportModule.chat.showSteps') })
+    );
+
+    expect(steps()).toBeInTheDocument();
   });
 
   it('says it is working, with no skeleton, before the first step arrives', () => {
@@ -110,10 +125,9 @@ describe('AssistantMessage', () => {
       })
     );
 
-    expect(screen.getByText(akMT('reportModule.chat.thinking'))).toHaveAttribute(
-      'data-shimmer',
-      'true'
-    );
+    expect(
+      screen.getByText(akMT('reportModule.chat.thinking'), { selector: '[data-shimmer]' })
+    ).toBeInTheDocument();
 
     expect(document.querySelector('[data-test-report-pending]')).not.toBeInTheDocument();
   });

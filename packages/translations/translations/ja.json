@@ -2110,56 +2110,6 @@
     },
     "aiReportDownload": "Report Download ({reportType})",
     "aiReportDownloadHeaderText": "Please select the report type you wish to download:",
-    "examples": {
-      "privacyShield": {
-        "label": "Privacy Shield",
-        "prompt1": "Which apps in my organization have trackers",
-        "prompt2": "List all apps for which privacy analysis is completed",
-        "prompt3": "List all apps for which privacy analysis has failed",
-        "prompt4": "Show PII data found in my apps",
-        "prompt5": "List apps that connect to servers in high-risk countries"
-      },
-      "sbom": {
-        "label": "SBOM",
-        "prompt1": "Give me an SBOM summary of all my apps",
-        "prompt2": "How many vulnerable and outdated components does each app have?",
-        "prompt3": "List all components with known vulnerabilities in my apps",
-        "prompt4": "List outdated components that have a newer version available",
-        "prompt5": "List all AI BoM components in my apps"
-      },
-      "scan": {
-        "label": "VAPT Scan",
-        "prompt1": "Get all the projects",
-        "prompt2": "List all the open issues",
-        "prompt3": "I need a OWASP Mobile Top 10 2024 report for all my apps",
-        "prompt4": "List of apps that were scanned in past 2 weeks",
-        "prompt5": "Give me a list of apps where Critical vulnerabilities are open"
-      },
-      "storeReleaseReadiness": {
-        "label": "Store Release Readiness",
-        "prompt1": "Store release readiness apps which have high rejection risk",
-        "prompt2": "List apps whose latest build has store release blockers",
-        "prompt3": "List failed store release readiness checks for my apps",
-        "prompt4": "List store release readiness findings in the permission category",
-        "prompt5": "List store release readiness scans from the last 30 days"
-      },
-      "storeknox": {
-        "label": "Storeknox",
-        "prompt1": "List all apps in my store monitoring inventory",
-        "prompt2": "List all apps with monitoring status Needs Action",
-        "prompt3": "List all apps in my inventory for which monitoring is disabled",
-        "prompt4": "List fake apps found for my inventory apps",
-        "prompt5": "List store versions of my apps that are not scanned by Appknox"
-      },
-      "users": {
-        "label": "Organisation Users",
-        "prompt1": "List of users who have not logged in during the last 7 days",
-        "prompt2": "Generate audit log of inactive users",
-        "prompt3": "List all users",
-        "prompt4": "Generate audit log of all the user activities",
-        "prompt5": "List of inactive users and their last activity"
-      }
-    },
     "generate": {
       "characterCount": "{count} / {max} 文字",
       "examplesHint": "プロンプトをクリックするとテキスト欄に貼り付けられます。すぐに実行することもできます。",
@@ -2174,7 +2124,6 @@
       "actionsHeader": "操作",
       "clearSearch": "検索をクリア",
       "count": "{count} 件のレポート",
-      "countIntro": "保存したレポートは {count} 件です。検索して開くことができます。",
       "deleteBody": "保存したレポートから削除されます。削除した直後なら元に戻せます。",
       "deleteQuestion": "レポート <b>{name}</b> を削除しますか？",
       "deleteReport": "レポートを削除",
@@ -2213,7 +2162,9 @@
       "sortName": "名前（A→Z）",
       "sortOrder": "並べ替えの順序",
       "title": "保存したレポート",
-      "unpin": "固定を解除"
+      "unpin": "固定を解除",
+      "intro": "組織で保存されたすべてのレポート（新しい順）。",
+      "countLabel": "保存済みレポート {count} 件"
     },
     "view": {
       "addListValue": "値を入力して Enter",
@@ -2433,7 +2384,13 @@
         "hintRunning": "Enter で順番待ちに追加。順番待ちの「今すぐ送信」で、この回答に反映します。",
         "label": "メッセージ",
         "placeholder": "フォローアップを入力するか、新しいレポートを説明してください",
-        "send": "送信"
+        "send": "送信",
+        "hintIdle": "Enter で送信、Shift + Enter で改行",
+        "hintStop": "Esc で停止",
+        "placeholderFirst": "必要なレポートを説明してください",
+        "sendTitle": "送信 (Enter)",
+        "sendEmptyTitle": "先にレポートを説明してください",
+        "stopTitle": "停止 (Esc)"
       },
       "goToChart": "チャート {position, number} を表示",
       "loadFailed": "会話を開けませんでした",
@@ -2479,7 +2436,156 @@
       "thoughtBriefly": "少し処理しました",
       "thoughtFor": "{seconds, plural, other {#秒}}処理しました",
       "viewLabel": "レポートの表示",
-      "working": "処理中"
+      "working": "処理中",
+      "empty": {
+        "title": "どんなレポートが必要ですか？",
+        "subtitle": "普段の言葉で説明してください。表と、役に立つ場合はグラフが作成されます。",
+        "templatesIntro": "または定義済みのテンプレートから始める",
+        "templatesLabel": "定義済みのテンプレート",
+        "browseAll": "すべて表示"
+      },
+      "elapsed": "{seconds}秒",
+      "progressLabel": "レポートの進捗",
+      "showSteps": "実行内容を表示",
+      "hideSteps": "実行内容を隠す",
+      "slow": "いつもより時間がかかっています。",
+      "slower": "大きなアカウントでは1分ほどかかることがあります。1つのアプリや1つのプラットフォームなど、絞り込んだ質問の方が速く実行されます。"
+    },
+    "templates": {
+      "title": "定義済みのテンプレート",
+      "intro": "よくある質問に答えるすぐに使えるレポートと、それぞれで得られる内容。どれでもワンクリックで実行できます。",
+      "count": "{count} 件のテンプレート",
+      "search": "定義済みのテンプレートを検索",
+      "name": "名前",
+      "whatYouGet": "得られる内容",
+      "generate": "レポートを生成",
+      "generateFor": "{name} を生成",
+      "noMatch": "一致するテンプレートはありません",
+      "noMatchHint": "綴りを確認して、もう一度お試しください。",
+      "clearSearch": "検索をクリア",
+      "showing": "{total} 件中 {shown} 件のレポートを表示",
+      "items": {
+        "allProjects": {
+          "name": "すべてのプロジェクト",
+          "description": "すべてのアプリと、パッケージ、プラットフォーム、アップロード数、最終アップロード。"
+        },
+        "openIssues": {
+          "name": "すべての未解決の問題",
+          "description": "各アプリの最新ビルドの未解決の検出事項を、重大度と CVSS スコア付きで。"
+        },
+        "owasp2024": {
+          "name": "OWASP Mobile Top 10 2024",
+          "description": "最新ビルドの未解決の検出事項を、OWASP 2024 のカテゴリと重大度別に。"
+        },
+        "recentScans": {
+          "name": "過去2週間にスキャンされたアプリ",
+          "description": "過去14日間にアップロードされたアプリと、各ビルドのバージョン、プラットフォーム、アップロード日。"
+        },
+        "criticalByApp": {
+          "name": "未解決の重大な検出事項があるアプリ",
+          "description": "最新ビルドに未解決の重大な検出事項があるアプリとその件数を、多い順に。"
+        },
+        "sbomSummary": {
+          "name": "SBOM の概要",
+          "description": "最新の SBOM によるアプリごとのコンポーネント数、脆弱・古いものの数。"
+        },
+        "riskyPerApp": {
+          "name": "アプリごとの脆弱で古いコンポーネント",
+          "description": "各アプリの脆弱なコンポーネントと古いコンポーネントの数を、多い順に。"
+        },
+        "vulnerableComponents": {
+          "name": "既知の脆弱性があるコンポーネント",
+          "description": "脆弱なコンポーネントごとに、バージョン、含まれるアプリ、該当する脆弱性。"
+        },
+        "outdatedComponents": {
+          "name": "古いコンポーネント",
+          "description": "新しいバージョンがあるコンポーネント：使用中のバージョン、最新バージョン、アプリ。"
+        },
+        "aiComponents": {
+          "name": "AI BoM コンポーネント",
+          "description": "アプリで見つかった AI モデルとライブラリ、その種類と含まれるアプリ。"
+        },
+        "trackers": {
+          "name": "トラッカーを含むアプリ",
+          "description": "各アプリと、最新のプライバシー分析で見つかったトラッカー。"
+        },
+        "privacyDone": {
+          "name": "完了したプライバシー分析",
+          "description": "プライバシー分析が完了したアプリと最終実行日。"
+        },
+        "privacyFailed": {
+          "name": "失敗したプライバシー分析",
+          "description": "プライバシー分析が失敗したアプリと最終実行日（再実行用）。"
+        },
+        "pii": {
+          "name": "アプリで見つかった個人情報",
+          "description": "最新のプライバシー分析で各アプリが公開している個人データを種類別に。"
+        },
+        "highRiskServers": {
+          "name": "高リスク国のサーバー",
+          "description": "各アプリが接続する高リスク国のドメインとその理由。"
+        },
+        "inventory": {
+          "name": "ストア監視インベントリ",
+          "description": "Storeknox インベントリ内のすべてのアプリと、ストア掲載情報、監視ステータス、最終チェック日。"
+        },
+        "needsAction": {
+          "name": "対応が必要なアプリ",
+          "description": "「対応が必要」とされたインベントリアプリと、ストア掲載情報、最終チェック日。"
+        },
+        "monitoringOff": {
+          "name": "監視が無効",
+          "description": "監視がオフのインベントリアプリ（再度オンにするため）。"
+        },
+        "fakeApps": {
+          "name": "偽アプリ",
+          "description": "インベントリアプリについてストアで見つかった類似アプリとそのステータス。"
+        },
+        "unscannedVersions": {
+          "name": "スキャンされていないストアバージョン",
+          "description": "ストアで公開中だが Appknox がまだスキャンしていないアプリのバージョン。"
+        },
+        "rejectionRisk": {
+          "name": "高いリジェクトリスク",
+          "description": "ストアでリジェクトされる可能性が高いアプリと、ブロッカーおよび警告。"
+        },
+        "blockers": {
+          "name": "ストアリリースのブロッカー",
+          "description": "各アプリの最新ビルドでブロッカーとなるチェックと、ストアが求める内容。"
+        },
+        "failedChecks": {
+          "name": "失敗した準備チェック",
+          "description": "各アプリの最新ビルドで失敗したすべてのチェックを重大度別に。"
+        },
+        "permissionFindings": {
+          "name": "権限に関する検出事項",
+          "description": "各アプリの最新ビルドの権限に関する準備状況の検出事項。"
+        },
+        "recentReadinessScans": {
+          "name": "準備スキャン（過去30日間）",
+          "description": "過去30日間に実行されたストアリリース準備スキャンと、それぞれの判定と件数。"
+        },
+        "notSeen7Days": {
+          "name": "7日間ログインしていないユーザー",
+          "description": "過去7日間にサインインしていないメンバーと最終サインイン日。"
+        },
+        "inactiveAudit": {
+          "name": "非アクティブユーザーの監査ログ",
+          "description": "非アクティブユーザーが Appknox で行った操作を新しい順に。"
+        },
+        "allUsers": {
+          "name": "すべてのユーザー",
+          "description": "組織のすべてのメンバーと、ロール、ステータス、最終サインイン。"
+        },
+        "auditLog": {
+          "name": "すべてのアクティビティの監査ログ",
+          "description": "メンバーが Appknox で行ったすべての操作を新しい順に。"
+        },
+        "inactiveLastActivity": {
+          "name": "非アクティブユーザーの最後のアクティビティ",
+          "description": "非アクティブな各メンバーと、最後に行った操作とその日時。"
+        }
+      }
     }
   },
   "reportGenerateError": "Problem while generating report, please try again!",

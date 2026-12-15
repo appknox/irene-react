@@ -1,11 +1,11 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
-import type { ApiTurn } from '@irene/api/services/conversation';
-import type { ApiReportFilterSection } from '@irene/api/services/saved-report';
 import { ReportService } from '@irene/api/services/report';
 import { getApiErrorStatus } from '@irene/api/utils/errors';
 import { HTTP_STATUS_CODES } from '@irene/constants';
 import { ENUMS } from '@irene/enums';
+import type { ApiTurn } from '@irene/api/services/conversation';
+import type { ApiReportFilterSection } from '@irene/api/services/saved-report';
 
 import { getReportChatSource } from '@/features/reports/chat/data-source';
 
@@ -16,9 +16,14 @@ export const EVENTS_POLL_MS = 1000;
 export const reportKeys = {
   all: () => ['report'] as const,
   detail: (id: number) => [...reportKeys.all(), 'detail', id] as const,
-  preview: (id: number, page: { limit: number; offset: number }, filters: ApiReportFilterSection[]) =>
+  preview: (
+    id: number,
+    page: { limit: number; offset: number },
+    filters: ApiReportFilterSection[]
+  ) =>
     [...reportKeys.all(), 'preview', id, page.limit, page.offset, JSON.stringify(filters)] as const,
-  aiSettings: (organizationId: number | string) => ['organization-ai-settings', organizationId] as const,
+  aiSettings: (organizationId: number | string) =>
+    ['organization-ai-settings', organizationId] as const,
 };
 
 /** The cache keys for the report chat's conversations. */

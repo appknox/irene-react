@@ -1,4 +1,10 @@
-import { AkMenu, AkMenuContent, AkMenuItem, AkMenuSeparator, AkMenuTrigger } from '@irene/ui/ak-menu';
+import {
+  AkMenu,
+  AkMenuContent,
+  AkMenuItem,
+  AkMenuSeparator,
+  AkMenuTrigger,
+} from '@irene/ui/ak-menu';
 
 import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
@@ -38,65 +44,73 @@ export function MoreMenu(props: Readonly<MoreMenuProps>) {
   return (
     <>
       {/* Sets the menu apart from the report's main buttons. */}
-      <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-neutral-300" data-test-report-actions-divider />
+      <span
+        aria-hidden="true"
+        className="mx-1 h-6 w-px shrink-0 bg-neutral-300"
+        data-test-report-actions-divider
+      />
 
       <AkMenu>
-      <AkMenuTrigger asChild>
-        <AkIconButton
-          aria-label={akMT('reportModule.view.moreActions')}
-          className="
-            size-9 rounded-sm border border-border-strong bg-background text-neutral-700
-            hover:bg-neutral-100
-          "
-          data-test-report-more
-        >
-          <AkIcon name="material-symbols:more-horiz" />
-        </AkIconButton>
-      </AkMenuTrigger>
+        <AkMenuTrigger asChild>
+          <AkIconButton
+            aria-label={akMT('reportModule.view.moreActions')}
+            className="
+              size-9 rounded-sm border border-border-strong bg-background text-neutral-700
+              hover:bg-neutral-100
+            "
+            data-test-report-more
+          >
+            <AkIcon name="material-symbols:more-horiz" />
+          </AkIconButton>
+        </AkMenuTrigger>
 
-      {/* Focus is not handed back to the trigger: the drawer or rename field just opened keeps it. */}
-      <AkMenuContent onCloseAutoFocus={(event) => event.preventDefault()}>
-        {props.onSaveAsNew && (
-          <AkMenuItem onSelect={props.onSaveAsNew}>
-            <AkIcon name="material-symbols:content-copy-outline" />
-            {akMT('reportModule.view.saveAsNewEllipsis')}
+        {/* Focus is not handed back to the trigger: the drawer or rename field just opened keeps it. */}
+        <AkMenuContent onCloseAutoFocus={(event) => event.preventDefault()}>
+          {props.onSaveAsNew && (
+            <AkMenuItem onSelect={props.onSaveAsNew}>
+              <AkIcon name="material-symbols:content-copy-outline" />
+              {akMT('reportModule.view.saveAsNewEllipsis')}
+            </AkMenuItem>
+          )}
+
+          {props.saved && (
+            <>
+              <AkMenuItem onSelect={props.saved.onTogglePin}>
+                <AkIcon
+                  name={
+                    props.saved.isPinned
+                      ? 'material-symbols:push-pin'
+                      : 'material-symbols:push-pin-outline'
+                  }
+                />
+                {props.saved.isPinned
+                  ? akMT('reportModule.savedReports.unpin')
+                  : akMT('reportModule.savedReports.pin')}
+              </AkMenuItem>
+
+              <AkMenuItem onSelect={_copyLink}>
+                <AkIcon name="material-symbols:link" />
+                {akMT('reportModule.view.copyLink')}
+              </AkMenuItem>
+            </>
+          )}
+
+          <AkMenuItem disabled={!props.isChanged} onSelect={props.onDiscard}>
+            <AkIcon name="material-symbols:undo" />
+            {akMT('reportModule.view.discardChanges')}
           </AkMenuItem>
-        )}
 
-        {props.saved && (
-          <>
-            <AkMenuItem onSelect={props.saved.onTogglePin}>
-              <AkIcon
-                name={props.saved.isPinned ? 'material-symbols:push-pin' : 'material-symbols:push-pin-outline'}
-              />
-              {props.saved.isPinned
-                ? akMT('reportModule.savedReports.unpin')
-                : akMT('reportModule.savedReports.pin')}
-            </AkMenuItem>
+          {props.saved && (
+            <>
+              <AkMenuSeparator />
 
-            <AkMenuItem onSelect={_copyLink}>
-              <AkIcon name="material-symbols:link" />
-              {akMT('reportModule.view.copyLink')}
-            </AkMenuItem>
-          </>
-        )}
-
-        <AkMenuItem disabled={!props.isChanged} onSelect={props.onDiscard}>
-          <AkIcon name="material-symbols:undo" />
-          {akMT('reportModule.view.discardChanges')}
-        </AkMenuItem>
-
-        {props.saved && (
-          <>
-            <AkMenuSeparator />
-
-            <AkMenuItem className="text-danger" onSelect={props.saved.onDelete}>
-              <AkIcon name="material-symbols:delete-outline" />
-              {akMT('reportModule.savedReports.deleteReport')}
-            </AkMenuItem>
-          </>
-        )}
-      </AkMenuContent>
+              <AkMenuItem className="text-danger" onSelect={props.saved.onDelete}>
+                <AkIcon name="material-symbols:delete-outline" />
+                {akMT('reportModule.savedReports.deleteReport')}
+              </AkMenuItem>
+            </>
+          )}
+        </AkMenuContent>
       </AkMenu>
     </>
   );

@@ -1,8 +1,8 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 
 import { akMT } from '@irene/translations/intl';
-import { cn } from '@irene/ui/cn';
 import { AkIcon } from '@irene/ui/ak-icon';
+import { cn } from '@irene/ui/cn';
 import type { IconName } from '@irene/ui/icons/sets';
 
 /** Which of the report's two views is on screen. */
@@ -55,7 +55,6 @@ export const ToolbarChip = forwardRef<HTMLButtonElement, ToolbarChipProps>(funct
       {...props}
     >
       <AkIcon name={icon} aria-hidden className="size-3 shrink-0 text-primary" />
-
       {label} · {count}
     </button>
   );

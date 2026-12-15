@@ -13,8 +13,11 @@ export const savedReportKeys = {
   lists: () => [...savedReportKeys.all(), 'list'] as const,
   detail: (id: number) => [...savedReportKeys.all(), 'detail', id] as const,
   previews: (id: number) => [...savedReportKeys.all(), 'preview', id] as const,
-  preview: (id: number, page: { limit: number; offset: number }, filters: ApiReportFilterSection[]) =>
-    [...savedReportKeys.previews(id), page.limit, page.offset, JSON.stringify(filters)] as const,
+  preview: (
+    id: number,
+    page: { limit: number; offset: number },
+    filters: ApiReportFilterSection[]
+  ) => [...savedReportKeys.previews(id), page.limit, page.offset, JSON.stringify(filters)] as const,
 };
 
 /**
@@ -28,7 +31,8 @@ export const savedReportKeys = {
 export const savedReportsOptions = () =>
   queryOptions({
     queryKey: savedReportKeys.lists(),
-    queryFn: () => SavedReportService.getSavedReports({ limit: SAVED_REPORTS_PAGE_SIZE, offset: 0 }),
+    queryFn: () =>
+      SavedReportService.getSavedReports({ limit: SAVED_REPORTS_PAGE_SIZE, offset: 0 }),
   });
 
 /**

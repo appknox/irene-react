@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useSearch } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import {
   AkConversation,
   AkConversationContent,
-  AkConversationEmptyState,
   AkConversationScrollButton,
 } from '@irene/ui/ak-conversation';
 
@@ -16,6 +16,7 @@ import { AkButton } from '@irene/ui/ak-button';
 import { AkChip } from '@irene/ui/ak-chip';
 import { AkSkeleton } from '@irene/ui/ak-skeleton';
 import { AkTypography } from '@irene/ui/ak-typography';
+import ReportPromptIllustration from '@irene/ui/svgs/report-prompt-illustration.svg?react';
 
 import type {
   ApiConversationMessage,
@@ -28,38 +29,38 @@ import { ConversationSkeleton } from '@/features/reports/chat/components/assista
 import { Composer, type SubmitMode } from '@/features/reports/chat/components/composer';
 import { MessageQueue } from '@/features/reports/chat/components/message-queue';
 import { ProgressSteps } from '@/features/reports/chat/components/progress-steps';
+import { TemplateChips } from '@/features/reports/chat/components/template-chips';
 import { UserMessage } from '@/features/reports/chat/components/user-message';
 import { isReportChatMocked } from '@/features/reports/chat/data-source';
 import { useConversation } from '@/features/reports/chat/use-conversation';
-import { ExamplePrompts } from '@/features/reports/pages/generate/components/example-prompts';
 import { TurnOnSettings } from '@/features/reports/pages/generate/components/turn-on-settings';
-import { PROMPT_MAX_LENGTH } from '@/features/reports/pages/generate/prompts';
+import { findTemplate } from '@/features/reports/pages/templates/templates';
 import { organizationAiSettingsOptions } from '@/features/reports/queries/reports';
 import { ReportMessage } from '@/features/reports/report-view/report-message';
 import { useOrganization } from '@/hooks/use-organization';
 
-/** What stands in for the conversation before the first message: the example questions to start from. */
-function EmptyConversation({
-  onPaste,
-  onSend,
-}: Readonly<{ onPaste: (prompt: string) => void; onSend: (prompt: string) => void }>) {
+/** What stands above the question box before the first message: the illustration and the question. The box and the templates under it are the page's own, so the box keeps its focus when the conversation starts. */
+function EmptyConversation() {
   return (
-    <AkConversationEmptyState
-      className="items-stretch justify-start gap-6 p-0 text-left"
+    <div
+      className="mt-auto flex flex-col items-center px-5 text-center sm:px-8"
       data-test-chat-empty
     >
-      <div className="flex flex-col gap-1">
-        <AkTypography variant="h4" tag="h1" color="primary">
-          {akMT('reportModule.describeTheReport')}
-        </AkTypography>
+      <ReportPromptIllustration aria-hidden className="block h-41.25 w-57.5" />
 
-        <AkTypography color="textSecondary" className="max-w-160">
-          {akMT('reportModule.generate.intro')}
-        </AkTypography>
-      </div>
+      <AkTypography
+        variant="h3"
+        tag="h1"
+        fontWeight="bold"
+        className="m-0 mt-1.5 text-4xl leading-9 text-foreground"
+      >
+        {akMT('reportModule.chat.empty.title')}
+      </AkTypography>
 
-      <ExamplePrompts disabled={false} onPaste={onPaste} onGenerate={onSend} />
-    </AkConversationEmptyState>
+      <p className="m-0 mt-1.5 max-w-130 text-lead leading-6 text-neutral-700">
+        {akMT('reportModule.chat.empty.subtitle')}
+      </p>
+    </div>
   );
 }
 
@@ -125,6 +126,27 @@ export function ReportChat({ conversationId }: Readonly<{ conversationId?: strin
   const chat = useConversation(conversationId);
   const [draft, setDraft] = useState('');
   const composerInput = useRef<HTMLTextAreaElement>(null);
+  const { template } = useSearch({ strict: false });
+  const askedTemplate = useRef<string | undefined>(undefined);
+
+  const canAskTemplate =
+    settings.data?.reporting === true &&
+    conversationId === undefined &&
+    !chat.isLoading &&
+    chat.messages.length === 0 &&
+    !chat.sending;
+
+  /* A template picked on the templates page is asked once as the first message; the address then moves to its conversation. */
+  useEffect(() => {
+    const picked = findTemplate(template);
+
+    if (!canAskTemplate || !picked || askedTemplate.current === picked.id) {
+      return;
+    }
+
+    askedTemplate.current = picked.id;
+    chat.send({ text: picked.prompt, mode: 'send' });
+  }, [canAskTemplate, template, chat]);
 
   if (settings.isPending) {
     return (
@@ -207,6 +229,7 @@ export function ReportChat({ conversationId }: Readonly<{ conversationId?: strin
   };
 
   const title = chat.title ?? chat.turns[0]?.query;
+  const isEmpty = !chat.isLoading && chat.messages.length === 0 && !chat.sending;
 
   return (
     <section className="flex h-full min-h-0 flex-col" data-test-generate-page data-test-report-chat>
@@ -226,22 +249,22 @@ export function ReportChat({ conversationId }: Readonly<{ conversationId?: strin
         )}
       </div>
 
-      <AkConversation className="min-h-0 flex-1">
-        <AkConversationContent className="mx-auto w-full max-w-205 gap-7 px-8 pt-8 pb-4">
-          {chat.isLoading ? (
-            <ConversationSkeleton />
-          ) : chat.messages.length === 0 && !chat.sending ? (
-            <EmptyConversation
-              onPaste={(prompt) => setDraft(prompt.slice(0, PROMPT_MAX_LENGTH))}
-              onSend={sendText}
-            />
-          ) : (
-            <MessageList chat={chat} onSend={sendText} onRerun={sendText} />
-          )}
-        </AkConversationContent>
+      {/* Empty, the page centres the question, its box and the templates; once it starts, the conversation fills the page above the box. */}
+      {isEmpty ? (
+        <EmptyConversation />
+      ) : (
+        <AkConversation className="min-h-0 flex-1">
+          <AkConversationContent className="mx-auto w-full max-w-205 gap-7 px-8 pt-8 pb-4">
+            {chat.isLoading ? (
+              <ConversationSkeleton />
+            ) : (
+              <MessageList chat={chat} onSend={sendText} onRerun={sendText} />
+            )}
+          </AkConversationContent>
 
-        <AkConversationScrollButton aria-label={akMT('reportModule.chat.scrollToLatest')} />
-      </AkConversation>
+          <AkConversationScrollButton aria-label={akMT('reportModule.chat.scrollToLatest')} />
+        </AkConversation>
+      )}
 
       {chat.sendError && (
         <div
@@ -280,7 +303,14 @@ export function ReportChat({ conversationId }: Readonly<{ conversationId?: strin
         canPost={chat.canPost}
         onSubmit={submit}
         onStop={chat.cancel}
+        placement={isEmpty ? 'centered' : 'pinned'}
       />
+
+      {isEmpty && (
+        <div className="mb-auto pb-12">
+          <TemplateChips onSend={sendText} />
+        </div>
+      )}
     </section>
   );
 }

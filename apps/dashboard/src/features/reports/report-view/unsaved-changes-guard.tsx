@@ -26,7 +26,11 @@ interface UnsavedChangesGuardProps {
  * @param props.reportName - The report's name.
  * @param props.onSaveAndLeave - Opens the save drawer; leaving waits for the save.
  */
-export function UnsavedChangesGuard({ shouldBlock, reportName, onSaveAndLeave }: Readonly<UnsavedChangesGuardProps>) {
+export function UnsavedChangesGuard({
+  shouldBlock,
+  reportName,
+  onSaveAndLeave,
+}: Readonly<UnsavedChangesGuardProps>) {
   const blocker = useBlocker({
     shouldBlockFn: shouldBlock,
     enableBeforeUnload: shouldBlock,

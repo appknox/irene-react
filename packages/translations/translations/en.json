@@ -2110,56 +2110,6 @@
     },
     "aiReportDownload": "Report Download ({reportType})",
     "aiReportDownloadHeaderText": "Please select the report type you wish to download:",
-    "examples": {
-      "privacyShield": {
-        "label": "Privacy Shield",
-        "prompt1": "Which apps in my organization have trackers",
-        "prompt2": "List all apps for which privacy analysis is completed",
-        "prompt3": "List all apps for which privacy analysis has failed",
-        "prompt4": "Show PII data found in my apps",
-        "prompt5": "List apps that connect to servers in high-risk countries"
-      },
-      "sbom": {
-        "label": "SBOM",
-        "prompt1": "Give me an SBOM summary of all my apps",
-        "prompt2": "How many vulnerable and outdated components does each app have?",
-        "prompt3": "List all components with known vulnerabilities in my apps",
-        "prompt4": "List outdated components that have a newer version available",
-        "prompt5": "List all AI BoM components in my apps"
-      },
-      "scan": {
-        "label": "VAPT Scan",
-        "prompt1": "Get all the projects",
-        "prompt2": "List all the open issues",
-        "prompt3": "I need a OWASP Mobile Top 10 2024 report for all my apps",
-        "prompt4": "List of apps that were scanned in past 2 weeks",
-        "prompt5": "Give me a list of apps where Critical vulnerabilities are open"
-      },
-      "storeReleaseReadiness": {
-        "label": "Store Release Readiness",
-        "prompt1": "Store release readiness apps which have high rejection risk",
-        "prompt2": "List apps whose latest build has store release blockers",
-        "prompt3": "List failed store release readiness checks for my apps",
-        "prompt4": "List store release readiness findings in the permission category",
-        "prompt5": "List store release readiness scans from the last 30 days"
-      },
-      "storeknox": {
-        "label": "Storeknox",
-        "prompt1": "List all apps in my store monitoring inventory",
-        "prompt2": "List all apps with monitoring status Needs Action",
-        "prompt3": "List all apps in my inventory for which monitoring is disabled",
-        "prompt4": "List fake apps found for my inventory apps",
-        "prompt5": "List store versions of my apps that are not scanned by Appknox"
-      },
-      "users": {
-        "label": "Organisation Users",
-        "prompt1": "List of users who have not logged in during the last 7 days",
-        "prompt2": "Generate audit log of inactive users",
-        "prompt3": "List all users",
-        "prompt4": "Generate audit log of all the user activities",
-        "prompt5": "List of inactive users and their last activity"
-      }
-    },
     "generate": {
       "characterCount": "{count} / {max} characters",
       "examplesHint": "Click a prompt to paste it in the text area, or run it straight away.",
@@ -2174,7 +2124,6 @@
       "actionsHeader": "Actions",
       "clearSearch": "Clear search",
       "count": "{count, plural, one {# report} other {# reports}}",
-      "countIntro": "{count, plural, one {# saved report} other {# saved reports}}. Search and open any of them.",
       "deleteBody": "It is removed from your saved reports. You can undo this right after.",
       "deleteQuestion": "Delete the report <b>{name}</b>?",
       "deleteReport": "Delete report",
@@ -2213,7 +2162,9 @@
       "sortName": "Name (A to Z)",
       "sortOrder": "Sort order",
       "title": "Saved reports",
-      "unpin": "Unpin"
+      "unpin": "Unpin",
+      "intro": "Every report saved in your organisation, newest first.",
+      "countLabel": "{count} saved reports"
     },
     "view": {
       "addListValue": "Type a value, press Enter",
@@ -2433,7 +2384,13 @@
         "hintRunning": "Enter to queue. Send now on a queued message steers this answer.",
         "label": "Message",
         "placeholder": "Ask a follow-up, or describe a new report",
-        "send": "Send"
+        "send": "Send",
+        "hintIdle": "Enter to send, Shift + Enter for a new line",
+        "hintStop": "Press Esc to stop",
+        "placeholderFirst": "Describe the report you want",
+        "sendTitle": "Send (Enter)",
+        "sendEmptyTitle": "Describe the report first",
+        "stopTitle": "Stop (Esc)"
       },
       "goToChart": "Show chart {position, number}",
       "loadFailed": "Failed to open the conversation",
@@ -2479,7 +2436,156 @@
       "thoughtBriefly": "Worked for a moment",
       "thoughtFor": "Worked for {seconds, plural, one {# second} other {# seconds}}",
       "viewLabel": "Report view",
-      "working": "Working on it"
+      "working": "Working on it",
+      "empty": {
+        "title": "What report do you want?",
+        "subtitle": "Describe it in plain language. You get a table and, where it helps, a chart.",
+        "templatesIntro": "Or start from a predefined template",
+        "templatesLabel": "Predefined templates",
+        "browseAll": "Browse all"
+      },
+      "elapsed": "{seconds}s",
+      "progressLabel": "Report progress",
+      "showSteps": "Show what I did",
+      "hideSteps": "Hide what I did",
+      "slow": "This is taking longer than usual.",
+      "slower": "Large accounts can take a minute. A narrower question, such as one app or one platform, runs faster."
+    },
+    "templates": {
+      "title": "Predefined templates",
+      "intro": "Ready-made reports for common questions, with what each one gives you. Run any of them in one click.",
+      "count": "{count} templates",
+      "search": "Search predefined templates",
+      "name": "Name",
+      "whatYouGet": "What you get",
+      "generate": "Generate report",
+      "generateFor": "Generate {name}",
+      "noMatch": "No templates match",
+      "noMatchHint": "Check the spelling and try again.",
+      "clearSearch": "Clear search",
+      "showing": "Showing {shown} of {total} reports",
+      "items": {
+        "allProjects": {
+          "name": "All projects",
+          "description": "Every app with its package, platform, upload count and last upload."
+        },
+        "openIssues": {
+          "name": "All open issues",
+          "description": "Open findings in each app's latest build, by severity and CVSS score."
+        },
+        "owasp2024": {
+          "name": "OWASP Mobile Top 10 2024",
+          "description": "Open findings in the latest builds, by OWASP 2024 category and severity."
+        },
+        "recentScans": {
+          "name": "Apps scanned in the last 2 weeks",
+          "description": "Apps uploaded in the past 14 days, with the version, platform and upload date of each build."
+        },
+        "criticalByApp": {
+          "name": "Apps with open critical findings",
+          "description": "Each app whose latest build has open Critical findings, with how many, most first."
+        },
+        "sbomSummary": {
+          "name": "SBOM summary",
+          "description": "Components, vulnerable and outdated ones, per app, from the latest SBOM."
+        },
+        "riskyPerApp": {
+          "name": "Vulnerable and outdated components per app",
+          "description": "How many vulnerable and outdated components each app has, apps with the most first."
+        },
+        "vulnerableComponents": {
+          "name": "Components with known vulnerabilities",
+          "description": "Each vulnerable component with its version, the app it is in and the vulnerabilities against it."
+        },
+        "outdatedComponents": {
+          "name": "Outdated components",
+          "description": "Components with a newer version available: the version in use, the latest version and the app."
+        },
+        "aiComponents": {
+          "name": "AI BoM components",
+          "description": "AI models and libraries found in your apps, with their type and the app they are in."
+        },
+        "trackers": {
+          "name": "Apps with trackers",
+          "description": "Each app with the trackers found in its latest privacy analysis."
+        },
+        "privacyDone": {
+          "name": "Completed privacy analyses",
+          "description": "Apps whose privacy analysis finished, with when it last ran."
+        },
+        "privacyFailed": {
+          "name": "Failed privacy analyses",
+          "description": "Apps whose privacy analysis failed, with when it last ran, to run again."
+        },
+        "pii": {
+          "name": "PII found in your apps",
+          "description": "The personal data each app exposes, by type, from its latest privacy analysis."
+        },
+        "highRiskServers": {
+          "name": "Servers in high-risk countries",
+          "description": "Domains each app reaches in high-risk countries, and why."
+        },
+        "inventory": {
+          "name": "Store monitoring inventory",
+          "description": "Every app in your Storeknox inventory, with its store listing, monitoring status and last check."
+        },
+        "needsAction": {
+          "name": "Apps that need action",
+          "description": "Inventory apps marked Needs Action, with their store listing and last check."
+        },
+        "monitoringOff": {
+          "name": "Monitoring disabled",
+          "description": "Inventory apps whose monitoring is switched off, to switch back on."
+        },
+        "fakeApps": {
+          "name": "Fake apps",
+          "description": "Look-alike apps in the stores for your inventory apps, with their status."
+        },
+        "unscannedVersions": {
+          "name": "Store versions not scanned",
+          "description": "Versions of your apps live in the stores that Appknox has not scanned yet."
+        },
+        "rejectionRisk": {
+          "name": "High rejection risk",
+          "description": "Apps likely to be rejected by the store, with blockers and warnings."
+        },
+        "blockers": {
+          "name": "Store release blockers",
+          "description": "The blocking checks in the latest build of each app, with what the store expects."
+        },
+        "failedChecks": {
+          "name": "Failed readiness checks",
+          "description": "Every failed check in the latest build of each app, by severity."
+        },
+        "permissionFindings": {
+          "name": "Permission findings",
+          "description": "Readiness findings about permissions in the latest build of each app."
+        },
+        "recentReadinessScans": {
+          "name": "Readiness scans, last 30 days",
+          "description": "Store release readiness scans run in the last 30 days, with the verdict and counts of each."
+        },
+        "notSeen7Days": {
+          "name": "Users not seen in 7 days",
+          "description": "Members who have not signed in during the last 7 days, with when they last did."
+        },
+        "inactiveAudit": {
+          "name": "Inactive users audit log",
+          "description": "What your inactive users did in Appknox, newest first."
+        },
+        "allUsers": {
+          "name": "All users",
+          "description": "Every member of your organisation with their role, status and last sign-in."
+        },
+        "auditLog": {
+          "name": "Audit log of all activity",
+          "description": "Everything your members did in Appknox, newest first."
+        },
+        "inactiveLastActivity": {
+          "name": "Inactive users' last activity",
+          "description": "Each inactive member with the last thing they did and when."
+        }
+      }
     }
   },
   "reportGenerateError": "Problem while generating report, please try again!",

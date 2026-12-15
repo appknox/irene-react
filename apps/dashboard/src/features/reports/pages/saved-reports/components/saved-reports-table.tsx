@@ -1,13 +1,14 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useState, type MouseEvent } from 'react';
 
-import type { ApiSavedReportSummary } from '@irene/api/services/saved-report';
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
-import { cn } from '@irene/ui/cn';
 import { AkIcon } from '@irene/ui/ak-icon';
+import { cn } from '@irene/ui/cn';
+import type { ApiSavedReportSummary } from '@irene/api/services/saved-report';
 
 import { RenameInPlace } from '@/features/reports/components/rename-in-place';
+
 import { SavedReportActions } from './saved-report-actions';
 
 const HEAD_CELL = 'px-5 py-3.5 text-left text-base leading-4.75 font-semibold text-foreground';
@@ -30,7 +31,10 @@ function ReportRow({ report }: Readonly<{ report: ApiSavedReportSummary }>) {
       return;
     }
 
-    void navigate({ to: '/dashboard/reports/saved/$savedReportId', params: { savedReportId: report.id } });
+    void navigate({
+      to: '/dashboard/reports/saved/$savedReportId',
+      params: { savedReportId: report.id },
+    });
   };
 
   return (
@@ -52,7 +56,10 @@ function ReportRow({ report }: Readonly<{ report: ApiSavedReportSummary }>) {
               bg-background text-neutral-700
             "
           >
-            <AkIcon name={report.has_chart ? 'lucide:chart-column' : 'lucide:table-2'} className="size-4.5" />
+            <AkIcon
+              name={report.has_chart ? 'lucide:chart-column' : 'lucide:table-2'}
+              className="size-4.5"
+            />
           </span>
 
           {isRenaming ? (
@@ -73,7 +80,11 @@ function ReportRow({ report }: Readonly<{ report: ApiSavedReportSummary }>) {
 
               {report.pinned && (
                 <>
-                  <AkIcon name="lucide:pin" aria-hidden className="size-3.5 shrink-0 text-foreground-muted" />
+                  <AkIcon
+                    name="lucide:pin"
+                    aria-hidden
+                    className="size-3.5 shrink-0 text-foreground-muted"
+                  />
 
                   <span className="sr-only">{akMT('reportModule.savedReports.pinned')}</span>
                 </>
@@ -89,7 +100,9 @@ function ReportRow({ report }: Readonly<{ report: ApiSavedReportSummary }>) {
         data-test-saved-reports-updated
       >
         {formatDateTime(report.updated_on, 'weekdayDate')},{' '}
-        <span className="text-foreground-muted">{formatDateTime(report.updated_on, 'longTime')}</span>
+        <span className="text-foreground-muted">
+          {formatDateTime(report.updated_on, 'longTime')}
+        </span>
       </td>
 
       {/* The menu and the dialog it opens are drawn elsewhere, but their clicks would still reach the row. */}

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
-import type { ApiSavedReport } from '@irene/api/services/saved-report';
 import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkIconButton } from '@irene/ui/ak-icon-button';
 import { AkTypography } from '@irene/ui/ak-typography';
+import type { ApiSavedReport } from '@irene/api/services/saved-report';
 
 import { RenameInPlace } from '@/features/reports/components/rename-in-place';
 import { REPORT_TITLE_CLASS } from '@/features/reports/report-view/header-styles';
@@ -26,7 +26,13 @@ export function RenameReport({ report }: Readonly<{ report: ApiSavedReport }>) {
 
   return (
     <div className="flex min-w-0 items-center gap-1">
-      <AkTypography variant="h3" tag="h1" color="textPrimary" className={REPORT_TITLE_CLASS} data-test-saved-report-name>
+      <AkTypography
+        variant="h3"
+        tag="h1"
+        color="textPrimary"
+        className={REPORT_TITLE_CLASS}
+        data-test-saved-report-name
+      >
         {report.name}
       </AkTypography>
 

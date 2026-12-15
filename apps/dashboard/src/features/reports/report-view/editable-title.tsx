@@ -76,7 +76,13 @@ export function EditableTitle({ value, onRename }: Readonly<EditableTitleProps>)
 
   return (
     <div className="flex min-w-0 items-center gap-1.5">
-      <AkTypography variant="h3" tag="h1" color="textPrimary" className={REPORT_TITLE_CLASS} data-test-report-title>
+      <AkTypography
+        variant="h3"
+        tag="h1"
+        color="textPrimary"
+        className={REPORT_TITLE_CLASS}
+        data-test-report-title
+      >
         {value}
       </AkTypography>
 

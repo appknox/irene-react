@@ -1,6 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { AkDrawer, AkDrawerBody, AkDrawerClose, AkDrawerContent, AkDrawerHeader } from '@irene/ui/ak-drawer';
+import {
+  AkDrawer,
+  AkDrawerBody,
+  AkDrawerClose,
+  AkDrawerContent,
+  AkDrawerHeader,
+} from '@irene/ui/ak-drawer';
 
 import { SavedReportService, type ApiSavedReportSummary } from '@irene/api/services/saved-report';
 import { unlessRateLimited } from '@irene/api/utils/errors';
@@ -79,17 +85,26 @@ export function DeleteReportDialog(props: Readonly<DeleteReportDialogProps>) {
 
   return (
     <AkDrawer open={open} onOpenChange={onOpenChange}>
-      <AkDrawerContent className="w-127.5 max-w-full" aria-describedby={undefined} data-test-delete-report>
+      <AkDrawerContent
+        className="w-127.5 max-w-full"
+        aria-describedby={undefined}
+        data-test-delete-report
+      >
         <AkDrawerHeader title={akMT('confirmation')} closeLabel={akMT('close')} />
 
         <AkDrawerBody className="p-6.25">
           <div className="border border-border bg-background">
             <div className="flex flex-col gap-2 px-3.75 py-3.5 text-lg leading-5.6 text-foreground">
               <p className="m-0">
-                <AkMessageTranslate id="reportModule.savedReports.deleteQuestion" values={{ name: report.name }} />
+                <AkMessageTranslate
+                  id="reportModule.savedReports.deleteQuestion"
+                  values={{ name: report.name }}
+                />
               </p>
 
-              <p className="m-0 text-foreground-muted">{akMT('reportModule.savedReports.deleteBody')}</p>
+              <p className="m-0 text-foreground-muted">
+                {akMT('reportModule.savedReports.deleteBody')}
+              </p>
             </div>
 
             <div className="flex gap-2.75 border-t border-divider-strong px-5.25 py-3.5">

@@ -275,6 +275,7 @@ export const mi = ['select'] as const;
 /** https://icon-sets.iconify.design/lucide/ */
 export const lucide = [
   'arrow-down',
+  'arrow-right',
   'arrow-up',
   'bookmark',
   'chart-column',

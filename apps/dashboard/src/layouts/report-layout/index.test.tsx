@@ -26,7 +26,7 @@ describe('ReportLayout', () => {
     await openReports();
 
     expect(
-      await screen.findByRole('heading', { name: akMT('reportModule.describeTheReport') })
+      await screen.findByRole('heading', { name: akMT('reportModule.chat.empty.title') })
     ).toBeInTheDocument();
   });
 

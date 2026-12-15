@@ -1,6 +1,5 @@
-import type { ApiReportRow } from '@irene/api/services/saved-report';
-
 import { formatCellValue } from '@/features/reports/utils';
+import type { ApiReportRow } from '@irene/api/services/saved-report';
 
 import type { ViewColumn } from './state';
 
@@ -38,7 +37,10 @@ const _compare = (a: unknown, b: unknown, type: string) => {
     return Number(a) - Number(b);
   }
 
-  return formatCellValue(a).localeCompare(formatCellValue(b), undefined, { numeric: true, sensitivity: 'base' });
+  return formatCellValue(a).localeCompare(formatCellValue(b), undefined, {
+    numeric: true,
+    sensitivity: 'base',
+  });
 };
 
 const _isEmpty = (value: unknown) => value === null || value === undefined || value === '';
@@ -51,7 +53,9 @@ export const sortRows = (rows: ApiReportRow[], sort: ReportSort | null, columns:
 
   const type = columns.find((column) => column.field === sort.field)?.type ?? 'string';
   const sign = sort.direction === 'asc' ? 1 : -1;
-  const isSeverity = rows.length > 0 && rows.every((row) => String(row[sort.field]) in SEVERITY_RANK);
+
+  const isSeverity =
+    rows.length > 0 && rows.every((row) => String(row[sort.field]) in SEVERITY_RANK);
 
   if (isSeverity) {
     const rank = (row: ApiReportRow) => SEVERITY_RANK[String(row[sort.field])] ?? 99;
@@ -70,4 +74,3 @@ export const sortRows = (rows: ApiReportRow[], sort: ReportSort | null, columns:
     return _compare(a, b, type) * sign;
   });
 };
-

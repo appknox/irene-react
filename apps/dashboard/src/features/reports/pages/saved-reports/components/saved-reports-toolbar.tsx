@@ -1,7 +1,6 @@
-import { AkMenu, AkMenuContent, AkMenuItem, AkMenuTrigger } from '@irene/ui/ak-menu';
-
 import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
+import { AkMenu, AkMenuContent, AkMenuItem, AkMenuTrigger } from '@irene/ui/ak-menu';
 
 import { SAVED_REPORT_SORTS, type SavedReportSort } from '../arrange';
 
@@ -31,7 +30,12 @@ interface SavedReportsToolbarProps {
  * @param props.sort - The order the list is in.
  * @param props.onSortChange - Receives a new order.
  */
-export function SavedReportsToolbar({ search, onSearchChange, sort, onSortChange }: Readonly<SavedReportsToolbarProps>) {
+export function SavedReportsToolbar({
+  search,
+  onSearchChange,
+  sort,
+  onSortChange,
+}: Readonly<SavedReportsToolbarProps>) {
   return (
     <div className="flex flex-wrap items-center gap-2.5 p-4" data-test-saved-reports-toolbar>
       <label
@@ -41,7 +45,11 @@ export function SavedReportsToolbar({ search, onSearchChange, sort, onSortChange
           focus-within:border-neutral-600
         "
       >
-        <AkIcon name="lucide:search" aria-hidden className="size-4 shrink-0 text-foreground-muted" />
+        <AkIcon
+          name="lucide:search"
+          aria-hidden
+          className="size-4 shrink-0 text-foreground-muted"
+        />
 
         <input
           type="search"
@@ -77,7 +85,11 @@ export function SavedReportsToolbar({ search, onSearchChange, sort, onSortChange
 
             <span className="font-semibold">{SORT_LABEL[sort]()}</span>
 
-            <AkIcon name="lucide:chevron-down" aria-hidden className="size-3.5 text-foreground-muted" />
+            <AkIcon
+              name="lucide:chevron-down"
+              aria-hidden
+              className="size-3.5 text-foreground-muted"
+            />
           </button>
         </AkMenuTrigger>
 

@@ -15,7 +15,10 @@ const AI_SETTINGS_PATH = '/dashboard/organization/settings/ai-powered-features';
  */
 export function TurnOnSettings({ isOwner }: Readonly<{ isOwner: boolean }>) {
   return (
-    <section className="flex flex-col items-center gap-3 px-6 py-16 text-center" data-test-turn-on-settings>
+    <section
+      className="flex flex-col items-center gap-3 px-6 py-16 text-center"
+      data-test-turn-on-settings
+    >
       <TurnOnSettingsSvg className="h-40 w-auto" aria-hidden />
 
       <AkTypography variant="h5" tag="h1" className="max-w-130">
