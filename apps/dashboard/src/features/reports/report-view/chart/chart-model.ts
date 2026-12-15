@@ -1,5 +1,6 @@
 import { akMT } from '@irene/translations/intl';
 
+import { VERTICAL_BARS_MAX } from './chart-types';
 import type { ChartDataset, ChartItem, ChartSeries } from './chart-dataset';
 import type { ChartSettings, ChartType } from './chart-settings';
 
@@ -284,7 +285,7 @@ export function buildChartModel(dataset: ChartDataset, settings: ChartSettings):
 
   const horizontal =
     type === 'horizontal' ||
-    (!lines && !radial && !heat && !combo && !dataset.ordered && items.length > 8);
+    (!lines && !radial && !heat && !combo && !dataset.ordered && items.length > VERTICAL_BARS_MAX);
 
   const ranking =
     horizontal &&

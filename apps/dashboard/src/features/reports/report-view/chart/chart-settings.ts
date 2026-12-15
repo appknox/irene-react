@@ -32,6 +32,8 @@ export interface ChartSettings {
   showXLabels: boolean;
   showYLabels: boolean;
   grid: boolean;
+  /** A ranking's place numbers (1, 2, 3 …) before each name. */
+  ranks: boolean;
   log: boolean;
   min: string;
   max: string;
@@ -63,6 +65,7 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
   showXLabels: true,
   showYLabels: true,
   grid: true,
+  ranks: true,
   log: false,
   min: '',
   max: '',

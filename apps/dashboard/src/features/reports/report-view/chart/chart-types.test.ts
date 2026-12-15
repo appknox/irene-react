@@ -31,6 +31,13 @@ describe('chartTypeOptions', () => {
     expect(typesOf(chart({}))).toEqual(['stacked', 'horizontal', 'pie', 'donut']);
   });
 
+  it('offers a chart of more categories than upright bars hold no upright bars, and draws it across', () => {
+    const crowded = chartTypeOptions(chart({}), true).map((option) => option.type);
+
+    expect(crowded).toEqual(['horizontal', 'pie', 'donut']);
+    expect(initialChartType(chart({}), true)).toBe('horizontal');
+  });
+
   it('offers data over time Line and Area, and with several series the bars too', () => {
     expect(typesOf(chart({ type: 'line' }))).toEqual(['line', 'area']);
 

@@ -78,6 +78,7 @@ const _displaySummary = (settings: ChartSettings, model: TabProps['model']) => {
   const on = [
     settings.values !== 'off' && akMT('reportModule.view.valuesShort'),
     isLegendShown(settings, model.series.length) && akMT('reportModule.view.legend'),
+    model.ranking && settings.ranks && akMT('reportModule.view.rankNumbers'),
     model.percent && '100%',
     settings.goalOn &&
       !model.percent &&
@@ -91,7 +92,7 @@ const _displaySummary = (settings: ChartSettings, model: TabProps['model']) => {
 
 /**
  * The Display section: the numbers written on the chart, stacking to 100%,
- * the legend, and a goal line.
+ * a ranking's place numbers, the legend, and a goal line.
  *
  * @param props.model - The chart model.
  * @param props.settings - The chart settings.
@@ -128,6 +129,15 @@ export function DisplaySection({ model, settings, onPatch }: Readonly<TabProps>)
           checked={model.stacked && settings.stack100}
           disabled={!model.stacked}
           onCheckedChange={(checked) => onPatch({ stack100: checked })}
+        />
+      )}
+
+      {model.ranking && (
+        <ToggleRow
+          label={akMT('reportModule.view.rankNumbers')}
+          hint={akMT('reportModule.view.rankNumbersHint')}
+          checked={settings.ranks}
+          onCheckedChange={(checked) => onPatch({ ranks: checked })}
         />
       )}
 

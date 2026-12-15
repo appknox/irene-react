@@ -10,9 +10,9 @@ import type { IconName } from '@irene/ui/icons/sets';
 
 import { takeTurnLive } from '@/features/reports/chat/live-turns';
 import { useReportActions } from '@/features/reports/chat/use-report-actions';
+import { useReportingCapabilities } from '@/features/reports/hooks/use-reporting-capabilities';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
-import { drawableCharts } from '@/features/reports/report-view/state';
 
 interface ActionCardProps {
   turnId: number;
@@ -89,6 +89,7 @@ function ReportAction({
   live,
   report,
 }: Readonly<ActionCardProps & { report: { id: number; query: string } }>) {
+  const { can } = useReportingCapabilities();
   const actions = useReportActions(report.id, report.query);
   /* The drawer opens once, for a turn watched finishing; reopening the conversation leaves it shut. */
   const [openedOnMount] = useState(live);
@@ -113,6 +114,11 @@ function ReportAction({
         />
       </ActionFrame>
     );
+  }
+
+  /* A save asked for where the mode cannot save is left out: Basic does not offer saving at all. */
+  if (!can('save')) {
+    return null;
   }
 
   return (

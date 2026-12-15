@@ -39,8 +39,12 @@ interface ChartCategoryProps {
 /** The platform's colour, from the same tokens the rest of the product marks it with. */
 const PLATFORM_COLOR = { android: 'var(--color-android)', ios: 'var(--color-ios)' } as const;
 
-/** A ranking's left side: the rank, the platform dot when the report has one, and the name. */
-function _RankedLabel({ row, layout }: Readonly<Pick<ChartCategoryProps, 'row' | 'layout'>>) {
+/** A ranking's left side: the rank (unless Customize turned it off), the platform dot when the report has one, and the name. */
+function _RankedLabel({
+  row,
+  layout,
+  ranks,
+}: Readonly<Pick<ChartCategoryProps, 'row' | 'layout'> & { ranks: boolean }>) {
   const { item, center } = row;
   const platform = item.platform;
 
@@ -50,23 +54,30 @@ function _RankedLabel({ row, layout }: Readonly<Pick<ChartCategoryProps, 'row' |
     .filter((part) => part && part.toLowerCase() !== platform)
     .join(' · ');
 
-  const room = Math.floor((layout.left - 52) / CATEGORY_CHAR_WIDTH) - (sub ? sub.length + 3 : 0);
+  const room =
+    Math.floor((layout.left - 52 + (ranks ? 0 : 30)) / CATEGORY_CHAR_WIDTH) -
+    (sub ? sub.length + 3 : 0);
+
+  /* Without the rank, the dot and the name move into its place. */
+  const shift = ranks ? 0 : 30;
 
   return (
-    <g pointerEvents="none" data-test-chart-rank={row.index + 1}>
-      <text
-        x={0}
-        y={center + 4.5}
-        fontSize={12}
-        fontWeight={600}
-        fill="var(--color-foreground-muted)"
-      >
-        {row.index + 1}
-      </text>
+    <g pointerEvents="none" data-test-chart-rank={ranks ? row.index + 1 : undefined}>
+      {ranks && (
+        <text
+          x={0}
+          y={center + 4.5}
+          fontSize={12}
+          fontWeight={600}
+          fill="var(--color-foreground-muted)"
+        >
+          {row.index + 1}
+        </text>
+      )}
 
-      {platform && <circle cx={34} cy={center} r={3.5} fill={PLATFORM_COLOR[platform]} />}
+      {platform && <circle cx={34 - shift} cy={center} r={3.5} fill={PLATFORM_COLOR[platform]} />}
 
-      <text x={44} y={center + 4.5} {...CATEGORY_TEXT}>
+      <text x={44 - shift} y={center + 4.5} {...CATEGORY_TEXT}>
         {middleEllipsis(item.label, Math.max(5, room))}
         {sub && <tspan fill="var(--color-foreground-muted)"> · {sub}</tspan>}
       </text>
@@ -80,11 +91,14 @@ function _CategoryLabel({
   model,
   layout,
   room,
-}: Readonly<Pick<ChartCategoryProps, 'row' | 'model' | 'layout'> & { room: number }>) {
+  ranks,
+}: Readonly<
+  Pick<ChartCategoryProps, 'row' | 'model' | 'layout'> & { room: number; ranks: boolean }
+>) {
   const { item, center } = row;
 
   if (model.ranking) {
-    return <_RankedLabel row={row} layout={layout} />;
+    return <_RankedLabel row={row} layout={layout} ranks={ranks} />;
   }
 
   if (model.horizontal) {
@@ -254,7 +268,13 @@ export function ChartCategory(props: Readonly<ChartCategoryProps>) {
       )}
 
       {settings.showXLabels && row.index % labelEvery === 0 && (
-        <_CategoryLabel row={row} model={model} layout={layout} room={band * labelEvery} />
+        <_CategoryLabel
+          row={row}
+          model={model}
+          layout={layout}
+          room={band * labelEvery}
+          ranks={settings.ranks}
+        />
       )}
     </g>
   );

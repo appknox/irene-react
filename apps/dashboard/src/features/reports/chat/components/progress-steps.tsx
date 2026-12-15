@@ -95,15 +95,14 @@ function TypedLine({ text }: Readonly<{ text: string }>) {
   );
 }
 
-/** How long a run goes before the line under the title says it is slow, and before it suggests a narrower question. */
+/** How long a run goes without a new step before the line under the title says it is slow. */
 const SLOW_AFTER_SECONDS = 15;
-const SLOWER_AFTER_SECONDS = 40;
 
 /**
  * Luna at work: its mark turning, the current step as a title that slides in
  * and shimmers, the seconds so far, and the finished steps typing out under a
- * rule, which a round toggle folds away. A slow run says so after 15 seconds,
- * and after 40 suggests a narrower question.
+ * rule, which a round toggle folds away. A run that goes 15 seconds without a
+ * new step says it is slow, until the next step.
  *
  * @param props.steps - The step labels so far, without repeats.
  */
@@ -114,6 +113,14 @@ function RunningProgress({ steps }: Readonly<{ steps: string[] }>) {
   const titles = steps.length > 0 ? steps : [akMT('reportModule.chat.thinking')];
   const current = titles.length - 1;
   const done = steps.slice(0, -1);
+  /* When the steps last changed, in seconds since the run started: a new step resets the slow note. */
+  const [lastStep, setLastStep] = useState({ count: steps.length, at: elapsed });
+
+  if (lastStep.count !== steps.length) {
+    setLastStep({ count: steps.length, at: elapsed });
+  }
+
+  const quietFor = elapsed - lastStep.at;
 
   return (
     <section
@@ -193,7 +200,7 @@ function RunningProgress({ steps }: Readonly<{ steps: string[] }>) {
         )}
       </div>
 
-      {elapsed >= SLOW_AFTER_SECONDS && (
+      {quietFor >= SLOW_AFTER_SECONDS && (
         <p className="m-0 ml-8.5 text-base leading-5.5 text-neutral-600">
           {akMT('reportModule.chat.slow')}
         </p>
@@ -211,12 +218,6 @@ function RunningProgress({ steps }: Readonly<{ steps: string[] }>) {
           </p>
         ))}
       </div>
-
-      {elapsed >= SLOWER_AFTER_SECONDS && (
-        <p className="m-0 mt-2 ml-8.5 text-base leading-5.5 text-neutral-700">
-          {akMT('reportModule.chat.slower')}
-        </p>
-      )}
     </section>
   );
 }

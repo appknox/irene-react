@@ -51,6 +51,34 @@ describe('applyEvents', () => {
     expect(applied.detail.conversation).toMatchObject({ status: 'running', version: 9 });
   });
 
+  it('leaves out a Thinking step between the real ones', () => {
+    const turn = running();
+    const detail = buildConversationDetail([turn]);
+
+    const step = (id: number, kind: string, label: string): ApiConversationEvent => ({
+      id,
+      turn: turn.id,
+      type: 'step',
+      created_on: at,
+      payload: { kind, label, at },
+    });
+
+    const applied = applyEvents(
+      detail,
+      { after: 0, steps: {}, kinds: {} },
+      [
+        step(1, 'reading_models', 'Reading Findings'),
+        step(2, 'thinking', 'Thinking'),
+        step(3, 'running_query', 'Running the query'),
+      ],
+      STATUS
+    );
+
+    expect(applied.progress.steps).toEqual({
+      [turn.id]: ['Reading Findings', 'Running the query'],
+    });
+  });
+
   it('fills a turn with its reply and report, and finishes it when the conversation goes idle', () => {
     const turn = running();
 

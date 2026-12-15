@@ -23,8 +23,23 @@ const DRAWN_AS: Record<BackendChartType, ChartType | null> = {
   bar_line: 'bar_line',
 };
 
-/** The type the chart is first drawn as, from what Luna chose; null when the renderer cannot draw it. */
-export const initialChartType = (chart: ApiReportChart): ChartType | null => DRAWN_AS[chart.type];
+/** The most categories vertical bars are drawn for; with more, bars run across (horizontal). */
+export const VERTICAL_BARS_MAX = 8;
+
+/** The bar types drawn upright, which a crowded chart cannot be. */
+const VERTICAL: ReadonlySet<ChartType> = new Set(['stacked', 'grouped']);
+
+/**
+ * The type the chart is first drawn as, from what Luna chose; null when the renderer cannot draw it.
+ *
+ * @param chart - Luna's choice of chart.
+ * @param crowded - The chart has more categories than vertical bars hold: upright bars are drawn across.
+ */
+export const initialChartType = (chart: ApiReportChart, crowded = false): ChartType | null => {
+  const type = DRAWN_AS[chart.type];
+
+  return crowded && type && VERTICAL.has(type) ? 'horizontal' : type;
+};
 
 /** Whether the categories run in order (over time), which Luna says by choosing a line or an area. */
 export const isOrderedChart = (chart: ApiReportChart) =>
@@ -46,12 +61,12 @@ interface Shape {
   initial: ChartType | null;
 }
 
-const _shape = (chart: ApiReportChart): Shape => ({
+const _shape = (chart: ApiReportChart, crowded: boolean): Shape => ({
   ordered: isOrderedChart(chart),
   split: Boolean(chart.series) || chart.y.length > 1,
   hasSeries: Boolean(chart.series),
   measures: chart.y.length,
-  initial: initialChartType(chart),
+  initial: initialChartType(chart, crowded),
 });
 
 /**
@@ -121,18 +136,22 @@ const OPTIONS: Array<{
  * - two measures: also Bar and line;
  * - a series column and one measure: also Heatmap.
  *
+ * A crowded chart offers no upright bars, which it would draw across anyway.
+ *
  * @param chart - Luna's choice of chart.
+ * @param crowded - The chart has more categories than vertical bars hold (VERTICAL_BARS_MAX).
  * @returns The types to offer, in the order the toolbar lists them.
  */
-export function chartTypeOptions(chart: ApiReportChart): ChartTypeOption[] {
-  const shape = _shape(chart);
+export function chartTypeOptions(chart: ApiReportChart, crowded = false): ChartTypeOption[] {
+  const shape = _shape(chart, crowded);
+  const drawable = OPTIONS.filter((option) => !(crowded && VERTICAL.has(option.type)));
 
-  return OPTIONS.filter((option) => option.type === shape.initial || option.offered(shape)).map(
-    ({ type, label }) => ({
+  return drawable
+    .filter((option) => option.type === shape.initial || option.offered(shape))
+    .map(({ type, label }) => ({
       type,
       label: () => label(shape.split),
-    })
-  );
+    }));
 }
 
 /**
@@ -140,9 +159,10 @@ export function chartTypeOptions(chart: ApiReportChart): ChartTypeOption[] {
  *
  * @param chart - Luna's choice of chart.
  * @param type - The type on screen.
+ * @param crowded - The chart has more categories than vertical bars hold.
  * @returns Its label.
  */
-export const chartTypeLabel = (chart: ApiReportChart, type: ChartType) =>
-  chartTypeOptions(chart)
+export const chartTypeLabel = (chart: ApiReportChart, type: ChartType, crowded = false) =>
+  chartTypeOptions(chart, crowded)
     .find((option) => option.type === type)
     ?.label() ?? '';

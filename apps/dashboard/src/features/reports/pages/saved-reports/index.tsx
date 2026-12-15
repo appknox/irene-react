@@ -6,6 +6,7 @@ import { akMT } from '@irene/translations/intl';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiSavedReportSummary } from '@irene/api/services/saved-report';
 
+import { RequireCapability } from '@/features/reports/components/require-capability';
 import { savedReportsOptions } from '@/features/reports/queries/saved-reports';
 
 import {
@@ -129,9 +130,19 @@ function ReportList({ reports }: Readonly<ListProps>) {
  * above the table and a count below it. Pinned reports stay on top.
  *
  * An account keeps at most 50 reports, so all of them load at once and the
- * search and order apply as you type, without asking Luna again.
+ * search and order apply as you type, without asking Luna again. An
+ * organization whose mode cannot save is sent to Generate Report.
  */
 export function SavedReportsPage() {
+  return (
+    <RequireCapability capability="save">
+      <SavedReportsContent />
+    </RequireCapability>
+  );
+}
+
+/** The list itself, read once the account is known to be able to save. */
+function SavedReportsContent() {
   const reports = useQuery(savedReportsOptions());
   const items = reports.data?.items;
 

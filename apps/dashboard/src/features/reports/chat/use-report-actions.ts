@@ -6,6 +6,7 @@ import { SavedReportService, type ApiSavedReport } from '@irene/api/services/sav
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 
+import { useReportingCapabilities } from '@/features/reports/hooks/use-reporting-capabilities';
 import { reportPreviewOptions } from '@/features/reports/queries/reports';
 import { savedReportKeys, savedReportsOptions } from '@/features/reports/queries/saved-reports';
 import { getFreeReportName } from '@/features/reports/report-view/state';
@@ -33,7 +34,8 @@ export function useReportActions(
   const [saved, setSaved] = useState<ApiSavedReport | null>(null);
   const preview = useQuery(reportPreviewOptions(reportId, page, []));
   const view = useReportView(preview.data?.columns);
-  const savedNames = useQuery(savedReportsOptions());
+  const { can } = useReportingCapabilities();
+  const savedNames = useQuery({ ...savedReportsOptions(), enabled: can('save') });
 
   const defaultName = getFreeReportName(
     preview.data?.title || query,

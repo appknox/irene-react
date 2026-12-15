@@ -2263,6 +2263,8 @@
       "leaveWithoutSaving": "Leave without saving",
       "legend": "Legend",
       "legendHint": "Series and totals under the chart",
+      "rankNumbers": "Rank numbers",
+      "rankNumbersHint": "The place of each bar, 1 for the largest",
       "linkCopied": "Link copied",
       "linkCopyFailed": "Could not copy the link. Copy it from the address bar.",
       "logScale": "Log scale",
@@ -2440,6 +2442,7 @@
       "empty": {
         "title": "What report do you want?",
         "subtitle": "Describe it in plain language. You get a table and, where it helps, a chart.",
+        "subtitleTable": "Describe it in plain language. You get a table you can filter and download.",
         "templatesIntro": "Or start from a predefined template",
         "templatesLabel": "Predefined templates",
         "browseAll": "Browse all"
@@ -2448,8 +2451,7 @@
       "progressLabel": "Report progress",
       "showSteps": "Show what I did",
       "hideSteps": "Hide what I did",
-      "slow": "This is taking longer than usual.",
-      "slower": "Large accounts can take a minute. A narrower question, such as one app or one platform, runs faster."
+      "slow": "This is taking longer than usual."
     },
     "templates": {
       "title": "Predefined templates",

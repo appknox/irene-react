@@ -8,6 +8,7 @@ import { AkTypography } from '@irene/ui/ak-typography';
 import { PoweredByAiDrawer, type PoweredByAiSection } from '@/components/powered-by-ai';
 import { SideNav } from '@/components/side-nav';
 import { TopNav } from '@/components/top-nav';
+import { useReportingCapabilities } from '@/features/reports/hooks/use-reporting-capabilities';
 import { savedReportsOptions } from '@/features/reports/queries/saved-reports';
 import { useSidebarState } from '@/hooks/use-sidebar-state';
 import { useSignedInUser } from '@/hooks/use-signed-in-user';
@@ -26,8 +27,10 @@ import { buildReportNavItems } from './nav-items';
 export function ReportLayout() {
   const { isCollapsed, toggle } = useSidebarState();
   const user = useSignedInUser();
-  const savedReports = useQuery(savedReportsOptions());
-  const navItems = buildReportNavItems(savedReports.data?.count ?? 0);
+  const { can } = useReportingCapabilities();
+  const canSave = can('save');
+  const savedReports = useQuery({ ...savedReportsOptions(), enabled: canSave });
+  const navItems = buildReportNavItems(savedReports.data?.count ?? 0, canSave);
 
   /* What the drawer behind the AI chip explains about this product's AI. */
   const aiSections = useMemo<PoweredByAiSection[]>(

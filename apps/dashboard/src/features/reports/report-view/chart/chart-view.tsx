@@ -19,6 +19,13 @@ import {
   type ChartSettings,
 } from './chart-settings';
 
+import {
+  chartTypeLabel,
+  chartTypeOptions,
+  initialChartType,
+  VERTICAL_BARS_MAX,
+} from './chart-types';
+
 import { buildChartDataset, type ChartDataset } from './chart-dataset';
 import { ChartDownloadMenu } from './chart-download-menu';
 import { downloadChart } from './chart-export';
@@ -28,7 +35,6 @@ import { ChartEmpty, ChartLegend, HiddenSeriesNote } from './chart-parts';
 import { ChartSvg } from './chart-svg';
 import { chartTitle } from './chart-title';
 import { ChartToolbar } from './chart-toolbar';
-import { chartTypeLabel, chartTypeOptions, initialChartType } from './chart-types';
 import { CustomizePanel } from './customize-panel';
 
 type SavedChart = ApiSavedChartSettings | null;
@@ -213,8 +219,10 @@ interface ChartViewProps {
 export function ChartView(props: Readonly<ChartViewProps>) {
   const { chart, rows, columns } = props;
   const dataset = useMemo(() => buildChartDataset(chart, rows, columns), [chart, rows, columns]);
-  const initial = initialChartType(chart);
-  const options = chartTypeOptions(chart);
+  /* Past VERTICAL_BARS_MAX categories bars are drawn across, so upright bars are neither drawn nor offered. */
+  const crowded = Boolean(dataset && !dataset.ordered && dataset.items.length > VERTICAL_BARS_MAX);
+  const initial = initialChartType(chart, crowded);
+  const options = chartTypeOptions(chart, crowded);
   const base = baseChartSettings(initial ?? 'stacked');
   const resolved = resolveChartSettings(base, props.saved);
 
@@ -262,7 +270,7 @@ export function ChartView(props: Readonly<ChartViewProps>) {
         isCustomizeOpen={props.isCustomizeOpen}
         isEdited={isEdited}
         isUnfiltered={Boolean(props.isUnfiltered)}
-        typeLabel={chartTypeLabel(chart, type)}
+        typeLabel={chartTypeLabel(chart, type, crowded)}
         onPatch={onPatch}
         onReset={() => props.onSavedChange(null)}
         onCustomizeClose={() => props.onCustomizeOpenChange(false)}
@@ -302,7 +310,7 @@ export function ChartView(props: Readonly<ChartViewProps>) {
         <ChartToolbar
           type={type}
           options={options}
-          typeLabel={chartTypeLabel(chart, type)}
+          typeLabel={chartTypeLabel(chart, type, crowded)}
           isCustomizeOpen={props.isCustomizeOpen}
           isEdited={isEdited}
           onTypeChange={(next) => onPatch({ type: next })}

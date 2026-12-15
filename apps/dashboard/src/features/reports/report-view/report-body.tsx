@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { akMT } from '@irene/translations/intl';
 import type { ApiReportPreview } from '@irene/api/services/report';
 
+import { useReportingCapabilities } from '@/features/reports/hooks/use-reporting-capabilities';
+
 import { DefaultFilterBanner, ViewToggle, type ReportViewMode } from './body-toolbar';
 import { ChartView } from './chart/chart-view';
 import { ColumnsPopover } from './columns-popover';
@@ -36,7 +38,8 @@ interface ReportBodyProps {
  * default-filter notice, Selected Columns and Advanced Filters, and, for a
  * report with charts, the Table and Chart switch; the table view adds the
  * table to that card, and the chart view puts each chart in its own card under
- * it. Table opens first.
+ * it. Table opens first. Without the visualize capability the report has no
+ * charts to show: the switch is left out and the table stays.
  *
  * @param props.preview - The page Luna sent, once it has.
  * @param props.isLoading - Whether the first page is still loading.
@@ -55,6 +58,7 @@ interface ReportBodyProps {
  */
 export function ReportBody(props: Readonly<ReportBodyProps>) {
   const { preview, isLoading, error, columns, filters, page } = props;
+  const { can } = useReportingCapabilities();
   const [mode, setMode] = useState<ReportViewMode>('table');
   const [sort, setSort] = useState<ReportSort | null>(null);
   /* Kept here, so Customize is open again on coming back to the chart. */
@@ -76,7 +80,7 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
   const fields = preview.filter_details.flatMap((section) => section.fields);
   const hasDefaultFilters = preview.filter_details.some((section) => section.has_filters);
   const charts = drawableCharts(preview);
-  const hasChart = charts.length > 0;
+  const hasChart = can('visualize') && charts.length > 0;
 
   return (
     <div className={BODY_FRAME}>
@@ -103,7 +107,7 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
           {hasChart && <ViewToggle value={mode} onChange={setMode} />}
         </div>
 
-        {mode === 'table' && (
+        {(mode === 'table' || !hasChart) && (
           <div className="px-3.5 pb-3.5">
             <ReportTable
               title={preview.title}
@@ -124,6 +128,7 @@ export function ReportBody(props: Readonly<ReportBodyProps>) {
       </section>
 
       {mode === 'chart' &&
+        hasChart &&
         charts.map((chart) => (
           <ChartView
             key={chart.id}

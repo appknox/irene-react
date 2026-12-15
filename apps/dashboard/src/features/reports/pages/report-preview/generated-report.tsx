@@ -10,6 +10,7 @@ import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { akNotify } from '@irene/ui/notify';
 
+import { useReportingCapabilities } from '@/features/reports/hooks/use-reporting-capabilities';
 import { reportPreviewOptions } from '@/features/reports/queries/reports';
 import { savedReportKeys, savedReportsOptions } from '@/features/reports/queries/saved-reports';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
@@ -18,14 +19,14 @@ import { MoreMenu } from '@/features/reports/report-view/more-menu';
 import { ReportBody } from '@/features/reports/report-view/report-body';
 import { ReportDataMeta, ReportHeader } from '@/features/reports/report-view/report-header';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
-import { drawableCharts, getFreeReportName } from '@/features/reports/report-view/state';
+import { getFreeReportName } from '@/features/reports/report-view/state';
 import { FIRST_PAGE, useReportView } from '@/features/reports/report-view/use-report-view';
 import { REPORT_NAME_MAX_LENGTH } from '@/features/reports/schemas/report-name';
 import { getLunaErrorMessage } from '@/features/reports/utils';
 
 /**
  * A generated report: its table and chart, with columns, filters, download
- * and Save. Its rows are read live from its plan.
+ * and Save. Charts and Save are left out where the mode does not grant them. Its rows are read live from its plan.
  *
  * Saving keeps the columns and filters on screen, then opens the saved report.
  *
@@ -39,7 +40,9 @@ export function GeneratedReport({ report }: Readonly<{ report: ApiReport }>) {
   const preview = useQuery(reportPreviewOptions(report.id, FIRST_PAGE, []));
   const view = useReportView(preview.data?.columns);
   const page = useQuery(reportPreviewOptions(report.id, view.page, view.filterSections));
-  const savedNames = useQuery(savedReportsOptions());
+  const { can } = useReportingCapabilities();
+  const canSave = can('save');
+  const savedNames = useQuery({ ...savedReportsOptions(), enabled: canSave });
   /* The report's own detail names it from the first paint, as it does the description; the table's answer, when it comes, is the same name. */
   const generatedTitle = page.data?.title ?? preview.data?.title ?? report.title;
   /* A name typed over the title stays on this page only, and is the name offered on Save. */
@@ -61,7 +64,7 @@ export function GeneratedReport({ report }: Readonly<{ report: ApiReport }>) {
         crumb={akMT('reportModule.reportGenerated')}
         title={<EditableTitle value={title} onRename={setRenamed} />}
         query={report.description}
-        saveState={{ kind: 'notSaved' }}
+        saveState={canSave ? { kind: 'notSaved' } : undefined}
         meta={
           page.data && (
             <ReportDataMeta
@@ -71,16 +74,18 @@ export function GeneratedReport({ report }: Readonly<{ report: ApiReport }>) {
         }
         actions={
           <>
-            <AkButton
-              variant="outlined"
-              color="neutral"
-              disabled={!page.data}
-              leftIcon={<AkIcon name="material-symbols:bookmark-outline" />}
-              onClick={() => setIsSaving(true)}
-              data-test-save-report
-            >
-              {akMT('reportModule.savedReports.saveReport')}
-            </AkButton>
+            {canSave && (
+              <AkButton
+                variant="outlined"
+                color="neutral"
+                disabled={!page.data}
+                leftIcon={<AkIcon name="material-symbols:bookmark-outline" />}
+                onClick={() => setIsSaving(true)}
+                data-test-save-report
+              >
+                {akMT('reportModule.savedReports.saveReport')}
+              </AkButton>
+            )}
 
             <DownloadDrawer
               defaultType={report.report_type}
@@ -98,7 +103,7 @@ export function GeneratedReport({ report }: Readonly<{ report: ApiReport }>) {
 
             <MoreMenu
               isChanged={isChanged}
-              onSaveAsNew={() => setIsSaving(true)}
+              onSaveAsNew={canSave ? () => setIsSaving(true) : undefined}
               onDiscard={() => {
                 view.discard();
                 setRenamed(null);
@@ -128,29 +133,31 @@ export function GeneratedReport({ report }: Readonly<{ report: ApiReport }>) {
         onPage={view.setPage}
       />
 
-      <SaveReportDrawer
-        open={isSaving}
-        onOpenChange={setIsSaving}
-        title={akMT('reportModule.savedReports.saveReport')}
-        submitLabel={akMT('reportModule.savedReports.saveReport')}
-        defaultName={defaultName}
-        save={(name) =>
-          SavedReportService.saveReport({ report: report.id, name, view_config: view.viewConfig })
-        }
-        onSaved={(saved) => {
-          queryClient.setQueryData(savedReportKeys.detail(saved.id), saved);
-          void queryClient.invalidateQueries({ queryKey: savedReportKeys.lists() });
+      {canSave && (
+        <SaveReportDrawer
+          open={isSaving}
+          onOpenChange={setIsSaving}
+          title={akMT('reportModule.savedReports.saveReport')}
+          submitLabel={akMT('reportModule.savedReports.saveReport')}
+          defaultName={defaultName}
+          save={(name) =>
+            SavedReportService.saveReport({ report: report.id, name, view_config: view.viewConfig })
+          }
+          onSaved={(saved) => {
+            queryClient.setQueryData(savedReportKeys.detail(saved.id), saved);
+            void queryClient.invalidateQueries({ queryKey: savedReportKeys.lists() });
 
-          akNotify.success(akMT('reportModule.view.reportSaved'), {
-            description: akMT('reportModule.view.reportSavedBody', { name: saved.name }),
-          });
+            akNotify.success(akMT('reportModule.view.reportSaved'), {
+              description: akMT('reportModule.view.reportSavedBody', { name: saved.name }),
+            });
 
-          void navigate({
-            to: '/dashboard/reports/saved/$savedReportId',
-            params: { savedReportId: saved.id },
-          });
-        }}
-      />
+            void navigate({
+              to: '/dashboard/reports/saved/$savedReportId',
+              params: { savedReportId: saved.id },
+            });
+          }}
+        />
+      )}
     </div>
   );
 }

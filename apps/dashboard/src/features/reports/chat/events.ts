@@ -181,7 +181,8 @@ export function applyEvents(
       continue;
     }
 
-    if (event.type === 'step' && event.turn !== null) {
+    /* A "Thinking" step (older conversations) says nothing between real steps, so it is not shown. */
+    if (event.type === 'step' && event.turn !== null && event.payload.kind !== 'thinking') {
       steps[event.turn] = [...(steps[event.turn] ?? []), event.payload.label];
       kinds[event.turn] = [...(kinds[event.turn] ?? []), event.payload.kind];
     }

@@ -6,6 +6,7 @@ import { HTTP_STATUS_CODES } from '@irene/constants';
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 
+import { RequireCapability } from '@/features/reports/components/require-capability';
 import { savedReportOptions } from '@/features/reports/queries/saved-reports';
 import { ReportMessage } from '@/features/reports/report-view/report-message';
 import { ReportPageSkeleton } from '@/features/reports/report-view/report-skeleton';
@@ -19,9 +20,19 @@ const route = getRouteApi('/_authenticated/dashboard_/reports/saved/$savedReport
  * the charts and a page of the rows in the saved columns.
  *
  * A report that is gone, or was never the account's, reads as not available,
- * with the way back to the list.
+ * with the way back to the list. An organization whose mode cannot save is sent
+ * to Generate Report.
  */
 export function SavedReportPage() {
+  return (
+    <RequireCapability capability="save">
+      <SavedReportContent />
+    </RequireCapability>
+  );
+}
+
+/** The saved report itself, read once the account is known to be able to save. */
+function SavedReportContent() {
   const { savedReportId } = route.useParams();
   const report = useQuery(savedReportOptions(savedReportId));
 

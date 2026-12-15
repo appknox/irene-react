@@ -33,6 +33,7 @@ import { TemplateChips } from '@/features/reports/chat/components/template-chips
 import { UserMessage } from '@/features/reports/chat/components/user-message';
 import { isReportChatMocked } from '@/features/reports/chat/data-source';
 import { useConversation } from '@/features/reports/chat/use-conversation';
+import { useReportingCapabilities } from '@/features/reports/hooks/use-reporting-capabilities';
 import { TurnOnSettings } from '@/features/reports/pages/generate/components/turn-on-settings';
 import { findTemplate } from '@/features/reports/pages/templates/templates';
 import { organizationAiSettingsOptions } from '@/features/reports/queries/reports';
@@ -41,6 +42,8 @@ import { useOrganization } from '@/hooks/use-organization';
 
 /** What stands above the question box before the first message: the illustration and the question. The box and the templates under it are the page's own, so the box keeps its focus when the conversation starts. */
 function EmptyConversation() {
+  const { can } = useReportingCapabilities();
+
   return (
     <div
       className="mt-auto flex flex-col items-center px-5 text-center sm:px-8"
@@ -58,13 +61,22 @@ function EmptyConversation() {
       </AkTypography>
 
       <p className="m-0 mt-1.5 max-w-130 text-lead leading-6 text-neutral-700">
-        {akMT('reportModule.chat.empty.subtitle')}
+        {can('visualize')
+          ? akMT('reportModule.chat.empty.subtitle')
+          : akMT('reportModule.chat.empty.subtitleTable')}
       </p>
     </div>
   );
 }
 
-/** The conversation's message list, with the reader's pending message at its end. */
+/**
+ * The conversation's message list, with the reader's pending message at its end.
+ *
+ * The latest question and what follows it stand in a block at least as tall as
+ * the conversation's view (less its bottom padding and the gap above), so as
+ * the log keeps to its bottom the question sits at the top of the view, with
+ * the progress and the report below it.
+ */
 function MessageList(
   props: Readonly<{
     chat: ReturnType<typeof useConversation>;
@@ -76,36 +88,44 @@ function MessageList(
 
   const answer = (answers: ApiReportAnswers, text: string) => chat.send({ text, answers });
 
+  const renderMessage = (message: (typeof chat.messages)[number]) =>
+    message.role === 'user' ? (
+      <UserMessage
+        key={message.id}
+        text={message.parts[0]?.type === 'text' ? message.parts[0].text : ''}
+        posted={message.posted}
+        onRerun={onRerun}
+      />
+    ) : (
+      <AssistantMessage
+        key={message.id}
+        message={message}
+        turns={chat.turns}
+        isRunning={chat.isRunning}
+        onSuggest={onSend}
+        onAnswer={answer}
+        onRetry={(turn: ApiTurn) => chat.send({ text: turn.query })}
+      />
+    );
+
+  const lastQuestion = chat.messages.map((message) => message.role).lastIndexOf('user');
+  const latestFrom = chat.sending ? chat.messages.length : Math.max(lastQuestion, 0);
+
   return (
     <>
-      {chat.messages.map((message) =>
-        message.role === 'user' ? (
-          <UserMessage
-            key={message.id}
-            text={message.parts[0]?.type === 'text' ? message.parts[0].text : ''}
-            posted={message.posted}
-            onRerun={onRerun}
-          />
-        ) : (
-          <AssistantMessage
-            key={message.id}
-            message={message}
-            turns={chat.turns}
-            isRunning={chat.isRunning}
-            onSuggest={onSend}
-            onAnswer={answer}
-            onRetry={(turn: ApiTurn) => chat.send({ text: turn.query })}
-          />
-        )
-      )}
+      {chat.messages.slice(0, latestFrom).map(renderMessage)}
 
-      {chat.sending && (
-        <>
-          <UserMessage text={chat.sending} />
+      <div className="flex min-h-[calc(100cqh-2.75rem)] flex-col gap-7" data-test-latest-exchange>
+        {chat.messages.slice(latestFrom).map(renderMessage)}
 
-          <ProgressSteps steps={[]} seconds={null} running />
-        </>
-      )}
+        {chat.sending && (
+          <>
+            <UserMessage text={chat.sending} />
+
+            <ProgressSteps steps={[]} seconds={null} running />
+          </>
+        )}
+      </div>
     </>
   );
 }
@@ -249,11 +269,11 @@ export function ReportChat({ conversationId }: Readonly<{ conversationId?: strin
         )}
       </div>
 
-      {/* Empty, the page centres the question, its box and the templates; once it starts, the conversation fills the page above the box. */}
+      {/* Empty, the page centres the question, its box and the templates; once it starts, the conversation fills the page above the box, a size container so its latest exchange can be as tall as the view (100cqh). */}
       {isEmpty ? (
         <EmptyConversation />
       ) : (
-        <AkConversation className="min-h-0 flex-1">
+        <AkConversation className="min-h-0 flex-1 [container-type:size]">
           <AkConversationContent className="mx-auto w-full max-w-205 gap-7 px-8 pt-8 pb-4">
             {chat.isLoading ? (
               <ConversationSkeleton />

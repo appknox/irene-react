@@ -12,13 +12,13 @@ import { AkTypography } from '@irene/ui/ak-typography';
 import { ReportCardSkeleton } from '@/features/reports/chat/components/assistant-skeleton';
 import { CardCharts } from '@/features/reports/chat/components/card-charts';
 import { useReportActions } from '@/features/reports/chat/use-report-actions';
+import { useReportingCapabilities } from '@/features/reports/hooks/use-reporting-capabilities';
 import { ViewToggle, type ReportViewMode } from '@/features/reports/report-view/body-toolbar';
 import { downloadChart } from '@/features/reports/report-view/chart/chart-export';
 import { chartTitle } from '@/features/reports/report-view/chart/chart-title';
 import { DownloadDrawer } from '@/features/reports/report-view/download-drawer';
 import { ReportMessage } from '@/features/reports/report-view/report-message';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
-import { drawableCharts } from '@/features/reports/report-view/state';
 import { formatCellValue, getLunaErrorMessage } from '@/features/reports/utils';
 
 interface ReportCardProps {
@@ -40,8 +40,9 @@ const PREVIEW_PAGE = { limit: PREVIEW_ROWS, offset: 0 };
 /**
  * The report a turn produced, in the conversation, as a summary: its title and
  * row count, the first few rows in the first few columns (with how many more
- * there are), and a compact chart when the report draws one. Open report has
- * the rest, and Save report keeps it.
+ * there are), and a compact chart when the report draws one and the mode
+ * allows charts. Open report has the rest, and Save report keeps it where the
+ * mode allows saving.
  *
  * Reports can have thousands of rows, so the card reads five and stays the same
  * height whatever the report holds; it has no pagination, popovers or scrolling.
@@ -51,6 +52,7 @@ const PREVIEW_PAGE = { limit: PREVIEW_ROWS, offset: 0 };
  * @param props.rowCount - How many rows the report has, from its turn.
  */
 export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardProps>) {
+  const { can } = useReportingCapabilities();
   const actions = useReportActions(reportId, query, PREVIEW_PAGE);
   const { preview } = actions;
   const [chosen, setChosen] = useState<ReportViewMode | null>(null);
@@ -89,7 +91,10 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
     .filter((column) => column.is_default)
     .slice(0, PREVIEW_COLUMNS);
 
-  const charts = preview.data.charts.filter((candidate) => candidate.data.length > 0);
+  const charts = can('visualize')
+    ? preview.data.charts.filter((candidate) => candidate.data.length > 0)
+    : [];
+
   const chart = charts[slide] ?? charts[0];
   const active: ReportViewMode = chosen ?? (chart ? 'chart' : 'table');
   const hasDefaultFilters = preview.data.filter_details.some((section) => section.has_filters);
@@ -136,24 +141,25 @@ export function ReportCard({ reportId, query, rowCount }: Readonly<ReportCardPro
 
             {/* Focus is not handed back to the trigger: the drawer just opened keeps it. */}
             <AkMenuContent align="end" onCloseAutoFocus={(event) => event.preventDefault()}>
-              {actions.saved ? (
-                <AkMenuItem
-                  onSelect={() =>
-                    void navigate({
-                      to: '/dashboard/reports/saved/$savedReportId',
-                      params: { savedReportId: actions.saved?.id ?? 0 },
-                    })
-                  }
-                >
-                  <AkIcon name="material-symbols:check" />
-                  {akMT('reportModule.chat.saved')}
-                </AkMenuItem>
-              ) : (
-                <AkMenuItem onSelect={() => setIsSaving(true)}>
-                  <AkIcon name="material-symbols:bookmark" />
-                  {akMT('reportModule.savedReports.saveReport')}
-                </AkMenuItem>
-              )}
+              {can('save') &&
+                (actions.saved ? (
+                  <AkMenuItem
+                    onSelect={() =>
+                      void navigate({
+                        to: '/dashboard/reports/saved/$savedReportId',
+                        params: { savedReportId: actions.saved?.id ?? 0 },
+                      })
+                    }
+                  >
+                    <AkIcon name="material-symbols:check" />
+                    {akMT('reportModule.chat.saved')}
+                  </AkMenuItem>
+                ) : (
+                  <AkMenuItem onSelect={() => setIsSaving(true)}>
+                    <AkIcon name="material-symbols:bookmark" />
+                    {akMT('reportModule.savedReports.saveReport')}
+                  </AkMenuItem>
+                ))}
 
               {chart && active === 'chart' && chart.chart.type !== 'number' && (
                 <AkMenuItem

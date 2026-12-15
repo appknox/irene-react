@@ -27,7 +27,7 @@ import { MoreMenu } from '@/features/reports/report-view/more-menu';
 import { ReportBody } from '@/features/reports/report-view/report-body';
 import { SaveChangesDrawer } from '@/features/reports/report-view/save-changes-drawer';
 import { SaveReportDrawer } from '@/features/reports/report-view/save-report-drawer';
-import { drawableCharts, getFreeReportName } from '@/features/reports/report-view/state';
+import { getFreeReportName } from '@/features/reports/report-view/state';
 import { UnsavedChangesGuard } from '@/features/reports/report-view/unsaved-changes-guard';
 import { useReportView } from '@/features/reports/report-view/use-report-view';
 import { REPORT_NAME_MAX_LENGTH } from '@/features/reports/schemas/report-name';
