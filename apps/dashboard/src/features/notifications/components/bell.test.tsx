@@ -313,6 +313,53 @@ describe('NotificationsBell', () => {
     await waitFor(() => expect(patchedId).toBe(notification.id));
   });
 
+  it('stands rows in while the list is still loading', async () => {
+    /* The request never settles, so the panel is left on its loading state. */
+    server.use(
+      http.get(`*/${NotificationEndpoints.list('appknox')}`, () => new Promise(() => undefined))
+    );
+
+    await openProjects();
+    await openBell();
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-test-notifications-loading]')).toBeInTheDocument()
+    );
+
+    expect(screen.queryByText(akMT('notificationModule.noUnreadNotifications'))).toBeNull();
+  });
+
+  it('counts nothing unread while the list is still loading', async () => {
+    server.use(
+      http.get(`*/${NotificationEndpoints.list('appknox')}`, () => new Promise(() => undefined))
+    );
+
+    await openProjects();
+    await openBell();
+
+    const panel = await screen.findByRole('dialog');
+
+    expect(within(panel).getByText('0')).toBeInTheDocument();
+  });
+
+  it('closes the panel from the bell without reading the list again', async () => {
+    const askedFor = watchNotificationRequests();
+
+    await openProjects();
+    await openBell();
+
+    await screen.findByRole('dialog');
+    await waitFor(() => expect(askedFor.length).toBeGreaterThan(0));
+
+    const readsOnOpen = askedFor.length;
+
+    await openBell();
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    expect(askedFor).toHaveLength(readsOnOpen);
+  });
+
   it('opens the notifications page from the panel', async () => {
     mockUnreadNotifications([]);
 

@@ -143,8 +143,10 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/setup-app
 
+      # Through turbo, which builds `@irene/ember-bridge` first: the embed build
+      # copies that package's `dist/migrated-routes.cjs`, and `dist` is not committed.
       - name: Build the embed bundle
-        run: pnpm --filter @irene/dashboard build:embed
+        run: pnpm build:embed
 
       # These cannot be expressed in the source, so they are asserted on the
       # output. Each one is a way the bundle silently fails inside a host page.
@@ -160,9 +162,11 @@ jobs:
           # Document rules must be confined, or they restyle the host's pages.
           grep -q '\[data-react-root\]' style.css
 
-          # The element reset must stay global: a drawer or menu portals into
-          # document.body, outside the mounted element.
-          grep -qE '(^|\})button, *input' style.css
+          # The element reset must be confined to what this app renders, a
+          # portal's contents included: left document-wide it restyles the
+          # host's own markup. Every portal root carries a `data-slot`, which
+          # `portal-markers.test.ts` holds it to.
+          grep -qF ':where([data-react-root],[data-slot]) button,:where([data-react-root],[data-slot]) input' style.css
 
           # A host loads this with a script tag and reads what it leaves behind.
           grep -q '__ireneEmbed' embed.js

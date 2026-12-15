@@ -130,6 +130,30 @@ describe('a screen built from a declaration', () => {
     await waitFor(() => expect(window.location.pathname).toBe(LIST));
   });
 
+  /* Back and Forward name an address, and the screen opens the page it names. */
+  it('opens the page the address stepped to names', async () => {
+    render(<ScreenUnderTest />);
+
+    await screen.findByText('open the details');
+
+    window.history.replaceState({}, '', ARCHIVE);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+
+    expect(await screen.findByText('the archive')).toBeInTheDocument();
+  });
+
+  /* The host draws its own pages, so stepping onto one must leave this screen alone. */
+  it('leaves an address it draws no page for to the host', async () => {
+    render(<ScreenUnderTest />);
+
+    await screen.findByText('open the details');
+
+    window.history.replaceState({}, '', '/dashboard/projects');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+
+    expect(await screen.findByText('open the details')).toBeInTheDocument();
+  });
+
   /* A page in its own right, so Back returns to the list it was opened from. */
   it('pushes the address when a page crosses into another of the host routes', async () => {
     const user = userEvent.setup();
