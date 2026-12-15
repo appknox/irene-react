@@ -24,8 +24,8 @@ const renderSvg = (Svg: SvgModule['default'], props: ComponentProps<'svg'> = {})
  *
  * */
 describe('svgs', () => {
-  it('bundles 104 SVG files', () => {
-    expect(svgs).toHaveLength(104);
+  it('bundles 105 SVG files', () => {
+    expect(svgs).toHaveLength(105);
   });
 
   it.each(svgs)('%s renders an <svg> that keeps its viewBox', (_, { default: Svg }) => {
