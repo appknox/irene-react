@@ -95,6 +95,17 @@ describe('a screen built from a declaration', () => {
     await waitFor(() => expect(document.title).toContain('the list'));
   });
 
+  /* Moving between a screen's pages transitions nothing in the host, so its title stands still. */
+  it('names the open page ahead of what the host set', async () => {
+    document.title = 'Privacy Shield | Appknox';
+
+    render(<ScreenUnderTest />);
+
+    await screen.findByText('open the details');
+
+    await waitFor(() => expect(document.title).toBe('the list | Privacy Shield | Appknox'));
+  });
+
   /* An index that only redirects has no component of its own. */
   it('lets a page send the reader on instead of drawing', async () => {
     const WithIndex = createEmbeddedScreen({

@@ -1,5 +1,9 @@
 import { akMT } from '@irene/translations/intl';
+
+import { privacyTabTitle } from '@/features/dashboard/pages/privacy-module/app-details/utils/findings-tabs';
 import { PRIVACY_MODULE_PATH } from '@/features/dashboard/pages/privacy-module/utils/navigation';
+import { joinDocumentTitle } from '@/utils/document-title';
+import type { RouterPageTitleContext } from '@/router';
 
 import { createEmbeddedScreen } from '../create-screen';
 import { PrivacyAppDetails, PrivacyAppList } from './pages';
@@ -20,12 +24,15 @@ export const PrivacyModule = createEmbeddedScreen({
     {
       path: '/',
       component: PrivacyAppList,
-      staticData: { pageTitle: () => akMT('privacyModule.title') },
+      staticData: { pageTitle: () => akMT('appList') },
     },
     {
       path: '$privacyProjectId/$tab',
       component: PrivacyAppDetails,
-      staticData: { pageTitle: () => akMT('appDetails') },
+      staticData: {
+        pageTitle: ({ params }: RouterPageTitleContext<'/$privacyProjectId/$tab'>) =>
+          joinDocumentTitle(privacyTabTitle(params.tab), akMT('appDetails')),
+      },
     },
   ],
 });
