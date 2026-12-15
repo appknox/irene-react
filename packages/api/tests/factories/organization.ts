@@ -1,19 +1,34 @@
 import { faker } from '@faker-js/faker';
 
-import type {
-  ApiOrganization,
-  ApiOrganizationAiFeatures,
-  ApiOrganizationFeatures,
-  ApiOrganizationInvitation,
-  ApiOrganizationMe,
-  ApiOrganizationMembership,
-  ApiOrganizationNamespace,
-  ApiOrganizationProject,
-  ApiOrganizationTeam,
-  ApiOrganizationTeamMember,
-  ApiOrganizationTeamProject,
-  ApiOrganizationUser,
-  ApiStoreknoxOrganization,
+import {
+  ORGANIZATION_ARCHIVE_GENERATED_VIA,
+  ORGANIZATION_ARCHIVE_TYPE,
+  type ApiOidcProvider,
+  type ApiOrganization,
+  type ApiOrganizationAiFeatures,
+  type ApiOrganizationAiFeatureSettings,
+  type ApiOrganizationArchive,
+  type ApiOrganizationCleanup,
+  type ApiOrganizationCleanupPreference,
+  type ApiOrganizationEmailDomain,
+  type ApiOrganizationFeatures,
+  type ApiOrganizationInvitation,
+  type ApiOrganizationMe,
+  type ApiOrganizationMembership,
+  type ApiOrganizationNamespace,
+  type ApiOrganizationPreference,
+  type ApiOrganizationProject,
+  type ApiOrganizationRegisteredDevice,
+  type ApiOrganizationSigningCertificate,
+  type ApiOrganizationSso,
+  type ApiOrganizationTeam,
+  type ApiOrganizationTeamMember,
+  type ApiOrganizationTeamProject,
+  type ApiOrganizationUser,
+  type ApiReportPreference,
+  type ApiSamlIdpMetadata,
+  type ApiSamlSpMetadata,
+  type ApiStoreknoxOrganization,
 } from '@irene/api/services/organization';
 
 const buildFeatures = (
@@ -184,5 +199,164 @@ export const buildOrganizationProject = (
   name: faker.commerce.productName(),
   package_name: faker.internet.domainName(),
   platform: 0,
+  ...overrides,
+});
+
+/** Whether an organization's AI features are switched on. */
+export const buildOrganizationAiFeatureSettings = (
+  overrides: Partial<ApiOrganizationAiFeatureSettings> = {}
+): ApiOrganizationAiFeatureSettings => ({
+  reporting: faker.datatype.boolean(),
+  pii: faker.datatype.boolean(),
+  ...overrides,
+});
+
+/** Which regulations an organization's reports carry. */
+export const buildOrganizationPreference = (
+  overrides: Partial<ApiOrganizationPreference> = {}
+): ApiOrganizationPreference => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  report_preference: {
+    show_pcidss: faker.datatype.boolean(),
+    show_hipaa: faker.datatype.boolean(),
+    show_gdpr: faker.datatype.boolean(),
+    show_nist: faker.datatype.boolean(),
+    show_sama: faker.datatype.boolean(),
+  } as ApiReportPreference,
+  ...overrides,
+});
+
+/** One device a member has registered with the organization. */
+export const buildOrganizationRegisteredDevice = (
+  overrides: Partial<ApiOrganizationRegisteredDevice> = {}
+): ApiOrganizationRegisteredDevice => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  name: faker.commerce.productName(),
+  serial_number: faker.string.alphanumeric(12).toUpperCase(),
+  model: faker.commerce.productName(),
+  platform: faker.number.int({ min: 0, max: 1 }),
+  is_connected: faker.datatype.boolean(),
+  created_on: faker.date.past().toISOString(),
+  ...overrides,
+});
+
+/** Whether single sign-on is on, and whether it is the only way in. */
+export const buildOrganizationSso = (
+  overrides: Partial<ApiOrganizationSso> = {}
+): ApiOrganizationSso => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  enabled: faker.datatype.boolean(),
+  enforced: faker.datatype.boolean(),
+  ...overrides,
+});
+
+/** What Appknox was told about an identity provider. */
+export const buildSamlIdpMetadata = (
+  overrides: Partial<ApiSamlIdpMetadata> = {}
+): ApiSamlIdpMetadata => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  entity_id: faker.internet.url(),
+  sso_service_url: faker.internet.url(),
+  created_on: faker.date.past().toISOString(),
+  certificate: {
+    issuer: faker.company.name(),
+    issued_on: faker.date.past().toISOString(),
+    expires_on: faker.date.future().toISOString(),
+    fingerprint_sha256: faker.string.hexadecimal({ length: 64, prefix: '' }),
+    fingerprint_sha1: faker.string.hexadecimal({ length: 40, prefix: '' }),
+  },
+  ...overrides,
+});
+
+/** What an identity provider needs to know about Appknox. */
+export const buildSamlSpMetadata = (
+  overrides: Partial<ApiSamlSpMetadata> = {}
+): ApiSamlSpMetadata => ({
+  entity_id: faker.internet.url(),
+  acs_url: faker.internet.url(),
+  named_id_format: faker.internet.url(),
+  metadata: `<EntityDescriptor entityID="${faker.internet.url()}" />`,
+  ...overrides,
+});
+
+/** The OpenID Connect provider an organization signs in through. */
+export const buildOidcProvider = (overrides: Partial<ApiOidcProvider> = {}): ApiOidcProvider => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  username: faker.internet.username(),
+  scopes_supported: ['openid', 'email'],
+  enabled: faker.datatype.boolean(),
+  client_id: faker.string.uuid(),
+  client_secret: faker.string.alphanumeric(32),
+  discovery_url: faker.internet.url(),
+  ...overrides,
+});
+
+/** One iOS signing certificate an organization holds. */
+export const buildOrganizationSigningCertificate = (
+  overrides: Partial<ApiOrganizationSigningCertificate> = {}
+): ApiOrganizationSigningCertificate => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  name: faker.commerce.productName(),
+  bundle_id: faker.internet.domainName(),
+  app_id: faker.string.alphanumeric(10),
+  team_id: faker.string.alphanumeric(10).toUpperCase(),
+  is_active: false,
+  is_expired: false,
+  provisions_all_devices: false,
+  provisioned_udids: [],
+  expires_at: faker.date.future().toISOString(),
+  ...overrides,
+});
+
+/** One archive export an organization asked for. */
+export const buildOrganizationArchive = (
+  overrides: Partial<ApiOrganizationArchive> = {}
+): ApiOrganizationArchive => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  created_on: faker.date.past().toISOString(),
+  available_until: faker.date.future().toISOString(),
+  generated_by: faker.number.int({ min: 1, max: 9999 }),
+  from_date: null,
+  to_date: null,
+  progress_percent: 100,
+  generated_via: ORGANIZATION_ARCHIVE_GENERATED_VIA.dashboard,
+  archive_type: ORGANIZATION_ARCHIVE_TYPE.comprehensive,
+  ...overrides,
+});
+
+/** Whether old binaries are cleaned up, and how many are kept. */
+export const buildOrganizationCleanupPreference = (
+  overrides: Partial<ApiOrganizationCleanupPreference> = {}
+): ApiOrganizationCleanupPreference => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  is_enabled: faker.datatype.boolean(),
+  files_to_keep: faker.number.int({ min: 2, max: 50 }),
+  last_cleaned_at: faker.date.past().toISOString(),
+  ...overrides,
+});
+
+/** One cleanup that has run. */
+export const buildOrganizationCleanup = (
+  overrides: Partial<ApiOrganizationCleanup> = {}
+): ApiOrganizationCleanup => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  user: faker.number.int({ min: 1, max: 9999 }),
+  created_on: faker.date.past().toISOString(),
+  projects: [
+    {
+      package_name: faker.internet.domainName(),
+      cleaned_files_count: faker.number.int({ min: 1, max: 100 }),
+    },
+  ],
+  type: 'Manual',
+  ...overrides,
+});
+
+/** One email domain an organization restricts its accounts to. */
+export const buildOrganizationEmailDomain = (
+  overrides: Partial<ApiOrganizationEmailDomain> = {}
+): ApiOrganizationEmailDomain => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  domain_name: faker.internet.domainName(),
   ...overrides,
 });

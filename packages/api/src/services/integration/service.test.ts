@@ -361,3 +361,77 @@ describe('IntegrationService.getSlackRedirectUrl', () => {
     );
   });
 });
+
+describe('searching a ServiceNow instance', () => {
+  const tablesUrl = buildAPITestURL(IntegrationEndpoints.serviceNowTables(ORGANIZATION_ID));
+  const columnsUrl = buildAPITestURL(IntegrationEndpoints.serviceNowColumns(ORGANIZATION_ID));
+
+  it('returns the tables that match what was typed', async () => {
+    const tables = [{ name: 'incident', label: 'Incident' }];
+
+    server.use(http.get(tablesUrl, () => HttpResponse.json({ tables })));
+
+    await expect(
+      IntegrationService.getServiceNowTables(ORGANIZATION_ID, 'inc')
+    ).resolves.toStrictEqual(tables);
+  });
+
+  it('searches on what the reader typed', async () => {
+    let query: string | null = null;
+
+    server.use(
+      http.get(tablesUrl, ({ request }) => {
+        query = new URL(request.url).searchParams.get('q');
+
+        return HttpResponse.json({ tables: [] });
+      })
+    );
+
+    await IntegrationService.getServiceNowTables(ORGANIZATION_ID, 'incident');
+
+    expect(query).toBe('incident');
+  });
+
+  /* The endpoint leaves `tables` out rather than answering an empty list. */
+  it('returns nothing where the answer carries no tables', async () => {
+    server.use(http.get(tablesUrl, () => HttpResponse.json({})));
+
+    await expect(
+      IntegrationService.getServiceNowTables(ORGANIZATION_ID, 'nothing')
+    ).resolves.toStrictEqual([]);
+  });
+
+  it('returns the columns of the table it is given', async () => {
+    const columns = [{ name: 'short_description', label: 'Short description' }];
+
+    server.use(http.get(columnsUrl, () => HttpResponse.json({ columns })));
+
+    await expect(
+      IntegrationService.getServiceNowColumns(ORGANIZATION_ID, 'incident')
+    ).resolves.toStrictEqual(columns);
+  });
+
+  it('asks for the columns of the table it was given', async () => {
+    let table: string | null = null;
+
+    server.use(
+      http.get(columnsUrl, ({ request }) => {
+        table = new URL(request.url).searchParams.get('table');
+
+        return HttpResponse.json({ columns: [] });
+      })
+    );
+
+    await IntegrationService.getServiceNowColumns(ORGANIZATION_ID, 'incident');
+
+    expect(table).toBe('incident');
+  });
+
+  it('returns nothing where the table has no columns to offer', async () => {
+    server.use(http.get(columnsUrl, () => HttpResponse.json({})));
+
+    await expect(
+      IntegrationService.getServiceNowColumns(ORGANIZATION_ID, 'incident')
+    ).resolves.toStrictEqual([]);
+  });
+});
