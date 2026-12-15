@@ -3252,5 +3252,7 @@
     "downloadApp": "Download App",
     "purgeApiAnalyses": "Purge API Analyses"
   },
-  "partnerDashboard": "Partner Dashboard"
+  "partnerDashboard": "Partner Dashboard",
+  "paginationRange": "{start}-{end} of {total} {label}",
+  "windows": "Windows"
 }

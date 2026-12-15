@@ -134,8 +134,9 @@ Two layers, deliberately separate:
   --color-severity-untested: #a0a0a0;
 
   /* ---------------------------------------------------------------------
-     Radius — six sizes plus a capsule.
+     Radius — none, six sizes and a capsule.
      --------------------------------------------------------------------- */
+  --radius-none: 0;
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 6px;

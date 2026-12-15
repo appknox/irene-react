@@ -20,9 +20,11 @@
     "./icons/sets": "./src/icons/sets.ts",
     "./icons/register": "./src/icons/register.ts",
     "./styles/index.css": "./styles/index.css",
-    "./icons/icons.json": "./src/icons/icons.json"
+    "./icons/icons.json": "./src/icons/icons.json",
+    "./css-variable": "./src/utils/css-variable/index.ts"
   },
   "peerDependencies": {
+    "@tanstack/react-router": "^1.170.35",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.88.0"
@@ -51,6 +53,7 @@
     "@svgr/plugin-jsx": "^8.1.0",
     "@svgr/plugin-svgo": "^8.1.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-router": "^1.170.35",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",
@@ -67,13 +70,17 @@
   },
   "dependencies": {
     "@iconify/react": "^6.0.2",
+    "@irene/ember-bridge": "workspace:*",
     "@irene/enums": "workspace:*",
     "@irene/translations": "workspace:*",
     "@tanstack/react-table": "^9.2.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.3.0",
+    "dayjs": "^1.11.23",
+    "echarts": "^6.1.0",
     "radix-ui": "^1.6.7",
+    "react-datepicker": "^9.1.0",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0"
   },
@@ -86,5 +93,10 @@
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "type-check": "tsc -b --noEmit"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-router": {
+      "optional": true
+    }
   }
 }

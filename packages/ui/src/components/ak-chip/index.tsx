@@ -38,7 +38,7 @@ type AkChipProps = Omit<ComponentProps<'div'>, 'children' | 'color' | 'onClick'>
  * @param props.labelClassName - Classes for the label.
  * @param props.labelColor - The label's colour. Inherits the chip's by default.
  * @param props.fontWeight - The label's weight.
- * @param props.variant - Outlined by default; filled, tinted, or tinted with an outline.
+ * @param props.variant - Filled by default; outlined, tinted, or tinted with an outline.
  * @param props.color - Which of the palette's meanings it carries.
  * @param props.size - Its height and type scale.
  * @param props.button - Marks a chip that acts on a click as a control.

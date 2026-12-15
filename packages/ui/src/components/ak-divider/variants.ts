@@ -30,7 +30,7 @@ export const akDividerVariants = cva('shrink-0 border-solid', {
 
   defaultVariants: {
     direction: 'horizontal',
-    color: 'dark',
+    color: 'light',
     variant: 'fullWidth',
   },
 });

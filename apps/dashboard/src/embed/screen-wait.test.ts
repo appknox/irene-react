@@ -1,3 +1,4 @@
+import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -7,6 +8,7 @@ import {
   markHostPlaceholderDown,
   onHoldsCleared,
   setHostDrawsTheWait,
+  useHoldScreenWhile,
 } from './screen-wait';
 
 describe('who draws the wait', () => {
@@ -86,5 +88,93 @@ describe('holding the wait open', () => {
     release();
 
     expect(isScreenHeld()).toBe(false);
+  });
+});
+
+describe('stopping the report', () => {
+  beforeEach(() => {
+    setHostDrawsTheWait(true);
+  });
+
+  it('reports nothing once the report has been taken back', () => {
+    let cleared = 0;
+
+    const stopReporting = onHoldsCleared(() => {
+      cleared += 1;
+    });
+
+    stopReporting();
+
+    const release = holdScreen();
+
+    release();
+
+    expect(cleared).toBe(0);
+  });
+});
+
+describe('holding the wait while a screen reads', () => {
+  beforeEach(() => {
+    setHostDrawsTheWait(true);
+  });
+
+  it('holds nothing while the screen has everything it needs', () => {
+    renderHook(() => useHoldScreenWhile(false));
+
+    expect(isScreenHeld()).toBe(false);
+  });
+
+  it('holds the wait open while the screen is still reading', () => {
+    renderHook(() => useHoldScreenWhile(true));
+
+    expect(isScreenHeld()).toBe(true);
+  });
+
+  it('releases the hold once the screen has read what it needs', () => {
+    const { rerender } = renderHook(({ isWaiting }) => useHoldScreenWhile(isWaiting), {
+      initialProps: { isWaiting: true },
+    });
+
+    rerender({ isWaiting: false });
+
+    expect(isScreenHeld()).toBe(false);
+  });
+
+  it('reports the screen ready once the last read is done', () => {
+    let cleared = 0;
+
+    onHoldsCleared(() => {
+      cleared += 1;
+    });
+
+    const { rerender } = renderHook(({ isWaiting }) => useHoldScreenWhile(isWaiting), {
+      initialProps: { isWaiting: true },
+    });
+
+    rerender({ isWaiting: false });
+
+    expect(cleared).toBe(1);
+  });
+
+  it('reports nothing while another part of the screen is still reading', () => {
+    let cleared = 0;
+
+    onHoldsCleared(() => {
+      cleared += 1;
+    });
+
+    const stillReading = holdScreen();
+
+    const { rerender } = renderHook(({ isWaiting }) => useHoldScreenWhile(isWaiting), {
+      initialProps: { isWaiting: true },
+    });
+
+    rerender({ isWaiting: false });
+
+    expect(cleared).toBe(0);
+
+    stillReading();
+
+    expect(cleared).toBe(1);
   });
 });
