@@ -90,7 +90,6 @@ export function ProfileMenu({ username, email }: Readonly<ProfileMenuProps>) {
         </AkButton>
       </AkMenuTrigger>
 
-      {/* 11px clears the arrow, which is the 0.8em irene puts between the two. */}
       <AkMenuContent arrow sideOffset={0}>
         {menuItems.map((item) => (
           <Fragment key={item.id}>

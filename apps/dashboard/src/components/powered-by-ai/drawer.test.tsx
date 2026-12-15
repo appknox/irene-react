@@ -38,6 +38,17 @@ describe('PoweredByAiDrawer', () => {
     expect(within(drawer).getByText(/powered by/i)).toBeInTheDocument();
   });
 
+  it('fills the drawer below the header, and grows past it for a long explanation', async () => {
+    await openDrawer();
+
+    expect(document.querySelector('[data-slot="drawer-body"]')).toHaveClass('flex', 'flex-col');
+
+    expect(document.querySelector('[data-test-powered-by-ai-drawer-panel]')).toHaveClass(
+      'flex-1',
+      'min-h-fit'
+    );
+  });
+
   it('renders a section written as a paragraph', async () => {
     const drawer = await openDrawer();
 
