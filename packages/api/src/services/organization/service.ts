@@ -4,6 +4,7 @@ import type { ApiPageEnvelope } from '@irene/api/utils/pagination';
 
 import type {
   ApiOrganization,
+  ApiOrganizationAiFeatures,
   ApiOrganizationMe,
   ApiOrganizationMembership,
   ApiOrganizationNamespace,
@@ -37,6 +38,18 @@ export default class OrganizationService {
     apiRequest.get<ApiOrganizationMe>(OrganizationEndpoints.me(organizationId), {
       signal: AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS),
     });
+
+  /**
+   * Fetches which AI features the organization has switched on.
+   *
+   * The entitlement on the organization says what was bought; this says what is
+   * turned on, and a feature needs both before a screen offers it.
+   *
+   * @param organizationId - The organization to ask about.
+   * @returns Which AI features are on.
+   */
+  public static readonly getOrganizationAiFeatures = (organizationId: number | string) =>
+    apiRequest.get<ApiOrganizationAiFeatures>(OrganizationEndpoints.aiFeatures(organizationId));
 
   /**
    * Fetches one account's membership of an organization.
