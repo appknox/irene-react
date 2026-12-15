@@ -27,7 +27,7 @@ const meta = {
     color: { control: 'select', options: COLORS },
     size: { control: 'inline-radio', options: ['small', 'medium'] },
   },
-  args: { label: 'Critical', variant: 'outlined', color: 'default', size: 'medium' },
+  args: { label: 'Critical', variant: 'filled', color: 'default', size: 'medium' },
 } satisfies Meta<typeof AkChip>;
 
 export default meta;

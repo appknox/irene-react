@@ -103,6 +103,6 @@ export const akChipVariants = cva(
       },
     ],
 
-    defaultVariants: { variant: 'outlined', color: 'default', size: 'medium', button: false },
+    defaultVariants: { variant: 'filled', color: 'default', size: 'medium', button: false },
   }
 );

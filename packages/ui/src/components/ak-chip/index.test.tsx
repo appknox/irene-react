@@ -45,8 +45,15 @@ describe('the variants a chip is drawn in', () => {
     expect(chip()).toHaveClass('bg-primary');
   });
 
-  it('outlines rather than filling unless a fill is asked for', () => {
+  it('fills unless another variant is asked for', () => {
     render(<AkChip label="12" color="primary" />);
+
+    expect(chip()).toHaveClass('bg-primary');
+    expect(chip()).toHaveClass('border-0');
+  });
+
+  it('draws a border and no fill for an outlined chip', () => {
+    render(<AkChip label="12" variant="outlined" color="primary" />);
 
     expect(chip()).toHaveClass('border-primary');
     expect(chip()).toHaveClass('bg-transparent');
