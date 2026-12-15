@@ -23,6 +23,10 @@ function EditableTree({ initial = NO_SCOPES }: Readonly<{ initial?: ApiServiceAc
 const rowFor = (key: string) =>
   document.querySelector(`[data-test-ak-tree-row="${key}"]`) as HTMLElement;
 
+/** What opens a group, which is the control the row carries beside its box. */
+const expanderFor = (key: string) =>
+  document.querySelector(`[data-test-ak-tree-expander="${key}"]`) as HTMLElement;
+
 describe('the scope tree', () => {
   it('opens on the public API, with its own rows under it', () => {
     render(<EditableTree />);
@@ -35,16 +39,16 @@ describe('the scope tree', () => {
     expect(rowFor('cli-auto-approve-new-name-spaces')).toBeNull();
   });
 
-  it('opens and closes a group when its row is pressed', async () => {
+  it('opens and closes a group when its expander is pressed', async () => {
     const user = userEvent.setup();
 
     render(<EditableTree />);
 
-    await user.click(rowFor('cli'));
+    await user.click(expanderFor('cli'));
 
     expect(rowFor('cli-auto-approve-new-name-spaces')).not.toBeNull();
 
-    await user.click(rowFor('cli'));
+    await user.click(expanderFor('cli'));
 
     expect(rowFor('cli-auto-approve-new-name-spaces')).toBeNull();
   });
@@ -69,7 +73,7 @@ describe('the scope tree', () => {
     await user.click(within(rowFor('user')).getByRole('checkbox'));
 
     /* The group holds its rows until it is opened, as irene's tree does. */
-    await user.click(rowFor('user'));
+    await user.click(expanderFor('user'));
 
     expect(within(rowFor('user')).getByRole('checkbox')).toBeChecked();
     expect(within(rowFor('user-read')).getByRole('checkbox')).toBeChecked();
@@ -82,7 +86,7 @@ describe('the scope tree', () => {
     render(<EditableTree />);
 
     await user.click(within(rowFor('user')).getByRole('checkbox'));
-    await user.click(rowFor('user'));
+    await user.click(expanderFor('user'));
     await user.click(within(rowFor('user-write')).getByRole('checkbox'));
 
     expect(within(rowFor('user')).getByRole('checkbox')).toHaveAttribute(
@@ -96,7 +100,7 @@ describe('the scope tree', () => {
 
     render(<EditableTree />);
 
-    await user.click(rowFor('upload'));
+    await user.click(expanderFor('upload'));
     await user.click(within(rowFor('auto-approve-new-name-spaces')).getByRole('checkbox'));
 
     expect(within(rowFor('upload-app')).getByRole('checkbox')).toBeChecked();
