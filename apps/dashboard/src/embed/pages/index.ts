@@ -1,13 +1,10 @@
-import type { ComponentType, LazyExoticComponent } from 'react';
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
 /** What a page rendered inside a host may be handed. */
 export type EmbeddablePage = LazyExoticComponent<ComponentType<Record<string, unknown>>>;
 
 /*
   The pages a host may render by name.
-
-  Empty here: this branch serves every URL from Ember, so no host renders a
-  React page. A migration branch registers its own screen and no other.
 
   Each is loaded on demand, so a host downloads the screen it named and none of
   the others. A page is added here once it is migrated and a host wants it
@@ -16,7 +13,28 @@ export type EmbeddablePage = LazyExoticComponent<ComponentType<Record<string, un
   A screen that needs more than its own component — its own router for tabs,
   say — gets a file of its own in this directory and is registered from there.
 */
-export const EMBEDDABLE_PAGES = {} satisfies Record<string, EmbeddablePage>;
+export const EMBEDDABLE_PAGES = {
+  /*
+    The privacy module, which draws both the list and one app's findings.
+
+    The host mounts it under two names because it serves the two from routes of
+    its own, each naming the component its template was written against. Both
+    open the same screen, which reads which page to draw off the address.
+  */
+  PrivacyAppList: lazy(async () => ({
+    default: (await import('./privacy')).PrivacyModule,
+  })),
+
+  PrivacyAppDetails: lazy(async () => ({
+    default: (await import('./privacy')).PrivacyModule,
+  })),
+
+  /* What the module is, for an organization that has not bought it. */
+  PrivacyUpselling: lazy(async () => ({
+    default: (await import('@/features/dashboard/pages/privacy-module/upselling'))
+      .PrivacyUpsellingPage,
+  })),
+} satisfies Record<string, EmbeddablePage>;
 
 /** The names a host may ask for. Read from the registry, so adding a page adds a name. */
 export type EmbeddablePageName = keyof typeof EMBEDDABLE_PAGES;

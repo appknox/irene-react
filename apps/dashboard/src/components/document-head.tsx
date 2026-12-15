@@ -7,12 +7,10 @@ import {
 } from '@/features/dashboard/utils/product-features';
 
 import { useWhitelabel } from '@/hooks/use-whitelabel';
+import { TITLE_SEPARATOR } from '@/utils/document-title';
 
 /* The layout every product's pages render in. The landing page opts out of it and names no module. */
 const PRODUCT_LAYOUT_ROUTE = '/_authenticated/dashboard';
-
-/** What sits between a page and the one that contains it. */
-const TITLE_SEPARATOR = ' | ';
 
 /**
  * How the deployment names itself in the browser tab.

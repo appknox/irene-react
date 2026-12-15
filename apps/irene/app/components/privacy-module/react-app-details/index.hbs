@@ -1,0 +1,11 @@
+{{!
+  One app's privacy findings, drawn by the React app inside this one.
+
+  That app reads the app and the tab off the address and routes itself, so nothing is
+  handed to it here. Each tab keeps the address it has always had: when the reader
+  opens one this app serves from another route, that app reports the address and this
+  app transitions there.
+}}
+<ReactComponent @name='PrivacyAppDetails'>
+  <PrivacyModule::EmbedSkeleton::AppDetails />
+</ReactComponent>

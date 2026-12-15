@@ -1,0 +1,41 @@
+{{!
+  The frame what the privacy module is sits in, while the React bundle is on its way.
+
+  Drawn the moment the route is entered, so the wait has a picture from the first paint
+  rather than after a bundle has been fetched and parsed. It is built to the same
+  measurements as the screen it stands for — the banner, the heading and what it says,
+  then one row per feature and the control below them — so nothing moves when the React
+  screen takes the placeholder down. It sits inside the page wrapper, which draws the
+  gutters, so it draws none of its own.
+}}
+<div local-class='page' data-test-privacy-embed-skeleton-upselling>
+  <div local-class='card'>
+    <div local-class='banner'>
+      <AkSkeleton @variant='rectangular' @width='434px' @height='274px' />
+    </div>
+
+    <div local-class='content'>
+      <AkSkeleton @width='240px' @height='24px' />
+
+      <AkSkeleton @width='70%' @height='16px' />
+
+      <AkDivider @color='dark' />
+
+      {{#each this.features as |feature|}}
+        <AkStack
+          @alignItems='center'
+          local-class='feature'
+          data-test-privacy-embed-skeleton-feature={{feature.id}}
+        >
+          <AkSkeleton @variant='circular' @width='18px' @height='18px' />
+
+          <AkSkeleton @width={{feature.width}} @height='16px' />
+        </AkStack>
+      {{/each}}
+    </div>
+
+    <div local-class='footer'>
+      <AkSkeleton @variant='rectangular' @width='128px' @height='36px' />
+    </div>
+  </div>
+</div>

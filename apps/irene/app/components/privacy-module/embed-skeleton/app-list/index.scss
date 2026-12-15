@@ -1,0 +1,97 @@
+/* The gutters and width the React screen holds itself to, so the swap moves nothing. */
+.page {
+  width: 100%;
+  padding: 1em 1.5em 1.5em 1.5em;
+  box-sizing: border-box;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.card {
+  background-color: var(--background-main);
+  border: 1px solid var(--border-color-1);
+  box-sizing: border-box;
+}
+
+.heading {
+  padding: 1em 1.2857em;
+  box-sizing: border-box;
+}
+
+/* The settings control sits this far off the search field. */
+.heading-controls > * + * {
+  margin-left: 0.5em;
+}
+
+.filters {
+  padding: 0.7857em 1.2857em;
+  box-sizing: border-box;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--background-main);
+  table-layout: fixed;
+
+  thead tr {
+    border: 1px solid var(--border-color-1);
+  }
+
+  th {
+    padding: 0.7143em 1.2143em;
+    font-weight: 600;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  td {
+    padding: 1em 1.2143em;
+    border-bottom: 1px solid var(--border-color-1);
+    vertical-align: middle;
+  }
+
+  /* Named through the table, which is what the heading's own alignment is set by. */
+  th.centered,
+  td.centered {
+    text-align: center;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+/* The column widths the table itself holds. */
+.platform,
+.action {
+  width: 70px;
+}
+
+.application,
+.status {
+  width: 200px;
+}
+
+.scanned {
+  width: 100px;
+}
+
+.centered {
+  > * {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* The mark showing findings have changed sits this far from the date. */
+.scanned-cell > * + * {
+  margin-left: 0.5em;
+}

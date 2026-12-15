@@ -13,7 +13,17 @@ export {
   buildStoreknoxOrganization,
 } from '@tests/factories/organization';
 
+export { buildFile } from '@tests/factories/file';
 export { buildPartner } from '@tests/factories/partner';
+
+export {
+  buildPrivacyGeoSettings,
+  buildPrivacyPiiSettings,
+  buildPrivacyProject,
+  buildPrivacyReport,
+  buildPrivacySetting,
+} from '@tests/factories/privacy';
+
 export { buildProject } from '@tests/factories/project';
 export { buildSubmission, buildSubmissionAppData } from '@tests/factories/submission';
 export { buildSsoCheck } from '@tests/factories/sso';
