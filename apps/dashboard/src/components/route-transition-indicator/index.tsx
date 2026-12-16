@@ -46,7 +46,7 @@ export function RouteTransitionIndicator({
             styles.spinner
           )}
         >
-          <AkSpinner className="size-6 text-primary" aria-hidden />
+          <AkSpinner className="size-6" aria-hidden />
         </output>
       </div>
     );

@@ -92,4 +92,48 @@ describe('useDashboardWebsocket', () => {
 
     expect(success).toHaveBeenCalledWith('A scan finished', {});
   });
+
+  it('counts storeknox notifications on the bell that reads storeknox', async () => {
+    await openSignedInPage('a-room');
+
+    queryClient.setQueryData(notificationKeys.unread('storeknox'), {
+      count: 0,
+      items: [],
+      hasNext: false,
+      hasPrevious: false,
+      nextUrl: null,
+      previousUrl: null,
+    });
+
+    serverSends(WEBSOCKET_EVENTS.notification, { unread_count: 4, product: 1 });
+
+    expect(queryClient.getQueryData(notificationKeys.unread('storeknox'))).toMatchObject({
+      count: 4,
+    });
+  });
+
+  /* Nothing has been read for that product yet, so there is no count to write onto. */
+  it('leaves a count alone for a bell that has read nothing', async () => {
+    await openSignedInPage('a-room');
+
+    queryClient.removeQueries({ queryKey: notificationKeys.unread('storeknox') });
+
+    serverSends(WEBSOCKET_EVENTS.notification, { unread_count: 4, product: 1 });
+
+    expect(queryClient.getQueryData(notificationKeys.unread('storeknox'))).toBeUndefined();
+  });
+
+  /* A failure stays up until it is dismissed, which is the only message that does. */
+  it('keeps a failure on screen rather than letting it pass', async () => {
+    const error = vi.spyOn(akNotify, 'error');
+
+    await openSignedInPage('a-room');
+
+    serverSends(WEBSOCKET_EVENTS.message, {
+      message: 'A scan failed',
+      notifyType: WEBSOCKET_NOTIFY_TYPE.error,
+    });
+
+    expect(error).toHaveBeenCalledWith('A scan failed', { duration: Infinity });
+  });
 });
