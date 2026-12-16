@@ -211,18 +211,27 @@ export const buildOrganizationAiFeatureSettings = (
   ...overrides,
 });
 
+/** Which regulations the reports carry, every one of them. */
+export const buildReportPreference = (
+  overrides: Partial<ApiReportPreference> = {}
+): ApiReportPreference => ({
+  show_pcidss: faker.datatype.boolean(),
+  show_hipaa: faker.datatype.boolean(),
+  show_gdpr: faker.datatype.boolean(),
+  show_nist: faker.datatype.boolean(),
+  show_sama: faker.datatype.boolean(),
+  show_dora: faker.datatype.boolean(),
+  show_eucra: faker.datatype.boolean(),
+  show_popia: faker.datatype.boolean(),
+  ...overrides,
+});
+
 /** Which regulations an organization's reports carry. */
 export const buildOrganizationPreference = (
   overrides: Partial<ApiOrganizationPreference> = {}
 ): ApiOrganizationPreference => ({
   id: faker.number.int({ min: 1, max: 9999 }),
-  report_preference: {
-    show_pcidss: faker.datatype.boolean(),
-    show_hipaa: faker.datatype.boolean(),
-    show_gdpr: faker.datatype.boolean(),
-    show_nist: faker.datatype.boolean(),
-    show_sama: faker.datatype.boolean(),
-  } as ApiReportPreference,
+  report_preference: buildReportPreference(),
   ...overrides,
 });
 

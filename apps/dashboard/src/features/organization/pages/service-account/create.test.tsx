@@ -23,6 +23,7 @@ import { renderAtAddress } from '@tests/render';
 import { server } from '@tests/server';
 
 import { OrganizationServiceAccountCreatePage } from './create';
+import { NO_SCOPES } from './scopes';
 
 const CREATE_ADDRESS = '/dashboard/organization/settings/service-account/create';
 
@@ -231,5 +232,123 @@ describe('the create page', () => {
     await save(user);
 
     expect(await screen.findByText('name - Already taken')).toBeInTheDocument();
+  });
+});
+
+describe('making an account from one that exists', () => {
+  const COPIED_ID = 7;
+
+  const COPY_ADDRESS = `${CREATE_ADDRESS}?duplicate=${COPIED_ID}`;
+
+  /** The account the address names, as the endpoint sends it. */
+  const buildCopied = (overrides: Record<string, unknown> = {}) => ({
+    id: COPIED_ID,
+    name: 'Nightly uploads',
+    description: 'Runs after the build',
+    access_key_id: 'AKIAEXAMPLE',
+    expiry: '2027-01-01T00:00:00Z',
+    is_expired: false,
+    is_active: true,
+    all_projects: false,
+    service_account_type: SERVICE_ACCOUNT_TYPE.user,
+    created_on: '2026-01-01T00:00:00Z',
+    updated_on: '2026-01-02T00:00:00Z',
+    created_by_user: 3,
+    updated_by_user: null,
+    ...NO_SCOPES,
+    scope_public_api_upload_app: true,
+    ...overrides,
+  });
+
+  /** Answers the account the address names. */
+  const withCopied = (account: Record<string, unknown>) =>
+    server.use(
+      http.get(`*/${ServiceAccountEndpoints.detail(COPIED_ID)}`, () => HttpResponse.json(account))
+    );
+
+  /** Opens the page on the account to copy. */
+  const openCopy = async () => {
+    const user = userEvent.setup();
+
+    renderAtAddress(
+      <Fragment>
+        <OrganizationServiceAccountCreatePage />
+
+        <AkToaster />
+      </Fragment>,
+      COPY_ADDRESS
+    );
+
+    await screen.findByText(akMT('accountOverview'));
+
+    return user;
+  };
+
+  it('opens on the copied name, description and scopes', async () => {
+    withCopied(buildCopied());
+
+    await openCopy();
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-test-service-account-name-input]')).toHaveValue(
+        'Nightly uploads'
+      )
+    );
+
+    expect(document.querySelector('[data-test-service-account-description-input]')).toHaveValue(
+      'Runs after the build'
+    );
+  });
+
+  it('sends the copied scopes and project setting', async () => {
+    withCopied(buildCopied());
+
+    const user = await openCopy();
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-test-service-account-name-input]')).toHaveValue(
+        'Nightly uploads'
+      )
+    );
+
+    await save(user);
+
+    await waitFor(() => expect(sent).not.toBeNull());
+
+    expect(sent).toMatchObject({
+      name: 'Nightly uploads',
+      all_projects: false,
+      scope_public_api_upload_app: true,
+    });
+  });
+
+  it('copies an account that never expires as one that never expires', async () => {
+    withCopied(buildCopied({ expiry: null }));
+
+    const user = await openCopy();
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-test-service-account-name-input]')).toHaveValue(
+        'Nightly uploads'
+      )
+    );
+
+    await save(user);
+
+    await waitFor(() => expect(sent).not.toBeNull());
+
+    expect(sent).toMatchObject({ expiry: null });
+  });
+
+  it('stands a placeholder in while the account is read', async () => {
+    server.use(
+      http.get(`*/${ServiceAccountEndpoints.detail(COPIED_ID)}`, () => new Promise(() => {}))
+    );
+
+    renderAtAddress(<OrganizationServiceAccountCreatePage />, COPY_ADDRESS);
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-test-service-account-screen-skeleton]')).not.toBeNull()
+    );
   });
 });

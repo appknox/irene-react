@@ -27,6 +27,7 @@ export {
   buildOrganizationTeamMember,
   buildOrganizationTeamProject,
   buildOrganizationUser,
+  buildReportPreference,
   buildSamlIdpMetadata,
   buildSamlSpMetadata,
   buildStoreknoxOrganization,

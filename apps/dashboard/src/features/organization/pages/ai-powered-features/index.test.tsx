@@ -234,4 +234,22 @@ describe('the organization’s AI features', () => {
 
     expect(screen.queryByText(akMT('reportModule.settingsHeader'))).not.toBeInTheDocument();
   });
+
+  it('stands a spinner beside the feature being turned, and beside no other', async () => {
+    const user = userEvent.setup();
+
+    server.use(http.put(`*/${OrganizationEndpoints.aiFeatures('*')}`, () => new Promise(() => {})));
+
+    renderTab();
+    await screen.findByText(akMT('reportModule.settingsHeader'));
+
+    await user.click(toggleFor(akMT('reportModule.settingsHeader')));
+    await user.click(await screen.findByText(akMT('yesTurnOn')));
+
+    await waitFor(() =>
+      expect(document.querySelectorAll('[data-test-ai-feature] [role="status"]')).toHaveLength(1)
+    );
+
+    expect(document.querySelectorAll('[data-test-ai-feature]')).toHaveLength(2);
+  });
 });
