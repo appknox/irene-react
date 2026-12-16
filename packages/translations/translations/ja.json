@@ -2431,7 +2431,7 @@
       "scrollToLatest": "最新のメッセージへスクロール",
       "showingRows": "{total, number}行中{shown, number}行を表示",
       "stop": "停止",
-      "stopped": "停止しました。いつでもまた質問できます。",
+      "stopped": "完了する前に停止しました。",
       "suggestions": "おすすめのフォローアップ",
       "table": "テーブル",
       "thinking": "処理中…",
@@ -2451,7 +2451,12 @@
       "progressLabel": "レポートの進捗",
       "showSteps": "実行内容を表示",
       "hideSteps": "実行内容を隠す",
-      "slow": "いつもより時間がかかっています。"
+      "slow": "いつもより時間がかかっています。",
+      "stoppedAfter": "{seconds, plural, other {#秒}}で停止しました",
+      "stoppedBriefly": "停止しました",
+      "stopping": "停止しています…",
+      "stopFailed": "停止できませんでした。接続を確認して、もう一度お試しください。",
+      "reconnecting": "接続が切れました。再接続しています…"
     },
     "templates": {
       "title": "定義済みのテンプレート",

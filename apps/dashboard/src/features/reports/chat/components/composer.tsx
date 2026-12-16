@@ -21,6 +21,8 @@ interface ComposerProps {
   canPost: boolean;
   onSubmit: (mode: SubmitMode) => void;
   onStop: () => void;
+  /** Whether Stop was asked for the running turn: the button then waits, and Esc does nothing. */
+  isStopping?: boolean;
   /** Where the box sits: pinned under the conversation, or in the middle of the empty page before the first message. */
   placement?: 'pinned' | 'centered';
 }
@@ -42,6 +44,7 @@ interface ComposerProps {
  * @param props.canPost - Whether a message can be sent into the running turn.
  * @param props.onSubmit - Sends the message in a mode.
  * @param props.onStop - Stops the running turn.
+ * @param props.isStopping - Whether Stop was asked for the running turn.
  * @param props.placement - Pinned under the conversation, or centered on the empty page.
  */
 export function Composer({
@@ -52,6 +55,7 @@ export function Composer({
   canPost,
   onSubmit,
   onStop,
+  isStopping = false,
   placement = 'pinned',
 }: Readonly<ComposerProps>) {
   const hasText = value.trim().length > 0 && value.length <= PROMPT_MAX_LENGTH;
@@ -69,7 +73,10 @@ export function Composer({
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Escape' && showsStop) {
       event.preventDefault();
-      onStop();
+
+      if (!isStopping) {
+        onStop();
+      }
 
       return;
     }
@@ -81,11 +88,13 @@ export function Composer({
   };
 
   /* The footer says what the keyboard does now: send, stop the running turn, or queue behind it. */
-  const hint = showsStop
-    ? akMT('reportModule.chat.composer.hintStop')
-    : isRunning
-      ? akMT('reportModule.chat.composer.hintRunning')
-      : akMT('reportModule.chat.composer.hintIdle');
+  const hint = isStopping
+    ? akMT('reportModule.chat.stopping')
+    : showsStop
+      ? akMT('reportModule.chat.composer.hintStop')
+      : isRunning
+        ? akMT('reportModule.chat.composer.hintRunning')
+        : akMT('reportModule.chat.composer.hintIdle');
 
   const left = PROMPT_MAX_LENGTH - value.length;
   const centered = placement === 'centered';
@@ -181,13 +190,21 @@ export function Composer({
               {showsStop ? (
                 <button
                   type="button"
-                  aria-label={akMT('reportModule.chat.stop')}
-                  title={akMT('reportModule.chat.composer.stopTitle')}
+                  aria-label={
+                    isStopping ? akMT('reportModule.chat.stopping') : akMT('reportModule.chat.stop')
+                  }
+                  title={
+                    isStopping
+                      ? akMT('reportModule.chat.stopping')
+                      : akMT('reportModule.chat.composer.stopTitle')
+                  }
+                  disabled={isStopping}
                   className="
                     flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full
                     border border-neutral-300 bg-background text-foreground
                     hover:bg-neutral-100
                     focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none
+                    disabled:cursor-not-allowed disabled:opacity-50
                   "
                   onClick={onStop}
                   data-test-composer-stop

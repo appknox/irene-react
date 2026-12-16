@@ -57,3 +57,40 @@ describe('ProgressSteps while running', () => {
     expect(slowNote()).not.toBeInTheDocument();
   });
 });
+
+describe('ProgressSteps around Stop and a lost connection', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('says it is stopping as soon as Stop is asked for, and never that the run is slow', () => {
+    render(<ProgressSteps steps={['Reading Findings']} seconds={null} running stopping />);
+
+    expect(screen.getByRole('status')).toHaveTextContent(akMT('reportModule.chat.stopping'));
+
+    wait(16);
+
+    expect(slowNote()).not.toBeInTheDocument();
+  });
+
+  it('says the connection is lost instead of calling the run slow', () => {
+    render(<ProgressSteps steps={['Reading Findings']} seconds={null} running reconnecting />);
+
+    wait(16);
+
+    expect(screen.getByText(akMT('reportModule.chat.reconnecting'))).toBeInTheDocument();
+    expect(slowNote()).not.toBeInTheDocument();
+  });
+
+  it('says how long a stopped turn ran before it was stopped', () => {
+    render(<ProgressSteps steps={['Reading Findings']} seconds={66} running={false} stopped />);
+
+    expect(
+      screen.getByText(akMT('reportModule.chat.stoppedAfter', { seconds: 66 }))
+    ).toBeInTheDocument();
+  });
+});

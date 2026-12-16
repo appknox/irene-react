@@ -20,7 +20,10 @@ import type {
  */
 export type ChatPart =
   | { type: 'text'; text: string }
-  | { type: 'data-progress'; data: { steps: string[]; seconds: number | null; running: boolean } }
+  | {
+      type: 'data-progress';
+      data: { steps: string[]; seconds: number | null; running: boolean; stopped?: boolean };
+    }
   | { type: 'data-report-pending' }
   | {
       type: 'data-report';
@@ -38,6 +41,7 @@ export type ChatPart =
       };
     }
   | { type: 'data-suggestions'; data: { items: string[] } }
+  | { type: 'data-run-again'; data: { turnId: number } }
   | { type: 'data-error'; data: { turnId: number; message: string } };
 
 /** One message in the conversation, as the AI SDK shapes a `UIMessage`. */
@@ -99,7 +103,10 @@ function buildAnsweredParts(turn: ApiTurn, isLast: boolean, isLive: boolean): Ch
         },
       ];
     case 'cancelled':
-      return [{ type: 'text', text: akMT('reportModule.chat.stopped') }];
+      return [
+        { type: 'text', text: akMT('reportModule.chat.stopped') },
+        ...(isLast ? [{ type: 'data-run-again' as const, data: { turnId: turn.id } }] : []),
+      ];
     case 'reply':
       return [
         ...text,
@@ -150,10 +157,18 @@ function buildTurnMessages(
   }
 
   const running = !isTurnDone(turn);
+  const stopped = turn.kind === 'cancelled';
+  /* A stopped turn's line already says it stopped, so Luna's own "Stopped" step is not listed under it. */
+  const worked = stopped ? steps.filter((_, index) => kinds[index] !== 'stopped') : steps;
 
   const progress: ChatPart = {
     type: 'data-progress',
-    data: { steps: getStepLabels(steps), seconds: turn.thought_seconds, running },
+    data: {
+      steps: getStepLabels(worked),
+      seconds: turn.thought_seconds,
+      running,
+      ...(stopped ? { stopped: true } : {}),
+    },
   };
 
   /* A report is only coming once the turn has run its query, or its report has arrived. */

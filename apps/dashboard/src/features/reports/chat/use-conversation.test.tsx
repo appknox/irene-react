@@ -1,12 +1,13 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConversationEndpoints } from '@irene/api/services/conversation/endpoints';
 import { storeSession } from '@irene/api/utils/session';
 import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
+import { akNotify } from '@irene/ui/notify';
 
 import {
   buildConversation,
@@ -277,6 +278,55 @@ describe('a conversation read from Luna', () => {
     );
 
     await waitFor(() => expect(cancelled).toBe(true));
+  }, 12000);
+
+  it('says it is stopping once Stop is pressed, and says Stop did not get through when the network drops it', async () => {
+    const turn = runningTurn();
+    const conversation = buildConversation({ status: 'running' });
+    const notifyError = vi.spyOn(akNotify, 'error').mockReturnValue('');
+    let answer: () => void = () => undefined;
+
+    server.use(
+      http.get(buildAPITestURL(ConversationEndpoints.detail(conversation.id)), () =>
+        HttpResponse.json(buildConversationDetail([turn], { conversation }))
+      ),
+      http.get(buildAPITestURL(ConversationEndpoints.events(conversation.id)), () =>
+        HttpResponse.json({
+          events: [],
+          next_after: 0,
+          conversation: { status: 'running', version: 3 },
+        })
+      ),
+      http.post(
+        buildAPITestURL(ConversationEndpoints.cancel(conversation.id)),
+        () =>
+          new Promise<Response>((resolve) => {
+            answer = () => resolve(HttpResponse.error());
+          })
+      )
+    );
+
+    await renderAtRoute(`/dashboard/reports/generate/${conversation.id}`);
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: akMT('reportModule.chat.stop') })
+    );
+
+    expect(
+      await screen.findByRole('button', { name: akMT('reportModule.chat.stopping') })
+    ).toBeDisabled();
+
+    answer();
+
+    await waitFor(() =>
+      expect(notifyError).toHaveBeenCalledWith(akMT('reportModule.chat.stopFailed'))
+    );
+
+    expect(
+      await screen.findByRole('button', { name: akMT('reportModule.chat.stop') })
+    ).toBeEnabled();
+
+    notifyError.mockRestore();
   }, 12000);
 
   it('keeps the text in the box and says why when sending fails, and sends it again on retry', async () => {

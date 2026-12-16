@@ -18,6 +18,10 @@ interface AssistantMessageProps {
   /** The turns of the conversation, for what a part needs to know about the turn it belongs to. */
   turns: ApiTurn[];
   isRunning: boolean;
+  /** Whether Stop was asked for the running turn. */
+  isStopping?: boolean;
+  /** Whether the connection to Luna is lost while a turn runs. */
+  connectionLost?: boolean;
   onSuggest: (text: string) => void;
   onAnswer: (answers: ApiReportAnswers, text: string) => void;
   onRetry: (turn: ApiTurn) => void;
@@ -26,19 +30,24 @@ interface AssistantMessageProps {
 /**
  * Luna's side of a turn: its work (live steps and Stop, then "Thought for N
  * seconds"), what it said, and what the turn produced: a report card, an
- * action, questions to answer, or an error with a way to retry.
+ * action, questions to answer, or an error with a way to retry. A turn that
+ * was stopped can be run again.
  *
  * @param props.message - The assistant message to draw.
  * @param props.turns - The conversation's turns.
  * @param props.isRunning - Whether a turn is running, when nothing can be sent.
+ * @param props.isStopping - Whether Stop was asked for the running turn.
+ * @param props.connectionLost - Whether the connection to Luna is lost while a turn runs.
  * @param props.onSuggest - Sends a suggested follow-up.
  * @param props.onAnswer - Sends the answers to a turn's questions.
- * @param props.onRetry - Asks a failed turn's question again.
+ * @param props.onRetry - Asks a failed or stopped turn's question again.
  */
 export function AssistantMessage({
   message,
   turns,
   isRunning,
+  isStopping = false,
+  connectionLost = false,
   ...handlers
 }: Readonly<AssistantMessageProps>) {
   const turnId = Number.parseInt(message.id, 10);
@@ -59,6 +68,9 @@ export function AssistantMessage({
             steps={part.data.steps}
             seconds={part.data.seconds}
             running={part.data.running}
+            stopped={part.data.stopped}
+            stopping={isStopping}
+            reconnecting={connectionLost}
           />
         );
       case 'data-report-pending':
@@ -108,6 +120,24 @@ export function AssistantMessage({
             disabled={isRunning}
             onSelect={handlers.onSuggest}
           />
+        );
+      case 'data-run-again':
+        return (
+          turn && (
+            <AkButton
+              key={index}
+              variant="outlined"
+              color="neutral"
+              size="sm"
+              className="w-fit"
+              disabled={isRunning}
+              leftIcon={<AkIcon name="material-symbols:replay" />}
+              onClick={() => handlers.onRetry(turn)}
+              data-test-run-again
+            >
+              {akMT('reportModule.chat.actions.rerun')}
+            </AkButton>
+          )
         );
       case 'data-error':
         return (

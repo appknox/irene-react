@@ -1,7 +1,7 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConversationEndpoints } from '@irene/api/services/conversation/endpoints';
 import { storeSession } from '@irene/api/utils/session';
@@ -22,7 +22,7 @@ import { renderAtRoute, renderWithProviders } from '@tests/render';
 import { mockReporting } from '@tests/reports';
 import { buildAPITestURL, server } from '@tests/server';
 
-import { useEventTransport } from './use-event-transport';
+import { CONNECTION_QUIET_MS, useEventTransport } from './use-event-transport';
 import type { ConversationStreamItem } from './stream/run-stream';
 
 const at = '2026-12-02T10:00:00Z';
@@ -52,9 +52,9 @@ async function* failing(): AsyncGenerator<ConversationStreamItem> {
 }
 
 function Probe({ id }: Readonly<{ id: string }>) {
-  useEventTransport(id, { isLoaded: true, isRunning: true, after: 0 });
+  const { connectionLost } = useEventTransport(id, { isLoaded: true, isRunning: true, after: 0 });
 
-  return null;
+  return connectionLost ? <p>connection lost</p> : null;
 }
 
 describe('how a running conversation is followed', () => {
@@ -89,6 +89,78 @@ describe('how a running conversation is followed', () => {
 
     expect(signals[0].aborted).toBe(true);
     expect(signals).toHaveLength(1);
+  });
+
+  it('opens the stream afresh when the browser comes back online', async () => {
+    const conversation = buildConversation({ status: 'running' });
+    const signals: AbortSignal[] = [];
+
+    setReportChatSource({
+      ...apiReportChatSource,
+      stream: (_id, _after, signal) => {
+        signals.push(signal);
+
+        return hangs(signal);
+      },
+    });
+
+    renderWithProviders(<Probe id={conversation.id} />);
+
+    await waitFor(() => expect(signals).toHaveLength(1));
+
+    window.dispatchEvent(new Event('online'));
+
+    await waitFor(() => expect(signals).toHaveLength(2));
+    expect(signals[0].aborted).toBe(true);
+    expect(signals[1].aborted).toBe(false);
+  });
+
+  it('says the connection is lost while the browser is offline, and not once it is back', async () => {
+    const conversation = buildConversation({ status: 'running' });
+
+    setReportChatSource({
+      ...apiReportChatSource,
+      stream: (_id, _after, signal) => hangs(signal),
+    });
+
+    renderWithProviders(<Probe id={conversation.id} />);
+
+    window.dispatchEvent(new Event('offline'));
+    expect(await screen.findByText('connection lost')).toBeInTheDocument();
+
+    window.dispatchEvent(new Event('online'));
+    await waitFor(() => expect(screen.queryByText('connection lost')).not.toBeInTheDocument());
+  });
+
+  it('says the connection is lost when the stream has been quiet too long, keep-alives included', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+
+    const conversation = buildConversation({ status: 'running' });
+    const keepAlive: { current?: () => void } = {};
+
+    setReportChatSource({
+      ...apiReportChatSource,
+      stream: (_id, _after, signal, onHeard) => {
+        keepAlive.current = onHeard;
+
+        return hangs(signal);
+      },
+    });
+
+    renderWithProviders(<Probe id={conversation.id} />);
+    await waitFor(() => expect(keepAlive.current).toBeDefined());
+
+    await act(() => vi.advanceTimersByTimeAsync(CONNECTION_QUIET_MS - 5_000));
+    keepAlive.current?.();
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+
+    expect(screen.queryByText('connection lost')).not.toBeInTheDocument();
+
+    await act(() => vi.advanceTimersByTimeAsync(CONNECTION_QUIET_MS));
+
+    expect(screen.getByText('connection lost')).toBeInTheDocument();
+
+    vi.useRealTimers();
   });
 
   it('applies streamed events to the conversation, and reads it again when the stream ends', async () => {

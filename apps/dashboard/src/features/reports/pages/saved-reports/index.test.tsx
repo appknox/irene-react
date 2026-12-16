@@ -177,7 +177,7 @@ describe('SavedReportsPage', () => {
 
     await userEvent.click(screen.getByText(/Nov 20, 2026/));
 
-    expect(await screen.findByText(report.query)).toBeInTheDocument();
+    expect(await screen.findByText(report.description)).toBeInTheDocument();
   });
 
   it('renames a report in its row, keeping the name on Enter', async () => {

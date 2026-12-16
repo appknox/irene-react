@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { storeSession } from '@irene/api/utils/session';
 import { buildSession } from '@tests/factories';
 
-import { apiReportChatSource } from './api';
+import { apiReportChatSource, STREAM_SILENCE_MS } from './api';
 
 const encoder = new TextEncoder();
 
@@ -72,6 +72,33 @@ describe('the API data source stream', () => {
 
     expect(await collect()).toEqual([]);
     expect(new Headers(fetchMock.mock.calls[0][1]?.headers).has('Last-Event-ID')).toBe(false);
+  });
+
+  it('fails when the stream goes silent, as a dropped connection does', async () => {
+    vi.useFakeTimers();
+
+    /* A body that delivers one heartbeat and then nothing, ending only when the request is aborted. */
+    vi.spyOn(globalThis, 'fetch').mockImplementation((_url, init) =>
+      Promise.resolve(
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(encoder.encode(': ping\n\n'));
+              init?.signal?.addEventListener('abort', () => controller.error(init.signal?.reason));
+            },
+          }),
+          { status: 200 }
+        )
+      )
+    );
+
+    const reading = collect();
+    const failed = expect(reading).rejects.toThrow('went silent');
+
+    await vi.advanceTimersByTimeAsync(STREAM_SILENCE_MS);
+    await failed;
+
+    vi.useRealTimers();
   });
 
   it('fails with the status when the stream is refused', async () => {

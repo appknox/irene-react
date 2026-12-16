@@ -9,6 +9,12 @@ interface ProgressStepsProps {
   steps: string[];
   seconds: number | null;
   running: boolean;
+  /** Whether the turn was stopped before it finished. */
+  stopped?: boolean;
+  /** Whether Stop was asked for the running turn. */
+  stopping?: boolean;
+  /** Whether the connection to Luna is lost while the turn runs. */
+  reconnecting?: boolean;
 }
 
 /** The steps as a list: finished ones ticked, the one in progress marked. */
@@ -102,17 +108,26 @@ const SLOW_AFTER_SECONDS = 15;
  * Luna at work: its mark turning, the current step as a title that slides in
  * and shimmers, the seconds so far, and the finished steps typing out under a
  * rule, which a round toggle folds away. A run that goes 15 seconds without a
- * new step says it is slow, until the next step.
+ * new step says it is slow, until the next step. Once Stop is asked for, the
+ * title is "Stopping…"; while the connection is lost, the line under the title
+ * says so instead of calling the run slow.
  *
  * @param props.steps - The step labels so far, without repeats.
+ * @param props.stopping - Whether Stop was asked for.
+ * @param props.reconnecting - Whether the connection to Luna is lost.
  */
-function RunningProgress({ steps }: Readonly<{ steps: string[] }>) {
+function RunningProgress({
+  steps,
+  stopping = false,
+  reconnecting = false,
+}: Readonly<{ steps: string[]; stopping?: boolean; reconnecting?: boolean }>) {
   const [open, setOpen] = useState(true);
   const listId = useId();
   const elapsed = useElapsed();
-  const titles = steps.length > 0 ? steps : [akMT('reportModule.chat.thinking')];
+  const working = steps.length > 0 ? steps : [akMT('reportModule.chat.thinking')];
+  const titles = stopping ? [...working, akMT('reportModule.chat.stopping')] : working;
   const current = titles.length - 1;
-  const done = steps.slice(0, -1);
+  const done = stopping ? steps : steps.slice(0, -1);
   /* When the steps last changed, in seconds since the run started: a new step resets the slow note. */
   const [lastStep, setLastStep] = useState({ count: steps.length, at: elapsed });
 
@@ -200,10 +215,23 @@ function RunningProgress({ steps }: Readonly<{ steps: string[] }>) {
         )}
       </div>
 
-      {quietFor >= SLOW_AFTER_SECONDS && (
-        <p className="m-0 ml-8.5 text-base leading-5.5 text-neutral-600">
-          {akMT('reportModule.chat.slow')}
+      {reconnecting ? (
+        <p
+          role="status"
+          className="m-0 ml-8.5 flex items-center gap-1.5 text-base leading-5.5 text-warning-strong"
+          data-test-progress-reconnecting
+        >
+          <AkIcon name="material-symbols:sync-alt" className="size-4" />
+
+          {akMT('reportModule.chat.reconnecting')}
         </p>
+      ) : (
+        quietFor >= SLOW_AFTER_SECONDS &&
+        !stopping && (
+          <p className="m-0 ml-8.5 text-base leading-5.5 text-neutral-600">
+            {akMT('reportModule.chat.slow')}
+          </p>
+        )
       )}
 
       <div
@@ -235,18 +263,32 @@ function RunningProgress({ steps }: Readonly<{ steps: string[] }>) {
  * @param props.steps - The step labels so far, without repeats.
  * @param props.seconds - How long Luna worked, once it has finished.
  * @param props.running - Whether Luna is still working.
+ * @param props.stopped - Whether the turn was stopped, which reads "Stopped after N seconds".
+ * @param props.stopping - Whether Stop was asked for the running turn.
+ * @param props.reconnecting - Whether the connection to Luna is lost while it runs.
  */
-export function ProgressSteps({ steps, seconds, running }: Readonly<ProgressStepsProps>) {
+export function ProgressSteps({
+  steps,
+  seconds,
+  running,
+  stopped = false,
+  stopping = false,
+  reconnecting = false,
+}: Readonly<ProgressStepsProps>) {
   const [open, setOpen] = useState(false);
   const listId = useId();
 
   if (running) {
-    return <RunningProgress steps={steps} />;
+    return <RunningProgress steps={steps} stopping={stopping} reconnecting={reconnecting} />;
   }
 
-  const label = running
-    ? (steps.at(-1) ?? akMT('reportModule.chat.thinking'))
-    : seconds && seconds > 0
+  const hasSeconds = seconds !== null && seconds > 0;
+
+  const label = stopped
+    ? hasSeconds
+      ? akMT('reportModule.chat.stoppedAfter', { seconds })
+      : akMT('reportModule.chat.stoppedBriefly')
+    : hasSeconds
       ? akMT('reportModule.chat.thoughtFor', { seconds })
       : akMT('reportModule.chat.thoughtBriefly');
 

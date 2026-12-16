@@ -147,8 +147,9 @@ describe('buildMessages', () => {
     });
   });
 
-  it('words a stopped turn and a failed one', () => {
+  it('words a stopped turn and a failed one, and offers to run the last stopped one again', () => {
     const cancelled = buildTurn({ kind: 'cancelled', reply: null, report: null });
+    const after = buildTurn({ kind: 'reply', report: null });
 
     const failed = buildTurn({
       status: ENUMS.AI_REPORTING_REQUEST_STATUS.FAILED,
@@ -159,11 +160,33 @@ describe('buildMessages', () => {
     });
 
     expect(
-      buildMessages({ turns: [cancelled], messages: [], steps: NO_STEPS }, new Set())[1].parts
-    ).toContainEqual({
-      type: 'text',
-      text: akMT('reportModule.chat.stopped'),
-    });
+      buildMessages(
+        {
+          turns: [cancelled],
+          messages: [],
+          steps: { [cancelled.id]: ['Reading Findings', 'Stopped'] },
+          kinds: { [cancelled.id]: ['reading', 'stopped'] },
+        },
+        new Set()
+      )[1].parts
+    ).toEqual([
+      {
+        type: 'data-progress',
+        data: {
+          steps: ['Reading Findings'],
+          seconds: cancelled.thought_seconds,
+          running: false,
+          stopped: true,
+        },
+      },
+      { type: 'text', text: akMT('reportModule.chat.stopped') },
+      { type: 'data-run-again', data: { turnId: cancelled.id } },
+    ]);
+
+    expect(
+      buildMessages({ turns: [cancelled, after], messages: [], steps: NO_STEPS }, new Set())[1]
+        .parts
+    ).not.toContainEqual(expect.objectContaining({ type: 'data-run-again' }));
 
     expect(
       buildMessages({ turns: [failed], messages: [], steps: NO_STEPS }, new Set())[1].parts

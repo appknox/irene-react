@@ -14,12 +14,18 @@ export const MAX_STREAM_RETRIES = 3;
 export const STREAM_BACKOFF_MS = 500;
 
 interface RunStreamOptions {
-  /** Opens the stream after an event id. */
-  open: (after: number, signal: AbortSignal) => AsyncIterable<ConversationStreamItem>;
+  /** Opens the stream after an event id; `onHeard` runs on everything that arrives. */
+  open: (
+    after: number,
+    signal: AbortSignal,
+    onHeard: () => void
+  ) => AsyncIterable<ConversationStreamItem>;
   /** The id of the last event applied, which a reconnect resumes after. */
   getAfter: () => number;
   /** Applies events as they arrive. */
   onEvents: (events: ApiConversationEvent[]) => void;
+  /** Runs on everything the stream delivers, keep-alives included. */
+  onHeard?: () => void;
   signal: AbortSignal;
   /** Waits between tries; a test replaces it. */
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
@@ -56,6 +62,7 @@ export async function runStream({
   open,
   getAfter,
   onEvents,
+  onHeard,
   signal,
   sleep = abortableSleep,
 }: RunStreamOptions): Promise<StreamOutcome> {
@@ -64,13 +71,19 @@ export async function runStream({
   while (!signal.aborted) {
     let delivered = false;
 
+    /* A keep-alive shows the connection works as much as an event does. */
+    const heard = () => {
+      delivered = true;
+      onHeard?.();
+    };
+
     try {
-      for await (const item of open(getAfter(), signal)) {
+      for await (const item of open(getAfter(), signal, heard)) {
         if (item.type === 'end') {
           return 'end';
         }
 
-        delivered = true;
+        heard();
         onEvents([item.event]);
       }
     } catch {

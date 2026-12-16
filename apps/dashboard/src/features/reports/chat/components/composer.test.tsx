@@ -97,6 +97,17 @@ describe('Composer', () => {
     expect(onStop).toHaveBeenCalledOnce();
   });
 
+  it('waits once Stop is asked for: the button says it is stopping, and neither it nor Esc stops again', async () => {
+    const { onStop } = renderComposer({ isRunning: true, value: '', isStopping: true });
+
+    expect(screen.getByRole('button', { name: akMT('reportModule.chat.stopping') })).toBeDisabled();
+
+    box().focus();
+    await userEvent.keyboard('{Escape}');
+
+    expect(onStop).not.toHaveBeenCalled();
+  });
+
   it('shows Send alone while Luna works and text is typed', () => {
     renderComposer({ isRunning: true });
 

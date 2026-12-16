@@ -25,12 +25,16 @@ import { ConversationEndpoints } from './endpoints';
 export default class ConversationService {
   /**
    * Starts a conversation with its first message, which starts its first turn.
+   * A send that gets no answer is abandoned like a read; sending it again with the
+   * same key is harmless, since Luna answers a repeat with what it already took.
    *
    * @param body - The text, and a key that makes a repeat of the request harmless.
    * @returns The conversation and the turn Luna has started.
    */
   public static readonly startConversation = (body: ApiConversationCreate) =>
-    apiRequest.post<ApiConversationStarted>(ConversationEndpoints.list(), body);
+    apiRequest.post<ApiConversationStarted>(ConversationEndpoints.list(), body, {
+      signal: AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS),
+    });
 
   /**
    * Lists the account's conversations, most recently active first.
@@ -63,7 +67,9 @@ export default class ConversationService {
    * @returns The message, and the turn it started if it started one.
    */
   public static readonly postMessage = (id: string, body: ApiMessageCreate) =>
-    apiRequest.post<ApiMessageSent>(ConversationEndpoints.messages(id), body);
+    apiRequest.post<ApiMessageSent>(ConversationEndpoints.messages(id), body, {
+      signal: AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS),
+    });
 
   /**
    * Changes a message that has not been delivered: its words, which keep its place in
@@ -93,7 +99,10 @@ export default class ConversationService {
    *
    * @param id - The conversation.
    */
-  public static readonly cancel = (id: string) => apiRequest.post<void>(ConversationEndpoints.cancel(id));
+  public static readonly cancel = (id: string) =>
+    apiRequest.post<void>(ConversationEndpoints.cancel(id), undefined, {
+      signal: AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS),
+    });
 
   /**
    * Reads the events after a cursor, in order.
@@ -117,6 +126,12 @@ export default class ConversationService {
    * @param options.signal - Aborts the stream.
    * @returns The response, whose body is the event stream.
    */
-  public static readonly openEventStream = (id: string, options: { after?: number; signal?: AbortSignal }) =>
-    openEventStream(ConversationEndpoints.stream(id), { signal: options.signal, lastEventId: options.after });
+  public static readonly openEventStream = (
+    id: string,
+    options: { after?: number; signal?: AbortSignal }
+  ) =>
+    openEventStream(ConversationEndpoints.stream(id), {
+      signal: options.signal,
+      lastEventId: options.after,
+    });
 }

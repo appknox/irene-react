@@ -2,8 +2,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useRef, useState } from 'react';
 
-import { getApiErrorPayload, getApiErrorStatus, unlessRateLimited } from '@irene/api/utils/errors';
+import {
+  getApiErrorPayload,
+  getApiErrorStatus,
+  isNetworkError,
+  isRateLimited,
+  unlessRateLimited,
+} from '@irene/api/utils/errors';
+
 import { HTTP_STATUS_CODES } from '@irene/constants';
+import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 
 import type {
@@ -135,7 +143,7 @@ export function useConversation(addressId: string | undefined) {
     enabled: conversationId !== undefined,
   });
 
-  useEventTransport(conversationId, {
+  const { connectionLost } = useEventTransport(conversationId, {
     isLoaded: detail !== undefined,
     isRunning,
     after: progress.after,
@@ -293,13 +301,26 @@ export function useConversation(addressId: string | undefined) {
     onError: onQueueError,
   });
 
+  /* The turn Stop was asked for: it reads "Stopping…" from the click until it ends, or until the request fails. */
+  const [stopping, setStopping] = useState<number | null>(null);
+
   const cancel = useMutation({
     mutationFn: () => getReportChatSource().cancel(id),
+    onMutate: () => setStopping(workingOn?.id ?? null),
     onSettled: () => queryClient.invalidateQueries({ queryKey: [...progressKey, 'poll'] }),
-    onError: unlessRateLimited((error) => {
-      akNotify.error(getLunaErrorMessage(error));
-    }),
+    onError: (error) => {
+      setStopping(null);
+
+      /* A Stop that never reached Luna says so: the turn goes on, and Stop is there to press again. */
+      if (!isRateLimited(error)) {
+        akNotify.error(
+          isNetworkError(error) ? akMT('reportModule.chat.stopFailed') : getLunaErrorMessage(error)
+        );
+      }
+    },
   });
+
+  const isStopping = stopping !== null && stopping === workingOn?.id;
 
   /* While the first message creates the conversation there is nothing to post to: only a new chat's own send is in flight. */
   const isStarting = conversationId === undefined && send.isPending;
@@ -334,6 +355,10 @@ export function useConversation(addressId: string | undefined) {
     failedText: send.isError ? send.variables.text : null,
     dismissSendError: () => send.isError && send.reset(),
     isRunning: send.isPending || isRunning || workingOn !== null,
+    /** Whether Stop was asked for the running turn, which then reads "Stopping…" until it ends. */
+    isStopping,
+    /** Whether the connection to Luna is lost while a turn runs, so the page says it is reconnecting. */
+    connectionLost,
     /** Whether the first message is still creating the conversation, so more can only be held for it. */
     isStarting,
     /** A message can go into the running turn or the queue, or be held while the first one creates the conversation. */
@@ -364,6 +389,10 @@ export function useConversation(addressId: string | undefined) {
       ),
     /** Hands a queued message to the running turn, or starts its turn when none is running. */
     sendQueuedNow: (messageId: number) => update.mutate({ messageId, mode: 'send' }),
-    cancel: () => cancel.mutate(),
+    cancel: () => {
+      if (!isStopping) {
+        cancel.mutate();
+      }
+    },
   };
 }

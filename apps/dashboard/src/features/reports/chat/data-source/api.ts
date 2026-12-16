@@ -27,14 +27,53 @@ function toStreamItem(message: SseMessage): ConversationStreamItem | null {
 }
 
 /**
+ * How long the stream may stay silent before it is taken as lost. Luna writes a
+ * heartbeat every 15 seconds, so three missed in a row mean the connection is
+ * gone, as it is when a weak network drops it without closing it.
+ */
+export const STREAM_SILENCE_MS = 45_000;
+
+/**
  * Reads a conversation's server-sent events with `fetch`, whose headers can carry
  * the credential. It yields events as their lines complete, and stops after the
- * `end` event or when the body closes.
+ * `end` event or when the body closes. A stream silent for `STREAM_SILENCE_MS`,
+ * opening or open, fails, so the caller opens it again or polls instead.
  */
 async function* streamConversation(
   id: string,
   after: number,
-  signal: AbortSignal
+  signal: AbortSignal,
+  onHeard?: () => void
+): AsyncGenerator<ConversationStreamItem> {
+  const silence = new AbortController();
+  let silenceTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /* Starts the silence count again; called when the stream opens and on every piece it delivers. */
+  const heard = () => {
+    onHeard?.();
+    clearTimeout(silenceTimer);
+
+    silenceTimer = setTimeout(
+      () => silence.abort(new Error('The event stream went silent.')),
+      STREAM_SILENCE_MS
+    );
+  };
+
+  heard();
+
+  try {
+    yield* readStream(id, after, AbortSignal.any([signal, silence.signal]), heard);
+  } finally {
+    clearTimeout(silenceTimer);
+  }
+}
+
+/** Reads the stream's events, telling `heard` of every piece of the body that arrives. */
+async function* readStream(
+  id: string,
+  after: number,
+  signal: AbortSignal,
+  heard: () => void
 ): AsyncGenerator<ConversationStreamItem> {
   const response = await ConversationService.openEventStream(id, { after, signal });
   const reader = response.body?.getReader();
@@ -62,6 +101,7 @@ async function* streamConversation(
         return;
       }
 
+      heard();
       parser.push(decoder.decode(value, { stream: true }));
 
       while (pending.length > 0) {

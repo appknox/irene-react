@@ -57,9 +57,16 @@ export interface ReportChatDataSource {
   /**
    * Follows the conversation's events as they happen, resuming after an event id.
    * It yields events, ends with an `end` item once the conversation is idle, and
-   * throws or finishes early when the connection is lost.
+   * throws or finishes early when the connection is lost. `onHeard` runs on
+   * everything that arrives, the server's keep-alives included, so the page can
+   * tell a quiet turn from a lost connection.
    */
-  stream: (id: string, after: number, signal: AbortSignal) => AsyncIterable<ConversationStreamItem>;
+  stream: (
+    id: string,
+    after: number,
+    signal: AbortSignal,
+    onHeard?: () => void
+  ) => AsyncIterable<ConversationStreamItem>;
 
   /** Reads one report: its title, columns and charts. */
   report: (id: number) => Promise<ApiReport>;

@@ -102,6 +102,8 @@ function MessageList(
         message={message}
         turns={chat.turns}
         isRunning={chat.isRunning}
+        isStopping={chat.isStopping}
+        connectionLost={chat.connectionLost}
         onSuggest={onSend}
         onAnswer={answer}
         onRetry={(turn: ApiTurn) => chat.send({ text: turn.query })}
@@ -323,6 +325,7 @@ export function ReportChat({ conversationId }: Readonly<{ conversationId?: strin
         canPost={chat.canPost}
         onSubmit={submit}
         onStop={chat.cancel}
+        isStopping={chat.isStopping}
         placement={isEmpty ? 'centered' : 'pinned'}
       />
 

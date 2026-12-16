@@ -2431,7 +2431,7 @@
       "scrollToLatest": "Scroll to the latest message",
       "showingRows": "Showing {shown, number} of {total, number} rows",
       "stop": "Stop",
-      "stopped": "Stopped. Ask again whenever you like.",
+      "stopped": "Stopped before it finished.",
       "suggestions": "Suggested follow-ups",
       "table": "Table",
       "thinking": "Working…",
@@ -2451,7 +2451,12 @@
       "progressLabel": "Report progress",
       "showSteps": "Show what I did",
       "hideSteps": "Hide what I did",
-      "slow": "This is taking longer than usual."
+      "slow": "This is taking longer than usual.",
+      "stoppedAfter": "Stopped after {seconds, plural, one {# second} other {# seconds}}",
+      "stoppedBriefly": "Stopped",
+      "stopping": "Stopping…",
+      "stopFailed": "Couldn't stop it. Check your connection and try again.",
+      "reconnecting": "Connection lost. Reconnecting…"
     },
     "templates": {
       "title": "Predefined templates",
