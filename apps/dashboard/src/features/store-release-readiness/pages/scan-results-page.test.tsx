@@ -289,6 +289,58 @@ describe('store release readiness scan results', () => {
     ).toHaveTextContent(String(scan.untested_count));
   });
 
+  it('heads the scan results with how many checks the scan runs, and nests blockers and warnings under failed', async () => {
+    const { scan } = mockScan({ status: STATUS.COMPLETED });
+
+    await renderAtRoute(pageOf(scan.id));
+
+    expect(
+      await waitFor(() => element('store-release-readiness-scan-results-details-checks-count'))
+    ).toHaveTextContent(
+      akMT('storeReleaseReadiness.summaryChecksCount', { count: scan.total_checks })
+    );
+
+    const failed = element('store-release-readiness-scan-results-details-metric', 'failed');
+
+    expect(failed).toHaveTextContent(akMT('failed'));
+    expect(failed).toHaveTextContent(String(scan.failed_count));
+
+    expect(
+      element('store-release-readiness-scan-results-details-metric', 'warning')
+    ).toHaveTextContent(`${akMT('storeReleaseReadiness.summaryWarnings')}${scan.warning_count}`);
+  });
+
+  it('marks the passed count where checks were overridden to pass', async () => {
+    const { scan } = mockScan({
+      status: STATUS.COMPLETED,
+      overridden_count: faker.number.int({ min: 1, max: 5 }),
+    });
+
+    await renderAtRoute(pageOf(scan.id));
+
+    const passed = await waitFor(() =>
+      element('store-release-readiness-scan-results-details-metric', 'passed')
+    );
+
+    expect(
+      within(passed).getByRole('img', {
+        name: akMT('storeReleaseReadiness.summaryOverrideMessage', {
+          overriddenCount: scan.overridden_count,
+        }),
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('leaves the check total out while the scan runs', async () => {
+    const { scan } = mockScan({ status: STATUS.IN_PROGRESS });
+
+    await renderAtRoute(pageOf(scan.id));
+
+    await waitFor(() => element('store-release-readiness-scan-results-details'));
+
+    expect(exists('store-release-readiness-scan-results-details-checks-count')).toBe(false);
+  });
+
   it('explains the rejection risk when its label is hovered or focused', async () => {
     const { scan } = mockScan({
       status: STATUS.COMPLETED,
@@ -306,6 +358,11 @@ describe('store release readiness scan results', () => {
 
     /* Moderate risk takes the amber the design draws it in, not the warning token. */
     expect(label).toHaveClass('text-amber-800');
+
+    /* The info mark sits inside the label, so it takes the label's colour. */
+    expect(label).toContainElement(
+      element('store-release-readiness-scan-results-details-risk-info-icon')
+    );
 
     await userEvent.hover(label);
 
@@ -327,6 +384,7 @@ describe('store release readiness scan results', () => {
     await screen.findByText(akMT('storeReleaseReadiness.riskAnalysisPendingChip'));
 
     expect(exists('store-release-readiness-verdict-note')).toBe(false);
+    expect(exists('store-release-readiness-scan-results-details-risk-info-icon')).toBe(false);
   });
 
   it('orders blockers, warnings, overridden, passed, then untested', async () => {

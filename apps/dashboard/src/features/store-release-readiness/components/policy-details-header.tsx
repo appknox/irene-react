@@ -2,7 +2,6 @@ import type { Ref } from 'react';
 
 import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
-import { AkIconButton } from '@irene/ui/ak-icon-button';
 import { AkRouteBreadcrumbs } from '@irene/ui/ak-route-breadcrumbs';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { AkTypography } from '@irene/ui/ak-typography';
@@ -53,7 +52,7 @@ export function PolicyDetailsHeader({
       data-test-store-release-readiness-policy-details-header
     >
       <div className="box-border bg-background px-5.25 py-6 shadow-5">
-        <div className="mx-auto flex w-full max-w-240 flex-col justify-between">
+        <div className="mx-auto flex w-4/5 max-w-240 flex-col justify-between">
           <div className="mb-7" data-test-store-release-readiness-policy-details-breadcrumbs>
             <AkRouteBreadcrumbs />
           </div>
@@ -90,17 +89,23 @@ export function PolicyDetailsHeader({
                 return (
                   onClick && (
                     <AkTooltip key={action.variant} title={action.label()} side="bottom" arrow>
-                      <AkIconButton
-                        variant="outlined"
-                        size="small"
+                      {/* As irene draws it: a bordered box the height of the status chips beside it. */}
+                      <button
+                        type="button"
                         aria-label={action.label()}
                         onClick={onClick}
+                        className="
+                          inline-flex h-5.5 cursor-pointer items-center justify-center rounded-xs
+                          border border-border-strong bg-background px-0.75 text-foreground
+                          outline-none
+                          focus-visible:ring-3 focus-visible:ring-ring/50
+                        "
                         data-test-store-release-readiness-policy-details-action-chip={
                           action.variant
                         }
                       >
-                        <AkIcon name={action.icon} />
-                      </AkIconButton>
+                        <AkIcon name={action.icon} className="size-4" />
+                      </button>
                     </AkTooltip>
                   )
                 );

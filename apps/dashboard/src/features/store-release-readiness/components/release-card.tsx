@@ -5,6 +5,7 @@ import { AkDivider } from '@irene/ui/ak-divider';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkPlatformIcon } from '@irene/ui/ak-platform-icon';
 import { AkSpinner } from '@irene/ui/ak-spinner';
+import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
 import type { StoreReleaseReadinessScan } from '@irene/api/services/store-release-readiness';
@@ -19,13 +20,12 @@ import {
 } from '@/features/store-release-readiness/utils/scan';
 
 import { AppIcon } from '@/features/store-release-readiness/components/app-icon';
-import { SummaryProgressBar } from '@/features/store-release-readiness/components/summary-progress-bar';
-import { SummaryStatusList } from '@/features/store-release-readiness/components/summary-status-list';
+import { ReleaseCardSummary } from '@/features/store-release-readiness/components/release-card-summary';
 import { VerdictNote } from '@/features/store-release-readiness/components/verdict-note';
 
 /**
  * One scan on the list: its verdict and status, the app it was run on, and a
- * summary of its checks.
+ * compact breakdown of its checks.
  *
  * @param props.scan - The scan.
  */
@@ -33,21 +33,36 @@ export function ReleaseCard({ scan }: Readonly<{ scan: StoreReleaseReadinessScan
   const verdict = verdictMeta(scan.verdict);
   const status = scanStatusMeta(scan.status, 'card');
   const isRunning = scan.status === ENUMS.STORE_RELEASE_SCAN_STATUS.IN_PROGRESS;
-  const rowsLoading = summaryRowLoading(scan);
+  const releaseDate = formatScanDate(scan.createdAt);
 
   return (
     <div
-      className="box-border h-full overflow-hidden rounded-xs border border-border bg-background"
+      className="
+        box-border flex h-full flex-col overflow-hidden rounded-xs border border-border
+        bg-background
+      "
       data-test-store-release-readiness-card
       data-test-store-release-readiness-card-id={scan.id}
     >
-      <div className="flex w-full items-center justify-between bg-neutral-100 p-4">
+      <div className="flex w-full items-center justify-between gap-2 bg-neutral-100 p-4">
         <VerdictNote enabled={verdict.hasVerdictNote}>
           <AkChip
             variant="semi-filled"
             size="small"
             color="default"
-            label={scan.verdictDisplay}
+            label={
+              <span className="inline-flex items-center gap-1">
+                {scan.verdictDisplay}
+
+                {verdict.hasVerdictNote && (
+                  <AkIcon
+                    name="material-symbols:info-outline"
+                    className="size-3"
+                    data-test-store-release-readiness-verdict-note-icon
+                  />
+                )}
+              </span>
+            }
             tabIndex={verdict.hasVerdictNote ? 0 : undefined}
             className={cn(
               'outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
@@ -69,50 +84,56 @@ export function ReleaseCard({ scan }: Readonly<{ scan: StoreReleaseReadinessScan
           />
         </VerdictNote>
 
-        <div className="flex items-center gap-1" data-test-store-release-readiness-header-status>
+        <div
+          className={cn('flex shrink-0 items-center gap-1', status.colour)}
+          data-test-store-release-readiness-header-status
+        >
           {isRunning ? (
             <AkSpinner
-              className="size-4 text-primary"
+              className="size-3.5 text-primary"
               data-test-store-release-readiness-header-loader
             />
           ) : (
-            <AkIcon name={status.icon} className={cn('size-4', status.colour)} />
+            <AkIcon name={status.icon} className="size-3.5" />
           )}
 
-          <AkTypography variant="body2">{akMT(status.labelKey)}</AkTypography>
+          <AkTypography variant="body2" fontWeight="medium" color="inherit">
+            {akMT(status.labelKey)}
+          </AkTypography>
         </div>
       </div>
 
-      <div className="box-border flex w-full flex-col items-start px-4 pt-2.75 pb-4">
-        <AppIcon
-          src={scan.iconUrl}
-          alt={scan.fileName}
-          size="medium"
-          rounded
-          data-test-store-release-readiness-app-logo
-        />
-
-        <div className="mt-3 flex w-full flex-col" data-test-store-release-readiness-app-name>
-          <AkTypography
-            variant="subtitle1"
-            tag="h2"
-            fontWeight="medium"
-            className="wrap-break-word"
-          >
-            {scan.fileName}
-          </AkTypography>
-        </div>
-
+      <div className="flex w-full flex-1 flex-col px-4 pt-4 pb-5">
         <div
-          className="flex w-full min-w-0 items-center justify-between"
+          className="flex w-full items-center gap-3"
           data-test-store-release-readiness-package-date-row
         >
-          <div className="min-w-0 flex-1 overflow-hidden">
+          <AppIcon
+            src={scan.iconUrl}
+            alt={scan.fileName}
+            size="large"
+            rounded
+            className="size-13 rounded-sm"
+            data-test-store-release-readiness-app-logo
+          />
+
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <AkTypography
+              variant="subtitle1"
+              tag="h2"
+              fontWeight="medium"
+              noWrap
+              className="block"
+              data-test-store-release-readiness-app-name
+            >
+              {scan.fileName}
+            </AkTypography>
+
             <AkTypography
               variant="body2"
               color="textSecondary"
               noWrap
-              className="block w-full"
+              className="block"
               data-test-store-release-readiness-package-name
             >
               {scan.packageName}
@@ -120,71 +141,64 @@ export function ReleaseCard({ scan }: Readonly<{ scan: StoreReleaseReadinessScan
           </div>
 
           <div
-            className="flex items-center gap-1"
+            className="flex shrink-0 items-center gap-2"
             data-test-store-release-readiness-package-date-meta
           >
             <div
-              className="
-                box-border inline-flex size-5.5 shrink-0 items-center justify-center rounded-xs
-                border border-border bg-background-subtle
-              "
+              className="inline-flex size-8.5 items-center justify-center rounded-sm bg-neutral-100"
               data-test-store-release-readiness-platform-box
             >
               <AkPlatformIcon
                 platform={scanPlatformIcon(scan.platform)}
-                className="size-4"
+                className="size-4.5"
                 data-test-store-release-readiness-platform-icon
               />
             </div>
 
-            <div
-              className="
-                box-border inline-flex h-5.5 items-center justify-center gap-1 rounded-xs border
-                border-border bg-background-subtle px-2
-              "
-              data-test-store-release-readiness-release-date
+            {/* The date on hover or focus of its icon, as the projects' file cards show it. */}
+            <AkTooltip
+              arrow
+              side="bottom"
+              title={
+                <AkTypography
+                  variant="body2"
+                  color="inherit"
+                  className="p-1"
+                  data-test-store-release-readiness-release-date-tooltipContent
+                >
+                  {releaseDate}
+                </AkTypography>
+              }
             >
-              <AkIcon name="material-symbols:event" className="size-4 text-foreground" />
-
-              <AkTypography variant="body2" className="text-foreground">
-                {formatScanDate(scan.createdAt)}
-              </AkTypography>
-            </div>
+              <span
+                role="img"
+                tabIndex={0}
+                aria-label={releaseDate}
+                className="
+                  inline-flex size-8.5 items-center justify-center rounded-sm bg-neutral-100
+                  outline-none
+                  focus-visible:ring-3 focus-visible:ring-ring/50
+                "
+                data-test-store-release-readiness-release-date
+              >
+                <AkIcon name="material-symbols:event" className="size-4.5 text-foreground" />
+              </span>
+            </AkTooltip>
           </div>
         </div>
 
-        <AkDivider
-          color="dark"
-          className="mt-4 mb-2"
-          data-test-store-release-readiness-summary-divider
-        />
+        <AkDivider color="light" className="my-4" />
 
-        <AkTypography
-          fontWeight="medium"
-          className="tracking-wider"
-          data-test-store-release-readiness-summary-heading
-        >
-          {akMT('storeReleaseReadiness.summarySectionHeading')}
-        </AkTypography>
-
-        <div className="mt-2 w-full">
-          <SummaryProgressBar
-            failed={scan.failedCount}
-            passed={scan.passedCount}
-            untested={scan.untestedCount}
-            isLoading={summaryLoading(scan)}
-          />
-        </div>
-
-        <SummaryStatusList
+        <ReleaseCardSummary
           failed={scan.failedCount}
           blocker={scan.blockerCount}
           warning={scan.warningCount}
           passed={scan.passedCount}
           untested={scan.untestedCount}
           overridden={scan.overriddenCount}
-          passedValueLoading={rowsLoading}
-          untestedValueLoading={rowsLoading}
+          total={scan.totalChecks}
+          isLoading={summaryLoading(scan)}
+          countsLoading={summaryRowLoading(scan)}
         />
       </div>
     </div>

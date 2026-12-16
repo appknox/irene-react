@@ -7,6 +7,7 @@ import { AkSpinner } from '@irene/ui/ak-spinner';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
 import type { StoreReleaseReadinessScan } from '@irene/api/services/store-release-readiness';
+import type { IconName } from '@irene/ui/icons/sets';
 
 import {
   summaryLoading,
@@ -14,201 +15,256 @@ import {
   verdictMeta,
 } from '@/features/store-release-readiness/utils/scan';
 
+import { PassedOverrideMark } from '@/features/store-release-readiness/components/passed-override-mark';
 import { SummaryProgressBar } from '@/features/store-release-readiness/components/summary-progress-bar';
 import { VerdictNote } from '@/features/store-release-readiness/components/verdict-note';
 import { ASSESSMENT_STATUS_DISPLAY } from '@/features/store-release-readiness/utils/assessment';
 
-type MetricProps = {
-  kind: 'failed' | 'blocker' | 'warning' | 'untested' | 'passed';
-  mark: ReactNode;
+type OutcomeTileProps = {
+  kind: 'failed' | 'passed' | 'untested';
   label: string;
   value: number;
-  strong?: boolean;
   loading?: boolean;
+  mark?: ReactNode;
+  children?: ReactNode;
+};
+
+type BreakdownProps = {
+  kind: 'blocker' | 'warning';
+  icon: IconName;
+  iconClassName: string;
+  label: string;
+  value: number;
 };
 
 /**
- * One count under the progress bar: its mark and name above, the count below.
- * A headline count is bold; a breakdown of the failed count is muted.
+ * One outcome's count: its dot and name, the count in bold under them, and
+ * whatever breaks the count down on the count's row.
  *
  * @param props.kind - What is counted, for the test attribute.
- * @param props.mark - The dot or icon beside the name.
  * @param props.label - What is counted.
  * @param props.value - The count.
- * @param props.strong - Bold for a headline count, muted for a breakdown.
  * @param props.loading - Shows a spinner while the count is still to come.
+ * @param props.mark - Drawn beside the count, as the override mark is beside passed.
+ * @param props.children - The breakdown, beside the count.
  */
-function Metric({
+function OutcomeTile({
   kind,
-  mark,
   label,
   value,
-  strong = false,
   loading = false,
-}: Readonly<MetricProps>) {
-  const tone = strong ? 'bold' : undefined;
-  const colour = strong ? undefined : 'textSecondary';
-
+  mark,
+  children,
+}: Readonly<OutcomeTileProps>) {
   return (
-    <div
-      className="flex shrink-0 flex-col gap-1"
-      data-test-store-release-readiness-scan-results-details-metric={kind}
-    >
-      <div className="flex items-center gap-1">
-        {mark}
+    <div className="flex min-w-0 flex-1 items-end gap-5 px-5 first:pl-0 last:pr-0">
+      <div
+        className="flex flex-col gap-1.5"
+        data-test-store-release-readiness-scan-results-details-metric={kind}
+      >
+        <div className="flex items-center gap-2">
+          <span
+            className={cn(
+              'inline-block size-2 shrink-0 rounded-full',
+              ASSESSMENT_STATUS_DISPLAY[kind].dot
+            )}
+            aria-hidden
+          />
 
-        <AkTypography variant="body2" fontWeight={tone} color={colour} className="mr-3.5">
-          {label}
-        </AkTypography>
+          <AkTypography variant="body2" color="textSecondary">
+            {label}
+          </AkTypography>
+        </div>
+
+        {loading ? (
+          <AkSpinner className="size-5 text-primary" />
+        ) : (
+          <div className="flex items-center gap-1.5">
+            <AkTypography variant="h5" fontWeight="bold">
+              {value}
+            </AkTypography>
+
+            {mark}
+          </div>
+        )}
       </div>
 
-      {loading ? (
-        <AkSpinner className="size-4 text-primary" />
-      ) : (
-        <AkTypography variant="body2" fontWeight={tone} color={colour}>
-          {value}
-        </AkTypography>
-      )}
+      {children && <div className="pb-0.75">{children}</div>}
     </div>
   );
 }
 
 /**
- * A coloured dot keying a headline count.
+ * Part of the failed count, under it.
  *
- * @param props.colour - The dot's colour class.
+ * @param props.kind - Blockers or warnings, for the test attribute.
+ * @param props.icon - Its mark.
+ * @param props.iconClassName - The mark's colour.
+ * @param props.label - What is counted.
+ * @param props.value - How many.
  */
-function Dot({ colour }: Readonly<{ colour: string }>) {
-  return <span className={cn('inline-block size-2 shrink-0 rounded-full', colour)} aria-hidden />;
+function Breakdown({ kind, icon, iconClassName, label, value }: Readonly<BreakdownProps>) {
+  return (
+    <div
+      className="flex items-center gap-1.5"
+      data-test-store-release-readiness-scan-results-details-metric={kind}
+    >
+      <AkIcon name={icon} className={cn('size-3.5', iconClassName)} />
+
+      <AkTypography variant="body2" color="textSecondary">
+        {label}
+      </AkTypography>
+
+      <AkTypography variant="body2" fontWeight="medium">
+        {value}
+      </AkTypography>
+    </div>
+  );
 }
 
 /**
- * The icon keying a breakdown of the failed count.
+ * The rejection risk: its tower, and the label under it that explains the
+ * verdict on hover or focus where it carries a note.
  *
- * @param props.severity - Blockers or warnings.
+ * @param props.verdict - The scan's verdict.
  */
-function SeverityMark({ severity }: Readonly<{ severity: 'blocker' | 'warning' }>) {
-  const display = ASSESSMENT_STATUS_DISPLAY[severity];
+function RiskBlock({ verdict }: Readonly<{ verdict: StoreReleaseReadinessScan['verdict'] }>) {
+  const risk = verdictMeta(verdict);
 
-  return <AkIcon name={display.icon} className={cn('size-4', display.colour)} />;
+  return (
+    <div
+      className="flex shrink-0 flex-col items-end gap-1"
+      data-test-store-release-readiness-scan-results-details-risk
+    >
+      <risk.BigTower aria-hidden data-test-store-release-readiness-scan-results-details-risk-svg />
+
+      <VerdictNote enabled={risk.hasVerdictNote}>
+        <AkTypography
+          fontWeight="medium"
+          tabIndex={risk.hasVerdictNote ? 0 : undefined}
+          className={cn(
+            `
+              flex items-center gap-1 rounded-xs text-sm outline-none
+              focus-visible:ring-3 focus-visible:ring-ring/50
+            `,
+            risk.textColour
+          )}
+          data-test-store-release-readiness-scan-results-details-risk-label
+          data-test-store-release-readiness-verdict-note={risk.hasVerdictNote || undefined}
+        >
+          {/* The info mark says the label explains itself on hover or focus; it takes the label's colour. */}
+          {risk.hasVerdictNote && (
+            <AkIcon
+              name="material-symbols:info-outline"
+              className="size-3.5"
+              data-test-store-release-readiness-scan-results-details-risk-info-icon
+            />
+          )}
+
+          {akMT(risk.labelKey)}
+        </AkTypography>
+      </VerdictNote>
+    </div>
+  );
 }
 
 /**
- * A scan's results at a glance: the progress bar, the rejection risk with its
- * tower, and the counts in three groups — failed with its blockers and
- * warnings, untested, and passed. The untested and passed counts give way to a
+ * A scan's results at a glance: the heading with how many checks the scan
+ * runs, the progress bar, the rejection risk with its tower, then the failed,
+ * passed and untested counts side by side, with the blockers and warnings
+ * on the failed count's row. The passed and untested counts give way to a
  * spinner while they are still to come.
  *
  * @param props.scan - The scan.
  */
 export function ScanDetails({ scan }: Readonly<{ scan: StoreReleaseReadinessScan }>) {
-  const risk = verdictMeta(scan.verdict);
+  const isLoading = summaryLoading(scan);
   const rowsLoading = summaryRowLoading(scan);
 
   return (
     <div
-      className="box-border flex w-full flex-col rounded-xs border border-border bg-background p-4"
+      className="box-border flex w-full flex-col rounded-xs border border-border bg-background p-5"
       data-test-store-release-readiness-scan-results-details
     >
-      <div className="flex w-full items-start justify-between gap-3.5">
+      <div className="flex w-full items-start justify-between gap-6">
         <div
-          className="flex w-[70%] min-w-0 flex-col items-start gap-1.75"
+          className="flex w-[70%] min-w-0 flex-col"
           data-test-store-release-readiness-scan-results-details-main
         >
-          <AkTypography
-            variant="h5"
-            tag="h2"
-            data-test-store-release-readiness-scan-results-details-heading
-          >
-            {akMT('scanResults')}
-          </AkTypography>
+          <div className="flex items-baseline gap-2.5">
+            <AkTypography
+              variant="h5"
+              tag="h2"
+              data-test-store-release-readiness-scan-results-details-heading
+            >
+              {akMT('scanResults')}
+            </AkTypography>
+
+            {!isLoading && (
+              <AkTypography
+                variant="body2"
+                color="textSecondary"
+                data-test-store-release-readiness-scan-results-details-checks-count
+              >
+                {akMT('storeReleaseReadiness.summaryChecksCount', { count: scan.totalChecks })}
+              </AkTypography>
+            )}
+          </div>
 
           <div
-            className="mt-1 w-full"
+            className="mt-3.5 w-full"
             data-test-store-release-readiness-scan-results-details-progress
           >
             <SummaryProgressBar
               failed={scan.failedCount}
               passed={scan.passedCount}
               untested={scan.untestedCount}
-              isLoading={summaryLoading(scan)}
+              isLoading={isLoading}
             />
           </div>
         </div>
 
-        <div
-          className="flex flex-col items-end gap-1"
-          data-test-store-release-readiness-scan-results-details-risk
-        >
-          <risk.BigTower
-            aria-hidden
-            data-test-store-release-readiness-scan-results-details-risk-svg
-          />
-
-          <VerdictNote enabled={risk.hasVerdictNote}>
-            <AkTypography
-              fontWeight="medium"
-              tabIndex={risk.hasVerdictNote ? 0 : undefined}
-              className={cn(
-                'rounded-xs text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                risk.textColour
-              )}
-              data-test-store-release-readiness-scan-results-details-risk-label
-              data-test-store-release-readiness-verdict-note={risk.hasVerdictNote || undefined}
-            >
-              {akMT(risk.labelKey)}
-            </AkTypography>
-          </VerdictNote>
-        </div>
+        <RiskBlock verdict={scan.verdict} />
       </div>
 
-      <AkDivider color="dark" className="my-4 w-full" />
+      <AkDivider color="light" className="my-5 w-full" />
 
       <div
-        className="flex w-full flex-wrap items-center gap-x-4.5 gap-y-1.75"
+        className="flex w-full divide-x divide-border"
         data-test-store-release-readiness-scan-results-details-counts
       >
-        <Metric
-          kind="failed"
-          mark={<Dot colour={ASSESSMENT_STATUS_DISPLAY.failed.dot} />}
-          label={akMT('failed')}
-          value={scan.failedCount}
-          strong
-        />
+        <OutcomeTile kind="failed" label={akMT('failed')} value={scan.failedCount}>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Breakdown
+              kind="blocker"
+              icon={ASSESSMENT_STATUS_DISPLAY.blocker.icon}
+              iconClassName={ASSESSMENT_STATUS_DISPLAY.blocker.colour}
+              label={akMT('storeReleaseReadiness.summaryBlockers')}
+              value={scan.blockerCount}
+            />
 
-        <Metric
-          kind="blocker"
-          mark={<SeverityMark severity="blocker" />}
-          label={akMT(ASSESSMENT_STATUS_DISPLAY.blocker.labelKey)}
-          value={scan.blockerCount}
-        />
+            <Breakdown
+              kind="warning"
+              icon="material-symbols:warning-outline"
+              iconClassName={cn('text-warning-strong')}
+              label={akMT('storeReleaseReadiness.summaryWarnings')}
+              value={scan.warningCount}
+            />
+          </div>
+        </OutcomeTile>
 
-        <Metric
-          kind="warning"
-          mark={<SeverityMark severity="warning" />}
-          label={akMT(ASSESSMENT_STATUS_DISPLAY.warning.labelKey)}
-          value={scan.warningCount}
-        />
-
-        <AkDivider color="dark" direction="vertical" className="h-8.5" />
-
-        <Metric
-          kind="untested"
-          mark={<Dot colour={ASSESSMENT_STATUS_DISPLAY.untested.dot} />}
-          label={akMT('untested')}
-          value={scan.untestedCount}
-          strong
-          loading={rowsLoading}
-        />
-
-        <AkDivider color="dark" direction="vertical" className="h-8.5" />
-
-        <Metric
+        <OutcomeTile
           kind="passed"
-          mark={<Dot colour={ASSESSMENT_STATUS_DISPLAY.passed.dot} />}
           label={akMT('passed')}
           value={scan.passedCount}
-          strong
+          loading={rowsLoading}
+          mark={<PassedOverrideMark overridden={scan.overriddenCount} />}
+        />
+
+        <OutcomeTile
+          kind="untested"
+          label={akMT('untested')}
+          value={scan.untestedCount}
           loading={rowsLoading}
         />
       </div>

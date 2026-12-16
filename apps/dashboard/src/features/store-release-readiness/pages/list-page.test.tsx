@@ -22,6 +22,7 @@ import {
 } from '@tests/factories';
 
 import { storeReleaseReadinessKeys } from '@/features/store-release-readiness/queries/store-release-readiness';
+import { formatScanDate } from '@/features/store-release-readiness/utils/scan';
 import { mockOrganizationFeatures } from '@tests/organization';
 import { renderAtRoute } from '@tests/render';
 import { buildAPITestURL, server } from '@tests/server';
@@ -200,6 +201,10 @@ describe('store release readiness list', () => {
 
     expect(chip).toHaveAttribute('data-test-store-release-readiness-risk-chip');
 
+    expect(
+      chip.querySelector('[data-test-store-release-readiness-verdict-note-icon]')
+    ).not.toBeNull();
+
     await userEvent.hover(chip);
 
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
@@ -234,6 +239,24 @@ describe('store release readiness list', () => {
     );
   });
 
+  it('shows when a scan was created on hover of its date icon', async () => {
+    const createdAt = faker.date.past();
+    const scan = buildStoreReleaseReadinessScan({ created_at: createdAt.toISOString() });
+
+    mockScanList([scan]);
+
+    await renderAtRoute(LIST);
+
+    const dateIcon = await waitFor(() => element('store-release-readiness-release-date'));
+    const date = formatScanDate(createdAt);
+
+    expect(dateIcon).toHaveAccessibleName(date);
+
+    await userEvent.hover(dateIcon);
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(date);
+  });
+
   it('adds no verdict note to a scan with no verdict yet', async () => {
     const scan = buildStoreReleaseReadinessScan({
       status: STATUS.IN_PROGRESS,
@@ -247,6 +270,7 @@ describe('store release readiness list', () => {
     const chip = await waitFor(() => element('store-release-readiness-risk-chip'));
 
     expect(exists('store-release-readiness-verdict-note')).toBe(false);
+    expect(exists('store-release-readiness-verdict-note-icon')).toBe(false);
     expect(chip).not.toHaveAttribute('tabindex');
   });
 

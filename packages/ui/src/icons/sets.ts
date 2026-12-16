@@ -119,6 +119,7 @@ export const materialSymbols = [
   'import-contacts',
   'indeterminate-check-box',
   'info',
+  'info-outline',
   'integration-instructions',
   'inventory-2',
   'key',
@@ -203,6 +204,7 @@ export const materialSymbols = [
   'visibility',
   'visibility-off',
   'warning',
+  'warning-outline',
   'wb-incandescent',
   'west',
 ] as const;

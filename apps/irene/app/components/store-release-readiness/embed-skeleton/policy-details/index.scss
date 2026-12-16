@@ -13,13 +13,11 @@
   box-sizing: border-box;
 }
 
-/* The width the finding's header and sections are held to. */
+/* The width the finding's header and sections are held to, as irene's page holds them: one box for both, so their edges line up. */
 .content {
-  width: 100%;
+  width: 80%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 0 1.5em;
-  box-sizing: border-box;
 }
 
 .trail {

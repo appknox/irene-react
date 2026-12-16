@@ -6,8 +6,8 @@ import { AppIcon } from '@/features/store-release-readiness/components/app-icon'
 /** The rows the assessment table's placeholder draws. */
 const ROWS = [1, 2, 3, 4, 5];
 
-/** The counts the details card's placeholder draws. */
-const COUNTS = [1, 2, 3, 4];
+/** The outcomes the details card's placeholder draws: failed, passed and untested. */
+const OUTCOMES = [1, 2, 3];
 
 /**
  * Stands in for a scan's page while the scan is read: the file summary, the
@@ -50,33 +50,44 @@ export function ScanResultsSkeleton() {
         </div>
       </div>
 
-      <div className="box-border w-full rounded-xs border border-border bg-background p-4">
-        <div className="flex w-full items-start justify-between gap-3.5">
-          <div className="flex w-[70%] min-w-0 flex-col gap-1.75">
-            <AkSkeleton width="140px" height="20px" />
+      <div className="box-border w-full rounded-xs border border-border bg-background p-5">
+        <div className="flex w-full items-start justify-between gap-6">
+          <div className="flex w-[70%] min-w-0 flex-col">
+            <div className="flex items-center gap-2.5">
+              <AkSkeleton width="140px" height="20px" />
 
-            <AkSkeleton width="100%" height="17px" className="mt-1" />
+              <AkSkeleton width="70px" height="14px" />
+            </div>
+
+            <AkSkeleton width="100%" height="10px" variant="rectangular" className="mt-3.5" />
           </div>
 
           <div className="flex flex-col items-end gap-1">
-            <AkSkeleton width="72px" height="88px" variant="rectangular" />
+            <AkSkeleton width="56px" height="40px" variant="rectangular" />
 
             <AkSkeleton width="96px" height="14px" />
           </div>
         </div>
 
-        <AkDivider color="dark" className="my-4" />
+        <AkDivider color="light" className="my-5" />
 
-        <div className="flex w-full flex-wrap items-center gap-x-4.5 gap-y-1.75">
-          {COUNTS.map((count) => (
-            <div key={count} className="flex flex-col gap-1">
-              <div className="flex items-center gap-1">
+        <div className="flex w-full divide-x divide-border">
+          {OUTCOMES.map((outcome) => (
+            <div
+              key={outcome}
+              className="flex min-w-0 flex-1 flex-col gap-1.5 px-5 first:pl-0 last:pr-0"
+            >
+              <div className="flex items-center gap-2">
                 <AkSkeleton width="8px" height="8px" variant="circular" />
 
-                <AkSkeleton width="72px" height="14px" />
+                <AkSkeleton width="64px" height="14px" />
               </div>
 
-              <AkSkeleton width="24px" height="14px" />
+              <div className="flex items-end gap-5">
+                <AkSkeleton width="32px" height="22px" />
+
+                {outcome === 1 && <AkSkeleton width="180px" height="14px" className="mb-0.75" />}
+              </div>
             </div>
           ))}
         </div>

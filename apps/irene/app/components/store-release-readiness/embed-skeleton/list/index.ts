@@ -3,8 +3,15 @@ import Component from '@glimmer/component';
 /** How many cards the placeholder stands at, which is what the React list draws while it reads. */
 const SKELETON_CARDS = 6;
 
-/** The count rows a card's summary draws: failed, its two breakdowns, passed and untested. */
-const SUMMARY_ROWS = 5;
+/** The failed row, then the blockers and warnings indented under it. */
+const FAILED_ROWS = [
+  { indented: false },
+  { indented: true },
+  { indented: true },
+];
+
+/** The passed and untested rows, under the failed group's divider. */
+const OUTCOME_ROWS = 2;
 
 /**
  * The frame the Store Release Readiness list sits in while the React bundle is on its way.
@@ -14,8 +21,12 @@ export default class StoreReleaseReadinessEmbedSkeletonListComponent extends Com
     return Array.from({ length: SKELETON_CARDS }, (_value, index) => index);
   }
 
-  get summaryRows() {
-    return Array.from({ length: SUMMARY_ROWS }, (_value, index) => index);
+  get failedRows() {
+    return FAILED_ROWS;
+  }
+
+  get outcomeRows() {
+    return Array.from({ length: OUTCOME_ROWS }, (_value, index) => index);
   }
 }
 

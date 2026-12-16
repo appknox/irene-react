@@ -108,7 +108,7 @@ export function StoreReleaseReadinessPolicyDetailsPage({
         onShowReason={showOverrideDescription ? () => setOpenDrawer('ignored') : undefined}
       />
 
-      <div className="mx-auto w-full max-w-240 px-5.25">
+      <div className="mx-auto w-4/5 max-w-240">
         <PolicySection
           overridden={overridden}
           contentClassName="flex"

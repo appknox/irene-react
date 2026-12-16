@@ -1,14 +1,147 @@
 {{!
   The frame one scan's results sit in, while the React bundle is on its way.
 
-  The trail above the page, then the loader this app drew for the scan while it was read,
-  which the React screen's own skeleton is drawn to. It sits inside the page wrapper,
-  which draws the gutters, so it draws none of its own.
+  The trail above the page, then the file summary, the scan results card and the
+  assessment table as the React screen's own skeleton draws them, so nothing moves when
+  the React screen takes over. It is irene's scan results loader with the details card
+  redrawn to the React section's layout; irene's own loader stays as irene ships it. It
+  sits inside the page wrapper, which draws the gutters, so it draws none of its own.
 }}
 <div data-test-store-release-readiness-embed-skeleton-scan-results>
   <div local-class='trail'>
     <AkSkeleton @width='220px' @height='14px' />
   </div>
 
-  <StoreReleaseReadiness::ScanResults::SkeletonLoader />
+  <AkStack
+    @direction='column'
+    @width='full'
+    @spacing='2'
+    data-test-store-release-readiness-scan-results-skeleton
+  >
+    {{! File summary card }}
+    <div local-class='panel' class='mb-4'>
+      <AkStack class='p-2' @alignItems='center' @justifyContent='space-between'>
+        <AkStack @alignItems='center' @spacing='1.5'>
+          <AppLogo @loading={{true}} />
+
+          <AkStack @direction='column' @spacing='0.5'>
+            <AkSkeleton @width='180px' @height='16px' />
+
+            <AkSkeleton @width='115px' @height='16px' />
+          </AkStack>
+        </AkStack>
+      </AkStack>
+
+      <AkDivider @color='dark' />
+
+      <div class='px-2 py-2'>
+        <AkStack
+          @direction='row'
+          @alignItems='center'
+          @justifyContent='space-between'
+          @width='full'
+        >
+          <AkStack @direction='row' @alignItems='center' @spacing='1'>
+            <AkSkeleton @width='115px' @height='16px' />
+
+            <AkDivider @direction='vertical' @height='26px' class='mx-1' />
+
+            <AkSkeleton @width='25px' @height='16px' />
+          </AkStack>
+
+          <AkSkeleton @width='100px' @height='16px' />
+        </AkStack>
+      </div>
+    </div>
+
+    {{! Scan results details card, drawn to the React section's layout }}
+    <div local-class='panel details' class='mb-4'>
+      <div local-class='details-top'>
+        <div local-class='details-main'>
+          <AkStack @alignItems='center' @spacing='1.5'>
+            <AkSkeleton @width='140px' @height='20px' />
+
+            <AkSkeleton @width='70px' @height='14px' />
+          </AkStack>
+
+          <AkSkeleton
+            @variant='rectangular'
+            @width='100%'
+            @height='10px'
+            local-class='details-bar'
+          />
+        </div>
+
+        <AkStack @direction='column' @alignItems='flex-end' @spacing='0.5'>
+          <AkSkeleton @width='56px' @height='40px' @variant='rectangular' />
+
+          <AkSkeleton @width='96px' @height='14px' />
+        </AkStack>
+      </div>
+
+      <AkDivider local-class='details-divider' />
+
+      <div local-class='outcomes'>
+        {{#each this.outcomes as |outcome|}}
+          <div local-class='outcome'>
+            <AkStack @alignItems='center' @spacing='1'>
+              <AkSkeleton @width='8px' @height='8px' @variant='circular' />
+
+              <AkSkeleton @width='64px' @height='14px' />
+            </AkStack>
+
+            <div local-class='outcome-count'>
+              <AkSkeleton @width='32px' @height='22px' />
+
+              {{#if outcome.breakdown}}
+                <AkSkeleton @width='180px' @height='14px' />
+              {{/if}}
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    </div>
+
+    {{! Assessment heading + table }}
+    <AkStack @direction='column' @spacing='0' @width='full'>
+      <div local-class='assessment-panel'>
+        <AkSkeleton @width='200px' @height='18px' />
+      </div>
+
+      <div local-class='panel'>
+        <AkStack
+          @direction='row'
+          @justifyContent='space-between'
+          @alignItems='center'
+          local-class='table-header'
+        >
+          <AkSkeleton @width='220px' @height='14px' />
+
+          <AkSkeleton @width='72px' @height='14px' />
+        </AkStack>
+
+        {{#each (array 1 2 3 4 5) as |rowIdx|}}
+          <AkStack
+            @direction='row'
+            @justifyContent='space-between'
+            @alignItems='center'
+            local-class='table-row'
+            data-test-store-release-readiness-scan-results-skeleton-row={{rowIdx}}
+          >
+            <AkStack
+              @direction='column'
+              @spacing='0.5'
+              {{style maxWidth='70%'}}
+            >
+              <AkSkeleton @width='160px' @height='12px' />
+
+              <AkSkeleton @width='260px' @height='14px' />
+            </AkStack>
+
+            <AkSkeleton @width='88px' @height='24px' @variant='rectangular' />
+          </AkStack>
+        {{/each}}
+      </div>
+    </AkStack>
+  </AkStack>
 </div>

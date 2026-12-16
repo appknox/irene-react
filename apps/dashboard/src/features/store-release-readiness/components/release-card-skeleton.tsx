@@ -1,51 +1,85 @@
 import { AkDivider } from '@irene/ui/ak-divider';
 import { AkSkeleton } from '@irene/ui/ak-skeleton';
+import { cn } from '@irene/ui/cn';
 import { AppIcon } from '@/features/store-release-readiness/components/app-icon';
 
-/** The count rows the summary placeholder draws: failed, its two breakdowns, passed and untested. */
-const SUMMARY_ROWS = [1, 2, 3, 4, 5];
+/** The failed row and the blockers and warnings under it. */
+const FAILED_ROWS = [1, 2, 3];
+
+/** The passed and untested rows. */
+const OUTCOME_ROWS = [1, 2];
+
+/**
+ * One count row's placeholder: a label and its count.
+ *
+ * @param props.indented - Whether it sits under the failed row.
+ */
+function SkeletonRow({ indented = false }: Readonly<{ indented?: boolean }>) {
+  return (
+    <div className={cn('flex w-full items-center justify-between', indented && 'pl-4')}>
+      <AkSkeleton width="100px" height="14px" />
+
+      <AkSkeleton width="20px" height="14px" />
+    </div>
+  );
+}
 
 /**
  * Stands in for one scan's card while the list is read, drawn to the card's
- * own frame — header band, app, package row, summary bar and counts — so the
- * grid keeps its shape when the scans land.
+ * own frame — verdict and status, app, summary bar, the two headline counts and
+ * the breakdown — so the grid keeps its shape when the scans land.
  */
 export function ReleaseCardSkeleton() {
   return (
     <div
-      className="box-border h-full overflow-hidden rounded-xs border border-border bg-background"
+      className="
+        box-border flex h-full flex-col overflow-hidden rounded-xs border border-border
+        bg-background
+      "
       data-test-store-release-readiness-card-skeleton
     >
       <div className="flex w-full items-center justify-between bg-neutral-100 p-4">
         <AkSkeleton width="140px" height="22px" variant="rectangular" />
 
-        <AkSkeleton width="90px" height="16px" />
+        <AkSkeleton width="80px" height="16px" />
       </div>
 
-      <div className="box-border flex w-full flex-col items-start px-4 pt-2.75 pb-4">
-        <AppIcon loading size="medium" rounded />
+      <div className="flex w-full flex-1 flex-col px-4 pt-4 pb-5">
+        <div className="flex w-full items-center gap-3">
+          <AppIcon loading size="large" rounded className="size-13 rounded-sm" />
 
-        <AkSkeleton width="60%" height="20px" className="mt-3" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <AkSkeleton width="50%" height="18px" />
 
-        <div className="mt-1 flex w-full items-center justify-between">
-          <AkSkeleton width="45%" height="16px" />
+            <AkSkeleton width="70%" height="14px" />
+          </div>
 
-          <AkSkeleton width="120px" height="22px" variant="rectangular" />
+          <AkSkeleton width="34px" height="34px" variant="rectangular" />
+
+          <AkSkeleton width="34px" height="34px" variant="rectangular" />
         </div>
 
-        <AkDivider color="dark" className="mt-4 mb-2" />
+        <AkDivider color="light" className="my-4" />
 
-        <AkSkeleton width="80px" height="16px" />
+        <div className="flex w-full items-center justify-between">
+          <AkSkeleton width="100px" height="18px" />
 
-        <AkSkeleton width="100%" height="17px" variant="rectangular" className="mt-2" />
+          <AkSkeleton width="60px" height="14px" />
+        </div>
 
-        <div className="mt-3 flex w-full flex-col gap-2.5">
-          {SUMMARY_ROWS.map((row) => (
-            <div key={row} className="flex w-full items-center justify-between">
-              <AkSkeleton width="110px" height="14px" />
+        <AkSkeleton width="100%" height="10px" variant="rectangular" className="mt-3" />
 
-              <AkSkeleton width="20px" height="14px" />
-            </div>
+        <div className="mt-4 flex w-full flex-col gap-2.5">
+          {FAILED_ROWS.map((row) => (
+            <SkeletonRow key={row} indented={row > 1} />
+          ))}
+        </div>
+
+        <AkDivider color="light" className="my-3.5" />
+
+        <div className="flex w-full flex-col gap-2.5">
+          {OUTCOME_ROWS.map((row) => (
+            <SkeletonRow key={row} />
           ))}
         </div>
       </div>

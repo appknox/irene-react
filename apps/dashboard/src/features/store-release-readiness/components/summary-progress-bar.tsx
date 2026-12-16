@@ -21,7 +21,7 @@ export function SummaryProgressBar(props: Readonly<SummaryProgressCounts>) {
       <AkProgressBar
         segments={summaryProgressSegments(props)}
         label={akMT('storeReleaseReadiness.summarySectionHeading')}
-        className="h-4.25"
+        className="h-2.5"
       />
     </div>
   );
