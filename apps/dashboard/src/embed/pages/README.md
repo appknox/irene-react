@@ -13,29 +13,18 @@ imports these two, and the same pages are already declared as file routes under
 
 For how the mounting works, read [`../README.md`](../README.md). This file is
 about the handover that ends it. A module that keeps a folder of its own under
-`pages/` keeps its own notes there.
+`pages/` keeps its own steps there.
 
-## Why this module is embedded and storeknox is not
-
-Storeknox was migrated as a whole: every one of its pages is a file route, the
-React server serves `/dashboard/storeknox/*`, and irene renders none of it. No
-embed was ever needed.
-
-VAPT is too large to move in one branch, so it migrates page by page, and a page
-that is finished has to render inside irene's route until its neighbours are
-finished too. The embed is what makes that possible. It is temporary scaffolding
-with one end state: VAPT handed over the same way storeknox was.
-
-## Handing VAPT over
+## Handing VAPT to the React server
 
 **The trigger is every page in the VAPT module being migrated** — not the
 organization module alone, which is finished already. Until then the embed
 stays, because a React address beside an Ember address in the same product means
 a handover, and a handover is a document load on every navigation between them.
 
-What follows is the change that removes this repo's connection to the irene
-sub-app for VAPT, in order. The handover first, so irene has stopped rendering
-these routes before anything on the React side is removed.
+These are the steps that move VAPT onto the React server and take this module's
+connection to the irene sub-app out with it. The handover first, so irene has
+stopped rendering these routes before anything on the React side is removed.
 
 ### 1. The React server takes VAPT's addresses
 
