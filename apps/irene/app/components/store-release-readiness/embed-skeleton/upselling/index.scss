@@ -1,0 +1,45 @@
+/* What the React screen puts between the page wrapper and the card. */
+.page {
+  width: 100%;
+  padding: 1.1428em;
+  box-sizing: border-box;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--background-main);
+  border: 1px solid var(--border-color-1);
+  border-radius: 2px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* The band the picture of the module sits on. */
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.7143em 0;
+  background-color: var(--background-light);
+  box-sizing: border-box;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8571em;
+  padding: 1.4286em;
+  box-sizing: border-box;
+}
+
+/* The shield sits this far from what the feature is called. */
+.feature > * + * {
+  margin-left: 0.5714em;
+}
+
+.footer {
+  padding: 1.1428em 1.4286em;
+  border-top: 1px solid var(--border-color-1);
+  box-sizing: border-box;
+}

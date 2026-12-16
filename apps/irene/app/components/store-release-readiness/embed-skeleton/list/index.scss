@@ -1,0 +1,62 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  width: 100%;
+}
+
+.card {
+  background-color: var(--background-main);
+  border: 1px solid var(--border-color-1);
+  border-radius: var(--border-radius);
+  box-sizing: border-box;
+}
+
+.heading {
+  padding: 1em 1.2857em;
+  box-sizing: border-box;
+}
+
+.filters {
+  padding: 0.7857em 1.2857em;
+  box-sizing: border-box;
+}
+
+/* The grid the React list lays its cards out in. */
+.grid {
+  display: grid;
+  justify-items: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5em;
+}
+
+.release-card {
+  overflow: hidden;
+  background-color: var(--background-main);
+  border: 1px solid var(--border-color-1);
+  border-radius: var(--border-radius);
+  box-sizing: border-box;
+}
+
+.release-card-header {
+  padding: 1.1429em;
+  background-color: var(--srr-header-background-color);
+  box-sizing: border-box;
+}
+
+.release-card-body {
+  padding: 0.7857em 1.1429em 1.1429em;
+  box-sizing: border-box;
+
+  > * + * {
+    margin-top: 0.5em;
+  }
+}
+
+.release-card-name {
+  margin-top: 0.8571em;
+}
+
+.release-card-divider {
+  margin: 0.5em 0;
+}

@@ -1,8 +1,11 @@
 import { createRouter, type ResolveParams } from '@tanstack/react-router';
 
 import { queryClient } from '@irene/api';
+
 import { RouteNotFound } from '@/components/route-not-found';
+import { DASHBOARD_MAIN_SCROLL_CONTAINER_ID } from '@/layouts/dashboard-layout/scroll-container';
 import { routeTree } from '@/routeTree.gen';
+import { createPageScrollReset } from '@/utils/page-scroll-reset';
 import type { RootRouterContext } from '@/routes/__root';
 
 /**
@@ -23,11 +26,23 @@ export const IRENE_DASHBOARD_ROUTER_DEFAULTS = {
  * =============================================
  */
 
+/*
+  The signed-in pages scroll inside the layout's `main`, not the window, so it is
+  taken back to the top when another page opens. Back and Forward restore where
+  it was, since scroll restoration records it like any scrolled element.
+*/
+const mainScrollReset = createPageScrollReset(() =>
+  document.getElementById(DASHBOARD_MAIN_SCROLL_CONTAINER_ID)
+);
+
 export const ireneDashboardRouter = createRouter({
   ...IRENE_DASHBOARD_ROUTER_DEFAULTS,
   context: { queryClient },
   scrollRestoration: true,
+  scrollToTopSelectors: [mainScrollReset.selector],
 });
+
+mainScrollReset.follow(ireneDashboardRouter);
 
 /**
  * The route match a `pageTitle` is given. Passed by `@/components/document-head`;

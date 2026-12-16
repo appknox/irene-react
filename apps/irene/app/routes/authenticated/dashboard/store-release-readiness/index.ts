@@ -1,5 +1,5 @@
-import { service } from '@ember/service';
-import type RouterService from '@ember/routing/router-service';
+import type Controller from '@ember/controller';
+import type Transition from '@ember/routing/transition';
 
 import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
 
@@ -11,44 +11,45 @@ export interface StoreReleaseReadinessIndexQueryParam {
   app_rejection_risk: string;
 }
 
+/**
+ * The scan list, which the React screen draws. That screen reads the search, the
+ * filters and the page off the address and writes them back itself, so this
+ * route loads nothing for it. The params stay declared so this app still counts
+ * them as the route's own when it builds or reads the address; nothing refreshes
+ * on them, since there is no model left to refresh.
+ */
 export default class AuthenticatedDashboardStoreReleaseReadinessIndexRoute extends AkBreadcrumbsRoute {
-  @service declare router: RouterService;
-
   queryParams = {
-    app_limit: {
-      refreshModel: true,
-    },
-    app_offset: {
-      refreshModel: true,
-    },
-    app_query: {
-      refreshModel: true,
-    },
-    app_platform: {
-      refreshModel: true,
-    },
-    app_rejection_risk: {
-      refreshModel: true,
-    },
+    app_limit: {},
+    app_offset: {},
+    app_query: {},
+    app_platform: {},
+    app_rejection_risk: {},
   };
 
-  model(params: Partial<StoreReleaseReadinessIndexQueryParam>) {
-    const {
-      app_limit = '12',
-      app_offset = '0',
-      app_query = '',
-      app_platform = '-1',
-      app_rejection_risk = '-1',
-    } = params;
+  /**
+   * Clears the params on leaving the list, so a link back to it does not bring
+   * back a filter the reader has since cleared.
+   *
+   * The React screen rewrites the address behind this app's router, so the
+   * controller still holds the params the list was first opened with, and a
+   * sticky param would be written back into the next link to the list.
+   */
+  resetController(
+    controller: Controller,
+    isExiting: boolean,
+    transition: Transition
+  ) {
+    super.resetController(controller, isExiting, transition);
 
-    return {
-      queryParams: {
-        app_limit,
-        app_offset,
-        app_query,
-        app_platform,
-        app_rejection_risk,
-      },
-    };
+    if (isExiting) {
+      controller.setProperties({
+        app_limit: undefined,
+        app_offset: undefined,
+        app_query: undefined,
+        app_platform: undefined,
+        app_rejection_risk: undefined,
+      });
+    }
   }
 }

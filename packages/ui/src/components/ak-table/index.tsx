@@ -7,6 +7,11 @@ import { cn } from '@irene/ui/cn';
 import { AK_TABLE_FEATURES, type AkTableColumn } from './helpers';
 import { akTableVariants } from './variants';
 
+/** What a caller may put on a row's element, `data-*` attributes included. */
+type AkTableRowProps = ComponentProps<'tr'> & {
+  [attribute: `data-${string}`]: string | number | boolean | undefined;
+};
+
 type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'children'> &
   VariantProps<typeof akTableVariants> & {
     columns: Array<AkTableColumn<TData>>;
@@ -14,6 +19,7 @@ type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'childr
     caption?: ReactNode;
     emptyState?: ReactNode;
     getRowId?: (row: TData, index: number) => string;
+    getRowProps?: (row: TData) => AkTableRowProps;
     wrapperClassName?: string;
     onRowClick?: (
       row: TData,
@@ -38,6 +44,8 @@ type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'childr
  * @param props.caption - Names the table for a screen reader, and on screen unless hidden.
  * @param props.emptyState - Shown in place of the body when there are no rows.
  * @param props.getRowId - Identifies a row, so React keeps its element across a reorder.
+ * @param props.getRowProps - Attributes for a row's element, such as a test selector. The
+ * table's own row handling is applied over them.
  * @param props.wrapperClassName - Classes for the element that scrolls.
  * @param props.onRowClick - Called with the row behind the one acted on, which also makes the
  * rows reachable by keyboard. A control inside a row is acted on first, so a caller that has one
@@ -54,6 +62,7 @@ function AkTable<TData extends RowData>({
   caption,
   emptyState,
   getRowId,
+  getRowProps,
   className,
   wrapperClassName,
   onRowClick,
@@ -115,37 +124,42 @@ function AkTable<TData extends RowData>({
         </thead>
 
         <tbody data-slot="table-body">
-          {rows.map((row) => (
-            <tr
-              key={row.id}
-              data-slot="table-row"
-              className={cn(onRowClick && 'cursor-pointer')}
-              tabIndex={onRowClick && 0}
-              onClick={onRowClick && ((event) => onRowClick(row.original, event))}
-              /* Enter and Space act on the focused row, as they do on a control. */
-              onKeyDown={
-                onRowClick &&
-                ((event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    onRowClick(row.original, event);
-                  }
-                })
-              }
-            >
-              {row.getAllCells().map((cell) => (
-                <td
-                  key={cell.id}
-                  className={cn(
-                    cell.column.columnDef.meta?.align === 'center' && 'text-center',
-                    cell.column.columnDef.meta?.align === 'right' && 'text-right'
-                  )}
-                >
-                  <table.FlexRender cell={cell} />
-                </td>
-              ))}
-            </tr>
-          ))}
+          {rows.map((row) => {
+            const rowProps = getRowProps?.(row.original);
+
+            return (
+              <tr
+                key={row.id}
+                {...rowProps}
+                data-slot="table-row"
+                className={cn(rowProps?.className, onRowClick && 'cursor-pointer')}
+                tabIndex={onRowClick && 0}
+                onClick={onRowClick && ((event) => onRowClick(row.original, event))}
+                /* Enter and Space act on the focused row, as they do on a control. */
+                onKeyDown={
+                  onRowClick &&
+                  ((event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onRowClick(row.original, event);
+                    }
+                  })
+                }
+              >
+                {row.getAllCells().map((cell) => (
+                  <td
+                    key={cell.id}
+                    className={cn(
+                      cell.column.columnDef.meta?.align === 'center' && 'text-center',
+                      cell.column.columnDef.meta?.align === 'right' && 'text-right'
+                    )}
+                  >
+                    <table.FlexRender cell={cell} />
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
 
           {rows.length === 0 && emptyState && (
             <tr data-slot="table-empty">

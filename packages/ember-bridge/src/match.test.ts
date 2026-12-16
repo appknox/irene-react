@@ -122,6 +122,23 @@ describe('findEmberPath', () => {
     }
   });
 
+  /* Store Release Readiness is embedded in irene's own routes, so its addresses stay Ember's. */
+  it('hands every Store Release Readiness address to Ember', () => {
+    const addresses = [
+      '/dashboard/store-release-readiness',
+      '/dashboard/store-release-readiness/scan-results/12',
+      '/dashboard/store-release-readiness/scan-results/12/findings/34',
+    ];
+
+    for (const address of addresses) {
+      expect(findEmberPath(address)).toBe(address);
+    }
+  });
+
+  it('still hands store monitoring to Ember', () => {
+    expect(findEmberPath('/dashboard/store-monitoring')).toBe('/dashboard/store-monitoring');
+  });
+
   /* Read against a list of its own, which the real one is not yet. */
   it('keeps a migrated route and its branch here', () => {
     const branch = ['/dashboard/settings', '/dashboard/settings/*'];

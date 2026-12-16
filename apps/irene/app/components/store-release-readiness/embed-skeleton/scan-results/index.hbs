@@ -1,0 +1,14 @@
+{{!
+  The frame one scan's results sit in, while the React bundle is on its way.
+
+  The trail above the page, then the loader this app drew for the scan while it was read,
+  which the React screen's own skeleton is drawn to. It sits inside the page wrapper,
+  which draws the gutters, so it draws none of its own.
+}}
+<div data-test-store-release-readiness-embed-skeleton-scan-results>
+  <div local-class='trail'>
+    <AkSkeleton @width='220px' @height='14px' />
+  </div>
+
+  <StoreReleaseReadiness::ScanResults::SkeletonLoader />
+</div>

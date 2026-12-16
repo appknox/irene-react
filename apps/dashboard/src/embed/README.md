@@ -91,10 +91,28 @@ the page and writes the address, pushing when it crosses one of the host's route
 boundaries so Back returns to the list. Handing that back to the host would make
 it swap templates and mount the screen again from nothing.
 
+### Scroll position between pages
+
+irene's pages scroll inside `#ak-dashboard-main-scroll-container`, not the
+window, and its routes take that element to the top on entering
+(`ScrollToTop`). A screen moving between its own pages does not enter a host
+route, so `EmbeddedScreen` does the same: its router names that element in
+`scrollToTopSelectors` whenever the pathname changes
+(`utils/page-scroll-reset.ts`). A change of search alone — a filter, a page of
+results — leaves it where it is. Back and Forward open the page through a new
+navigation of the screen's memory history, so they reset it too, as irene does.
+
 `onNavigate` is for an address this screen has no route for at all — a link to a
 page still on Ember. `openThroughHost` in `ember-bridge/host-navigation.ts` is
 the click handler for it; it keeps the anchor real, so a modifier-click still
 opens a tab.
+
+### A page that fails
+
+A guard or loader that throws draws this app's `RouteError` card, set as the
+screen router's `defaultErrorComponent`, rather than the router's untranslated
+default. The card leaves out sign-out: irene's own bar offers it, and this
+app's would end only its half of the session.
 
 ## Declaring a screen
 
@@ -137,7 +155,11 @@ export const EMBEDDABLE_PAGES = {
 `hostRouteOf` is optional and only decides push versus replace. Left out, the
 whole screen counts as one host route, so every move between its pages replaces
 the address and Back leaves the screen — right for tabs. Give it only when the
-host serves some of the screen's pages from a route of its own.
+host serves some of the screen's pages from a route of its own. Only a move the
+screen's router pushed can push: a redirect, or a page sending a failed load
+elsewhere with `replace: true`, replaces the address whatever host route it
+lands in, and so does the page the screen first settles on, so Back never
+returns to an address that only redirects again.
 
 ## What a migration adds
 

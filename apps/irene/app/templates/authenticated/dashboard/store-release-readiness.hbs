@@ -4,6 +4,8 @@
   {{outlet}}
 {{else}}
   <PageWrapper>
-    <StoreReleaseReadiness::Upselling />
+    <ReactComponent @name='StoreReleaseReadinessUpselling'>
+      <StoreReleaseReadiness::EmbedSkeleton::Upselling />
+    </ReactComponent>
   </PageWrapper>
 {{/if}}

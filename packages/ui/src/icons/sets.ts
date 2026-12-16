@@ -46,6 +46,7 @@ export const materialSymbols = [
   'auto-graph',
   'beenhere',
   'block',
+  'block-outline',
   'border-color',
   'border-color-outline',
   'bug-report',
@@ -130,7 +131,6 @@ export const materialSymbols = [
   'license-outline-rounded',
   'lightbulb',
   'link',
-  'list-alt-check',
   'location-searching',
   'lock',
   'lock-open',
@@ -223,6 +223,7 @@ export const mdi = [
   'radio-button-checked',
   'radio-button-unchecked',
   'report-problem',
+  'store-check-outline',
   'wand',
 ] as const;
 

@@ -1,5 +1,12 @@
-{{page-title (t 'storeReleaseReadiness.title')}}
+{{! The browser tab is named by the React screen, which switches pages without this
+    route changing, so this template sets no title of its own.
 
-<PageWrapper>
-  <StoreReleaseReadiness @queryParams={{@model.queryParams}} />
-</PageWrapper>
+    The list is one React screen, which draws the page itself. It reads the search, the
+    filters and the page off the address and writes them back, and opens a scan or a
+    finding in place, writing the address, so this app keeps the route. The same screen
+    is mounted on the scan and finding routes, so a reload or a shared link opens it there. }}
+<ReactComponent @name='StoreReleaseReadiness'>
+  <PageWrapper>
+    <StoreReleaseReadiness::EmbedSkeleton::List />
+  </PageWrapper>
+</ReactComponent>

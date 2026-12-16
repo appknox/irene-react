@@ -26,10 +26,19 @@ import { useWhitelabel } from '@/hooks/use-whitelabel';
  * developing: it is unlocalised, and a server's own wording says less to the
  * user than the hint above it.
  *
+ * A screen drawn inside the host leaves signing out to the host, whose own bar
+ * offers it: this app's sign-out would end only this app's half of the session
+ * and send its own router to a login page it does not draw.
+ *
  * @param props.error - What went wrong.
  * @param props.reset - Clears the router's error, so the route can be tried again.
+ * @param props.offersLogout - Whether the sign-out button is shown. Shown unless set to false.
  */
-export function RouteError({ error, reset }: ErrorComponentProps) {
+export function RouteError({
+  error,
+  reset,
+  offersLogout = true,
+}: ErrorComponentProps & { offersLogout?: boolean }) {
   const { isAppknoxUrl } = useWhitelabel();
   const router = useRouter();
   const queryErrors = useQueryErrorResetBoundary();
@@ -103,17 +112,19 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
             </AkButton>
           )}
 
-          <AkButton
-            variant="outlined"
-            color="neutral"
-            loading={logout.isPending}
-            onClick={() => logout.mutate()}
-            data-test-route-error-logout
-          >
-            <AkIcon name="material-symbols:logout" />
+          {offersLogout && (
+            <AkButton
+              variant="outlined"
+              color="neutral"
+              loading={logout.isPending}
+              onClick={() => logout.mutate()}
+              data-test-route-error-logout
+            >
+              <AkIcon name="material-symbols:logout" />
 
-            {akMT('logout')}
-          </AkButton>
+              {akMT('logout')}
+            </AkButton>
+          )}
         </div>
 
         {/* Stringified rather than read for a message: a loader may reject with anything. */}

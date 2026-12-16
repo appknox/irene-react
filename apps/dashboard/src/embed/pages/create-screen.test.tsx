@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { EmbedProviders } from '@/embed/providers';
+
 import { createEmbeddedScreen } from './create-screen';
 
 /* Real addresses from this app's route tree, so a `Link` below types against it. */
@@ -120,6 +122,36 @@ describe('a screen built from a declaration', () => {
     expect(await screen.findByText('the archive')).toBeInTheDocument();
   });
 
+  it("shows this app's route error card when a page's guard fails, leaving sign-out to the host", async () => {
+    const failure = new Error('the guard failed');
+
+    const WithFailingPage = createEmbeddedScreen({
+      basePath: BASE,
+      defaultPath: LIST,
+
+      pages: [
+        {
+          path: 'apps',
+          beforeLoad: () => {
+            throw failure;
+          },
+          component: () => <p>the list</p>,
+        },
+      ],
+    });
+
+    /* The card is translated and retries through the query client, so it is drawn inside both. */
+    render(
+      <EmbedProviders>
+        <WithFailingPage />
+      </EmbedProviders>
+    );
+
+    expect(await screen.findByRole('alert')).toHaveAttribute('data-test-route-error');
+    expect(screen.queryByText('the list')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-test-route-error-logout]')).not.toBeInTheDocument();
+  });
+
   /* Under the base, but no page of the screen's: it opens the first rather than nothing. */
   it('sends an address it has no page for to its first page', async () => {
     hostIsAt(`${BASE}/no-such-page`);
@@ -152,6 +184,54 @@ describe('a screen built from a declaration', () => {
     window.dispatchEvent(new PopStateEvent('popstate'));
 
     expect(await screen.findByText('open the details')).toBeInTheDocument();
+  });
+
+  /* Back from where the redirect landed returns to the list, as the browser's own history would. */
+  it('pushes once when a page it crossed into redirects before drawing', async () => {
+    const user = userEvent.setup();
+
+    const WithRedirect = createEmbeddedScreen({
+      basePath: BASE,
+      defaultPath: LIST,
+      hostRouteOf: (pathname) => pathname,
+
+      pages: [
+        {
+          path: 'apps',
+          component: () => <Link to={ARCHIVE}>open the archive</Link>,
+        },
+        {
+          path: 'component-inventory',
+          beforeLoad: () => {
+            throw redirect({
+              to: DETAILS,
+              params: { sbomProjectId: '3', sbomFileId: '7' },
+              replace: true,
+            });
+          },
+        },
+        {
+          path: 'apps/$sbomProjectId/scans/$sbomFileId',
+          component: () => <p>the details</p>,
+        },
+      ],
+    });
+
+    render(<WithRedirect />);
+
+    const push = vi.spyOn(window.history, 'pushState');
+    const replace = vi.spyOn(window.history, 'replaceState');
+
+    await user.click(await screen.findByText('open the archive'));
+
+    expect(await screen.findByText('the details')).toBeInTheDocument();
+
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(expect.anything(), '', `${LIST}/3/scans/7`)
+    );
+
+    expect(push).toHaveBeenCalledOnce();
+    expect(replace).not.toHaveBeenCalled();
   });
 
   /* A page in its own right, so Back returns to the list it was opened from. */

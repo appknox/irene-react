@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -78,6 +79,19 @@ describe('what the pages of a screen declare', () => {
 
   it('knows nothing of a page this app does not draw', () => {
     expect(declaredCrumb('authenticated.dashboard.billing')).toBeUndefined();
+  });
+
+  /* A step the host recorded names the record it was of, and the page says where that record's page is. */
+  it('hands a declaration the record a step was recorded for', () => {
+    const recordId = faker.string.numeric(4);
+
+    registerCrumbs((models) =>
+      models.length > 0 ? [{ ...TEAM, to: `/dashboard/organization/teams/${models[0]}` }] : []
+    );
+
+    expect(declaredCrumb(TEAM.route, [recordId])?.to).toBe(
+      `/dashboard/organization/teams/${recordId}`
+    );
   });
 });
 

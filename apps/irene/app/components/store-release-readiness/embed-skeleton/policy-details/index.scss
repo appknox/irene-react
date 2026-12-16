@@ -1,0 +1,42 @@
+/* The main area pads its pages by 0.5em; this page is full-bleed, as the React one is. */
+.page {
+  margin: -0.5em;
+  min-height: calc(100vh - 56px);
+  background-color: var(--background-light);
+}
+
+.header {
+  margin-bottom: 1.5em;
+  padding: 1.7143em 1.5em;
+  background-color: var(--background-main);
+  box-shadow: var(--box-shadow-5);
+  box-sizing: border-box;
+}
+
+/* The width the finding's header and sections are held to. */
+.content {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1.5em;
+  box-sizing: border-box;
+}
+
+.trail {
+  margin-bottom: 2em;
+}
+
+.section {
+  margin-bottom: 1em;
+  background-color: var(--background-main);
+}
+
+.section-heading {
+  padding: 1em 1.5em;
+  border-bottom: 1px solid var(--border-color-1);
+}
+
+.section-body {
+  padding: 1.5em;
+  box-sizing: border-box;
+}

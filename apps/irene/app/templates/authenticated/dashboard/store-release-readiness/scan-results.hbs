@@ -1,5 +1,10 @@
-{{page-title (t 'scanResults')}}
+{{! The browser tab is named by the React screen, which switches pages without this
+    route changing, so this template sets no title of its own.
 
-<PageWrapper @backgroundColor='dark'>
-  <StoreReleaseReadiness::ScanResults @scanId={{@model}} />
-</PageWrapper>
+    One scan's results, drawn by the same React screen as the list: it reads the scan and
+    the narrowing off the address. }}
+<ReactComponent @name='StoreReleaseReadiness'>
+  <PageWrapper @backgroundColor='dark'>
+    <StoreReleaseReadiness::EmbedSkeleton::ScanResults />
+  </PageWrapper>
+</ReactComponent>

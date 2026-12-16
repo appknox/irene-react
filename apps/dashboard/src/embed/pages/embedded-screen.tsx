@@ -5,14 +5,28 @@ import {
   RouterProvider,
   type AnyRoute,
   type AnyRouter,
+  type ErrorComponentProps,
 } from '@tanstack/react-router';
 
 import { useEffect, useState } from 'react';
 
+import { RouteError } from '@/components/route-error';
 import { holdScreen } from '@/embed/screen-wait';
+import { DASHBOARD_MAIN_SCROLL_CONTAINER_ID } from '@/layouts/dashboard-layout/scroll-container';
+import { createPageScrollReset, type PageScrollReset } from '@/utils/page-scroll-reset';
 
 /* What sits between the open page and the page the host named, as this app's own tabs read. */
 const TITLE_SEPARATOR = ' | ';
+
+/**
+ * The route error card this app's signed-in routes show, without the sign-out
+ * the host's own bar already offers.
+ *
+ * @param props - The failure and the router's reset, as the router hands them over.
+ */
+function EmbeddedRouteError(props: Readonly<ErrorComponentProps>) {
+  return <RouteError {...props} offersLogout={false} />;
+}
 
 /** Sends an address none of a screen's routes matches to its first page. */
 function RedirectToDefault({ to }: Readonly<{ to: string }>) {
@@ -25,16 +39,32 @@ function RedirectToDefault({ to }: Readonly<{ to: string }>) {
  * On a memory history, so the host's routing never sees it: the address bar is
  * written separately, by the screen.
  *
+ * The page scrolls in the host's main container rather than the window, so
+ * that container is taken back to the top when the screen opens another page,
+ * as irene's own routes do on entering. A changed filter leaves it where it is.
+ *
+ * A guard or loader that fails draws this app's route error card, as the
+ * signed-in routes of this app's own router do, rather than the router's
+ * untranslated default.
+ *
  * @param routeTree - The pages the screen draws.
  * @param openingAddress - Where it opens.
  * @param defaultAddress - Where an address it cannot draw sends the reader.
+ * @param scrollReset - Names the host's container when the page changed.
  * @returns The router.
  */
-function createScreenRouter(routeTree: AnyRoute, openingAddress: string, defaultAddress: string) {
+function createScreenRouter(
+  routeTree: AnyRoute,
+  openingAddress: string,
+  defaultAddress: string,
+  scrollReset: PageScrollReset
+) {
   return createRouter({
     routeTree,
     history: createMemoryHistory({ initialEntries: [openingAddress] }),
     defaultNotFoundComponent: () => <RedirectToDefault to={defaultAddress} />,
+    defaultErrorComponent: EmbeddedRouteError,
+    scrollToTopSelectors: [scrollReset.selector],
   });
 }
 
@@ -91,8 +121,16 @@ export function EmbeddedScreen({
   hostRouteOf,
   drawsAddress,
 }: Readonly<EmbeddedScreenProps>) {
+  const [scrollReset] = useState(() =>
+    createPageScrollReset(() => document.getElementById(DASHBOARD_MAIN_SCROLL_CONTAINER_ID))
+  );
+
   /* Built once per mount, so the screen opens at the address the host is at. */
-  const [router] = useState(() => createScreenRouter(routeTree, openingAddress, defaultAddress));
+  const [router] = useState(() =>
+    createScreenRouter(routeTree, openingAddress, defaultAddress, scrollReset)
+  );
+
+  useEffect(() => scrollReset.follow(router), [router, scrollReset]);
 
   /*
     The router draws nothing until it has matched the address it opened at, so the wait is
@@ -115,29 +153,55 @@ export function EmbeddedScreen({
     a screen's tabs add no history entries; crossing into another host route
     pushes, so Back returns to the page it was opened from. The screen draws
     both without being taken down and put up again.
+
+    The boundary is read against the address the bar holds now, not the one the
+    screen opened at: on a screen that spans several host routes, a move back to
+    the opening page from another one crosses a boundary and is pushed.
+
+    Only a move the screen's router pushed may push. One it replaced — a guard's
+    redirect, a page sending a failed load back — replaces the address too, as
+    does the first page the screen settles on, so Back never returns to an
+    address that only redirects again. A push followed by a redirect before the
+    page settles still counts as a push, as the browser's own history would.
   */
   useEffect(() => {
-    const mountedOn = hostRouteOf(window.location.pathname);
+    let writeSincePageSettled: 'push' | 'replace' | undefined;
+
+    const stopRecording = router.history.subscribe(({ action }) => {
+      if (action.type === 'PUSH') {
+        writeSincePageSettled = 'push';
+      } else if (action.type === 'REPLACE' && writeSincePageSettled !== 'push') {
+        writeSincePageSettled = 'replace';
+      }
+    });
 
     const followTheOpenPage = () => {
       const { pathname, searchStr } = router.state.location;
       const address = `${pathname}${searchStr}`;
+      const pushed = writeSincePageSettled === 'push';
+
+      writeSincePageSettled = undefined;
 
       if (address === `${window.location.pathname}${window.location.search}`) {
         return;
       }
 
       const writeAddress =
-        hostRouteOf(pathname) === mountedOn
-          ? window.history.replaceState.bind(window.history)
-          : window.history.pushState.bind(window.history);
+        pushed && hostRouteOf(pathname) !== hostRouteOf(window.location.pathname)
+          ? window.history.pushState.bind(window.history)
+          : window.history.replaceState.bind(window.history);
 
       writeAddress(window.history.state, '', address);
     };
 
     followTheOpenPage();
 
-    return router.subscribe('onResolved', followTheOpenPage);
+    const stopFollowing = router.subscribe('onResolved', followTheOpenPage);
+
+    return () => {
+      stopRecording();
+      stopFollowing();
+    };
   }, [router, hostRouteOf]);
 
   /*

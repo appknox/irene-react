@@ -1,4 +1,4 @@
-import { useMatches, useRouter, type AnyRouter } from '@tanstack/react-router';
+import { rootRouteId, useMatches, useRouter, type AnyRouter } from '@tanstack/react-router';
 import { useEffect, useMemo } from 'react';
 
 import { openThroughHost } from '@irene/ember-bridge/host-navigation';
@@ -68,9 +68,17 @@ type RouteMatch = ReturnType<typeof useMatches>[number];
  * A screen drawn inside the other app holds only its own pages, so what it
  * holds is what it may navigate to itself. Anything else belongs to a route of
  * the other app's and is handed back to it.
+ *
+ * The address is matched against the route tree rather than looked up by path,
+ * so `/scan-results/123` is held by a `/scan-results/$scanId` route. The match
+ * is fuzzy: an address that only begins like one of this router's routes comes
+ * back with the rest under `**`, and is not one of its pages.
  */
-const isOwnPage = (router: AnyRouter, address: string) =>
-  Object.hasOwn(router.routesByPath, address.split('?')[0]);
+const isOwnPage = (router: AnyRouter, address: string) => {
+  const [, params, route] = router.getMatchedRoutes(address.split('?')[0] ?? '');
+
+  return route !== undefined && route.id !== rootRouteId && !Object.hasOwn(params, '**');
+};
 
 /** What the open page declares about itself, which is the deepest route that declares anything. */
 function openCrumb(matches: RouteMatch[], contextOf: (match: RouteMatch) => RouteCrumbContext) {
@@ -129,10 +137,11 @@ export function AkRouteBreadcrumbs() {
 
   const items: AkBreadcrumb[] = trail.map((step) => {
     /*
-      A step the host recorded names only its own route, since that is all its record
-      carries; where this app draws that page, its declaration says where the step goes.
+      A step the host recorded names only its own route and the record it was of, since
+      that is all its record carries; where this app draws that page, its declaration
+      for that record says where the step goes.
     */
-    const to = step.to ?? declaredCrumb(step.route)?.to;
+    const to = step.to ?? declaredCrumb(step.route, step.models)?.to;
 
     return {
       title: step.title,

@@ -61,17 +61,19 @@ interface TrailRecord {
   sits beside it. These declarations fill that in: a screen's pages register theirs, and
   a step is read back through them.
 */
-let declarations: Array<() => TrailCrumb[]> = [];
+let declarations: Array<(models: string[]) => TrailCrumb[]> = [];
 
 /**
  * Registers what a screen's pages declare about themselves.
  *
  * Read when a trail is drawn rather than kept as values, so what a page is
- * called follows the locale.
+ * called follows the locale. A recorded step names the record it was of, and
+ * that is handed in, so a page that shows one record can say where that
+ * record's page is.
  *
- * @param declaring - The pages' own declarations.
+ * @param declaring - The pages' own declarations, for the record a step was of.
  */
-export function registerCrumbs(declaring: () => TrailCrumb[]) {
+export function registerCrumbs(declaring: (models: string[]) => TrailCrumb[]) {
   declarations = [...declarations, declaring];
 }
 
@@ -79,11 +81,12 @@ export function registerCrumbs(declaring: () => TrailCrumb[]) {
  * What the page under one of the host's route names declares about itself.
  *
  * @param route - The host's name for the page.
+ * @param models - The record the step was of, for a page that shows one.
  * @returns Its declaration, or nothing where this app does not draw it.
  */
-export function declaredCrumb(route: string): TrailCrumb | undefined {
+export function declaredCrumb(route: string, models: string[] = []): TrailCrumb | undefined {
   return declarations
-    .flatMap((declaring) => declaring())
+    .flatMap((declaring) => declaring(models))
     .find((crumb) => isSameRoute(crumb.route, route));
 }
 
