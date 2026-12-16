@@ -524,4 +524,40 @@ describe('a finished connection', () => {
 
     expect(await screen.findByText(akMT('serviceNow.willBeRevoked'))).toBeInTheDocument();
   });
+
+  it('steps back to the credentials from the table step', async () => {
+    const user = userEvent.setup();
+
+    withNothingConnected();
+    withWritesAccepted();
+
+    renderPage();
+
+    expect(await screen.findByText(akMT('serviceNow.configureStep1'))).toBeInTheDocument();
+
+    await completeFirstStep(user);
+
+    expect(await screen.findByText(akMT('serviceNow.configureStep2'))).toBeInTheDocument();
+
+    await user.click(document.querySelector('[data-test-service-now-back]') as HTMLElement);
+
+    expect(await screen.findByText(akMT('serviceNow.configureStep1'))).toBeInTheDocument();
+  });
+
+  /* The endpoint said nothing about why, so the general apology stands in. */
+  it('stands in a reason where the refusal carries none', async () => {
+    const user = userEvent.setup();
+
+    withNothingConnected();
+
+    server.use(http.post(`*/${IntegrationEndpoints.serviceNow('*')}`, () => HttpResponse.error()));
+
+    renderPage();
+
+    expect(await screen.findByText(akMT('serviceNow.configureStep1'))).toBeInTheDocument();
+
+    await completeFirstStep(user);
+
+    expect(await screen.findByText(akMT('pleaseTryAgain'))).toBeInTheDocument();
+  });
 });

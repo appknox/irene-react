@@ -199,3 +199,27 @@ describe('the regulatory preferences panel', () => {
     );
   });
 });
+
+describe('a regulation being turned', () => {
+  it('stands a spinner against the regulation while it is being turned', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get(`*/${OrganizationEndpoints.preference('*')}`, () =>
+        HttpResponse.json({ id: 1, report_preference: { ...NO_REGULATIONS } })
+      ),
+
+      http.put(`*/${OrganizationEndpoints.preference('*')}`, () => new Promise(() => {}))
+    );
+
+    renderPanel(<RegulatoryPreferencesPanel />);
+
+    await user.click(await screen.findByLabelText(akMT('gdpr')));
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-test-org-regulatory-loader]')).not.toBeNull()
+    );
+
+    expect(document.querySelectorAll('[data-test-org-regulatory-loader]')).toHaveLength(1);
+  });
+});
