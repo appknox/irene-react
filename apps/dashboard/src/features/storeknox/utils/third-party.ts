@@ -4,13 +4,16 @@ import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
 import { DEFAULT_MESSAGES, type MessageId } from '@irene/translations/messages';
 
-import type {
-  ApiSkThirdPartyConfig,
-  ApiSkThirdPartyRiskLabel,
-  ApiSkThirdPartyStore,
+import {
+  type ApiSkThirdPartyConfig,
+  type ApiSkThirdPartyStore,
 } from '@irene/api/services/storeknox';
 
-const STORES = ['appstore', 'playstore'] as const satisfies readonly ApiSkThirdPartyStore[];
+import {
+  availableStores,
+  regionsByStore,
+  SK_THIRD_PARTY_STORES,
+} from '@/relations/storeknox/third-party';
 
 /* The risk filters the list accepts: `-1` is irene's "every status". */
 const RISK_STATUS_FILTERS: readonly number[] = [
@@ -24,7 +27,7 @@ const RISK_STATUS_FILTERS: readonly number[] = [
 export const thirdPartyListSearchSchema = z.object({
   tp_limit: z.coerce.number().int().positive().optional().catch(undefined),
   tp_offset: z.coerce.number().int().nonnegative().optional().catch(undefined),
-  tp_store: z.enum(STORES).optional().catch(undefined),
+  tp_store: z.enum(SK_THIRD_PARTY_STORES).optional().catch(undefined),
   tp_region: z.string().optional().catch(undefined),
 
   /* An empty value is unset: coercion alone would read `''` as 0, the minimal status. */
@@ -47,48 +50,13 @@ export type ThirdPartyListSearch = z.infer<typeof thirdPartyListSearchSchema>;
 
 /** The third-party app details' search params: which store, region and scanned version to show. */
 export const thirdPartyDetailsSearchSchema = z.object({
-  tp_store: z.enum(STORES).optional().catch(undefined),
+  tp_store: z.enum(SK_THIRD_PARTY_STORES).optional().catch(undefined),
   tp_region: z.string().optional().catch(undefined),
   tp_version: z.string().optional().catch(undefined),
 });
 
 /** The search params the third-party app details may carry, before defaults. */
 export type ThirdPartyDetailsSearch = z.infer<typeof thirdPartyDetailsSearchSchema>;
-
-/**
- * The regions each store is scanned in; a store with none, or no config yet, has an empty list.
- *
- * @param config - The organization's third-party scan config.
- */
-export function regionsByStore(
-  config: ApiSkThirdPartyConfig | null | undefined
-): Record<ApiSkThirdPartyStore, string[]> {
-  return {
-    appstore: config?.appstore_regions_opted ?? [],
-    playstore: config?.playstore_regions_opted ?? [],
-  };
-}
-
-/**
- * The stores with at least one opted region, App Store first.
- *
- * @param config - The organization's third-party scan config.
- */
-export function availableStores(
-  config: ApiSkThirdPartyConfig | null | undefined
-): ApiSkThirdPartyStore[] {
-  const regions = regionsByStore(config);
-
-  return STORES.filter((store) => regions[store].length > 0);
-}
-
-/**
- * Whether any store has a region to list apps for; without one the list is empty and sends no request.
- *
- * @param config - The organization's third-party scan config.
- */
-export const hasThirdPartyScope = (config: ApiSkThirdPartyConfig | null | undefined): boolean =>
-  availableStores(config).length > 0;
 
 /**
  * The store and region to show: the asked store when it has regions, else the first store with
@@ -112,24 +80,6 @@ export function resolveThirdPartyScope(
   const region = asked.region && opted.includes(asked.region) ? asked.region : (opted[0] ?? '');
 
   return { store, region };
-}
-
-/**
- * The list filter's word for an app's risk status code, or null for a code the enum does not name.
- *
- * @param status - The `risk_status` the server sent.
- */
-export function riskStatusLabel(status: number): ApiSkThirdPartyRiskLabel | null {
-  switch (status) {
-    case ENUMS.SK_THIRD_PARTY_APP_RISK_STATUS.MINIMAL:
-      return 'minimal';
-    case ENUMS.SK_THIRD_PARTY_APP_RISK_STATUS.MEDIUM:
-      return 'medium';
-    case ENUMS.SK_THIRD_PARTY_APP_RISK_STATUS.HIGH:
-      return 'high';
-    default:
-      return null;
-  }
 }
 
 type RegionNameId = Extract<MessageId, `storeknox.regionNames.${string}`>;

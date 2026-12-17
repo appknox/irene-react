@@ -30,7 +30,7 @@ export function PageWrapper({ contentWidth, className, ...props }: Readonly<Page
   return (
     <div
       className={cn(
-        'w-full px-5.25 pt-3.5 pb-5.25',
+        'relative w-full px-5.25 pt-3.5 pb-5.25',
         contentWidth && _CONTENT_WIDTH[contentWidth],
         className
       )}

@@ -2,12 +2,9 @@ import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { AkTypography } from '@irene/ui/ak-typography';
 import FakeAppInProgress from '@irene/ui/svgs/fake-app-in-progress.svg?react';
 import FakeAppsSuccessState from '@irene/ui/svgs/fake-apps-success-state.svg?react';
-import type { ApiSkApp } from '@irene/api/services/storeknox';
+import { type ApiSkApp } from '@irene/api/services/storeknox';
 
-import {
-  fakeAppDetectionIsInitializing,
-  isDecommissioned,
-} from '@/features/storeknox/utils/sk-app';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 /**
  * What an app's fake-app list says in place of its tabs: detection still gathering its first
@@ -17,7 +14,9 @@ import {
  * @param props.app - The inventory app the list is about.
  */
 export function FakeAppListState({ app }: Readonly<{ app: ApiSkApp }>) {
-  if (fakeAppDetectionIsInitializing(app)) {
+  const { fakeAppDetectionIsInitializing, isDecommissioned } = useSkApp(app);
+
+  if (fakeAppDetectionIsInitializing) {
     return (
       <div
         className="
@@ -53,7 +52,7 @@ export function FakeAppListState({ app }: Readonly<{ app: ApiSkApp }>) {
       </AkTypography>
 
       <AkTypography align="center" className="max-w-137.5">
-        {isDecommissioned(app) ? (
+        {isDecommissioned ? (
           <AkMessageTranslate id="storeknox.fakeApps.noSuspectedAppsDecommissionedDescription" />
         ) : (
           <AkMessageTranslate id="storeknox.fakeApps.noSuspectedAppsDescription" />

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
@@ -6,16 +6,19 @@ import { AkDivider } from '@irene/ui/ak-divider';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { AkTypography } from '@irene/ui/ak-typography';
-import { cn } from '@irene/ui/cn';
-import AppstoreLogo from '@irene/ui/svgs/appstore-logo.svg?react';
-import PlaystoreLogo from '@irene/ui/svgs/playstore-logo.svg?react';
-import type { ApiSkInventoryApp } from '@irene/api/services/storeknox';
+import { type ApiSkInventoryApp } from '@irene/api/services/storeknox';
+
+import {
+  SkChipStrip,
+  SkPlatformChip,
+  SkStoreChip,
+} from '@/features/storeknox/components/sk-detail-chips';
 
 import { DetailsSectionHeader } from '@/features/storeknox/components/details-section';
 import { SkRoundAppIcon } from '@/features/storeknox/components/sk-round-app-icon';
 import { useActiveDetailsSection } from '@/features/storeknox/hooks/use-active-details-section';
 import { useMonitoringToggle } from '@/features/storeknox/hooks/use-monitoring-toggle';
-import { hasLicense, isAndroid, isDecommissioned } from '@/features/storeknox/utils/sk-app';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 import { ArchiveDrawer } from './archive-drawer';
 import { DetailsBreadcrumbs } from './details-breadcrumbs';
@@ -28,12 +31,13 @@ export function DetailsHeader({ app }: Readonly<{ app: ApiSkInventoryApp }>) {
   const section = useActiveDetailsSection(app);
   const monitoring = useMonitoringToggle(app);
   const { app_metadata: metadata } = app;
-  const android = isAndroid(app);
+  const { hasLicense, isAndroid, isDecommissioned } = useSkApp(app);
+  const android = isAndroid;
 
-  const showNotOnAppknox = app.core_project === null && !isDecommissioned(app);
+  const showNotOnAppknox = app.core_project === null && !isDecommissioned;
 
   return (
-    <div className="w-full pb-6" data-test-sk-details-header>
+    <div className="w-full" data-test-sk-details-header>
       <DetailsBreadcrumbs app={app} current={section?.label} />
 
       {showNotOnAppknox && (
@@ -76,14 +80,10 @@ export function DetailsHeader({ app }: Readonly<{ app: ApiSkInventoryApp }>) {
         </div>
 
         <div className="flex items-center justify-end gap-3 self-end">
-          {hasLicense(app) && (
-            <>
+          {hasLicense && (
+            <Fragment>
               <AkTooltip arrow title={akMT('storeknox.licenseAllocated')}>
-                <span
-                  className="inline-flex"
-                  aria-label={akMT('storeknox.licenseAllocated')}
-                  tabIndex={0}
-                >
+                <span className="inline-flex" aria-label={akMT('storeknox.licenseAllocated')}>
                   <AkIcon
                     name="material-symbols:license-outline-rounded"
                     className="size-7 text-success"
@@ -91,8 +91,8 @@ export function DetailsHeader({ app }: Readonly<{ app: ApiSkInventoryApp }>) {
                 </span>
               </AkTooltip>
 
-              <AkDivider direction="vertical" color="dark" className="mx-2 h-8" />
-            </>
+              <AkDivider direction="vertical" color="dark" className="mx-1.75 h-8" />
+            </Fragment>
           )}
 
           <HeaderActions
@@ -105,29 +105,11 @@ export function DetailsHeader({ app }: Readonly<{ app: ApiSkInventoryApp }>) {
         </div>
       </div>
 
-      <div className="flex w-full gap-2 border border-t-0 border-border bg-background px-4 py-2">
-        <span className="flex items-center gap-2 rounded-sm bg-background-subtle px-3 py-1">
-          <AkIcon
-            name={android ? 'material-symbols:android' : 'fa-brands:apple'}
-            className={cn('size-4', android ? 'text-android' : 'text-ios')}
-            data-test-sk-details-platform={android ? 'android' : 'ios'}
-          />
+      <SkChipStrip>
+        <SkPlatformChip android={android} />
 
-          <AkTypography fontWeight="medium">{android ? akMT('android') : akMT('ios')}</AkTypography>
-        </span>
-
-        <span className="flex items-center gap-2 rounded-sm bg-background-subtle px-3 py-1">
-          {android ? (
-            <PlaystoreLogo aria-hidden="true" className="w-4" />
-          ) : (
-            <AppstoreLogo aria-hidden="true" className="w-4" />
-          )}
-
-          <AkTypography fontWeight="medium">
-            {android ? akMT('storeknox.playStore') : akMT('storeknox.appStore')}
-          </AkTypography>
-        </span>
-      </div>
+        <SkStoreChip android={android} />
+      </SkChipStrip>
 
       <ArchiveDrawer app={app} open={archiveOpen} onOpenChange={setArchiveOpen} />
 

@@ -13,7 +13,7 @@ import { akNotify } from '@irene/ui/notify';
 
 import { storeknoxKeys } from '@/features/storeknox/queries/inventory';
 import { skErrorMessage } from '@/features/storeknox/utils/error-message';
-import { canUnarchive } from '@/features/storeknox/utils/sk-app';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 interface UnarchiveCellProps {
   app?: ApiSkApp;
@@ -28,6 +28,7 @@ interface UnarchiveCellProps {
  * @param props.onUnarchived - Called once the app is restored, to return the list to its first page.
  */
 export function UnarchiveCell({ app, onUnarchived }: Readonly<UnarchiveCellProps>) {
+  const { canUnarchive } = useSkApp(app);
   const queryClient = useQueryClient();
 
   const unarchive = useMutation({
@@ -43,7 +44,7 @@ export function UnarchiveCell({ app, onUnarchived }: Readonly<UnarchiveCellProps
     return <AkSkeleton width="2em" height="2em" />;
   }
 
-  const isDisabled = !canUnarchive(app) || unarchive.isPending;
+  const isDisabled = !canUnarchive || unarchive.isPending;
 
   return (
     <AkTooltip

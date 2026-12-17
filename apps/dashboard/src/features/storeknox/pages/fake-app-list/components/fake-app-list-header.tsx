@@ -1,20 +1,24 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
-import { AkBreadcrumbs, AkBreadcrumbsItem } from '@irene/ui/ak-breadcrumbs';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkIconButton } from '@irene/ui/ak-icon-button';
 import { AkMenu, AkMenuContent, AkMenuItem, AkMenuTrigger } from '@irene/ui/ak-menu';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { AkTypography } from '@irene/ui/ak-typography';
-import type { ApiSkInventoryApp } from '@irene/api/services/storeknox';
+import { type ApiSkInventoryApp } from '@irene/api/services/storeknox';
 
-import { SkPlatformLabel } from '@/features/storeknox/components/sk-platform-label';
+import {
+  SkChipStrip,
+  SkPlatformChip,
+  SkStoreChip,
+} from '@/features/storeknox/components/sk-detail-chips';
+
+import { AkRouteBreadcrumbs } from '@/components/route-breadcrumbs';
 import { SkRoundAppIcon } from '@/features/storeknox/components/sk-round-app-icon';
-import { SkStoreLabel } from '@/features/storeknox/components/sk-store-label';
-import { isAndroid } from '@/features/storeknox/utils/sk-app';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 /**
  * The header above one app's fake-app list. It is the inventory details header in its fake-app
@@ -26,19 +30,11 @@ import { isAndroid } from '@/features/storeknox/utils/sk-app';
 export function FakeAppListHeader({ app }: Readonly<{ app: ApiSkInventoryApp }>) {
   const navigate = useNavigate();
   const { app_metadata: metadata } = app;
-  const android = isAndroid(app);
+  const { isAndroid: android } = useSkApp(app);
 
   return (
     <div className="w-full pb-6" data-test-sk-fake-app-list-header>
-      <AkBreadcrumbs aria-label={akMT('storeknox.fakeAppsTitle')} className="pb-6">
-        <AkBreadcrumbsItem asChild>
-          <Link to="/dashboard/storeknox/fake-apps">
-            <AkMessageTranslate id="storeknox.fakeAppsTitle" />
-          </Link>
-        </AkBreadcrumbsItem>
-
-        <AkBreadcrumbsItem current>{metadata.package_name}</AkBreadcrumbsItem>
-      </AkBreadcrumbs>
+      <AkRouteBreadcrumbs className="pb-6" />
 
       <div className="flex w-full justify-between gap-2 border border-border bg-background p-6">
         <div className="flex min-w-0 items-center gap-4">
@@ -105,15 +101,11 @@ export function FakeAppListHeader({ app }: Readonly<{ app: ApiSkInventoryApp }>)
         </div>
       </div>
 
-      <div className="flex w-full gap-2 border border-t-0 border-border bg-background px-4 py-2">
-        <span className="flex items-center gap-2 rounded-sm bg-background-subtle px-3 py-1">
-          <SkPlatformLabel android={android} />
-        </span>
+      <SkChipStrip>
+        <SkPlatformChip android={android} />
 
-        <span className="flex items-center gap-2 rounded-sm bg-background-subtle px-3 py-1">
-          <SkStoreLabel android={android} />
-        </span>
-      </div>
+        <SkStoreChip android={android} />
+      </SkChipStrip>
     </div>
   );
 }

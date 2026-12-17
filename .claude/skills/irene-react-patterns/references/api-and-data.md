@@ -24,6 +24,78 @@ export { default as OrganizationService } from './service';
 - `types.ts`: `Api*` interfaces with the server's snake_case fields, plus
   `Api<X>Request` and `Api<X>Response`.
 
+## Relations (`apps/dashboard/src/relations/`)
+
+One file per API record, one folder per product. The file holds a model hook —
+what irene's Ember model was — plus the predicates it is built from. A service
+package stays endpoints, types and the service class; nothing is derived there.
+
+```ts
+// apps/dashboard/src/relations/storeknox/sk-app.ts
+
+/** Whether the app has gone from its store. */
+export const isDecommissioned = (app: ApiSkApp) =>
+  app.app_status === ENUMS.SK_APP_STATUS.DECOMMISSIONED;
+
+/** Archived or decommissioned: no action can be taken on the app. */
+export const isReadOnly = (app: ApiSkApp) => isArchived(app) || isDecommissioned(app);
+
+/**
+ * A StoreKnox app as a screen reads it: the record, every question that can be
+ * asked of it, and the records it points at by id.
+ *
+ * @param app - The app on screen, absent while it loads.
+ * @param relations - Which related records to fetch; none by default.
+ */
+export function useSkApp(app: ApiSkApp | undefined, relations: { requester?: boolean } = {}) {
+  const requester = useQuery({
+    ...skOrganizationUserOptions(selectedId(), app?.added_by ?? ''),
+    enabled: relations.requester === true && app !== undefined && isManuallyAdded(app),
+  });
+
+  return { app, requester: requester.data, ...skAppStates(app), ...relationState([requester]) };
+}
+```
+
+A component reads the hook; it never calls the predicates itself:
+
+```tsx
+const { isArchived, canUnarchive, isReadOnly } = useSkApp(app);
+const { requester } = useSkApp(app, { requester: true });
+```
+
+Rules:
+
+- A relation is fetched only when the screen asks for it, so a table row that
+  reads a state does not also fetch the member who asked for the app.
+- The hook takes the record, not an id. The record comes from the route loader
+  or from the list query the row belongs to, so a table of fifty rows sends no
+  extra request.
+- A state is read for an absent record as `false`, so the hook can be called
+  above an early return and the rules of hooks hold.
+- The predicates stay exported for the callers that are not components: route
+  guards, column definitions, and helpers that compose them.
+- A relation the websocket already follows is not fetched. A version's upload
+  is tracked by `useTrackedSubmission`, so the hook leaves it out and says why.
+- `relationState` turns the queries into `isPending`/`isError`. A query turned
+  off because the record carries no id reports `isPending: true` with
+  `fetchStatus: 'idle'`, which would otherwise hold a skeleton on screen.
+
+Where a helper goes:
+
+| Takes                                      | Returns                                     | Lives in                              |
+| ------------------------------------------ | ------------------------------------------- | ------------------------------------- |
+| An `Api*` record and nothing else          | A boolean, a number, a subset of the record | `src/relations/<product>/<record>.ts` |
+| A record plus a locale, a route or a theme | A label, a path, a class, an icon name      | `features/<f>/utils/`                 |
+| A record plus the screen's own state       | Rows, columns, a view model                 | `features/<f>/utils/`                 |
+
+The split is what the answer depends on, not where it is used first. `isArchived`
+is true of the record wherever it is read, so two screens cannot disagree about
+it; `getMonitoringStatusText` is true of the record _and_ the language, so it
+stays with the screen that writes it.
+
+Tested as `<record>.test.ts` beside the file, with the app's factories.
+
 ## Service (`service.ts`)
 
 A default-exported class of `public static readonly` arrow functions. Each one

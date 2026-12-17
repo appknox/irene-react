@@ -2,17 +2,17 @@ import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
-import type { ApiSkFakeApp } from '@irene/api/services/storeknox';
+import { type ApiSkFakeApp } from '@irene/api/services/storeknox';
 
 import { PoweredByAiChip } from '@/components/powered-by-ai';
-import { fakeAppConfidence } from '@/features/storeknox/utils/fake-app';
+import { useSkFakeApp } from '@/relations/storeknox/fake-app';
 
 /**
  * The AI's overall finding: what the copy is suspected to be, why, and how confident it is.
  * Without a numeric final score there is nothing to state, so it renders nothing, as irene's does.
  *
- * The card is pale blue with its confidence in rose, as irene's; once the copy is ignored it turns
- * white and the confidence goes back to the body colour.
+ * The card is pale blue with its confidence in rose; once the copy is ignored it greys out, while
+ * the confidence keeps its colour.
  *
  * @param props.fakeApp - The copy whose classification, justification and confidence are shown.
  * @param props.isIgnored - Whether the copy has been ignored, which drops the card's colours.
@@ -21,7 +21,7 @@ export function FindingsCard({
   fakeApp,
   isIgnored,
 }: Readonly<{ fakeApp: ApiSkFakeApp; isIgnored: boolean }>) {
-  const confidence = fakeAppConfidence(fakeApp);
+  const { confidence } = useSkFakeApp(fakeApp);
 
   if (confidence === null) {
     return null;
@@ -31,7 +31,7 @@ export function FindingsCard({
     <section
       className={cn(
         'flex w-full flex-col gap-3 border border-border p-6',
-        isIgnored ? 'bg-background' : 'bg-fake-app-finding'
+        isIgnored ? 'bg-fake-app-ignored' : 'bg-fake-app-finding'
       )}
       aria-label={akMT('storeknox.fakeApps.findings')}
       data-test-sk-fake-app-finding
@@ -54,7 +54,7 @@ export function FindingsCard({
             variant="h4"
             fontWeight="bold"
             color="inherit"
-            className={cn(isIgnored ? 'text-foreground' : 'text-fake-app-confidence')}
+            className="text-fake-app-confidence"
           >
             {confidence}%
           </AkTypography>

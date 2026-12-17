@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { akMT } from '@irene/translations/intl';
 import { AkTypography } from '@irene/ui/ak-typography';
 import AppstoreLogo from '@irene/ui/svgs/appstore-logo.svg?react';
@@ -11,7 +13,7 @@ import PlaystoreLogo from '@irene/ui/svgs/playstore-logo.svg?react';
  */
 export function SkStoreLabel({ android }: Readonly<{ android: boolean }>) {
   return (
-    <>
+    <Fragment>
       {android ? (
         <PlaystoreLogo aria-hidden="true" className="w-4" />
       ) : (
@@ -21,6 +23,6 @@ export function SkStoreLabel({ android }: Readonly<{ android: boolean }>) {
       <AkTypography fontWeight="medium">
         {android ? akMT('storeknox.playStore') : akMT('storeknox.appStore')}
       </AkTypography>
-    </>
+    </Fragment>
   );
 }

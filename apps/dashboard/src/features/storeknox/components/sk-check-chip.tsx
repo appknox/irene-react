@@ -13,31 +13,15 @@ type SkCheckChipState =
   | 'feature-in-progress'
   | 'no-action';
 
-/* irene outlines a hovered chip with a half-pixel inset shadow; an inset ring draws the same. */
 const STATE_CLASSES = {
-  archived: cn(
-    'border-black bg-neutral-200 text-black hover:ring-1 hover:ring-black hover:ring-inset'
-  ),
-  'disabled-state': cn('border-neutral-200 bg-neutral-200 text-black'),
-  'needs-action': cn(
-    `
-      border-primary bg-primary-surface text-primary
-      hover:ring-1 hover:ring-primary hover:ring-inset
-    `
-  ),
+  archived: cn('border-black bg-neutral-200 text-black'),
+  'disabled-state': cn('border-neutral-200 bg-neutral-200 text-black hover:shadow-none'),
+  'needs-action': cn('border-primary bg-primary-surface text-primary'),
   initializing: cn('border-neutral-600 bg-background text-black hover:shadow-14'),
-  'feature-in-progress': cn(
-    `
-      border-new-feature bg-new-feature-surface text-new-feature
-      hover:ring-1 hover:ring-new-feature hover:ring-inset
-    `
-  ),
-  'no-action': cn(
-    'border-success bg-success-faint text-success hover:ring-1 hover:ring-success hover:ring-inset'
-  ),
+  'feature-in-progress': cn('border-new-feature bg-new-feature-surface text-new-feature'),
+  'no-action': cn('border-success bg-success-faint text-success'),
 } satisfies Record<SkCheckChipState, string>;
 
-/* irene stacks classes and lets CSS precedence decide; this picks the same winner. */
 function _checkChipState(flags: {
   readOnly: boolean;
   showDisabledState: boolean;
@@ -118,9 +102,12 @@ export const SkCheckChip = forwardRef<HTMLSpanElement, SkCheckChipProps>(functio
       data-disabled={disabled || undefined}
       data-state={state}
       className={cn(
-        'inline-flex h-8 items-center gap-2 rounded-xs border px-3',
+        `
+          inline-flex items-center gap-2 rounded-sm border px-2.5 py-1.5
+          hover:shadow-[inset_0_0_0_0.5px_currentColor]
+        `,
         STATE_CLASSES[state],
-        disabled && 'cursor-not-allowed hover:ring-0',
+        disabled && 'cursor-not-allowed hover:shadow-none',
         className
       )}
       {...props}

@@ -1,18 +1,18 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link, useMatchRoute } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
 import { AkAccordion } from '@irene/ui/ak-accordion';
 import { AkChip } from '@irene/ui/ak-chip';
 import { AkTabs, AkTabsList, AkTabsTrigger } from '@irene/ui/ak-tabs';
-import type { ApiSkInventoryApp } from '@irene/api/services/storeknox';
+import { type ApiSkInventoryApp } from '@irene/api/services/storeknox';
 
 import { DetailsInfoRows } from '@/features/storeknox/components/details-info-rows';
 import { DetailsSectionInfo } from '@/features/storeknox/components/details-section';
-import { skFileOptions } from '@/features/storeknox/queries/inventory';
-import { isDecommissioned } from '@/features/storeknox/utils/sk-app';
+import { STICKY_HEIGHT_PROPERTY } from '@/features/storeknox/pages/inventory-details';
+import { useSkInventoryApp } from '@/relations/storeknox/inventory-app';
+import { isDecommissioned } from '@/relations/storeknox/sk-app';
 
 /** The monitoring state's chip label: decommissioned, active or inactive. */
 const _monitoringLabel = (app: ApiSkInventoryApp) => {
@@ -28,12 +28,8 @@ export function UnscannedVersionHeader({ app }: Readonly<{ app: ApiSkInventoryAp
   const matchRoute = useMatchRoute();
   const [showOverview, setShowOverview] = useState(false);
   const params = { id: String(app.id) };
+  const { latestFile } = useSkInventoryApp(app);
   const fileId = app.core_project_latest_version;
-
-  const { data: latestFile } = useQuery({
-    ...skFileOptions(fileId ?? ''),
-    enabled: fileId !== null,
-  });
 
   const historyOpen = Boolean(
     matchRoute({
@@ -42,9 +38,18 @@ export function UnscannedVersionHeader({ app }: Readonly<{ app: ApiSkInventoryAp
     })
   );
 
+  /*
+    A sticky element only travels within its own parent, so the tabs are a child of the page's
+    column rather than of a row around them: that column is as tall as the table they stay above.
+  */
   return (
-    <div className="flex w-full flex-col">
-      <AkTabs value={historyOpen ? 'history' : 'details'} activationMode="manual">
+    <Fragment>
+      <AkTabs
+        value={historyOpen ? 'history' : 'details'}
+        activationMode="manual"
+        className="sticky z-1 mt-5.25 bg-background-subtle pb-2"
+        style={{ top: `var(${STICKY_HEIGHT_PROPERTY}, 0px)` }}
+      >
         <AkTabsList variant="shadow">
           <AkTabsTrigger value="details" asChild>
             <Link to="/dashboard/storeknox/inventory-details/$id/unscanned-version" params={params}>
@@ -68,7 +73,8 @@ export function UnscannedVersionHeader({ app }: Readonly<{ app: ApiSkInventoryAp
         summaryText={akMT('storeknox.storeMonitoringOverview')}
         isExpanded={showOverview}
         onExpandedChange={setShowOverview}
-        className="my-6"
+        className="mb-5.25"
+        summaryClassName="px-5 py-3.5"
       >
         <DetailsSectionInfo className="items-center">
           <DetailsInfoRows
@@ -107,6 +113,8 @@ export function UnscannedVersionHeader({ app }: Readonly<{ app: ApiSkInventoryAp
                     variant="semi-filled"
                     color={app.monitoring_enabled ? 'success' : 'error'}
                     label={_monitoringLabel(app)}
+                    fontWeight="medium"
+                    className="w-fit uppercase"
                   />
                 ),
               },
@@ -114,6 +122,6 @@ export function UnscannedVersionHeader({ app }: Readonly<{ app: ApiSkInventoryAp
           />
         </DetailsSectionInfo>
       </AkAccordion>
-    </div>
+    </Fragment>
   );
 }

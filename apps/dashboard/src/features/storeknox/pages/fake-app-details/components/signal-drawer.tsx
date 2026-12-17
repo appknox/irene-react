@@ -27,24 +27,24 @@ export function SignalDrawer({ signal, groupTitle, onClose }: Readonly<SignalDra
     <AkDrawer open={signal !== null} onOpenChange={(open) => !open && onClose()}>
       <AkDrawerContent
         aria-describedby={undefined}
-        className="w-125 max-w-full"
+        className="w-166 max-w-full"
         data-test-sk-signal-drawer
       >
         <AkDrawerHeader title={groupTitle} closeLabel={akMT('close')} />
 
         {signal && (
-          <div className="flex flex-col gap-6 p-6">
-            <div className="flex gap-12">
-              <div className="flex flex-col gap-2">
-                <AkTypography fontWeight="bold" color="textSecondary">
+          <div className="mx-5.5 my-4.25 flex flex-col border border-border p-5">
+            <div className="mb-3.5 flex gap-10.5">
+              <div className="flex flex-col gap-1.75">
+                <AkTypography fontWeight="bold" className="min-w-22.5">
                   <AkMessageTranslate id="storeknox.fakeApps.signal" />
                 </AkTypography>
 
                 <AkTypography>{signal.title}</AkTypography>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <AkTypography fontWeight="bold" color="textSecondary">
+              <div className="flex flex-col gap-1.75">
+                <AkTypography fontWeight="bold" className="min-w-22.5">
                   <AkMessageTranslate id="storeknox.fakeApps.result" />
                 </AkTypography>
 
@@ -52,13 +52,11 @@ export function SignalDrawer({ signal, groupTitle, onClose }: Readonly<SignalDra
               </div>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <AkTypography fontWeight="bold">
-                <AkMessageTranslate id="storeknox.fakeApps.reasoning" />
-              </AkTypography>
+            <AkTypography fontWeight="bold" className="mb-1.75">
+              <AkMessageTranslate id="storeknox.fakeApps.reasoning" />
+            </AkTypography>
 
-              <AkTypography>{signal.description}</AkTypography>
-            </div>
+            <AkTypography>{signal.description}</AkTypography>
           </div>
         )}
       </AkDrawerContent>

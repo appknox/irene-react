@@ -25,7 +25,7 @@ export function TechnicalDetails({ findings }: Readonly<{ findings: ApiSkThirdPa
       className="border-border bg-background flex w-full flex-col overflow-hidden rounded-md border"
       data-test-sk-third-party-technical-details
     >
-      <div className="flex w-full items-center justify-between p-3">
+      <div className="flex w-full items-center justify-between p-5.25">
         <div className="flex flex-col">
           <AkTypography variant="subtitle1" fontWeight="bold">
             <AkMessageTranslate id="storeknox.technicalDetails" />

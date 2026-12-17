@@ -9,15 +9,15 @@ import { AkTypography } from '@irene/ui/ak-typography';
 import InitiateUploadImage from '@irene/ui/svgs/sox-initiate-upload.svg?react';
 import InvalidUploadUrl from '@irene/ui/svgs/sox-invalid-upload-url.svg?react';
 import UploadCompleted from '@irene/ui/svgs/sox-upload-completed.svg?react';
-import type { ApiSkInventoryApp } from '@irene/api/services/storeknox';
-import type { ApiSubmission } from '@irene/api/services/submission';
+import { type ApiSkInventoryApp } from '@irene/api/services/storeknox';
+import { type ApiSubmission } from '@irene/api/services/submission';
 
 import { DetailsSectionInfo } from '@/features/storeknox/components/details-section';
 import { serverMarkupAsText } from '@/features/storeknox/utils/server-markup';
-import { isArchived, isDecommissioned, isReadOnly } from '@/features/storeknox/utils/sk-app';
-import { skSubmissionFailed, skSubmissionIsAnalyzing } from '@/features/storeknox/utils/submission';
 import { getUploadHeader, getUploadSubText } from '@/features/storeknox/utils/upload-messages';
 import { useOrganization } from '@/hooks/use-organization';
+import { isArchived, isDecommissioned, useSkApp } from '@/relations/storeknox/sk-app';
+import { useSubmission } from '@/relations/submission';
 
 interface InitiateUploadProps {
   app: ApiSkInventoryApp;
@@ -50,10 +50,13 @@ export function InitiateUpload({
   onInitiate,
 }: Readonly<InitiateUploadProps>) {
   const { isOwner } = useOrganization();
+  const { isReadOnly } = useSkApp(app);
   const canInitiate = app.can_initiate_upload;
 
-  const uploadFailed = userCanAccessSubmission && skSubmissionFailed(submission);
-  const fileIsBeingAnalyzed = userCanAccessSubmission && skSubmissionIsAnalyzing(submission);
+  const { isFailed, isAnalyzing } = useSubmission(submission);
+
+  const uploadFailed = userCanAccessSubmission && isFailed;
+  const fileIsBeingAnalyzed = userCanAccessSubmission && isAnalyzing;
 
   const messageState = {
     userCanAccessSubmission,
@@ -92,11 +95,11 @@ export function InitiateUpload({
       </div>
 
       {canInitiate && (
-        <AkTooltip disabled={!isReadOnly(app)} arrow side="left" title={_disabledReason(app)}>
+        <AkTooltip disabled={!isReadOnly} arrow side="left" title={_disabledReason(app)}>
           <span className="inline-flex">
             <AkButton
               variant="outlined"
-              disabled={isInitiating || isReadOnly(app)}
+              disabled={isInitiating || isReadOnly}
               leftIcon={<AkIcon name="material-symbols:cloud-upload" />}
               onClick={onInitiate}
             >

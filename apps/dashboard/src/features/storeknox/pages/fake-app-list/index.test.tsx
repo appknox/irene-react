@@ -18,6 +18,7 @@ import {
 } from '@tests/factories';
 
 import {
+  mockSkFakeApp,
   mockSkFakeAppReview,
   mockSkFakeApps,
   mockSkInventoryApp,
@@ -25,7 +26,7 @@ import {
   signInToStoreknox,
 } from '@tests/storeknox';
 
-import { fakeAppConfidence } from '@/features/storeknox/utils/fake-app';
+import { fakeAppConfidence } from '@/relations/storeknox/fake-app';
 import { renderAtRoute } from '@tests/render';
 import { buildAPITestURL, server } from '@tests/server';
 
@@ -390,6 +391,32 @@ describe('one app’s fake-app list', () => {
     );
   });
 
+  it('trails back to the tab a copy was opened from', async () => {
+    signIn();
+
+    const app = mockApp();
+    const copy = buildIgnoredSkFakeApp();
+
+    mockSkFakeApps(app.id, { ignored: [copy] });
+    mockSkFakeApp(app.id, copy);
+
+    const { router } = await renderAtRoute(listOf(app.id, '/ignored'));
+
+    await userEvent.click(await screen.findByText(copy.package_name));
+
+    const trail = await screen.findByRole('navigation', { name: 'Breadcrumb' });
+
+    const back = await within(trail).findByRole('link', {
+      name: app.app_metadata.package_name,
+    });
+
+    expect(back).toHaveAttribute('href', listOf(app.id, '/ignored'));
+
+    await userEvent.click(back);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(listOf(app.id, '/ignored')));
+  });
+
   it('links back to the app in the inventory from the header menu', async () => {
     signIn();
 
@@ -424,7 +451,7 @@ describe('one app’s fake-app list', () => {
       screen.getByText(formatDateTime(app.last_fake_detection_on, 'mediumDate'))
     ).toBeVisible();
 
-    const trail = screen.getByRole('navigation', { name: akMT('storeknox.fakeAppsTitle') });
+    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
 
     expect(
       within(trail).getByRole('link', { name: akMT('storeknox.fakeAppsTitle') })

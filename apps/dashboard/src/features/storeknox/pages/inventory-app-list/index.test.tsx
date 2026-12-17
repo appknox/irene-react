@@ -24,6 +24,7 @@ import {
   signInToStoreknox,
 } from '@tests/storeknox';
 
+import { skListSearchStore } from '@/features/storeknox/store';
 import { mockOrganizationFeatures } from '@tests/organization';
 import { renderAtRoute } from '@tests/render';
 import { buildAPITestURL, server } from '@tests/server';
@@ -34,6 +35,7 @@ describe('the inventory', () => {
   beforeEach(() => {
     signInToStoreknox();
     mockStoreknoxOrganization();
+    skListSearchStore.setState({ inventory: undefined });
   });
 
   it('lists the approved apps that are active or gone from their store', async () => {
@@ -193,6 +195,32 @@ describe('the inventory', () => {
       expect(router.state.location.pathname).toBe(
         `/dashboard/storeknox/inventory-details/${app.id}`
       )
+    );
+  });
+
+  it('returns to the page and filter the app was opened from', async () => {
+    const app = buildSkInventoryApp();
+
+    mockSkAppLists({ inventory: [app] });
+    mockSkInventoryApp(app);
+
+    server.use(
+      http.get(buildAPITestURL(StoreknoxEndpoints.subscription('*')), () =>
+        HttpResponse.json(buildSkSubscription())
+      )
+    );
+
+    await renderAtRoute(
+      `${APP_LIST}?app_limit=25&app_offset=50&monitoring_status=${ENUMS.SK_APP_MONITORING_STATUS_FILTER.ACTION_NEEDED}`
+    );
+
+    await userEvent.click(await screen.findByText(app.app_metadata.dev_name));
+
+    const breadcrumb = await screen.findByRole('link', { name: akMT('storeknox.appInventory') });
+
+    expect(breadcrumb).toHaveAttribute(
+      'href',
+      `${APP_LIST}?app_limit=25&app_offset=50&monitoring_status=${ENUMS.SK_APP_MONITORING_STATUS_FILTER.ACTION_NEEDED}`
     );
   });
 

@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import {
   AkModal,
   AkModalBody,
@@ -19,18 +21,18 @@ import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
 import VersionUploadError from '@irene/ui/svgs/am-version-upload-error.svg?react';
-import type { ApiSkAppVersion, ApiSkInventoryApp } from '@irene/api/services/storeknox';
+import { type ApiSkAppVersion, type ApiSkInventoryApp } from '@irene/api/services/storeknox';
 
 import { useVersionUpload } from '@/features/storeknox/hooks/use-version-upload';
 import { serverMarkupAsText } from '@/features/storeknox/utils/server-markup';
-import { isDecommissioned } from '@/features/storeknox/utils/sk-app';
 import { getUploadHeader, getUploadSubText } from '@/features/storeknox/utils/upload-messages';
 import { useOrganization } from '@/hooks/use-organization';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 type Upload = ReturnType<typeof useVersionUpload>;
 
 /** A failed or someone else's upload: its state, and the way to its details. */
-function _IncompleteStatus({ upload }: Readonly<{ upload: Upload }>) {
+function IncompleteStatus({ upload }: Readonly<{ upload: Upload }>) {
   const failed = upload.submissionFailed;
 
   return (
@@ -61,10 +63,12 @@ function _IncompleteStatus({ upload }: Readonly<{ upload: Upload }>) {
 }
 
 /** The button that starts an upload, off with the reason on hover for an archived or gone app. */
-function _InitiateButton({ upload, app }: Readonly<{ upload: Upload; app: ApiSkInventoryApp }>) {
+function InitiateButton({ upload, app }: Readonly<{ upload: Upload; app: ApiSkInventoryApp }>) {
+  const { isDecommissioned } = useSkApp(app);
+
   let disabledReason = akMT('storeknox.initiateUploadComingSoon');
 
-  if (isDecommissioned(app)) {
+  if (isDecommissioned) {
     disabledReason = akMT('storeknox.decommissionedActionDisabled');
   } else if (upload.readOnly) {
     disabledReason = akMT('storeknox.cannotUploadForArchivedApps');
@@ -138,7 +142,7 @@ function UploadInfoModal({ upload }: Readonly<{ upload: Upload }>) {
             </AkTypography>
 
             {upload.submission?.created_on && (
-              <>
+              <Fragment>
                 <AkDivider color="light" className="my-1" />
 
                 <span className="flex gap-1">
@@ -146,10 +150,10 @@ function UploadInfoModal({ upload }: Readonly<{ upload: Upload }>) {
 
                   <AkTypography fontWeight="medium" color="secondary">
                     <AkMessageTranslate id="storeknox.lastUploadAttemptText" /> -{' '}
-                    {formatDateTime(upload.submission.created_on, 'mediumDate')}
+                    {formatDateTime(upload.submission.created_on, 'ordinalDate')}
                   </AkTypography>
                 </span>
-              </>
+              </Fragment>
             )}
           </div>
         </AkModalBody>
@@ -175,7 +179,7 @@ function UploadInfoModal({ upload }: Readonly<{ upload: Upload }>) {
 }
 
 /** The cell's body, by the upload's state, in irene's order. */
-function _ActionsBody({ upload, app }: Readonly<{ upload: Upload; app: ApiSkInventoryApp }>) {
+function ActionsBody({ upload, app }: Readonly<{ upload: Upload; app: ApiSkInventoryApp }>) {
   if (upload.isLoading) {
     return <AkSpinner className="mx-auto" />;
   }
@@ -191,11 +195,11 @@ function _ActionsBody({ upload, app }: Readonly<{ upload: Upload; app: ApiSkInve
   }
 
   if (!upload.showUploadedAppCurrentStatus) {
-    return <_InitiateButton upload={upload} app={app} />;
+    return <InitiateButton upload={upload} app={app} />;
   }
 
   if (upload.uploadIncomplete) {
-    return <_IncompleteStatus upload={upload} />;
+    return <IncompleteStatus upload={upload} />;
   }
 
   return (
@@ -225,7 +229,7 @@ export function VersionActionsCell({ version, app }: Readonly<VersionActionsCell
 
   return (
     <div className="flex justify-center" data-test-sk-version-actions>
-      <_ActionsBody upload={upload} app={app} />
+      <ActionsBody upload={upload} app={app} />
 
       <UploadInfoModal upload={upload} />
     </div>

@@ -10,10 +10,12 @@ import { AkTypography } from '@irene/ui/ak-typography';
 
 import { PageWrapper } from '@/components/page-wrapper';
 import { PoweredByAiDrawer, type PoweredByAiSection } from '@/components/powered-by-ai';
+import { useRegisterCrumb } from '@/components/route-breadcrumbs/use-register-crumb';
 import { SkListEmpty } from '@/features/storeknox/components/list-empty';
 import { ListingSearch } from '@/features/storeknox/components/listing-search';
 import { useErrorToast } from '@/features/storeknox/hooks/use-error-toast';
 import { skFakeAppInventoryOptions } from '@/features/storeknox/queries/fake-apps';
+import { fakeAppsListingCrumb } from '@/features/storeknox/utils/fake-app-crumbs';
 import { readFakeAppInventoryParams } from '@/features/storeknox/utils/list-params';
 
 import { FakeAppInventoryCard } from './components/fake-app-inventory-card';
@@ -51,6 +53,8 @@ const _buildAiSections = (): PoweredByAiSection[] => [
  */
 export function FakeAppsListingPage() {
   const search = routeApi.useSearch();
+
+  useRegisterCrumb(fakeAppsListingCrumb());
   const navigate = useNavigate();
 
   const params = readFakeAppInventoryParams(search);

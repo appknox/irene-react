@@ -1,17 +1,22 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 
 import { StoreknoxService } from '@irene/api/services/storeknox';
 import { unlessRateLimited } from '@irene/api/utils/errors';
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
-import { AkDivider } from '@irene/ui/ak-divider';
 import { AkDrawer, AkDrawerContent, AkDrawerHeader } from '@irene/ui/ak-drawer';
 import { AkSkeleton } from '@irene/ui/ak-skeleton';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { akNotify } from '@irene/ui/notify';
 import ThumbsUpIcon from '@irene/ui/svgs/thumbs-up-icon.svg?react';
+
+import {
+  SkDrawerActions,
+  SkDrawerBody,
+  SkDrawerCard,
+} from '@/features/storeknox/components/sk-drawer-card';
 
 import { skSubscriptionOptions } from '@/features/storeknox/queries/inventory';
 import { skErrorMessage } from '@/features/storeknox/utils/error-message';
@@ -140,55 +145,55 @@ export function ToggleMonitoringDrawer({
   return (
     <AkDrawer open={isOpen} onOpenChange={(next) => !next && close(onCancel)}>
       <AkDrawerContent
-        className="w-125 max-w-full"
+        className="w-170.5 max-w-full"
         onInteractOutside={(event) => event.preventDefault()}
         data-test-sk-toggle-monitoring-drawer
       >
         <AkDrawerHeader title={akMT('confirmation')} closeLabel={akMT('close')} />
 
-        {isLoadingSubscription ? (
-          <div className="flex flex-col gap-2 px-6 py-4">
-            <AkSkeleton width="100%" height="17px" />
+        <SkDrawerCard>
+          {isLoadingSubscription ? (
+            <SkDrawerBody className="min-h-29 gap-1.75">
+              <AkSkeleton width="100%" height="17px" />
 
-            <AkSkeleton width="50%" height="17px" />
-          </div>
-        ) : (
-          <div className="flex flex-col px-6 py-4">
-            {hasContactedSupport ? (
-              <>
-                <ThumbsUpIcon aria-hidden="true" className="mb-4" />
+              <AkSkeleton width="50%" height="17px" />
+            </SkDrawerBody>
+          ) : (
+            <SkDrawerBody className="min-h-29">
+              {hasContactedSupport ? (
+                <Fragment>
+                  <ThumbsUpIcon aria-hidden="true" className="mb-3.5" />
 
-                <AkTypography className="w-4/5">
-                  <AkMessageTranslate id="storeknox.creditRequestSuccess" />
+                  <AkTypography className="w-4/5">
+                    <AkMessageTranslate id="storeknox.creditRequestSuccess" />
+                  </AkTypography>
+                </Fragment>
+              ) : (
+                <AkTypography className="mb-10.5">
+                  {noLicensesAvailable
+                    ? akMT('storeknox.noLicensesAvailable', { availableLicenses })
+                    : akMT('storeknox.licenseAllocationNote', { availableLicenses })}
                 </AkTypography>
-              </>
-            ) : (
-              <AkTypography className="mb-9">
-                {noLicensesAvailable
-                  ? akMT('storeknox.noLicensesAvailable', { availableLicenses })
-                  : akMT('storeknox.licenseAllocationNote', { availableLicenses })}
-              </AkTypography>
-            )}
-          </div>
-        )}
-
-        <AkDivider color="dark" />
-
-        <div className="flex items-center gap-3 p-4">
-          {!hasContactedSupport && (
-            <AkButton
-              className="capitalize"
-              loading={isLoadingSubscription || contactSupport.isPending}
-              onClick={confirm}
-            >
-              {noLicensesAvailable ? akMT('contactSupport') : `${akMT('yes')}, ${akMT('turnOn')}`}
-            </AkButton>
+              )}
+            </SkDrawerBody>
           )}
 
-          <AkButton variant="outlined" color="neutral" onClick={() => close(onCancel)}>
-            {noLicensesAvailable ? akMT('close') : akMT('cancel')}
-          </AkButton>
-        </div>
+          <SkDrawerActions>
+            {!hasContactedSupport && (
+              <AkButton
+                className="capitalize"
+                loading={isLoadingSubscription || contactSupport.isPending}
+                onClick={confirm}
+              >
+                {noLicensesAvailable ? akMT('contactSupport') : `${akMT('yes')}, ${akMT('turnOn')}`}
+              </AkButton>
+            )}
+
+            <AkButton variant="outlined" color="neutral" onClick={() => close(onCancel)}>
+              {noLicensesAvailable ? akMT('close') : akMT('cancel')}
+            </AkButton>
+          </SkDrawerActions>
+        </SkDrawerCard>
 
         <CloseOnUnmount isOpen={isOpen} onUnmount={onClosed} />
       </AkDrawerContent>

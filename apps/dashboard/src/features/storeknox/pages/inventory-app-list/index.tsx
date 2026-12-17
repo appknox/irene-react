@@ -17,6 +17,7 @@ import {
 import { SkListEmpty } from '@/features/storeknox/components/list-empty';
 import { useErrorToast } from '@/features/storeknox/hooks/use-error-toast';
 import { skInventoryAppsOptions } from '@/features/storeknox/queries/inventory';
+import { useRememberInventoryListSearch } from '@/features/storeknox/store';
 import { skStoreTableColumnShares } from '@/features/storeknox/utils/column-widths';
 import { readInventoryListParams } from '@/features/storeknox/utils/list-params';
 import { buildSkLoadingRows, type SkAppTableRow } from '@/features/storeknox/utils/table-rows';
@@ -36,6 +37,8 @@ const [STORE_WIDTH, APPLICATION_WIDTH, DEVELOPER_WIDTH, STATUS_WIDTH] = skStoreT
 export function InventoryAppListPage() {
   const search = routeApi.useSearch();
   const navigate = useNavigate();
+
+  useRememberInventoryListSearch(search);
 
   const params = readInventoryListParams(search);
   const apps = useQuery(skInventoryAppsOptions(params));
@@ -111,7 +114,7 @@ export function InventoryAppListPage() {
   const showEmptyState = hasNoApps && filterApplied;
 
   return (
-    <div className="flex flex-col border border-t-0 border-border bg-background">
+    <div className="flex flex-col bg-background">
       <AkTable
         columns={columns}
         data={rows}

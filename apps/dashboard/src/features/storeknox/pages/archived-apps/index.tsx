@@ -4,7 +4,7 @@ import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
-import { AkBreadcrumbs, AkBreadcrumbsItem } from '@irene/ui/ak-breadcrumbs';
+import { AkBreadcrumbs } from '@irene/ui/ak-breadcrumbs';
 import { AkPagination, type AkPaginationPage } from '@irene/ui/ak-pagination';
 import { AkSkeleton } from '@irene/ui/ak-skeleton';
 import { AkTable } from '@irene/ui/ak-table';
@@ -29,7 +29,7 @@ const column = createAkTableColumns<SkAppTableRow>();
 const [STORE_WIDTH, APPLICATION_WIDTH, ARCHIVED_BY_WIDTH, ARCHIVED_ON_WIDTH, ACTION_WIDTH] =
   skStoreTableColumnShares([300, 200, 200, undefined]);
 
-function _TextCell({ loading, children }: Readonly<{ loading: boolean; children: string }>) {
+function TextCell({ loading, children }: Readonly<{ loading: boolean; children: string }>) {
   return loading ? (
     <AkSkeleton width="100px" height="20px" />
   ) : (
@@ -75,7 +75,7 @@ export function ArchivedAppsPage() {
       id: 'archived-by',
       header: () => akMT('storeknox.archivedBy'),
       cell: ({ row }) => (
-        <_TextCell loading={!row.original.app}>{row.original.app?.archived_by ?? ''}</_TextCell>
+        <TextCell loading={!row.original.app}>{row.original.app?.archived_by ?? ''}</TextCell>
       ),
       meta: { width: ARCHIVED_BY_WIDTH },
     }),
@@ -83,9 +83,9 @@ export function ArchivedAppsPage() {
       id: 'archived-on',
       header: () => akMT('storeknox.dateOfArchive'),
       cell: ({ row }) => (
-        <_TextCell loading={!row.original.app}>
+        <TextCell loading={!row.original.app}>
           {formatDateTime(row.original.app?.archived_on, 'longDate')}
-        </_TextCell>
+        </TextCell>
       ),
       meta: { width: ARCHIVED_ON_WIDTH },
     }),
@@ -108,17 +108,20 @@ export function ArchivedAppsPage() {
 
   return (
     <PageWrapper contentWidth="standard" className="flex flex-col" data-test-sk-archived-apps>
-      <AkBreadcrumbs aria-label={akMT('storeknox.archivedApps')} className="my-3.5">
-        <AkBreadcrumbsItem asChild>
-          <Link to="/dashboard/storeknox/inventory/app-list">
-            <AkMessageTranslate id="storeknox.appInventory" />
-          </Link>
-        </AkBreadcrumbsItem>
-
-        <AkBreadcrumbsItem current>
-          <AkMessageTranslate id="storeknox.archivedApps" />
-        </AkBreadcrumbsItem>
-      </AkBreadcrumbs>
+      <AkBreadcrumbs
+        items={[
+          {
+            title: akMT('storeknox.appInventory'),
+            link: (
+              <Link to="/dashboard/storeknox/inventory/app-list">
+                {akMT('storeknox.appInventory')}
+              </Link>
+            ),
+          },
+          { title: akMT('storeknox.archivedApps') },
+        ]}
+        className="my-3.5"
+      />
 
       <div className="my-2.5 flex flex-col gap-1 border border-border bg-background p-5">
         <AkTypography tag="h1" variant="subtitle1">
@@ -140,7 +143,6 @@ export function ArchivedAppsPage() {
           <AkTable
             columns={columns}
             data={rows}
-            /* The previous page stays, dimmed, while the next one loads. */
             aria-busy={apps.isPlaceholderData}
             wrapperClassName={cn(apps.isPlaceholderData && 'opacity-60')}
             hoverable={!isLoading}

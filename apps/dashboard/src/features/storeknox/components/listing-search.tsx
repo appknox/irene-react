@@ -5,7 +5,7 @@ import { AkIcon } from '@irene/ui/ak-icon';
 import { AkIconButton } from '@irene/ui/ak-icon-button';
 import { AkInput } from '@irene/ui/ak-input';
 
-/** How long typing has to stop before the search runs, as irene waits. */
+/** How long typing has to stop before the search runs. */
 const SEARCH_DEBOUNCE_MS = 500;
 
 interface ListingSearchProps {
@@ -72,28 +72,41 @@ export function ListingSearch({ query, onSearch }: Readonly<ListingSearchProps>)
 
   return (
     <div className="relative w-64 max-w-full bg-background">
+      <AkIcon
+        name="material-symbols:search"
+        className={`
+          pointer-events-none absolute top-1/2 left-2 size-4.5 -translate-y-1/2
+          text-foreground-muted
+        `}
+      />
+
       <AkInput
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder={akMT('searchQuery')}
         aria-label={akMT('searchQuery')}
-        className="h-8 pr-9 text-sm placeholder:text-sm"
+        wrapperClassName={`
+          h-8
+          [&_[data-slot=input-field]]:h-8 [&_[data-slot=input-field]]:rounded-xs
+          [&_[data-slot=input-field]]:border-border-strong
+          [&_[data-slot=input-field]]:shadow-none
+        `}
+        className="py-0 pr-0 pl-8 text-sm placeholder:text-sm"
+        rightAdornment={
+          text && (
+            <AkIconButton
+              size="small"
+              onClick={clear}
+              aria-label={akMT('clear')}
+              className="mr-0.75 text-foreground-muted"
+              data-test-sk-listing-search-clear
+            >
+              <AkIcon name="material-symbols:close" className="size-4.5" />
+            </AkIconButton>
+          )
+        }
         data-test-sk-listing-search-input
       />
-
-      <span className="absolute inset-y-0 right-1 flex items-center">
-        {text ? (
-          <AkIconButton size="small" aria-label={akMT('clear')} onClick={clear}>
-            <AkIcon name="material-symbols:close" />
-          </AkIconButton>
-        ) : (
-          <AkIcon
-            name="material-symbols:search"
-            className="mr-2 size-5 text-foreground-muted"
-            aria-hidden="true"
-          />
-        )}
-      </span>
     </div>
   );
 }

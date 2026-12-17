@@ -1,8 +1,8 @@
 import { useMatchRoute } from '@tanstack/react-router';
 
 import { akMT } from '@irene/translations/intl';
-import { storeMonitoringNeedsAction } from '@/features/storeknox/utils/sk-app';
-import type { ApiSkInventoryApp } from '@irene/api/services/storeknox';
+import { storeMonitoringNeedsAction } from '@/relations/storeknox/sk-app';
+import { type ApiSkInventoryApp } from '@irene/api/services/storeknox';
 
 /**
  * The section open beneath an app's details, read from the route, with what the header's tag shows for it.

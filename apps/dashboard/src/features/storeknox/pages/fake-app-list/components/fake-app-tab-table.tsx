@@ -10,12 +10,12 @@ import { AkTable } from '@irene/ui/ak-table';
 import { createAkTableColumns } from '@irene/ui/ak-table/helpers';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
-import type { ApiSkFakeApp } from '@irene/api/services/storeknox';
+import { type ApiSkFakeApp } from '@irene/api/services/storeknox';
 
 import { FakeAppStoreIcon } from '@/features/storeknox/components/fake-app-store-icon';
 import { SkRoundAppIcon } from '@/features/storeknox/components/sk-round-app-icon';
 import { ireneColumnShares } from '@/features/storeknox/utils/column-widths';
-import { fakeAppConfidence } from '@/features/storeknox/utils/fake-app';
+import { fakeAppConfidence } from '@/relations/storeknox/fake-app';
 
 interface FakeAppTabTableProps {
   skAppId: string;

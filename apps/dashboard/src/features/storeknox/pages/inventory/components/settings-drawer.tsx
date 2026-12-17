@@ -44,7 +44,7 @@ export function SettingsDrawer() {
     <AkDrawerContent className="w-160 max-w-full" data-test-sk-settings-drawer>
       <AkDrawerHeader title={akMT('storeknox.inventorySettings')} closeLabel={akMT('close')} />
 
-      <div className="flex w-full items-center justify-between gap-4 px-6 py-8">
+      <div className="flex w-full items-center justify-between gap-4 px-5.25 py-7">
         <div className="flex max-w-112.5 flex-col gap-1">
           <AkTypography fontWeight="bold" id="sk-setting-add-projects">
             <AkMessageTranslate id="storeknox.addAppknoxProjectsByDefault" />
@@ -74,7 +74,7 @@ export function SettingsDrawer() {
 
       <AkDivider color="dark" />
 
-      <div className="flex w-full items-center justify-between gap-4 px-6 py-8">
+      <div className="flex w-full items-center justify-between gap-4 px-5.25 py-7">
         <div className="flex max-w-112.5 flex-col gap-1">
           <AkTypography fontWeight="bold" id="sk-setting-auto-discovery">
             <AkMessageTranslate id="storeknox.autoDiscovery" />

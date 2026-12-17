@@ -11,11 +11,36 @@ import { DetailsBanner } from '@/features/storeknox/components/details-banner';
 
 import { DetailsHeader } from './components/details-header';
 
+/** Where the height of the sticky banner and header is published, for whatever sticks under them. */
+export const STICKY_HEIGHT_PROPERTY = '--sk-details-sticky-height';
+
 /** The layout around every page about one app: the warning banner, the header and the page beneath. */
 export function InventoryDetailsLayout() {
   const app = useInventoryAppQuery();
   const rootRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
   const appId = app?.id;
+
+  /*
+    The banner and header stick at the top, and the tabs of a page below stick under them, so their
+    height is published as a custom property rather than written down: the banner comes and goes.
+  */
+  useLayoutEffect(() => {
+    const sticky = stickyRef.current;
+    const root = rootRef.current;
+
+    if (!sticky || !root) {
+      return undefined;
+    }
+
+    const observer = new ResizeObserver(() =>
+      root.style.setProperty(STICKY_HEIGHT_PROPERTY, `${sticky.offsetHeight}px`)
+    );
+
+    observer.observe(sticky);
+
+    return () => observer.disconnect();
+  }, [appId]);
 
   /* The router's scroll restoration does not reach the layout's own main element, so reset it per app. */
   useLayoutEffect(() => {
@@ -35,6 +60,7 @@ export function InventoryDetailsLayout() {
       <div ref={rootRef} className="flex w-full flex-col" data-test-sk-inventory-details>
         {/* Banner and header stick as one block so the header always sits under the banner. */}
         <div
+          ref={stickyRef}
           className="sticky top-0 z-10 flex flex-col bg-background-subtle"
           data-test-sk-details-sticky
         >

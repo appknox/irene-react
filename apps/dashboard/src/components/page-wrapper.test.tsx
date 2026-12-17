@@ -1,5 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { render, screen } from '@testing-library/react';
+import { Fragment } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { PageWrapper } from '@/components/page-wrapper';
@@ -23,11 +24,11 @@ describe('PageWrapper', () => {
 
   it('caps a page at irene’s 1200px content, or 1340px for a wide page, plus its padding', () => {
     render(
-      <>
+      <Fragment>
         <PageWrapper data-testid="standard" contentWidth="standard" />
 
         <PageWrapper data-testid="wide" contentWidth="wide" />
-      </>
+      </Fragment>
     );
 
     expect(screen.getByTestId('standard')).toHaveClass('mx-auto', 'max-w-310.5');

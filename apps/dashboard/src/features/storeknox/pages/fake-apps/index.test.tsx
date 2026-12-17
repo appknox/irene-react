@@ -13,7 +13,7 @@ import {
   signInToStoreknox,
 } from '@tests/storeknox';
 
-import { suspectedShare, suspectedTotal } from '@/features/storeknox/utils/fake-app';
+import { suspectedShare, suspectedTotal } from '@/relations/storeknox/fake-app';
 import { buildSkFakeAppInventoryApp } from '@tests/factories';
 import { renderAtRoute } from '@tests/render';
 

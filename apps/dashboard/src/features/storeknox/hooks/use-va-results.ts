@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { StoreknoxService, type ApiSkInventoryApp } from '@irene/api/services/storeknox';
 import { getApiErrorStatus, unlessRateLimited } from '@irene/api/utils/errors';
@@ -7,33 +7,47 @@ import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 
-import {
-  skFileOptions,
-  skInventoryAppOptions,
-  storeknoxKeys,
-} from '@/features/storeknox/queries/inventory';
-
 import { useTrackedSubmission } from '@/features/storeknox/hooks/use-tracked-submission';
+import { skInventoryAppOptions, storeknoxKeys } from '@/features/storeknox/queries/inventory';
 import { skErrorMessage } from '@/features/storeknox/utils/error-message';
-import { isReadOnly } from '@/features/storeknox/utils/sk-app';
-import { skSubmissionProgress } from '@/features/storeknox/utils/submission';
+import { useSkInventoryApp } from '@/relations/storeknox/inventory-app';
+import { isReadOnly } from '@/relations/storeknox/sk-app';
+import { useSubmission } from '@/relations/submission';
 
 /** Which panel the scan results section shows. */
 export type VaResultsPanel = 'loading' | 'inaccessible' | 'progress' | 'latest-file' | 'initiate';
 
-/**
- * The state behind an app's latest scan results, as irene's `VaResults` keeps it.
- * The file is fetched rather than read off the app, since a 404 is how the page
- * learns the account cannot see it.
- */
+/** irene's order: loading, then no access, then an upload in flight, then the file, else the way to upload. */
+function _choosePanel(state: {
+  isLoading: boolean;
+  fileInaccessible: boolean;
+  showsProgress: boolean;
+  hasLatestFile: boolean;
+}): VaResultsPanel {
+  if (state.isLoading) {
+    return 'loading';
+  }
+
+  if (state.fileInaccessible) {
+    return 'inaccessible';
+  }
+
+  if (state.showsProgress) {
+    return 'progress';
+  }
+
+  return state.hasLatestFile ? 'latest-file' : 'initiate';
+}
+
+/** The state behind an app's latest scan results. */
 export function useVaResults(app: ApiSkInventoryApp) {
   const queryClient = useQueryClient();
   const fileId = app.core_project_latest_version;
 
-  const file = useQuery({ ...skFileOptions(fileId ?? ''), enabled: fileId !== null });
+  const { latestFile, latestFileError, isPending: fileIsPending } = useSkInventoryApp(app);
 
   const reloadApp = async () => {
-    const reloaded = await queryClient.fetchQuery({
+    const reloaded = await queryClient.query({
       ...skInventoryAppOptions(app.id),
       staleTime: 0,
     });
@@ -80,20 +94,20 @@ export function useVaResults(app: ApiSkInventoryApp) {
     initiate.mutate();
   };
 
-  const progress = skSubmissionProgress(submission);
+  const { progress } = useSubmission(submission);
   const uploadNotStarted = submission?.status === ENUMS.SUBMISSION_STATUS.STORE_NOT_STARTED;
   const showsProgress = uploadNotStarted || progress !== undefined;
 
   const panel = _choosePanel({
-    isLoading: (fileId !== null && file.isPending) || tracked.isLoading,
-    fileInaccessible: getApiErrorStatus(file.error) === HTTP_STATUS_CODES.NOT_FOUND,
+    isLoading: fileIsPending || tracked.isLoading,
+    fileInaccessible: getApiErrorStatus(latestFileError) === HTTP_STATUS_CODES.NOT_FOUND,
     showsProgress,
     hasLatestFile: fileId !== null,
   });
 
   return {
     panel,
-    file: file.data,
+    file: latestFile,
     submission,
     progress,
     uploadNotStarted,
@@ -101,26 +115,4 @@ export function useVaResults(app: ApiSkInventoryApp) {
     isInitiating: initiate.isPending,
     initiateUpload,
   };
-}
-
-/** irene's order: loading, then no access, then an upload in flight, then the file, else the way to upload. */
-function _choosePanel(state: {
-  isLoading: boolean;
-  fileInaccessible: boolean;
-  showsProgress: boolean;
-  hasLatestFile: boolean;
-}): VaResultsPanel {
-  if (state.isLoading) {
-    return 'loading';
-  }
-
-  if (state.fileInaccessible) {
-    return 'inaccessible';
-  }
-
-  if (state.showsProgress) {
-    return 'progress';
-  }
-
-  return state.hasLatestFile ? 'latest-file' : 'initiate';
 }

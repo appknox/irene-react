@@ -3,15 +3,14 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { akMT } from '@irene/translations/intl';
 
 import {
-  hasThirdPartyScope,
   resolveThirdPartyScope,
   thirdPartyListSearchSchema,
 } from '@/features/storeknox/utils/third-party';
 
 import { RouteError } from '@/components/route-error';
-import { RoutePending } from '@/components/route-pending';
 import { ThirdPartyScansPage } from '@/features/storeknox/pages/third-party-scans';
 import { skThirdPartyConfigOptions } from '@/features/storeknox/queries/third-party';
+import { hasThirdPartyScope } from '@/relations/storeknox/third-party';
 
 export const Route = createFileRoute('/_authenticated/dashboard_/storeknox/third-party-scans/')({
   staticData: { pageTitle: () => akMT('storeknox.thirdPartyScansTitle') },
@@ -41,7 +40,6 @@ export const Route = createFileRoute('/_authenticated/dashboard_/storeknox/third
     }
   },
 
-  pendingComponent: RoutePending,
   errorComponent: RouteError,
   component: ThirdPartyScansPage,
 });

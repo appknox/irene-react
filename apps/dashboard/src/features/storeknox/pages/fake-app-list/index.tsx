@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 
 import { akMT } from '@irene/translations/intl';
 import { AkPagination, type AkPaginationPage } from '@irene/ui/ak-pagination';
@@ -18,7 +18,7 @@ import { cn } from '@irene/ui/cn';
 import NoPendingItems from '@irene/ui/svgs/no-pending-items.svg?react';
 import ProjectListEmpty from '@irene/ui/svgs/project-list-empty.svg?react';
 import ScanCompleted from '@irene/ui/svgs/scan-completed.svg?react';
-import type { ApiSkFakeAppCounts } from '@irene/api/services/storeknox';
+import { type ApiSkFakeAppCounts } from '@irene/api/services/storeknox';
 
 import {
   fakeAppTabQuery,
@@ -27,13 +27,15 @@ import {
 } from '@/features/storeknox/queries/fake-apps';
 
 import { PageWrapper } from '@/components/page-wrapper';
+import { useRegisterCrumb } from '@/components/route-breadcrumbs/use-register-crumb';
 import { DetailsBanner } from '@/features/storeknox/components/details-banner';
 import { SkListEmpty } from '@/features/storeknox/components/list-empty';
 import { useErrorToast } from '@/features/storeknox/hooks/use-error-toast';
 import { skInventoryAppOptions } from '@/features/storeknox/queries/inventory';
-import { hasSuspectedApps } from '@/features/storeknox/utils/fake-app';
+import { FAKE_APP_TAB_IDS, fakeAppListCrumb } from '@/features/storeknox/utils/fake-app-crumbs';
 import { readFakeAppTabPage } from '@/features/storeknox/utils/list-params';
-import { fakeAppDetectionIsInitializing } from '@/features/storeknox/utils/sk-app';
+import { hasSuspectedApps } from '@/relations/storeknox/fake-app';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 import { FakeAppActionCell } from './components/fake-app-action-cell';
 import { FakeAppListHeader } from './components/fake-app-list-header';
@@ -85,35 +87,39 @@ export function FakeAppListLayout() {
   const { skApp } = routeApi.useParams();
   const { data: app } = useQuery(skInventoryAppOptions(skApp));
   const matchRoute = useMatchRoute();
+  const { fakeAppDetectionIsInitializing } = useSkApp(app);
+
+  const activeTab =
+    FAKE_APP_TAB_IDS.find((to) => matchRoute({ to, params: { skApp } })) ?? FAKE_APP_TAB_IDS[0];
+
+  useRegisterCrumb(fakeAppListCrumb(skApp, app?.app_metadata.package_name ?? '', activeTab));
 
   if (!app) {
     return null;
   }
 
   const counts = app.fake_app_counts;
-  const showTabs = !fakeAppDetectionIsInitializing(app) && hasSuspectedApps(counts);
+  const showTabs = !fakeAppDetectionIsInitializing && hasSuspectedApps(counts);
 
   const tabs = [
     {
       label: akMT('storeknox.brandAbuse'),
-      to: '/dashboard/storeknox/fake-apps/$skApp',
+      to: FAKE_APP_TAB_IDS[0],
       count: counts?.brand_abuse ?? 0,
       dot: cn('bg-brand-abuse'),
     },
     {
       label: akMT('storeknox.fakeApps.fakeApp'),
-      to: '/dashboard/storeknox/fake-apps/$skApp/fake-apps',
+      to: FAKE_APP_TAB_IDS[1],
       count: counts?.fake_app ?? 0,
       dot: cn('bg-fake-app'),
     },
     {
       label: akMT('storeknox.fakeApps.ignored'),
-      to: '/dashboard/storeknox/fake-apps/$skApp/ignored',
+      to: FAKE_APP_TAB_IDS[2],
       count: counts?.ignored ?? 0,
     },
   ] as const;
-
-  const activeTab = tabs.find((tab) => matchRoute({ to: tab.to, params: { skApp } }))?.to ?? '';
 
   return (
     <div className="flex w-full flex-col" data-test-sk-fake-app-list>
@@ -128,9 +134,9 @@ export function FakeAppListLayout() {
 
       <PageWrapper contentWidth="standard" className="flex flex-col pt-0">
         {showTabs ? (
-          <>
+          <Fragment>
             <AkTabs value={activeTab} activationMode="manual" className="gap-0">
-              <AkTabsList className="border border-b-0 border-border bg-background">
+              <AkTabsList variant="shadow" className="border-b-0">
                 {tabs.map((tab) => (
                   <AkTabsTrigger key={tab.to} value={tab.to} asChild>
                     <Link to={tab.to} params={{ skApp }}>
@@ -148,7 +154,7 @@ export function FakeAppListLayout() {
             </AkTabs>
 
             <Outlet />
-          </>
+          </Fragment>
         ) : (
           <FakeAppListState app={app} />
         )}

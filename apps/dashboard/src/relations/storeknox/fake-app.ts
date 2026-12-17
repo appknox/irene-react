@@ -2,8 +2,8 @@ import type { ApiSkFakeApp, ApiSkFakeAppCounts } from '@irene/api/services/store
 import { ENUMS } from '@irene/enums';
 
 /**
- * Whether a copy has been reviewed away; irene reads `reviewedBy`, which the server
- * sets for both ignoring and adding to the inventory, so both statuses count.
+ * Whether a copy has been reviewed away; the server sets a reviewer for both ignoring
+ * and adding to the inventory, so both statuses count.
  */
 export function isFakeAppIgnored(app: Pick<ApiSkFakeApp, 'status'>) {
   return (
@@ -23,8 +23,8 @@ export function canAddFakeAppToInventory(app: Pick<ApiSkFakeApp, 'store'>) {
 }
 
 /**
- * The AI's confidence as a rounded percentage, as irene's `Math.round(final * 100)`;
- * `null` when the server sent no numeric `final` score.
+ * The AI's confidence as a rounded percentage; `null` when the server sent no numeric `final`
+ * score.
  */
 export function fakeAppConfidence(app: Pick<ApiSkFakeApp, 'ai_scores'>) {
   const final = app.ai_scores.final;
@@ -37,7 +37,7 @@ export function suspectedTotal(counts: ApiSkFakeAppCounts | null) {
   return counts ? counts.brand_abuse + counts.fake_app : 0;
 }
 
-/** A part as a percentage of the total; irene divides unguarded and shows NaN for no suspected apps, this gives 0. */
+/** A part as a percentage of the total; no suspected apps gives 0 rather than NaN. */
 export function suspectedShare(part: number, total: number) {
   return total === 0 ? 0 : (part / total) * 100;
 }
@@ -45,4 +45,20 @@ export function suspectedShare(part: number, total: number) {
 /** Whether detection has found anything at all, ignored copies included. */
 export function hasSuspectedApps(counts: ApiSkFakeAppCounts | null) {
   return counts !== null && counts.brand_abuse + counts.fake_app + counts.ignored > 0;
+}
+
+/**
+ * A suspected copy as a screen reads it: the record and every question that can
+ * be asked of it.
+ *
+ * @param app - The copy on screen, absent while it loads.
+ */
+export function useSkFakeApp(app: ApiSkFakeApp | undefined) {
+  return {
+    app,
+    isIgnored: app !== undefined && isFakeAppIgnored(app),
+    isAddedToInventory: app !== undefined && isFakeAppAddedToInventory(app),
+    canAddToInventory: app !== undefined && canAddFakeAppToInventory(app),
+    confidence: app === undefined ? null : fakeAppConfidence(app),
+  };
 }

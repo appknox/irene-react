@@ -20,7 +20,7 @@ export function SignalResult({
   return (
     <AkTypography
       tag="span"
-      fontWeight="bold"
+      fontWeight="medium"
       color="inherit"
       className={cn(RESULT_COLOR[signal.level])}
       data-test-sk-signal-result={signal.level}

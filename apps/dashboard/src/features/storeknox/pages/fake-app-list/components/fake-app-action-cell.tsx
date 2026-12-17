@@ -6,12 +6,12 @@ import { AkIcon } from '@irene/ui/ak-icon';
 import { AkIconButton } from '@irene/ui/ak-icon-button';
 import { AkMenu, AkMenuContent, AkMenuItem, AkMenuTrigger } from '@irene/ui/ak-menu';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
-import type { ApiSkFakeApp } from '@irene/api/services/storeknox';
+import { type ApiSkFakeApp } from '@irene/api/services/storeknox';
 
 import { IgnoreDrawer } from '@/features/storeknox/components/ignore-drawer';
 import { skInventoryAppOptions } from '@/features/storeknox/queries/inventory';
-import { canAddFakeAppToInventory } from '@/features/storeknox/utils/fake-app';
-import { isDecommissioned } from '@/features/storeknox/utils/sk-app';
+import { useSkFakeApp } from '@/relations/storeknox/fake-app';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 interface FakeAppActionCellProps {
   skAppId: string;
@@ -30,8 +30,8 @@ export function FakeAppActionCell({ skAppId, fakeApp }: Readonly<FakeAppActionCe
   const { data: app } = useQuery(skInventoryAppOptions(skAppId));
   const [addToInventory, setAddToInventory] = useState<boolean | null>(null);
 
-  const decommissioned = app ? isDecommissioned(app) : false;
-  const canAdd = canAddFakeAppToInventory(fakeApp);
+  const { isDecommissioned: decommissioned } = useSkApp(app);
+  const { canAddToInventory: canAdd } = useSkFakeApp(fakeApp);
 
   return (
     /* The menu and drawer render in portals, whose clicks still bubble through React to the row. */

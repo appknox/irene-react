@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 import { http, HttpResponse } from 'msw';
@@ -97,6 +97,27 @@ describe('an app’s unscanned versions', () => {
     );
   });
 
+  it('fetches the versions again on a return visit, so an upload in flight is current', async () => {
+    const app = buildSkInventoryApp(needsAction);
+    const found = buildSkAppVersion({ sk_app: app.id });
+    const uploaded = buildSkAppVersion({ sk_app: app.id });
+
+    mockSkInventoryApp(app);
+    mockSkAppVersions(app.id, { latest: [found] });
+
+    const { router } = await renderAtRoute(versionsOf(app.id));
+
+    expect(await screen.findByText(found.version)).toBeInTheDocument();
+
+    mockSkAppVersions(app.id, { latest: [uploaded] });
+
+    await act(() => router.navigate({ to: `/dashboard/storeknox/inventory-details/${app.id}` }));
+
+    await act(() => router.navigate({ to: versionsOf(app.id) }));
+
+    expect(await screen.findByText(uploaded.version)).toBeInTheDocument();
+  });
+
   it('says so when the store lists no versions', async () => {
     const app = buildSkInventoryApp(needsAction);
 
@@ -141,7 +162,7 @@ describe('an app’s unscanned versions', () => {
     await renderAtRoute(`${versionsOf(app.id)}/history`);
 
     expect(
-      await screen.findByText(formatDateTime(version.created_on, 'mediumDate'))
+      await screen.findByText(formatDateTime(version.created_on, 'ordinalDate'))
     ).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: akMT('next') })).toBeEnabled();
@@ -256,7 +277,7 @@ describe('an unscanned version’s upload, beyond the first attempt', () => {
     mockSkSubscription();
   });
 
-  it('refuses an upload another member started, and opens its details', async () => {
+  it('refuses an upload another member started, leaving the modal shut', async () => {
     const app = buildSkInventoryApp(needsAction);
     const version = buildSkAppVersion({ sk_app: app.id });
 
@@ -281,10 +302,11 @@ describe('an unscanned version’s upload, beyond the first attempt', () => {
       )
     ).toBeInTheDocument();
 
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    /* The refusal is the toast; the modal the upload was not started from stays shut. */
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('holds the retry back once the reloaded version says it cannot upload', async () => {
+  it('reads no upload once the reloaded version says it cannot upload', async () => {
     const app = buildSkInventoryApp(needsAction);
     const version = buildSkAppVersion({ sk_app: app.id });
     const requested: string[] = [];
@@ -312,10 +334,10 @@ describe('an unscanned version’s upload, beyond the first attempt', () => {
       );
 
       expect(
-        await within(await screen.findByRole('dialog')).findByRole('button', {
-          name: akMT('storeknox.retryUpload'),
-        })
-      ).toBeDisabled();
+        await screen.findByText(
+          akMT('storeknox.initiateUploadMessages.cannotIntiateUploadForVersion')
+        )
+      ).toBeInTheDocument();
     } finally {
       server.events.removeListener('request:start', record);
     }

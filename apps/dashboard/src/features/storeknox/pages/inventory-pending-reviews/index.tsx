@@ -91,7 +91,7 @@ export function InventoryPendingReviewsPage() {
     : (apps.data?.items.map((app) => ({ app })) ?? []);
 
   return (
-    <div className="flex flex-col border border-t-0 border-border bg-background">
+    <div className="flex flex-col bg-background">
       <AkTable
         columns={COLUMNS}
         data={rows}

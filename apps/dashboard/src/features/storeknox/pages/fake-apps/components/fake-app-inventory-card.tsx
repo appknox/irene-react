@@ -10,11 +10,11 @@ import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
 import AppstoreLogo from '@irene/ui/svgs/appstore-logo.svg?react';
 import StoreknoxPlaystoreLogo from '@irene/ui/svgs/storeknox-playstore-logo.svg?react';
-import type { ApiSkApp } from '@irene/api/services/storeknox';
+import { type ApiSkApp } from '@irene/api/services/storeknox';
 
 import { SkRoundAppIcon } from '@/features/storeknox/components/sk-round-app-icon';
-import { suspectedShare, suspectedTotal } from '@/features/storeknox/utils/fake-app';
-import { isAndroid, isDecommissioned } from '@/features/storeknox/utils/sk-app';
+import { suspectedShare, suspectedTotal } from '@/relations/storeknox/fake-app';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 interface FakeAppInventoryCardProps {
   app: ApiSkApp;
@@ -62,6 +62,7 @@ function SuspectedRow({ label, count, total, barClassName }: Readonly<SuspectedR
  */
 export function FakeAppInventoryCard({ app }: Readonly<FakeAppInventoryCardProps>) {
   const { app_metadata: metadata, fake_app_counts: counts } = app;
+  const { isAndroid, isDecommissioned } = useSkApp(app);
   const total = suspectedTotal(counts);
 
   return (
@@ -112,7 +113,7 @@ export function FakeAppInventoryCard({ app }: Readonly<FakeAppInventoryCardProps
 
         {/* The decommissioned chip sits above the store logo, so it never changes the card's height. */}
         <div className="flex shrink-0 flex-col items-end gap-2 self-stretch">
-          {isDecommissioned(app) && (
+          {isDecommissioned && (
             <AkChip
               size="small"
               variant="semi-filled"
@@ -126,7 +127,7 @@ export function FakeAppInventoryCard({ app }: Readonly<FakeAppInventoryCardProps
               mt-auto flex size-8 items-center justify-center rounded-full border border-border
             "
           >
-            {isAndroid(app) ? (
+            {isAndroid ? (
               <StoreknoxPlaystoreLogo
                 role="img"
                 aria-label={akMT('storeknox.playStore')}

@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SubmissionEndpoints, type ApiSubmission } from '@irene/api/services/submission';
@@ -25,7 +25,7 @@ function Follower({ first, second, onStatusChange }: Readonly<FollowerProps>) {
   const tracked = useTrackedSubmission(submissionId, onStatusChange);
 
   return (
-    <>
+    <Fragment>
       <button type="button" onClick={() => setSubmissionId(second)}>
         switch
       </button>
@@ -35,7 +35,7 @@ function Follower({ first, second, onStatusChange }: Readonly<FollowerProps>) {
       </button>
 
       <output data-test-status>{tracked.submission?.status}</output>
-    </>
+    </Fragment>
   );
 }
 

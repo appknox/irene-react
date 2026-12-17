@@ -5,6 +5,14 @@ import { ENUMS } from '@irene/enums';
 
 /* Every list keeps its page while the next loads, so the table does not flash back to skeleton rows. */
 
+/*
+  How long an app's details stay fresh. The app is the model behind every page
+  under it, so without this each move between those pages refetches it. Pushed
+  statuses write into it, and the pages that change it invalidate it, so the
+  only thing this delays is a change made elsewhere.
+*/
+const _INVENTORY_APP_STALE_MS = 5 * 60 * 1000;
+
 /** A page of one of the inventory's lists. */
 export interface SkAppListPage {
   limit: number;
@@ -53,6 +61,11 @@ export const skInventoryAppsOptions = (params: SkInventoryListParams) =>
   queryOptions({
     queryKey: storeknoxKeys.inventory(params),
     placeholderData: keepPreviousData,
+    /*
+      Read again on every visit: monitoring runs in the background, so a row's status, its counts
+      and the apps the list holds are out of date as soon as the page is left.
+    */
+    refetchOnMount: 'always',
     queryFn: () =>
       StoreknoxService.getApps({
         limit: params.limit,
@@ -68,6 +81,11 @@ export const skPendingReviewAppsOptions = (page: SkAppListPage) =>
   queryOptions({
     queryKey: storeknoxKeys.pendingReview(page),
     placeholderData: keepPreviousData,
+    /*
+      Read again on every visit: monitoring runs in the background, so a row's status, its counts
+      and the apps the list holds are out of date as soon as the page is left.
+    */
+    refetchOnMount: 'always',
     queryFn: () =>
       StoreknoxService.getApps({
         ...page,
@@ -81,6 +99,11 @@ export const skArchivedAppsOptions = (page: SkAppListPage) =>
   queryOptions({
     queryKey: storeknoxKeys.archived(page),
     placeholderData: keepPreviousData,
+    /*
+      Read again on every visit: monitoring runs in the background, so a row's status, its counts
+      and the apps the list holds are out of date as soon as the page is left.
+    */
+    refetchOnMount: 'always',
     queryFn: () =>
       StoreknoxService.getApps({
         ...page,
@@ -94,10 +117,14 @@ export const skInventoryAppOptions = (appId: number | string) =>
   queryOptions({
     queryKey: storeknoxKeys.inventoryApp(appId),
     queryFn: () => StoreknoxService.getInventoryApp(appId),
+    staleTime: _INVENTORY_APP_STALE_MS,
   });
 
 /**
  * An app's store versions: the latest only, or a page of its history.
+ *
+ * Fetched again on every visit, because a version uploaded from this table is scanned in the
+ * background and the row's state is out of date as soon as the upload starts.
  *
  * @param page - Sent for the history only.
  */
@@ -109,6 +136,7 @@ export const skAppVersionsOptions = (
   queryOptions({
     queryKey: storeknoxKeys.appVersions(appId, isHistory, page),
     placeholderData: keepPreviousData,
+    refetchOnMount: 'always',
     queryFn: () =>
       StoreknoxService.getAppVersions(appId, {
         is_latest: !isHistory,

@@ -1,14 +1,16 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
+import { akMT } from '@irene/translations/intl';
+
 import {
   isDecommissioned,
   storeMonitoringIsDisabled,
   storeMonitoringIsPending,
   storeMonitoringNeedsAction,
-} from '@/features/storeknox/utils/sk-app';
+} from '@/relations/storeknox/sk-app';
 
-import { akMT } from '@irene/translations/intl';
 import { UnscannedVersionLayout } from '@/features/storeknox/pages/unscanned-version';
+import { UnscannedVersionSkeleton } from '@/features/storeknox/pages/unscanned-version/components/unscanned-version-skeleton';
 import { skInventoryAppOptions } from '@/features/storeknox/queries/inventory';
 
 /* The StoreKnox new-version notification links here, so the URL is irene's. */
@@ -41,5 +43,6 @@ export const Route = createFileRoute(
     }
   },
 
+  pendingComponent: UnscannedVersionSkeleton,
   component: UnscannedVersionLayout,
 });
