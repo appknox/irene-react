@@ -94,7 +94,7 @@ export function StoreReleaseReadinessListPage({
   return (
     <div className="mx-auto flex w-full max-w-300 flex-col px-5.25 pt-3.5 pb-5.25">
       {/*
-        The list starts the trail again and draws none, as irene's list does; rendered
+        The list starts the trail again and draws none, as the host's list does; rendered
         so landing here records that, and the next scan's trail starts from the list.
       */}
       <AkRouteBreadcrumbs />

@@ -4,7 +4,7 @@ import {
   hasRequestedStoreReleaseReadiness,
   rememberStoreReleaseReadinessRequest,
   STORE_RELEASE_READINESS_REQUEST_KEY,
-} from './upsell-storage';
+} from '@/features/store-release-readiness/utils/upsell-storage';
 
 afterEach(() => {
   window.localStorage.removeItem(STORE_RELEASE_READINESS_REQUEST_KEY);

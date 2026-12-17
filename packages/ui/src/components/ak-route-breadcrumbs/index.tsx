@@ -19,8 +19,8 @@ import { AkRouterLink } from '@irene/ui/ak-router-link';
  *
  * A route declares what the page is called, the host's name for it, and the
  * page above it — spelled out rather than looked up, since that page may be one
- * the host draws itself. irene's controllers declare the same thing, and the
- * trail is built from them the same way: see `./helpers`.
+ * the host draws itself. The trail is built from these declarations: see
+ * `./helpers`.
  */
 export type RouteBreadcrumb = TrailCrumb;
 
@@ -51,9 +51,8 @@ declare module '@tanstack/react-router' {
     /**
      * Where the page sits, for the trail above it.
      *
-     * A route names itself and the pages it hangs off, as irene's controllers
-     * do, and the trail is assembled from the open route rather than written
-     * out at the screen.
+     * A route names itself and the pages it hangs off, and the trail is
+     * assembled from the open route rather than written out at the screen.
      */
     breadcrumb?(context: RouteCrumbContext): RouteBreadcrumb;
   }
@@ -93,7 +92,7 @@ function openCrumb(matches: RouteMatch[], contextOf: (match: RouteMatch) => Rout
  * The trail of pages above the one being read.
  *
  * The steps are not the open route's ancestors but the pages the reader came
- * through, which is what irene's own trail shows: it is built as they move and
+ * through, which is what the host's own trail shows: it is built as they move and
  * recorded, and this app reads and writes that same record. A screen renders
  * this and nothing else, and it renders nothing where the open page declares no
  * step of its own.

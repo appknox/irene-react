@@ -8,14 +8,14 @@ import { OrganizationEndpoints } from '@irene/api/services/organization/endpoint
 import { StoreReleaseReadinessEndpoints } from '@irene/api/services/store-release-readiness';
 import { configurationStore } from '@irene/api/stores/configuration';
 import { clearStoredSession, storeSession } from '@irene/api/utils/session';
+import { HTTP_STATUS_CODES } from '@irene/constants';
 import { akMT } from '@irene/translations/intl';
 
+import { STORE_RELEASE_READINESS_REQUEST_KEY } from '@/features/store-release-readiness/utils/upsell-storage';
 import { buildOrganization, buildServerConfiguration, buildSession } from '@tests/factories';
 import { mockOrganizationFeatures } from '@tests/organization';
 import { renderAtRoute } from '@tests/render';
 import { buildAPITestURL, server } from '@tests/server';
-
-import { STORE_RELEASE_READINESS_REQUEST_KEY } from '../utils/upsell-storage';
 
 const STORE_RELEASE_READINESS = '/dashboard/store-release-readiness';
 
@@ -138,6 +138,31 @@ describe('store release readiness layout', () => {
     expect(screen.getByRole('button', { name: akMT('imInterested') })).toBeInTheDocument();
 
     expect(window.localStorage.getItem(STORE_RELEASE_READINESS_REQUEST_KEY)).toBeNull();
+  });
+
+  it('leaves a rate-limited request to the countdown', async () => {
+    const detail = faker.lorem.sentence();
+    let refused = false;
+
+    server.use(
+      http.post(buildAPITestURL(StoreReleaseReadinessEndpoints.featureRequest()), () => {
+        refused = true;
+
+        return HttpResponse.json({ detail }, { status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS });
+      })
+    );
+
+    await renderAtRoute(STORE_RELEASE_READINESS);
+
+    await userEvent.click(await screen.findByRole('button', { name: akMT('imInterested') }));
+
+    await waitFor(() => expect(refused).toBe(true));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: akMT('imInterested') })).toBeEnabled()
+    );
+
+    expect(screen.queryByText(detail)).not.toBeInTheDocument();
   });
 
   it('falls back to a generic message when the refusal says nothing', async () => {

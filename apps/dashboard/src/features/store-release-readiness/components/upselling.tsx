@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 
-import { getApiErrorMessage } from '@irene/api/utils/errors';
+import { getApiErrorMessage, unlessRateLimited } from '@irene/api/utils/errors';
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
@@ -14,9 +14,9 @@ import ThumbsUpIcon from '@irene/ui/svgs/thumbs-up-icon.svg?react';
 import {
   hasRequestedStoreReleaseReadiness,
   rememberStoreReleaseReadinessRequest,
-} from '../utils/upsell-storage';
+} from '@/features/store-release-readiness/utils/upsell-storage';
 
-import { useRequestFeatureMutation } from '../queries/store-release-readiness';
+import { useRequestFeatureMutation } from '@/features/store-release-readiness/queries/store-release-readiness';
 
 const FEATURE_IDS = [
   'storeReleaseReadiness.features.1',
@@ -41,7 +41,10 @@ export function Upselling() {
         setHasAsked(true);
       },
 
-      onError: (error) => akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain')),
+      /* A rate-limited refusal is left to the countdown, which already says so. */
+      onError: unlessRateLimited((error) =>
+        akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'))
+      ),
     });
 
   return (

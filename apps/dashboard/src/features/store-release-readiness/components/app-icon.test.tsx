@@ -2,9 +2,8 @@ import { faker } from '@faker-js/faker';
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { AppIcon } from '@/features/store-release-readiness/components/app-icon';
 import { renderWithProviders } from '@tests/render';
-
-import { AppIcon } from './app-icon';
 
 /** The one element carrying a `data-test-*` attribute, or nothing. */
 const element = (name: string) => document.querySelector(`[data-test-${name}]`);

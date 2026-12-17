@@ -198,10 +198,23 @@ All three addresses are irene's own routes: irene draws its chrome and mounts on
 `pnpm start` and open the addresses on port 4200; after a change to the React side, hard-reload so irene
 picks up the rebuilt embed stylesheet. The same pages also run in the standalone React app.
 
-No `?mock=` scenarios were built for this screen. Every row needs a real account
-with data in the state it names; the rows for a scan in progress, partial,
-failed or not started, an empty list and a report still generating need a scan
-or report caught in that state.
+This app has no development MSW worker yet, so no `?mock=` scenario can be served
+for this screen. Every row needs a real account with data in the state it names.
+The states only a scenario can reliably produce are listed here under the names
+they take once a worker exists, `?mock=store-release-readiness:<name>`:
+
+| Scenario name           | State                                                        |
+| ----------------------- | ------------------------------------------------------------ |
+| `scan-in-progress`      | A scan still running, then completing over the socket        |
+| `scan-partial`          | A scan that finished partially                               |
+| `scan-failed`           | A failed scan, with its failure panel                        |
+| `scan-not-started`      | A scan that has not started                                  |
+| `empty-list`            | An account with no scans                                     |
+| `report-generating`     | A report whose PDF is still being built                      |
+| `report-refresh`        | A completed report with a refresh available                  |
+| `finding-missing`       | A finding that answers 404, which returns to its scan        |
+| `finding-error`         | A finding that answers 500, which shows the route error card |
+| `override-rate-limited` | An override that answers 429                                 |
 
 | Scenario                       | How to get there                                                                                                                                                                         | Expected                                                                                                                                                                                                                                                               |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -282,6 +295,10 @@ or report caught in that state.
 | Cleared filter stays cleared   | Inside irene, open `/dashboard/store-release-readiness?app_platform=1`, clear the filter, go to Projects from the side navigation and come back the same way                             | The list opens unfiltered, with no `app_platform` in the address                                                                                                                                                                                                       |
 | Filters not kept after leaving | Inside irene, set a platform filter on the list, go to Projects from the side navigation and come back the same way                                                                      | The list opens unfiltered: unlike irene, the last filters are not restored (see DESIGN-DECISIONS)                                                                                                                                                                      |
 | Language                       | Any of the above, switch the language                                                                                                                                                    | Labels, statuses, the logo's alt text and the toasts follow                                                                                                                                                                                                            |
+| Scan finishing while open      | Open a scan that is still running and wait for it to finish                                                                                                                              | The scan page updates to its results without a reload                                                                                                                                                                                                                  |
+| Report finishing while open    | Generate a report and keep the drawer open                                                                                                                                               | The drawer moves from Generating to the download row without a reload                                                                                                                                                                                                  |
+| Override reason rejected       | Override with a reason the server rejects for the field                                                                                                                                  | The server's message under the Reason field; the drawer stays open                                                                                                                                                                                                     |
+| Rate-limited override          | Override repeatedly until the account is rate limited                                                                                                                                    | Countdown notice only; no error toast beside it, the drawer stays open                                                                                                                                                                                                 |
 
 ## Mock scenarios
 

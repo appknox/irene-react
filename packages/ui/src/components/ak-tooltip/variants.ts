@@ -7,7 +7,8 @@ export const akTooltipVariants = cva(
       z-50 w-fit max-w-100 origin-(--radix-tooltip-content-transform-origin) rounded-sm px-2.25
       py-1.25
     `,
-    'text-sm',
+    /* It mounts outside any embed root, so it sets its own typeface rather than inheriting the host's. */
+    'font-sans text-sm',
     'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
     'data-[state=closed]:duration-100 data-[state=closed]:ease-in',
     'data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0',

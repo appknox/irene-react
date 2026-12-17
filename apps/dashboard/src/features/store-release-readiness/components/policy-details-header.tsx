@@ -89,7 +89,6 @@ export function PolicyDetailsHeader({
                 return (
                   onClick && (
                     <AkTooltip key={action.variant} title={action.label()} side="bottom" arrow>
-                      {/* As irene draws it: a bordered box the height of the status chips beside it. */}
                       <button
                         type="button"
                         aria-label={action.label()}

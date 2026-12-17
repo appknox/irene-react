@@ -4,23 +4,22 @@ import { queryClient } from '@irene/api';
 import { akMT } from '@irene/translations/intl';
 
 import {
+  StoreReleaseReadinessFrame,
+  StoreReleaseReadinessList,
+  StoreReleaseReadinessPolicyDetails,
+  StoreReleaseReadinessScanResults,
+} from '@/embed/pages/store-release-readiness/pages';
+
+import {
   policyDetailsCrumb,
   scanResultsCrumb,
   storeReleaseReadinessCrumb,
 } from '@/features/store-release-readiness/utils/crumbs';
 
+import { createEmbeddedScreen } from '@/embed/pages/create-screen';
 import { ensureFindingOrReturnToScan } from '@/features/store-release-readiness/utils/finding-guard';
 
-import {
-  StoreReleaseReadinessFrame,
-  StoreReleaseReadinessList,
-  StoreReleaseReadinessPolicyDetails,
-  StoreReleaseReadinessScanResults,
-} from './pages';
-
-import { createEmbeddedScreen } from '../create-screen';
-
-/** The address every page of the screen sits under, which is irene's own. */
+/** The address every page of the screen sits under, which is the host's own. */
 const BASE_PATH = '/dashboard/store-release-readiness';
 
 /** What the finding page's guard reads off the route: the scan and finding its address names. */
@@ -31,14 +30,14 @@ interface FindingGuardContext {
 /**
  * Store Release Readiness, as a screen drawn inside the host's own routes.
  *
- * irene serves the list, each scan and each finding from a route of its own, so
+ * The host serves the list, each scan and each finding from a route of its own, so
  * `hostRouteOf` is the address itself: moving between them pushes, so Back
  * returns to the page it came from, and narrowing a list, which keeps the
  * pathname, replaces. The screen stays mounted through all three, so a move
  * between them draws the next page rather than putting the screen up again.
  *
  * The upsell and the redirect to projects for an organization without the
- * feature stay irene's: its parent route guards and its template mounts the
+ * feature stay the host's: its parent route guards and its template mounts the
  * upsell instead of this screen.
  */
 export const StoreReleaseReadiness = createEmbeddedScreen({
@@ -71,7 +70,7 @@ export const StoreReleaseReadiness = createEmbeddedScreen({
       path: 'scan-results/$scanId/findings/$findingId',
       component: StoreReleaseReadinessPolicyDetails,
 
-      /* Read before the page draws, as irene's finding route reads it in its model hook. */
+      /* Read before the page draws, as the host's finding route reads it before drawing. */
       beforeLoad: ({ params }: FindingGuardContext) =>
         ensureFindingOrReturnToScan(queryClient, params.scanId, params.findingId),
 

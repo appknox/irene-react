@@ -11,15 +11,15 @@ import {
   type ApiStoreReleaseReadinessReport,
 } from '@irene/api/services/store-release-readiness';
 
+import { HTTP_STATUS_CODES } from '@irene/constants';
 import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 
+import { ReportDrawer } from '@/features/store-release-readiness/components/report-drawer';
 import { buildStoreReleaseReadinessReport } from '@tests/factories';
 import { renderWithProviders } from '@tests/render';
 import { buildAPITestURL, server } from '@tests/server';
-
-import { ReportDrawer } from './report-drawer';
 
 const REPORT_STATUS = ENUMS.STORE_RELEASE_REPORT_STATUS;
 
@@ -230,6 +230,67 @@ describe('ReportDrawer', () => {
     await waitFor(() => expect(akNotify.error).toHaveBeenCalled());
 
     expect(screen.getByRole('button', { name: akMT('generateReport') })).toBeEnabled();
+  });
+
+  it('leaves a rate-limited request to generate to the countdown', async () => {
+    const report = buildStoreReleaseReadinessReport({ pdf_status: REPORT_STATUS.PENDING });
+    let refused = false;
+
+    mockReports(fileId, report);
+
+    server.use(
+      http.post(buildAPITestURL(StoreReleaseReadinessEndpoints.reportGenerate(report.id)), () => {
+        refused = true;
+
+        return HttpResponse.json(
+          { detail: faker.lorem.sentence() },
+          { status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS }
+        );
+      })
+    );
+
+    renderDrawer(fileId);
+
+    await userEvent.click(await screen.findByRole('button', { name: akMT('generateReport') }));
+
+    await waitFor(() => expect(refused).toBe(true));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: akMT('generateReport') })).toBeEnabled()
+    );
+
+    expect(akNotify.error).not.toHaveBeenCalled();
+  });
+
+  it('leaves a rate-limited download to the countdown', async () => {
+    const report = buildStoreReleaseReadinessReport({ pdf_status: REPORT_STATUS.COMPLETED });
+    let refused = false;
+
+    mockReports(fileId, report);
+
+    server.use(
+      http.get(buildAPITestURL(StoreReleaseReadinessEndpoints.reportDownloadUrl(report.id)), () => {
+        refused = true;
+
+        return HttpResponse.json(
+          { detail: faker.lorem.sentence() },
+          { status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS }
+        );
+      })
+    );
+
+    renderDrawer(fileId);
+
+    await screen.findByText(akMT('storeReleaseReadiness.downloadPdfPrimaryText'));
+    await userEvent.click(element('store-release-readiness-report-download-button'));
+
+    await waitFor(() => expect(refused).toBe(true));
+
+    await waitFor(() =>
+      expect(element('store-release-readiness-report-download-button')).toBeEnabled()
+    );
+
+    expect(akNotify.error).not.toHaveBeenCalled();
   });
 
   it('tells the user when the report cannot be read', async () => {

@@ -16,6 +16,7 @@ import {
   buildStoreReleaseReadinessScanFinding,
 } from '@tests/factories';
 
+import { API_RECORD_TYPE_FIELD } from '@irene/api/normalization';
 import { getApiErrorStatus } from '@irene/api/utils/errors';
 import { buildAPITestURL, server } from '@tests/server';
 import { buildDrfPage, recordRequestConfigs } from '@tests/utils';
@@ -189,6 +190,21 @@ describe('StoreReleaseReadinessService.getScan', () => {
     expect(result.packageName).toBe(scan.package_name);
   });
 
+  /* The server names a scan as it progresses, and only a tagged scan is found to be read again. */
+  it('tags the scan so a change the server names reaches it', async () => {
+    const scan = buildStoreReleaseReadinessScan();
+
+    server.use(
+      http.get(buildAPITestURL(StoreReleaseReadinessEndpoints.scan(scan.id)), () =>
+        HttpResponse.json(scan)
+      )
+    );
+
+    const result = await StoreReleaseReadinessService.getScan(scan.id);
+
+    expect(result[API_RECORD_TYPE_FIELD]).toBe('store-release-readiness-scan');
+  });
+
   it("normalises each finding on a scan's detail", async () => {
     const finding = buildStoreReleaseReadinessScanFinding({
       is_overridden: true,
@@ -295,6 +311,7 @@ describe('StoreReleaseReadinessService.getFileReport', () => {
     );
 
     await expect(StoreReleaseReadinessService.getFileReport(fileId)).resolves.toEqual({
+      [API_RECORD_TYPE_FIELD]: 'store-release-readiness-report',
       id: report.id,
       language: report.language,
       pdfProgress: report.pdf_progress,

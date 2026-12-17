@@ -2,9 +2,8 @@ import { faker } from '@faker-js/faker';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { StatusPanel } from '@/features/store-release-readiness/components/status-panel';
 import { renderWithProviders } from '@tests/render';
-
-import { StatusPanel } from './status-panel';
 
 describe('StatusPanel', () => {
   it('shows its illustration, heading and description', () => {

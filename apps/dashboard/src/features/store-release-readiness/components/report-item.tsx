@@ -1,11 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
-
-import {
-  StoreReleaseReadinessService,
-  type StoreReleaseReadinessReport,
-} from '@irene/api/services/store-release-readiness';
-
-import { getApiErrorMessage } from '@irene/api/utils/errors';
+import { getApiErrorMessage, unlessRateLimited } from '@irene/api/utils/errors';
 import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
@@ -16,8 +9,13 @@ import { AkTypography } from '@irene/ui/ak-typography';
 import { akNotify } from '@irene/ui/notify';
 import GenerateReport from '@irene/ui/svgs/generate-report.svg?react';
 import PdfReport from '@irene/ui/svgs/pdf-report.svg?react';
+import type { StoreReleaseReadinessReport } from '@irene/api/services/store-release-readiness';
 
-import { useGenerateReportMutation } from '@/features/store-release-readiness/queries/store-release-readiness';
+import {
+  useDownloadReportMutation,
+  useGenerateReportMutation,
+} from '@/features/store-release-readiness/queries/store-release-readiness';
+
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
 const REPORT_STATUS = ENUMS.STORE_RELEASE_REPORT_STATUS;
@@ -43,11 +41,12 @@ export function ReportItem({
 }>) {
   const generate = useGenerateReportMutation(fileId);
 
-  const download = useMutation({
-    mutationFn: (reportId: number) => StoreReleaseReadinessService.getReportDownloadUrl(reportId),
-    onSuccess: ({ url }) => window.open(url, '_blank', 'noopener'),
-    onError: (error) => akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain')),
-  });
+  const download = useDownloadReportMutation();
+
+  /* A rate-limited refusal is left to the countdown, which already says so. */
+  const notifyFailure = unlessRateLimited((error: unknown) =>
+    akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'))
+  );
 
   const { copy } = useCopyToClipboard({ successMessage: akMT('passwordCopied') });
 
@@ -90,12 +89,7 @@ export function ReportItem({
           <AkButton
             loading={isGenerating}
             disabled={generate.isPending}
-            onClick={() =>
-              generate.mutate(report.id, {
-                onError: (error) =>
-                  akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain')),
-              })
-            }
+            onClick={() => generate.mutate(report.id, { onError: notifyFailure })}
             data-test-store-release-readiness-report-generate-button
           >
             {isGenerating ? akMT('reportModule.generating') : akMT('generateReport')}
@@ -134,7 +128,7 @@ export function ReportItem({
             aria-label={akMT('download')}
             disabled={download.isPending}
             className="ml-1.75"
-            onClick={() => download.mutate(report.id)}
+            onClick={() => download.mutate(report.id, { onError: notifyFailure })}
             data-test-store-release-readiness-report-download-button
           >
             <AkIcon name="material-symbols:download" />

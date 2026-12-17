@@ -81,12 +81,7 @@ export function CategoryFilter({ options, selected, onChange }: Readonly<Categor
         )}
       </AkPopoverTrigger>
 
-      <AkPopoverContent
-        className="
-          w-max max-w-[calc(100vw-24px)] min-w-(--radix-popover-trigger-width) p-0 font-sans
-          text-foreground
-        "
-      >
+      <AkPopoverContent className="w-max max-w-[calc(100vw-24px)] min-w-(--radix-popover-trigger-width) p-0">
         <div className="p-2">
           <AkInput
             value={query}

@@ -4,9 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 import { akMT } from '@irene/translations/intl';
 
+import { ReleaseCardSummary } from '@/features/store-release-readiness/components/release-card-summary';
 import { renderWithProviders } from '@tests/render';
-
-import { ReleaseCardSummary } from './release-card-summary';
 
 /** The one element carrying a `data-test-*` attribute, or nothing. */
 const element = (name: string) => document.querySelector(`[data-test-${name}]`);

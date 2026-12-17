@@ -5,6 +5,7 @@ import {
   transformStoreReleaseReadinessScan,
 } from '@irene/api/utils/transforms';
 
+import { tagRecordForCaching } from '@irene/api/normalization';
 import { apiRequest, REQUEST_ABORT_TIMEOUT_MS } from '@irene/api/request';
 import type { ApiPageEnvelope } from '@irene/api/utils/pagination';
 
@@ -51,7 +52,16 @@ export default class StoreReleaseReadinessService {
 
     const { items, ...paging } = transformPaginatedResponse(page);
 
-    return { ...paging, items: items.map(transformStoreReleaseReadinessScan) };
+    /* Each scan is tagged, so a scan the server names as it progresses is read again wherever it sits. */
+    return {
+      ...paging,
+      items: items.map((scan) =>
+        tagRecordForCaching(
+          'store-release-readiness-scan',
+          transformStoreReleaseReadinessScan(scan)
+        )
+      ),
+    };
   };
 
   /**
@@ -62,10 +72,16 @@ export default class StoreReleaseReadinessService {
    * @returns The scan.
    */
   public static readonly getScan = async (id: number | string, signal?: AbortSignal) =>
-    transformStoreReleaseReadinessScan(
-      await apiRequest.get<ApiStoreReleaseReadinessScan>(StoreReleaseReadinessEndpoints.scan(id), {
-        signal: signalFor(signal),
-      })
+    tagRecordForCaching(
+      'store-release-readiness-scan',
+      transformStoreReleaseReadinessScan(
+        await apiRequest.get<ApiStoreReleaseReadinessScan>(
+          StoreReleaseReadinessEndpoints.scan(id),
+          {
+            signal: signalFor(signal),
+          }
+        )
+      )
     );
 
   /**
@@ -106,10 +122,13 @@ export default class StoreReleaseReadinessService {
    * @returns The report.
    */
   public static readonly getFileReport = async (fileId: number | string, signal?: AbortSignal) =>
-    transformStoreReleaseReadinessReport(
-      await apiRequest.get<ApiStoreReleaseReadinessReport>(
-        StoreReleaseReadinessEndpoints.fileReport(fileId),
-        { signal: signalFor(signal) }
+    tagRecordForCaching(
+      'store-release-readiness-report',
+      transformStoreReleaseReadinessReport(
+        await apiRequest.get<ApiStoreReleaseReadinessReport>(
+          StoreReleaseReadinessEndpoints.fileReport(fileId),
+          { signal: signalFor(signal) }
+        )
       )
     );
 

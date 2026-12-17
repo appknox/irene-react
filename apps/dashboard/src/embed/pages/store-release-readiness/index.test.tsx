@@ -283,6 +283,37 @@ describe('Store Release Readiness as irene mounts it', () => {
     );
   });
 
+  it('reads a scan again when the server names it as it progresses', async () => {
+    const { scan } = mockScanWithFinding();
+    let scanReads = 0;
+
+    server.use(
+      http.get(buildAPITestURL(StoreReleaseReadinessEndpoints.scan(scan.id)), () => {
+        scanReads += 1;
+
+        return HttpResponse.json(scan);
+      })
+    );
+
+    hostIsAt(scanAddress(scan.id));
+
+    await mountAsHost();
+
+    await waitFor(() => element('store-release-readiness-scan-results-details-risk'));
+    await waitFor(() => expect(websocketTransport.room).toBeDefined());
+
+    const readsBefore = scanReads;
+
+    act(() => {
+      websocketTransport.emit(WEBSOCKET_EVENTS.object, {
+        id: scan.id,
+        type: 'store-release-readiness-scans',
+      });
+    });
+
+    await waitFor(() => expect(scanReads).toBeGreaterThan(readsBefore));
+  });
+
   it('sends a finding that no longer exists back to its scan', async () => {
     const { scan } = mockScanWithFinding();
     const missingId = faker.number.int({ min: 10000, max: 19999 });

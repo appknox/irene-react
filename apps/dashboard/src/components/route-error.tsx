@@ -38,7 +38,7 @@ export function RouteError({
   error,
   reset,
   offersLogout = true,
-}: ErrorComponentProps & { offersLogout?: boolean }) {
+}: Readonly<ErrorComponentProps & { offersLogout?: boolean }>) {
   const { isAppknoxUrl } = useWhitelabel();
   const router = useRouter();
   const queryErrors = useQueryErrorResetBoundary();

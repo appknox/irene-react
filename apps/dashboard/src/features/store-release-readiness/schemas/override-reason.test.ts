@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 
-import { buildOverrideReasonSchema } from './override-reason';
+import { buildOverrideReasonSchema } from '@/features/store-release-readiness/schemas/override-reason';
 
 describe('buildOverrideReasonSchema', () => {
   it('keeps the reason without the spaces around it', () => {

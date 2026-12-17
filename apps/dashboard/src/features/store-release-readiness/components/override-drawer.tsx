@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { getApiErrorMessage } from '@irene/api/utils/errors';
+import { getApiErrorMessage, getApiFieldErrors, isRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkDivider } from '@irene/ui/ak-divider';
@@ -92,6 +92,19 @@ function OverrideForm({ row, findingId, scanId, onClose }: Readonly<OverrideForm
       akNotify.success(akMT('storeReleaseReadiness.overrideIgnoreSuccess'));
       onClose();
     } catch (error) {
+      /* A rate-limited refusal is left to the countdown, which already says so. */
+      if (isRateLimited(error)) {
+        return;
+      }
+
+      const commentMessage = getApiFieldErrors<'comment'>(error).comment?.[0];
+
+      if (commentMessage) {
+        form.setError('comment', { message: commentMessage });
+
+        return;
+      }
+
       akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'));
     }
   });

@@ -33,18 +33,18 @@ function withoutDefaults(search: Record<string, unknown>, defaults: Record<strin
   );
 }
 
-/** The list's address, which irene's navigation links to. */
+/** The list's address, which the host's navigation links to. */
 const LIST_PATH = '/dashboard/store-release-readiness';
 
 /**
  * Opens the list when one of the host's own links to it is clicked from another
  * page of the screen.
  *
- * irene's router does not see the screen move between its pages, so after the
- * screen opens a scan from the list irene still holds its list route, and its
+ * The host's router does not see the screen move between its pages, so after the
+ * screen opens a scan from the list the host still holds its list route, and its
  * navigation link to the list is a transition to where it already is: it does
  * nothing. The screen moves itself there instead. The click is left to the host
- * as well; where irene does transition, it puts the screen up again at the list,
+ * as well; where the host does transition, it puts the screen up again at the list,
  * which is where this sends it anyway. A link inside the screen, a click with a
  * modifier and a click on the list itself are left alone.
  *
@@ -81,10 +81,10 @@ function useHostLinkToList(frame: RefObject<HTMLDivElement | null>) {
 }
 
 /**
- * Reads the scan list again when an upload made through irene's own popover
+ * Reads the scan list again when an upload made through the host's own popover
  * reaches analysing, as this app's top bar does for its own.
  *
- * irene tells only its own list service, which feeds nothing on this screen, so
+ * The host tells only its own list service, which feeds nothing on this screen, so
  * the screen watches the account's uploads itself, through the same hook as the
  * top bar. Held by the frame, the statuses seen survive a move between pages.
  */

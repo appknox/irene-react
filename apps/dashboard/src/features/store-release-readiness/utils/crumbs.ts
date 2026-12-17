@@ -58,7 +58,7 @@ export const policyDetailsCrumb = (scanId: string, findingId: string): RouteBrea
 
 /*
   Registered so a step the host recorded under one of these route names reads back as
-  this page. irene records a scan's or a finding's step with its record and no address,
+  this page. The host records a scan's or a finding's step with its record and no address,
   so each is declared for the record the step names, and only where it names one.
 */
 registerCrumbs(([scanId, findingId]) => [

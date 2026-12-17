@@ -35,7 +35,7 @@ type AkProgressBarProps = {
  * @param props.label - What the bar shows, read out to assistive technology.
  * @param props.className - Sets the width and height.
  */
-function AkProgressBar({ segments, label, className }: AkProgressBarProps) {
+function AkProgressBar({ segments, label, className }: Readonly<AkProgressBarProps>) {
   const shareOf = (segment: AkProgressBarSegment) => Math.max(0, segment.share ?? 0);
 
   const countOf = (segment: AkProgressBarSegment) =>

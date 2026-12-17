@@ -17,7 +17,7 @@ export const EMBEDDABLE_PAGES = {
   /*
     Store Release Readiness: the list, one scan's results and one finding.
 
-    irene serves the three from routes of its own and mounts this one screen on
+    The host serves the three from routes of its own and mounts this one screen on
     each, which reads which page to draw off the address and moves between them
     without being mounted again.
   */

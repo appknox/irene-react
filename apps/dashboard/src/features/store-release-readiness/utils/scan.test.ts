@@ -12,9 +12,9 @@ import {
   summaryProgressSegments,
   summaryRowLoading,
   verdictMeta,
-} from './scan';
+} from '@/features/store-release-readiness/utils/scan';
 
-import { ASSESSMENT_STATUS_DISPLAY } from './assessment';
+import { ASSESSMENT_STATUS_DISPLAY } from '@/features/store-release-readiness/utils/assessment';
 
 const STATUS = ENUMS.STORE_RELEASE_SCAN_STATUS;
 const VERDICT = ENUMS.STORE_RELEASE_VERDICT;

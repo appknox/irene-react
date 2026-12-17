@@ -74,7 +74,7 @@ export function AssessmentStatusFilter({ value, onChange }: Readonly<AssessmentS
         </AkSelectValue>
       </AkSelectTrigger>
 
-      <AkSelectContent className="w-38.75 max-w-[calc(100vw-24px)] p-0 font-sans text-foreground">
+      <AkSelectContent className="w-38.75 max-w-[calc(100vw-24px)] p-0">
         {ASSESSMENT_FILTERS.map((filter) => (
           <AkSelectItem
             key={filter}

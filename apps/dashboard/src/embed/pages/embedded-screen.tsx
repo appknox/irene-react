@@ -41,7 +41,7 @@ function RedirectToDefault({ to }: Readonly<{ to: string }>) {
  *
  * The page scrolls in the host's main container rather than the window, so
  * that container is taken back to the top when the screen opens another page,
- * as irene's own routes do on entering. A changed filter leaves it where it is.
+ * as the host's own routes do on entering. A changed filter leaves it where it is.
  *
  * A guard or loader that fails draws this app's route error card, as the
  * signed-in routes of this app's own router do, rather than the router's
@@ -229,7 +229,7 @@ export function EmbeddedScreen({
 
     The host does not transition as these pages change, so its title would
     otherwise stay on whichever page the screen opened at. Where a page carries
-    irene's whole title, that is the whole name; otherwise what the host set is
+    the host's whole title, that is the whole name; otherwise what the host set is
     kept as the rest of it, so the tab still reads out to the product.
   */
   useEffect(() => {

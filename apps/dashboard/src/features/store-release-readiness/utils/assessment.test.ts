@@ -10,12 +10,6 @@ import { ENUMS } from '@irene/enums';
 import type { ApiStoreReleaseReadinessScanFinding } from '@irene/api/services/store-release-readiness';
 
 import {
-  buildStoreReleaseReadinessFinding,
-  buildStoreReleaseReadinessScan,
-  buildStoreReleaseReadinessScanFinding,
-} from '@tests/factories';
-
-import {
   ASSESSMENT_STATUS_DISPLAY,
   categoryOptions,
   failedSeverityOf,
@@ -23,7 +17,13 @@ import {
   toAssessmentRow,
   toAssessmentRows,
   type AssessmentPolicyRow,
-} from './assessment';
+} from '@/features/store-release-readiness/utils/assessment';
+
+import {
+  buildStoreReleaseReadinessFinding,
+  buildStoreReleaseReadinessScan,
+  buildStoreReleaseReadinessScanFinding,
+} from '@tests/factories';
 
 const SEVERITY = ENUMS.STORE_RELEASE_FINDING_SEVERITY;
 

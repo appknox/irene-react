@@ -1,15 +1,15 @@
 /*
   The trail above the open page, kept the way the host keeps it.
 
-  irene does not read a trail off the open page: it builds one as the reader moves, and
-  records it — where it last was, and the steps it took to get there — so that arriving
-  somewhere from one page shows a different trail than arriving from another. This app
-  keeps that record under the same name and in the same shape, so the two read and write
-  one trail: a page the host transitioned to was already worked out by irene's own
-  service, and a page this app opened by itself — a tab of a screen it draws whole — is
-  added to that record here.
+  The trail is not read off the open page: it is built as the reader moves and
+  recorded — where it last was, and the steps it took to get there — so that arriving
+  somewhere from one page shows a different trail than arriving from another. The host
+  app keeps that record under the same name and in the same shape, so both apps read and
+  write one trail: a page the host transitioned to was already worked out by the host,
+  and a page this app opened by itself — a tab of a screen it draws whole — is added to
+  that record here.
 
-  The rules are irene's, from `app/services/ak-breadcrumbs.ts`:
+  The rules are:
 
   - landing on a root page starts the trail again, with nothing above it;
   - a page beside the one the reader came from takes its place rather than following it,
@@ -20,7 +20,7 @@
     it, up to the page that says the trail stops there.
 */
 
-/** What the host records the trail under. The name is irene's, and both apps read it. */
+/** What the host records the trail under. Both apps read it. */
 const TRAIL_RECORD = 'lastBreadcrumbsState';
 
 /**
@@ -210,7 +210,7 @@ export function trailFor(crumb: TrailCrumb): TrailCrumb[] {
   /*
     The host works the trail out whenever it transitions, so where it has already done so
     for this very page — which is every page it opened — that is the trail, and this app
-    draws what irene itself would draw.
+    draws that one.
   */
   if (isSameRoute(recorded.route, crumb.route)) {
     return recorded.items;

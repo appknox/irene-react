@@ -12,6 +12,7 @@ import {
 import { FileEndpoints } from '@irene/api/services/file';
 import { configurationStore } from '@irene/api/stores/configuration';
 import { clearStoredSession, storeSession } from '@irene/api/utils/session';
+import { HTTP_STATUS_CODES } from '@irene/constants';
 import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
 
@@ -284,6 +285,48 @@ describe('store release readiness policy details', () => {
     await userEvent.click(element(`${POLICY}-override-reason-save-button`));
 
     expect(await screen.findByText(detail)).toBeInTheDocument();
+    expect(drawer()).toBeInTheDocument();
+  });
+
+  it('shows the reason the server rejected under the reason field', async () => {
+    const { finding } = await renderFinding({ passed: false });
+    const message = faker.lorem.sentence();
+
+    server.use(
+      http.put(buildAPITestURL(StoreReleaseReadinessEndpoints.findingOverride(finding.id)), () =>
+        HttpResponse.json({ comment: [message] }, { status: 400 })
+      )
+    );
+
+    await userEvent.click(element(`${POLICY}-action-chip`, 'failed-edit'));
+    await userEvent.type(within(drawer()).getByLabelText(akMT('reason')), faker.lorem.word());
+    await userEvent.click(element(`${POLICY}-override-reason-save-button`));
+
+    expect(await within(drawer()).findByText(message)).toBeInTheDocument();
+    expect(within(drawer()).getByLabelText(akMT('reason'))).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('leaves a rate-limited override to the countdown and keeps the drawer open', async () => {
+    const { finding } = await renderFinding({ passed: false });
+    const detail = faker.lorem.sentence();
+    let refused = false;
+
+    server.use(
+      http.put(buildAPITestURL(StoreReleaseReadinessEndpoints.findingOverride(finding.id)), () => {
+        refused = true;
+
+        return HttpResponse.json({ detail }, { status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS });
+      })
+    );
+
+    await userEvent.click(element(`${POLICY}-action-chip`, 'failed-edit'));
+    await userEvent.type(within(drawer()).getByLabelText(akMT('reason')), faker.lorem.word());
+    await userEvent.click(element(`${POLICY}-override-reason-save-button`));
+
+    await waitFor(() => expect(refused).toBe(true));
+    await waitFor(() => expect(element(`${POLICY}-override-reason-save-button`)).toBeEnabled());
+
+    expect(screen.queryByText(detail)).not.toBeInTheDocument();
     expect(drawer()).toBeInTheDocument();
   });
 

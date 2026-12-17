@@ -1,10 +1,14 @@
 import { faker } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 
+import {
+  policyDetailsCrumb,
+  scanResultsCrumb,
+  storeReleaseReadinessCrumb,
+} from '@/features/store-release-readiness/utils/crumbs';
+
 import { akMT } from '@irene/translations/intl';
 import { declaredCrumb } from '@irene/ui/ak-route-breadcrumbs/helpers';
-
-import { policyDetailsCrumb, scanResultsCrumb, storeReleaseReadinessCrumb } from './crumbs';
 
 describe('storeReleaseReadinessCrumb', () => {
   it('starts the trail again at the list of scans', () => {

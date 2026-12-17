@@ -10,9 +10,8 @@ import {
   type AssessmentPolicyRow,
 } from '@/features/store-release-readiness/utils/assessment';
 
+import { AssessmentStatusCell } from '@/features/store-release-readiness/components/assessment-status-cell';
 import { renderWithProviders } from '@tests/render';
-
-import { AssessmentStatusCell } from './assessment-status-cell';
 
 /** A check with these values, the rest generated. */
 const buildRow = (overrides: Partial<AssessmentPolicyRow> = {}): AssessmentPolicyRow => ({

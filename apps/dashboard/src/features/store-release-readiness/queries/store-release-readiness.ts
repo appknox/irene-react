@@ -176,6 +176,19 @@ export const useGenerateReportMutation = (fileId: number | string) => {
 };
 
 /**
+ * Asks where a finished report's PDF is, and opens it in a new tab.
+ *
+ * @returns A mutation taking the report's id.
+ */
+export const useDownloadReportMutation = () =>
+  useMutation({
+    mutationFn: (reportId: number | string) =>
+      StoreReleaseReadinessService.getReportDownloadUrl(reportId),
+
+    onSuccess: ({ url }) => window.open(url, '_blank', 'noopener'),
+  });
+
+/**
  * Tells support the account wants store release readiness switched on.
  *
  * @returns A mutation taking no arguments.

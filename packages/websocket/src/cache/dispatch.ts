@@ -51,6 +51,12 @@ const _RECORD_TYPE_BY_OBJECT_TYPE: Partial<Record<string, ApiRecordType>> = {
   analyses: 'analysis',
   submissions: 'submission',
   dynamicscan: 'dynamicscan',
+
+  /* A scan and its report are named under their model names, singular or plural. */
+  'store-release-readiness-scans': 'store-release-readiness-scan',
+  'store-release-readiness-scan': 'store-release-readiness-scan',
+  'store-release-readiness-reports': 'store-release-readiness-report',
+  'store-release-readiness-report': 'store-release-readiness-report',
 };
 
 /** How long ids are collected before the queries holding them are read again. */

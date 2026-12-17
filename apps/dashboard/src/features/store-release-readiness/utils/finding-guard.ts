@@ -11,8 +11,11 @@ import { findingOptions } from '@/features/store-release-readiness/queries/store
  * route's error screen.
  *
  * Shared by this app's own route and the embedded screen, so both guard the
- * page the same way. The scan's page is a page of either router, so the redirect
- * stays in it rather than going through `redirectToPage`.
+ * page the same way. The redirect stays in the router it is thrown in rather
+ * than going through `redirectToPage`: the embedded screen draws the scan
+ * itself, and this app's own router never reaches this loader, because these
+ * addresses are not in `REACT_OWNED_PATHS` and its root guard hands them to the
+ * host first.
  *
  * @param queryClient - The cache the page reads the finding from.
  * @param scanId - The scan the finding belongs to.
