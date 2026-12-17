@@ -1,4 +1,4 @@
-import { useMatches, useRouter, type AnyRouter } from '@tanstack/react-router';
+import { rootRouteId, useMatches, useRouter, type AnyRouter } from '@tanstack/react-router';
 import { useEffect, useMemo } from 'react';
 
 import { openThroughHost } from '@irene/ember-bridge/host-navigation';
@@ -19,8 +19,8 @@ import { AkRouterLink } from '@irene/ui/ak-router-link';
  *
  * A route declares what the page is called, the host's name for it, and the
  * page above it — spelled out rather than looked up, since that page may be one
- * the host draws itself. irene's controllers declare the same thing, and the
- * trail is built from them the same way: see `./helpers`.
+ * the host draws itself. The trail is built from these declarations: see
+ * `./helpers`.
  */
 export type RouteBreadcrumb = TrailCrumb;
 
@@ -51,9 +51,8 @@ declare module '@tanstack/react-router' {
     /**
      * Where the page sits, for the trail above it.
      *
-     * A route names itself and the pages it hangs off, as irene's controllers
-     * do, and the trail is assembled from the open route rather than written
-     * out at the screen.
+     * A route names itself and the pages it hangs off, and the trail is
+     * assembled from the open route rather than written out at the screen.
      */
     breadcrumb?(context: RouteCrumbContext): RouteBreadcrumb;
   }
@@ -68,9 +67,17 @@ type RouteMatch = ReturnType<typeof useMatches>[number];
  * A screen drawn inside the other app holds only its own pages, so what it
  * holds is what it may navigate to itself. Anything else belongs to a route of
  * the other app's and is handed back to it.
+ *
+ * The address is matched against the route tree rather than looked up by path,
+ * so `/scan-results/123` is held by a `/scan-results/$scanId` route. The match
+ * is fuzzy: an address that only begins like one of this router's routes comes
+ * back with the rest under `**`, and is not one of its pages.
  */
-const isOwnPage = (router: AnyRouter, address: string) =>
-  Object.hasOwn(router.routesByPath, address.split('?')[0]);
+const isOwnPage = (router: AnyRouter, address: string) => {
+  const [, params, route] = router.getMatchedRoutes(address.split('?')[0] ?? '');
+
+  return route !== undefined && route.id !== rootRouteId && !Object.hasOwn(params, '**');
+};
 
 /** What the open page declares about itself, which is the deepest route that declares anything. */
 function openCrumb(matches: RouteMatch[], contextOf: (match: RouteMatch) => RouteCrumbContext) {
@@ -85,7 +92,7 @@ function openCrumb(matches: RouteMatch[], contextOf: (match: RouteMatch) => Rout
  * The trail of pages above the one being read.
  *
  * The steps are not the open route's ancestors but the pages the reader came
- * through, which is what irene's own trail shows: it is built as they move and
+ * through, which is what the host's own trail shows: it is built as they move and
  * recorded, and this app reads and writes that same record. A screen renders
  * this and nothing else, and it renders nothing where the open page declares no
  * step of its own.
@@ -129,10 +136,11 @@ export function AkRouteBreadcrumbs() {
 
   const items: AkBreadcrumb[] = trail.map((step) => {
     /*
-      A step the host recorded names only its own route, since that is all its record
-      carries; where this app draws that page, its declaration says where the step goes.
+      A step the host recorded names only its own route and the record it was of, since
+      that is all its record carries; where this app draws that page, its declaration
+      for that record says where the step goes.
     */
-    const to = step.to ?? declaredCrumb(step.route)?.to;
+    const to = step.to ?? declaredCrumb(step.route, step.models)?.to;
 
     return {
       title: step.title,

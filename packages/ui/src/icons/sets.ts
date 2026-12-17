@@ -46,6 +46,7 @@ export const materialSymbols = [
   'auto-graph',
   'beenhere',
   'block',
+  'block-outline',
   'border-color',
   'border-color-outline',
   'bug-report',
@@ -118,6 +119,7 @@ export const materialSymbols = [
   'import-contacts',
   'indeterminate-check-box',
   'info',
+  'info-outline',
   'integration-instructions',
   'inventory-2',
   'key',
@@ -130,7 +132,6 @@ export const materialSymbols = [
   'license-outline-rounded',
   'lightbulb',
   'link',
-  'list-alt-check',
   'location-searching',
   'lock',
   'lock-open',
@@ -203,6 +204,7 @@ export const materialSymbols = [
   'visibility',
   'visibility-off',
   'warning',
+  'warning-outline',
   'wb-incandescent',
   'west',
 ] as const;
@@ -223,6 +225,7 @@ export const mdi = [
   'radio-button-checked',
   'radio-button-unchecked',
   'report-problem',
+  'store-check-outline',
   'wand',
 ] as const;
 

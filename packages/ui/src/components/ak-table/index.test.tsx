@@ -299,3 +299,34 @@ describe('acting on a row', () => {
     }
   });
 });
+
+describe('row attributes', () => {
+  it('puts the attributes getRowProps returns on each row', () => {
+    renderTable({ getRowProps: (row) => ({ title: row.title, 'data-test-row': row.id }) });
+
+    const [, first, second] = screen.getAllByRole('row');
+
+    expect(first).toHaveAttribute('title', FINDINGS[0].title);
+    expect(second).toHaveAttribute('data-test-row', FINDINGS[1].id);
+  });
+
+  it('keeps its own row handling over what getRowProps returns', async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
+    const onClick = vi.fn();
+
+    renderTable({
+      onRowClick,
+      getRowProps: () => ({ onClick, tabIndex: -1, className: 'italic' }),
+    });
+
+    const [, first] = screen.getAllByRole('row');
+
+    await user.click(screen.getByRole('cell', { name: 'Hardcoded secret' }));
+
+    expect(onRowClick).toHaveBeenCalledWith(FINDINGS[0], expect.anything());
+    expect(onClick).not.toHaveBeenCalled();
+    expect(first).toHaveAttribute('tabindex', '0');
+    expect(first).toHaveClass('italic', 'cursor-pointer');
+  });
+});

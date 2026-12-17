@@ -1,0 +1,119 @@
+{{!
+  The frame the scan list sits in, while the React bundle is on its way.
+
+  Drawn the moment the route is entered, so the wait has a picture from the first paint
+  rather than after a bundle has been fetched and parsed. It is built to the same
+  measurements as the screen it stands for — the heading card with its search and
+  filters, then the grid of cards the React list draws while it reads — so nothing moves
+  when the React screen takes over. It sits inside the page wrapper, which draws the
+  gutters, so it draws none of its own.
+}}
+<div
+  local-class='container'
+  data-test-store-release-readiness-embed-skeleton-list
+>
+  <div local-class='card'>
+    <AkStack
+      @width='full'
+      @alignItems='center'
+      @justifyContent='space-between'
+      @spacing='2'
+      local-class='heading'
+    >
+      <AkStack @direction='column' @spacing='0.5'>
+        <AkSkeleton @width='180px' @height='18px' />
+
+        <AkSkeleton @width='320px' @height='14px' />
+      </AkStack>
+
+      <AkSkeleton @variant='rectangular' @width='200px' @height='32px' />
+    </AkStack>
+
+    <AkDivider @color='dark' />
+
+    <AkStack @alignItems='center' @spacing='1.5' local-class='filters'>
+      <AkSkeleton @variant='rectangular' @width='132px' @height='32px' />
+
+      <AkSkeleton @variant='rectangular' @width='132px' @height='32px' />
+    </AkStack>
+  </div>
+
+  <div local-class='grid'>
+    {{#each this.cards as |card|}}
+      <div
+        local-class='release-card'
+        data-test-store-release-readiness-embed-skeleton-card={{card}}
+      >
+        <AkStack
+          @alignItems='center'
+          @justifyContent='space-between'
+          local-class='release-card-header'
+        >
+          <AkSkeleton @variant='rectangular' @width='140px' @height='22px' />
+
+          <AkSkeleton @width='80px' @height='16px' />
+        </AkStack>
+
+        <div local-class='release-card-body'>
+          <div local-class='release-card-app'>
+            <AkSkeleton @variant='rounded' @width='52px' @height='52px' />
+
+            <div local-class='release-card-app-name'>
+              <AkSkeleton @width='50%' @height='18px' />
+
+              <AkSkeleton @width='70%' @height='14px' />
+            </div>
+
+            <AkSkeleton @variant='rectangular' @width='34px' @height='34px' />
+
+            <AkSkeleton @variant='rectangular' @width='34px' @height='34px' />
+          </div>
+
+          <AkDivider local-class='release-card-divider' />
+
+          <AkStack
+            @width='full'
+            @alignItems='center'
+            @justifyContent='space-between'
+          >
+            <AkSkeleton @width='100px' @height='18px' />
+
+            <AkSkeleton @width='60px' @height='14px' />
+          </AkStack>
+
+          <AkSkeleton
+            @variant='rectangular'
+            @width='100%'
+            @height='10px'
+            local-class='release-card-bar'
+          />
+
+          <div local-class='release-card-rows release-card-failed'>
+            {{#each this.failedRows as |row|}}
+              <div
+                local-class='release-card-row
+                  {{if row.indented "release-card-row-indented"}}'
+              >
+                <AkSkeleton @width='100px' @height='14px' />
+
+                <AkSkeleton @width='20px' @height='14px' />
+              </div>
+            {{/each}}
+          </div>
+
+          <AkDivider local-class='release-card-rows-divider' />
+
+          <div local-class='release-card-rows'>
+            {{#each this.outcomeRows}}
+              <div local-class='release-card-row'>
+                <AkSkeleton @width='100px' @height='14px' />
+
+                <AkSkeleton @width='20px' @height='14px' />
+              </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+    {{/each}}
+  </div>
+</div>

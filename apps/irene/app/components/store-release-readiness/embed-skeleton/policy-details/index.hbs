@@ -1,0 +1,51 @@
+{{!
+  The frame one finding sits in, while the React bundle is on its way.
+
+  Built to the measurements of the screen it stands for — the full-width header with the
+  trail, the category, the title and the outcome, then the sections below it at their own
+  width — so nothing moves when the React screen takes over. The page has no wrapper, as
+  irene's own finding route has none, so it cancels the main area's padding itself.
+}}
+<div
+  local-class='page'
+  data-test-store-release-readiness-embed-skeleton-policy-details
+>
+  <div local-class='header'>
+    <div local-class='content'>
+      <AkSkeleton @width='260px' @height='14px' local-class='trail' />
+
+      <AkStack
+        @width='full'
+        @alignItems='center'
+        @justifyContent='space-between'
+      >
+        <AkStack @direction='column' @spacing='0.5'>
+          <AkSkeleton @width='120px' @height='14px' />
+
+          <AkSkeleton @width='360px' @height='24px' />
+        </AkStack>
+
+        <AkSkeleton @variant='rectangular' @width='96px' @height='28px' />
+      </AkStack>
+    </div>
+  </div>
+
+  <div local-class='content'>
+    {{#each this.sections as |section|}}
+      <div
+        local-class='section'
+        data-test-store-release-readiness-embed-skeleton-section={{section.id}}
+      >
+        <div local-class='section-heading'>
+          <AkSkeleton @width='160px' @height='18px' />
+        </div>
+
+        <AkStack @direction='column' @spacing='1' local-class='section-body'>
+          {{#each section.lines as |width|}}
+            <AkSkeleton @width={{width}} @height='14px' />
+          {{/each}}
+        </AkStack>
+      </div>
+    {{/each}}
+  </div>
+</div>

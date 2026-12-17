@@ -136,7 +136,7 @@ export default class AppknoxWrapperComponent extends Component<AppknoxWrapperSig
       },
       this.showStoreReleaseReadinessDashboard && {
         label: this.intl.t('storeReleaseReadiness.title'),
-        icon: 'list-alt-check',
+        icon: 'mdi:store-check-outline',
         route: 'authenticated.dashboard.store-release-readiness',
         currentWhen:
           'authenticated.dashboard.store-release-readiness authenticated.dashboard.store-release-readiness.index authenticated.dashboard.store-release-readiness.scan-results authenticated.dashboard.store-release-readiness.finding',

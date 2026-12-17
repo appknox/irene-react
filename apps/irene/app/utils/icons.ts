@@ -239,6 +239,7 @@ export const MdiIconsSet = [
   'frame',
   'file-outline',
   'clock-alert-outline',
+  'store-check-outline',
 ] as const;
 
 export const HugeIconsSet = [

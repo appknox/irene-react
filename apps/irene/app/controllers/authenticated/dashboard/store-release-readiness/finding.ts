@@ -2,19 +2,16 @@ import Controller from '@ember/controller';
 import { service } from '@ember/service';
 import type IntlService from 'ember-intl/services/intl';
 
-import type StoreReleaseReadinessFindingModel from 'irene/models/store-release-readiness-finding';
 import type { AkBreadcrumbsItemProps } from 'irene/services/ak-breadcrumbs';
+import type { StoreReleaseReadinessFindingRouteModel } from 'irene/routes/authenticated/dashboard/store-release-readiness/finding';
 
 export default class AuthenticatedDashboardStoreReleaseReadinessFindingController extends Controller {
   @service declare intl: IntlService;
 
-  declare model: {
-    finding: StoreReleaseReadinessFindingModel;
-    scanId: string;
-  };
+  declare model: StoreReleaseReadinessFindingRouteModel;
 
   get breadcrumbs(): AkBreadcrumbsItemProps {
-    const { finding, scanId } = this.model;
+    const { findingId, scanId } = this.model;
     const policyDetailsTitle = this.intl.t(
       'storeReleaseReadiness.policyDetails'
     );
@@ -22,7 +19,7 @@ export default class AuthenticatedDashboardStoreReleaseReadinessFindingControlle
     return {
       title: policyDetailsTitle,
       route: 'authenticated.dashboard.store-release-readiness.finding',
-      models: [scanId, finding.id],
+      models: [scanId, findingId],
       routeGroup: 'store-release-readiness',
 
       parentCrumb: {
@@ -47,7 +44,7 @@ export default class AuthenticatedDashboardStoreReleaseReadinessFindingControlle
         {
           title: policyDetailsTitle,
           route: 'authenticated.dashboard.store-release-readiness.finding',
-          models: [scanId, finding.id],
+          models: [scanId, findingId],
           routeGroup: 'store-release-readiness',
         },
       ],

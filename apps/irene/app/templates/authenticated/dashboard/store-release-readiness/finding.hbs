@@ -1,5 +1,8 @@
-{{page-title (t 'storeReleaseReadiness.policyDetails')}}
+{{! The browser tab is named by the React screen, which switches pages without this
+    route changing, so this template sets no title of its own.
 
-<StoreReleaseReadiness::PolicyDetails
-  @finding={{this.model.finding}}
-/>
+    One finding, drawn by the same React screen as the list. That screen reads the finding
+    itself and sends a finding that no longer exists back to its scan, as this route did. }}
+<ReactComponent @name='StoreReleaseReadiness'>
+  <StoreReleaseReadiness::EmbedSkeleton::PolicyDetails />
+</ReactComponent>

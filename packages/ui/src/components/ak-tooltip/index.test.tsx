@@ -96,4 +96,19 @@ describe('AkTooltip', () => {
 
     expect(await screen.findByRole('tooltip')).toHaveClass('bg-background');
   });
+
+  /* Mounted outside any embed root, it would otherwise inherit the host page's typeface. */
+  it('sets its own typeface rather than taking the host page’s', async () => {
+    render(
+      <AkTooltip title="All projects">
+        <button type="button">Open</button>
+      </AkTooltip>
+    );
+
+    await userEvent.hover(screen.getByRole('button', { name: 'Open' }));
+
+    const content = document.querySelector('[data-slot="tooltip"]');
+
+    expect(content).toHaveClass('font-sans');
+  });
 });

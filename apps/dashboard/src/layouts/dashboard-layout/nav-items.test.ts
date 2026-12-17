@@ -206,7 +206,7 @@ describe('what each item carries', () => {
     {
       id: 'store-release-readiness',
       label: akMT('storeReleaseReadiness.title'),
-      icon: 'material-symbols:list-alt-check',
+      icon: 'mdi:store-check-outline',
       to: '/dashboard/store-release-readiness',
     },
     {

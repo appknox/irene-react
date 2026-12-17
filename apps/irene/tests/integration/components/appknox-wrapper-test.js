@@ -69,7 +69,7 @@ const menuItems = ({
     sbom && { label: t('SBOM'), icon: 'receipt-long' },
     {
       label: t('storeReleaseReadiness.title'),
-      icon: 'list-alt-check',
+      icon: 'mdi:store-check-outline',
     },
     analytics && { label: t('analytics'), icon: 'graphic-eq' },
     { label: t('organization'), icon: 'group' },

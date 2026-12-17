@@ -173,6 +173,11 @@ export const Density: Story = {
 /** `hoverable`: tints the row under the pointer, for rows that can be acted on. */
 export const Hoverable: Story = { args: { hoverable: true } };
 
+/** `getRowProps`: attributes for each row's element, such as a test selector naming the row. */
+export const RowAttributes: Story = {
+  args: { getRowProps: (row) => ({ 'aria-label': row.title }) },
+};
+
 /** Column widths come from each column's `meta`, and switch the table to fixed layout. */
 export const ColumnWidths: Story = {
   render: (args) => (

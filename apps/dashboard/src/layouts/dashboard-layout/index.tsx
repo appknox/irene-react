@@ -14,6 +14,7 @@ import { useSidebarState } from '@/hooks/use-sidebar-state';
 import { useSignedInUser } from '@/hooks/use-signed-in-user';
 
 import { buildDashboardNavItems } from './nav-items';
+import { DASHBOARD_MAIN_SCROLL_CONTAINER_ID } from './scroll-container';
 
 /** Where the partner screens live, which share this layout without being the product. */
 const PARTNER_DASHBOARD_PATH = '/partner';
@@ -77,7 +78,11 @@ export function DashboardLayout({ children }: Readonly<{ children?: ReactNode }>
           {isVaptProduct && <UploadApp />}
         </TopNav>
 
-        <main className="flex-1 overflow-y-auto bg-background-subtle" data-test-dashboard-main>
+        <main
+          id={DASHBOARD_MAIN_SCROLL_CONTAINER_ID}
+          className="flex-1 overflow-y-auto bg-background-subtle"
+          data-test-dashboard-main
+        >
           {children}
 
           <Outlet />

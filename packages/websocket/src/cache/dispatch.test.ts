@@ -312,6 +312,18 @@ describe('a record the server named rather than sent', () => {
     expect(cache.readQueriesHolding).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ['store-release-readiness-scans', 'store-release-readiness-scan'],
+    ['store-release-readiness-scan', 'store-release-readiness-scan'],
+    ['store-release-readiness-reports', 'store-release-readiness-report'],
+    ['store-release-readiness-report', 'store-release-readiness-report'],
+  ])('reads a %s the server names as a %s record', (objectType, recordType) => {
+    handlers[WEBSOCKET_EVENTS.object]({ id: 1, type: objectType });
+    vi.advanceTimersByTime(DEBOUNCE_MS);
+
+    expect(cache.readQueriesHolding).toHaveBeenCalledWith(recordType, 1);
+  });
+
   it('reads nothing for a type the server has not been seen to send', () => {
     handlers[WEBSOCKET_EVENTS.object]({ id: 1, type: 'teapots' });
     vi.advanceTimersByTime(DEBOUNCE_MS);

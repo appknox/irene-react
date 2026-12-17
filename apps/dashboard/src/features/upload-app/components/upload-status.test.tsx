@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { tagRecordForCaching } from '@irene/api/normalization';
+import { StoreReleaseReadinessEndpoints } from '@irene/api/services/store-release-readiness';
 import { SubmissionEndpoints } from '@irene/api/services/submission';
 import { storeSession } from '@irene/api/utils/session';
 import { ENUMS } from '@irene/enums';
@@ -11,8 +12,14 @@ import { akMT } from '@irene/translations/intl';
 import { raiseWebsocketSignal } from '@irene/websocket';
 import { WEBSOCKET_EVENTS } from '@irene/websocket/testing';
 
+import {
+  buildSession,
+  buildStoreReleaseReadinessScan,
+  buildSubmission,
+  buildSubmissionAppData,
+} from '@tests/factories';
+
 import { uploadAppStore } from '@/features/upload-app/store';
-import { buildSession, buildSubmission, buildSubmissionAppData } from '@tests/factories';
 import { mockOrganizationFeatures } from '@tests/organization';
 import { renderAtRoute } from '@tests/render';
 import { buildAPITestURL, server } from '@tests/server';
@@ -454,5 +461,110 @@ describe('UploadStatus', () => {
       expect(screen.queryByText('A Scan Upload')).not.toBeInTheDocument();
       expect(uploadCounts()[0]).toHaveTextContent('02');
     });
+  });
+});
+
+describe('UploadStatus refreshing the Store Release Readiness list', () => {
+  const SCANS_URL = buildAPITestURL(StoreReleaseReadinessEndpoints.scans());
+
+  beforeEach(() => {
+    storeSession(session);
+    mockOrganizationFeatures({ store_release_readiness: true });
+  });
+
+  /** Waits long enough for a refetch that was started to reach its handler. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 200));
+
+  /** Answers the scan list and counts the times it is asked for. */
+  const countScanListRequests = () => {
+    const requests: URL[] = [];
+
+    server.use(
+      http.get(SCANS_URL, ({ request }) => {
+        requests.push(new URL(request.url));
+
+        return HttpResponse.json({
+          count: 1,
+          next: null,
+          previous: null,
+          results: [buildStoreReleaseReadinessScan()],
+        });
+      })
+    );
+
+    return requests;
+  };
+
+  /**
+   * Opens `route`, has the server push the upload on to analysing and waits
+   * for the bar to say so.
+   *
+   * @returns The scan list requests made before the push and in all.
+   */
+  const completeUploadAt = async (route: string, readyText: string) => {
+    const submission = buildUploadInFlight();
+    const requests = countScanListRequests();
+
+    serverHasUploads([submission]);
+    renderAtRoute(route);
+
+    await screen.findByText(readyText);
+    await openStatusPopover();
+    await waitFor(() => expect(rowStatus()).toHaveTextContent(akMT('inProgress')));
+
+    const requestsBeforeCompletion = requests.length;
+
+    serverSends(WEBSOCKET_EVENTS.modelUpdated, {
+      model_name: 'submission',
+      data: tagRecordForCaching('submission', {
+        ...submission,
+        status: ENUMS.SUBMISSION_STATUS.ANALYZING,
+        status_humanized: 'Analyzing',
+      }),
+    });
+
+    await waitFor(() => expect(rowStatus()).toHaveTextContent(akMT('completed')));
+
+    return { requests, requestsBeforeCompletion };
+  };
+
+  it('refreshes the unfiltered list when an upload completes', async () => {
+    const { requests, requestsBeforeCompletion } = await completeUploadAt(
+      '/dashboard/store-release-readiness',
+      akMT('storeReleaseReadiness.pageTitle')
+    );
+
+    await waitFor(() => expect(requests.length).toBeGreaterThan(requestsBeforeCompletion));
+  });
+
+  it('refreshes the list on a later page, which is not a filter, when an upload completes', async () => {
+    const { requests, requestsBeforeCompletion } = await completeUploadAt(
+      '/dashboard/store-release-readiness?app_offset=12',
+      akMT('storeReleaseReadiness.pageTitle')
+    );
+
+    await waitFor(() => expect(requests.length).toBeGreaterThan(requestsBeforeCompletion));
+  });
+
+  it('leaves a filtered list alone when an upload completes', async () => {
+    const { requests, requestsBeforeCompletion } = await completeUploadAt(
+      '/dashboard/store-release-readiness?app_platform=1',
+      akMT('storeReleaseReadiness.pageTitle')
+    );
+
+    await settle();
+
+    expect(requests.length).toBe(requestsBeforeCompletion);
+  });
+
+  it('leaves the list alone when an upload completes while another page is open', async () => {
+    const { requests, requestsBeforeCompletion } = await completeUploadAt(
+      '/dashboard/projects',
+      akMT('startNewScan')
+    );
+
+    await settle();
+
+    expect(requests.length).toBe(requestsBeforeCompletion);
   });
 });

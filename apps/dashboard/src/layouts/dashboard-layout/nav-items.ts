@@ -82,7 +82,7 @@ export function buildDashboardNavItems(access: DashboardNavAccess): DashboardNav
     !access.hidesStoreReleaseReadinessUpsell && {
       id: 'store-release-readiness',
       label: akMT('storeReleaseReadiness.title'),
-      icon: 'material-symbols:list-alt-check',
+      icon: 'mdi:store-check-outline',
       to: '/dashboard/store-release-readiness',
     },
 
