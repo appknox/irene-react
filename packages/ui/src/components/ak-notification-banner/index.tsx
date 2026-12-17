@@ -17,7 +17,7 @@ export interface AkNotificationBannerMessage {
 
 type AkNotificationBannerProps = Omit<ComponentProps<'div'>, 'children'> & {
   messages: AkNotificationBannerMessage[];
-  onClose: () => void;
+  onClose?: () => void;
   closeLabel?: string;
   previousLabel?: string;
   nextLabel?: string;
@@ -94,10 +94,11 @@ function BannerPager({
  * stepping never remounts the bar or moves what sits below it.
  *
  * Calls `onClose` when `messages` empties, since an empty bar renders as a
- * border with no content.
+ * border with no content. Without it the bar cannot be dismissed and no close
+ * button is drawn.
  *
  * @param props.messages - The messages to render, in order.
- * @param props.onClose - Called when the banner should be unmounted.
+ * @param props.onClose - Called when the banner should be unmounted. Omit for a bar that stays.
  * @param props.closeLabel - The close button's accessible name.
  * @param props.previousLabel - The previous button's accessible name.
  * @param props.nextLabel - The next button's accessible name.
@@ -118,7 +119,7 @@ export function AkNotificationBanner({
   /* Nothing left to render, so the host is told to unmount the banner. */
   useEffect(() => {
     if (total === 0) {
-      onClose();
+      onClose?.();
     }
   }, [total, onClose]);
 
@@ -142,17 +143,20 @@ export function AkNotificationBanner({
     <div
       data-slot="notification-banner"
       className={cn(
-        'flex w-full items-center justify-between border-b border-border bg-background',
+        `
+          flex h-11 w-full items-center justify-between border-b border-border bg-background
+          shadow-19
+        `,
         className
       )}
       {...rest}
     >
-      <div className="flex items-center" data-slot="notification-banner-message">
+      <div className="flex h-full" data-slot="notification-banner-message">
         <div className={akNotificationBannerIconVariants({ color: current.color })}>
           <AkIcon name={current.icon} className="size-5" />
         </div>
 
-        <AkTypography className="ml-2">{current.message}</AkTypography>
+        <AkTypography className="my-auto ml-2">{current.message}</AkTypography>
       </div>
 
       <div className="flex items-center">
@@ -166,15 +170,17 @@ export function AkNotificationBanner({
           />
         )}
 
-        <AkIconButton
-          size="small"
-          onClick={onClose}
-          aria-label={closeLabel}
-          className="mr-2"
-          data-slot="notification-banner-close"
-        >
-          <AkIcon name="material-symbols:close" className="size-4.5" />
-        </AkIconButton>
+        {onClose && (
+          <AkIconButton
+            size="small"
+            onClick={onClose}
+            aria-label={closeLabel}
+            className="mr-2"
+            data-slot="notification-banner-close"
+          >
+            <AkIcon name="material-symbols:close" className="size-4.5" />
+          </AkIconButton>
+        )}
       </div>
     </div>
   );

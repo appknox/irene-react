@@ -54,6 +54,19 @@ export const Sizes: Story = {
   ),
 };
 
+/** The colours the bar takes. */
+export const Colors: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-4">
+      <AkProgressLinear value={60} className="max-w-70" />
+
+      <AkProgressLinear value={60} color="success" className="max-w-70" />
+
+      <AkProgressLinear value={60} color="error" className="max-w-70" />
+    </div>
+  ),
+};
+
 /** The bar as the loading screen drives it, advancing while a page is built. */
 function AdvancingBar() {
   const [progress, setProgress] = useState(0);

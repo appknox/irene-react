@@ -122,11 +122,12 @@ function AkTable<TData extends RowData>({
               className={cn(onRowClick && 'cursor-pointer')}
               tabIndex={onRowClick && 0}
               onClick={onRowClick && ((event) => onRowClick(row.original, event))}
-              /* Enter and Space act on the focused row, as they do on a control. */
               onKeyDown={
                 onRowClick &&
                 ((event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
+                  const isRowItself = event.target === event.currentTarget;
+
+                  if (isRowItself && (event.key === 'Enter' || event.key === ' ')) {
                     event.preventDefault();
                     onRowClick(row.original, event);
                   }

@@ -4,6 +4,7 @@
   full-height panel instead.
 */
 #freshworks-frame-wrapper {
+  position: fixed !important;
   right: 0 !important;
   bottom: 0 !important;
   width: 100% !important;

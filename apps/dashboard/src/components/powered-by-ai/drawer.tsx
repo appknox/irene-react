@@ -61,9 +61,7 @@ export function PoweredByAiDrawer({
 
         <AkDrawerBody noGutter className="flex flex-col">
           <div
-            className="
-              my-4.25 mx-5.5 flex w-160 flex-col items-start gap-2 border border-border p-5
-            "
+            className="m-5.25 flex w-160 flex-col items-start gap-2 border border-border p-5"
             data-test-powered-by-ai-drawer-panel
           >
             <PoweredByAiChip variant={variant} />

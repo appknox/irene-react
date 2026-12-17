@@ -31,6 +31,16 @@ describe('AkProgressLinear', () => {
     expect(bar(container)?.value).toBe(0);
   });
 
+  it('renders the bar in the colour given', () => {
+    const { container, rerender } = render(<AkProgressLinear value={40} />);
+
+    expect(bar(container)).toHaveClass('[--ak-progress-bar-color:var(--color-primary)]');
+
+    rerender(<AkProgressLinear value={40} color="success" />);
+
+    expect(bar(container)).toHaveClass('[--ak-progress-bar-color:var(--color-success)]');
+  });
+
   it('renders the label', () => {
     const { getByRole } = render(<AkProgressLinear label="Loading your dashboard" />);
 

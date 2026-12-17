@@ -1,20 +1,42 @@
 import { createRouter, type ResolveParams } from '@tanstack/react-router';
 
 import { queryClient } from '@irene/api';
+
 import { RouteNotFound } from '@/components/route-not-found';
+import { STOREKNOX_SCROLL_ID } from '@/layouts/storeknox-layout/scroll';
 import { routeTree } from '@/routeTree.gen';
 import type { RootRouterContext } from '@/routes/__root';
+
+const SCROLL_TO_TOP_SELECTORS: string[] = [`[data-scroll-restoration-id="${STOREKNOX_SCROLL_ID}"]`];
 
 /**
  * What every router built from this tree shows for a URL it does not have.
  * Shared with the test router, so a test sees the same screens as a browser.
  *
- * Waiting and failing are not here: the signed-in routes declare their own,
- * since they are the ones that fetch before they can render.
+ * Which screen is shown while a route waits, and which when it fails, are the
+ * routes' own: they are the ones that fetch before they can render. How long a
+ * route may wait before its screen is shown is set here, since a page that
+ * holds still for a second reads as a frozen one.
  */
 export const IRENE_DASHBOARD_ROUTER_DEFAULTS = {
   routeTree,
   defaultNotFoundComponent: RouteNotFound,
+  defaultPendingMs: 150,
+  defaultPendingMinMs: 300,
+
+  /*
+    A route's guards and loader run while the pointer rests on a link, so the fetches they await
+    are usually finished by the time it is clicked. A guard that writes checks `preload` first.
+  */
+  defaultPreload: 'intent',
+  defaultPreloadDelay: 100,
+
+  /*
+    The page scrolls inside the layout's `<main>`, not the window, so the router has to be told
+    which element to send back to the top on a new navigation. Going back still restores the
+    position the element was left at.
+  */
+  scrollToTopSelectors: SCROLL_TO_TOP_SELECTORS,
 } as const;
 
 /**
