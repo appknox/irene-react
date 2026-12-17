@@ -3,7 +3,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { organizationStore } from '@irene/api/stores/organization';
 import { akMT } from '@irene/translations/intl';
 
-import { setupUserAndOrgContext } from '@/actions/setup-user-context';
+import { loadOrganizationContext } from '@/actions/setup-user-context';
 import { InventoryPendingReviewsPage } from '@/features/storeknox/pages/inventory-pending-reviews';
 import { skAppListSearchSchema } from '@/features/storeknox/utils/list-params';
 
@@ -18,7 +18,7 @@ export const Route = createFileRoute(
     organization setup itself, since the parent's loader fills the store only after every guard.
   */
   beforeLoad: async ({ context }) => {
-    await setupUserAndOrgContext(context.queryClient, context.session.userId);
+    await loadOrganizationContext(context.queryClient, context.session.userId);
 
     if (!organizationStore.getState().isOwner()) {
       throw redirect({ to: '/dashboard/storeknox/inventory/app-list', replace: true });

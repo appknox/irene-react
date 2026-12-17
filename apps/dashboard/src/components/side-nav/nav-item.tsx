@@ -69,7 +69,10 @@ export function SideNavItem({
           )}
           data-test-side-nav-item={item.id}
         >
-          <AkIcon name={item.icon} className="size-5 shrink-0 text-foreground" />
+          <AkIcon
+            name={item.icon}
+            className="pointer-events-none size-5 shrink-0 text-foreground"
+          />
 
           {!isCollapsed && (
             <Fragment>
