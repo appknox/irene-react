@@ -191,7 +191,7 @@ export const buildSkCoreFile = (overrides: Partial<ApiSkCoreFile> = {}): ApiSkCo
 });
 
 export const buildSkFileRisk = (overrides: Partial<ApiSkFileRisk> = {}): ApiSkFileRisk => ({
-  id: _id(),
+  file: _id(),
   risk_count_critical: faker.number.int({ max: 20 }),
   risk_count_high: faker.number.int({ max: 20 }),
   risk_count_medium: faker.number.int({ max: 20 }),

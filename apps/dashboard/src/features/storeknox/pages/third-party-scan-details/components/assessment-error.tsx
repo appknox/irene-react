@@ -8,7 +8,7 @@ export function AssessmentError() {
     <div
       className="
         flex w-full flex-col items-center justify-center gap-4 border border-border bg-background
-        px-6 py-12
+        px-5.25 py-10.5
       "
       data-test-sk-third-party-assessment-error
     >

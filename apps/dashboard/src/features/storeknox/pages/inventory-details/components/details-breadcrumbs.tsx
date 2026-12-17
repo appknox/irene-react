@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 
-import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
-import { AkBreadcrumbs, AkBreadcrumbsItem } from '@irene/ui/ak-breadcrumbs';
+import { AkBreadcrumbs, type AkBreadcrumb } from '@irene/ui/ak-breadcrumbs';
+import { useInventoryListSearch } from '@/features/storeknox/store';
 import type { ApiSkInventoryApp } from '@irene/api/services/storeknox';
 
 interface DetailsBreadcrumbsProps {
@@ -15,27 +15,30 @@ interface DetailsBreadcrumbsProps {
  * irene shows this trail only as a fallback for direct links; here every page shows it.
  */
 export function DetailsBreadcrumbs({ app, current }: Readonly<DetailsBreadcrumbsProps>) {
+  const listSearch = useInventoryListSearch();
+
+  const inventoryTitle = akMT('storeknox.appInventory');
   const detailsTitle = `${akMT('storeknox.inventoryDetails')} (${app.app_metadata.package_name})`;
 
-  return (
-    <AkBreadcrumbs aria-label={akMT('storeknox.inventoryDetails')} className="pb-6">
-      <AkBreadcrumbsItem asChild>
-        <Link to="/dashboard/storeknox/inventory/app-list">
-          <AkMessageTranslate id="storeknox.appInventory" />
+  const items: AkBreadcrumb[] = [
+    {
+      title: inventoryTitle,
+      link: (
+        <Link to="/dashboard/storeknox/inventory/app-list" search={listSearch ?? {}}>
+          {inventoryTitle}
         </Link>
-      </AkBreadcrumbsItem>
+      ),
+    },
+    {
+      title: detailsTitle,
+      link: current ? (
+        <Link to="/dashboard/storeknox/inventory-details/$id" params={{ id: String(app.id) }}>
+          {detailsTitle}
+        </Link>
+      ) : undefined,
+    },
+    ...(current ? [{ title: current }] : []),
+  ];
 
-      {current ? (
-        <AkBreadcrumbsItem asChild>
-          <Link to="/dashboard/storeknox/inventory-details/$id" params={{ id: String(app.id) }}>
-            {detailsTitle}
-          </Link>
-        </AkBreadcrumbsItem>
-      ) : (
-        <AkBreadcrumbsItem current>{detailsTitle}</AkBreadcrumbsItem>
-      )}
-
-      {current && <AkBreadcrumbsItem current>{current}</AkBreadcrumbsItem>}
-    </AkBreadcrumbs>
-  );
+  return <AkBreadcrumbs items={items} className="pb-5.25" />;
 }

@@ -1,22 +1,25 @@
-import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { ENUMS } from '@irene/enums';
-import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
-import { AkBreadcrumbs, AkBreadcrumbsItem } from '@irene/ui/ak-breadcrumbs';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
-import type { ApiSkFakeApp, ApiSkInventoryApp } from '@irene/api/services/storeknox';
+import { type ApiSkFakeApp, type ApiSkInventoryApp } from '@irene/api/services/storeknox';
 
+import {
+  SkChip,
+  SkChipStrip,
+  SkPlatformChip,
+} from '@/features/storeknox/components/sk-detail-chips';
+
+import { AkRouteBreadcrumbs } from '@/components/route-breadcrumbs';
 import { FakeAppStoreIcon } from '@/features/storeknox/components/fake-app-store-icon';
 import { IgnoreDrawer } from '@/features/storeknox/components/ignore-drawer';
-import { SkPlatformLabel } from '@/features/storeknox/components/sk-platform-label';
 import { SkRoundAppIcon } from '@/features/storeknox/components/sk-round-app-icon';
-import { canAddFakeAppToInventory, isFakeAppIgnored } from '@/features/storeknox/utils/fake-app';
-import { isDecommissioned } from '@/features/storeknox/utils/sk-app';
+import { useSkFakeApp } from '@/relations/storeknox/fake-app';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 interface DetailsHeaderProps {
   fakeApp: ApiSkFakeApp;
@@ -34,9 +37,9 @@ interface DetailsHeaderProps {
 export function DetailsHeader({ fakeApp, skInventoryApp }: Readonly<DetailsHeaderProps>) {
   const [addToInventory, setAddToInventory] = useState<boolean | null>(null);
 
-  const ignored = isFakeAppIgnored(fakeApp);
-  const decommissioned = isDecommissioned(skInventoryApp);
-  const addDisabled = decommissioned || !canAddFakeAppToInventory(fakeApp);
+  const { isIgnored: ignored, canAddToInventory } = useSkFakeApp(fakeApp);
+  const { isDecommissioned: decommissioned } = useSkApp(skInventoryApp);
+  const addDisabled = decommissioned || !canAddToInventory;
   const android = fakeApp.store.platform === ENUMS.PLATFORM.ANDROID;
   const brandAbuse = fakeApp.ai_classification_label === 'brand_abuse';
 
@@ -46,26 +49,7 @@ export function DetailsHeader({ fakeApp, skInventoryApp }: Readonly<DetailsHeade
       aria-label={fakeApp.title}
       data-test-sk-fake-app-details-header
     >
-      <AkBreadcrumbs aria-label={akMT('storeknox.fakeAppsTitle')} className="pb-6">
-        <AkBreadcrumbsItem asChild>
-          <Link to="/dashboard/storeknox/fake-apps">
-            <AkMessageTranslate id="storeknox.fakeAppsTitle" />
-          </Link>
-        </AkBreadcrumbsItem>
-
-        <AkBreadcrumbsItem asChild>
-          <Link
-            to="/dashboard/storeknox/fake-apps/$skApp"
-            params={{ skApp: String(skInventoryApp.id) }}
-          >
-            {skInventoryApp.app_metadata.package_name}
-          </Link>
-        </AkBreadcrumbsItem>
-
-        <AkBreadcrumbsItem current>
-          <AkMessageTranslate id="details" />
-        </AkBreadcrumbsItem>
-      </AkBreadcrumbs>
+      <AkRouteBreadcrumbs className="pb-6" />
 
       <div className="flex w-full justify-between gap-2 border border-border bg-background p-6">
         <div className="flex min-w-0 items-center gap-4">
@@ -105,7 +89,7 @@ export function DetailsHeader({ fakeApp, skInventoryApp }: Readonly<DetailsHeade
           {ignored ? (
             <AkButton onClick={() => setAddToInventory(false)}>{akMT('viewDetails')}</AkButton>
           ) : (
-            <>
+            <Fragment>
               <AkTooltip
                 arrow
                 disabled={!decommissioned}
@@ -143,14 +127,14 @@ export function DetailsHeader({ fakeApp, skInventoryApp }: Readonly<DetailsHeade
                   </AkButton>
                 </span>
               </AkTooltip>
-            </>
+            </Fragment>
           )}
         </div>
       </div>
 
-      <div className="flex w-full gap-2 border border-t-0 border-border bg-background px-4 py-2">
+      <SkChipStrip>
         {!ignored && (
-          <span className="flex items-center gap-2 rounded-sm bg-background-subtle px-3 py-1">
+          <SkChip>
             <span
               aria-hidden="true"
               className={cn('size-3.5 rounded-xs', brandAbuse ? 'bg-brand-abuse' : 'bg-fake-app')}
@@ -159,19 +143,17 @@ export function DetailsHeader({ fakeApp, skInventoryApp }: Readonly<DetailsHeade
             <AkTypography fontWeight="medium">
               {brandAbuse ? akMT('storeknox.brandAbuse') : akMT('storeknox.fakeApps.fakeApp')}
             </AkTypography>
-          </span>
+          </SkChip>
         )}
 
-        <span className="flex items-center gap-2 rounded-sm bg-background-subtle px-3 py-1">
-          <SkPlatformLabel android={android} />
-        </span>
+        <SkPlatformChip android={android} />
 
-        <span className="flex items-center gap-2 rounded-sm bg-background-subtle px-3 py-1">
+        <SkChip>
           <FakeAppStoreIcon store={fakeApp.store} />
 
           <AkTypography fontWeight="medium">{fakeApp.store.name}</AkTypography>
-        </span>
-      </div>
+        </SkChip>
+      </SkChipStrip>
 
       <IgnoreDrawer
         skAppId={skInventoryApp.id}

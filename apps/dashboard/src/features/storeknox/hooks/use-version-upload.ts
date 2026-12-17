@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import {
@@ -14,27 +14,23 @@ import { akNotify } from '@irene/ui/notify';
 import type { ApiPage } from '@irene/api/utils/pagination';
 
 import { useTrackedSubmission } from '@/features/storeknox/hooks/use-tracked-submission';
-import { skFileOptions, storeknoxKeys } from '@/features/storeknox/queries/inventory';
+import { storeknoxKeys } from '@/features/storeknox/queries/inventory';
 import { skErrorMessage } from '@/features/storeknox/utils/error-message';
-import { isReadOnly } from '@/features/storeknox/utils/sk-app';
-import { skSubmissionFailed, skSubmissionIsAnalyzing } from '@/features/storeknox/utils/submission';
+import { useSkAppVersion } from '@/relations/storeknox/app-version';
+import { isReadOnly } from '@/relations/storeknox/sk-app';
+import { submissionIsAnalyzing, useSubmission } from '@/relations/submission';
 
 /** One store version's upload and its file, as irene's version actions cell keeps them. */
 export function useVersionUpload(version: ApiSkAppVersion, app: ApiSkInventoryApp) {
   const queryClient = useQueryClient();
   const [showAppUploadState, setShowAppUploadState] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-
-  const file = useQuery({
-    ...skFileOptions(version.file ?? ''),
-    enabled: version.file !== null,
-  });
+  const { isPending: fileIsPending } = useSkAppVersion(version);
 
   const tracked = useTrackedSubmission(version.upload_submission, (moved) => {
     setModalOpen(false);
 
-    if (skSubmissionIsAnalyzing(moved)) {
-      /* As irene's `doReloadSkAppVersion`: the versions and the app, not the upload just pushed. */
+    if (submissionIsAnalyzing(moved)) {
       void queryClient.invalidateQueries({ queryKey: storeknoxKeys.appVersionsOf(app.id) });
       void queryClient.invalidateQueries({ queryKey: storeknoxKeys.inventoryApp(app.id) });
     }
@@ -42,7 +38,7 @@ export function useVersionUpload(version: ApiSkAppVersion, app: ApiSkInventoryAp
 
   const readOnly = isReadOnly(app);
 
-  const initiate = useMutation({
+  const initiateUpload = useMutation({
     mutationFn: async () => {
       const reloaded = await StoreknoxService.getAppVersion(version.id);
 
@@ -55,7 +51,7 @@ export function useVersionUpload(version: ApiSkAppVersion, app: ApiSkInventoryAp
       if (!reloaded.can_initiate_upload) {
         /* Another member started a re-upload while this page was open. */
         tracked.refetch();
-        setModalOpen((open) => !open);
+        setModalOpen(false);
         akNotify.error(akMT('storeknox.initiateUploadMessages.cannotIntiateUploadForVersion'));
 
         return;
@@ -67,12 +63,13 @@ export function useVersionUpload(version: ApiSkAppVersion, app: ApiSkInventoryAp
       setShowAppUploadState(true);
       setModalOpen(false);
     },
+
     onError: unlessRateLimited((error) => akNotify.error(skErrorMessage(error))),
   });
 
   const { submission, userCanAccessSubmission } = tracked;
+  const { isFailed: failed, isAnalyzing } = useSubmission(submission);
   const canInitiateUpload = version.can_initiate_upload;
-  const failed = skSubmissionFailed(submission);
   const uploadIsInProgressForNonInitiator = !userCanAccessSubmission && !canInitiateUpload;
 
   return {
@@ -83,20 +80,22 @@ export function useVersionUpload(version: ApiSkAppVersion, app: ApiSkInventoryAp
     readOnly,
     modalOpen,
     setModalOpen,
-    isLoading: tracked.isLoading || (version.file !== null && file.isPending),
-    isInitiating: initiate.isPending,
+    isLoading: tracked.isLoading || fileIsPending,
+    isInitiating: initiateUpload.isPending,
     submissionFailed: failed,
     uploadIncomplete: (userCanAccessSubmission && failed) || uploadIsInProgressForNonInitiator,
-    fileIsBeingAnalyzed: userCanAccessSubmission && skSubmissionIsAnalyzing(submission),
-    appIsAnalyzing: skSubmissionIsAnalyzing(submission),
+    fileIsBeingAnalyzed: userCanAccessSubmission && isAnalyzing,
+    appIsAnalyzing: isAnalyzing,
     showNoActionText: !showAppUploadState && version.file !== null,
+
     showUploadedAppCurrentStatus:
       uploadIsInProgressForNonInitiator ||
       (userCanAccessSubmission && Boolean(submission)) ||
       showAppUploadState,
+
     initiateUpload: () => {
       if (!readOnly) {
-        initiate.mutate();
+        initiateUpload.mutate();
       }
     },
   };

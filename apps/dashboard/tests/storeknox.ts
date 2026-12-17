@@ -31,7 +31,7 @@ import {
   buildStoreknoxOrganization,
 } from '@tests/factories';
 
-import { riskStatusLabel } from '@/features/storeknox/utils/third-party';
+import { riskStatusLabel } from '@/relations/storeknox/third-party';
 import { mockOrganizationFeatures, mockOrganizationMe } from '@tests/organization';
 import { buildAPITestURL, server } from '@tests/server';
 

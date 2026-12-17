@@ -20,13 +20,13 @@
 
   .progress::-webkit-progress-value {
     border-radius: inherit;
-    background-color: var(--color-primary);
+    background-color: var(--ak-progress-bar-color, var(--color-primary));
     transition: width 300ms ease-out;
   }
 
   .progress::-moz-progress-bar {
     border-radius: inherit;
-    background-color: var(--color-primary);
+    background-color: var(--ak-progress-bar-color, var(--color-primary));
   }
 
   /*
@@ -37,8 +37,8 @@
     background-image: linear-gradient(
       to right,
       transparent 0%,
-      var(--color-primary) 0%,
-      var(--color-primary) 40%,
+      var(--ak-progress-bar-color, var(--color-primary)) 0%,
+      var(--ak-progress-bar-color, var(--color-primary)) 40%,
       transparent 40%
     );
     background-repeat: no-repeat;

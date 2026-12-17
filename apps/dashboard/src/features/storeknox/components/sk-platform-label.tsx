@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTypography } from '@irene/ui/ak-typography';
@@ -11,13 +13,13 @@ import { cn } from '@irene/ui/cn';
  */
 export function SkPlatformLabel({ android }: Readonly<{ android: boolean }>) {
   return (
-    <>
+    <Fragment>
       <AkIcon
         name={android ? 'material-symbols:android' : 'fa-brands:apple'}
         className={cn('size-4', android ? 'text-android' : 'text-ios')}
       />
 
       <AkTypography fontWeight="medium">{android ? akMT('android') : akMT('ios')}</AkTypography>
-    </>
+    </Fragment>
   );
 }

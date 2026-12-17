@@ -9,10 +9,10 @@ import {
   storeMonitoringIsDisabled,
   storeMonitoringIsPending,
   storeMonitoringNeedsAction,
-} from '@/features/storeknox/utils/sk-app';
+} from '@/relations/storeknox/sk-app';
 
 import { akMT } from '@irene/translations/intl';
-import type { ApiSkApp } from '@irene/api/services/storeknox';
+import { type ApiSkApp } from '@irene/api/services/storeknox';
 
 /** The icon an app's monitoring status is drawn with. */
 export type SkMonitoringIcon = 'disabled' | 'action-needed' | 'initializing' | 'no-action-needed';

@@ -39,6 +39,7 @@ redundant.
 - [ ] A generic control is an `ak-*` in `packages/ui`, not a local copy. 24 exist — check before writing a 25th.
 - [ ] An irene enum value is read from `@irene/enums`, an HTTP status or shared number from `@irene/constants`. No magic literal re-declared locally.
 - [ ] File and folder names are kebab-case; the component inside is `PascalCase`.
+- [ ] No component name carries a leading underscore, whether exported or local to the file: `FileInaccessible`, not `_FileInaccessible`. Module-private helpers, types and constants keep the `_` prefix.
 
 ## 3. Routing
 
@@ -53,6 +54,10 @@ redundant.
 ## 4. Data
 
 - [ ] Query options and cache keys live in the feature's `queries/`, as a `queryOptions()` factory plus a keys object whose entries build on `all()`. No inline `queryKey` array in a component.
+- [ ] A component reads an `Api*` record's states and related records from that record's model hook in `src/relations/<product>/<record>.ts` (`useSkApp`, `useSkFakeApp`), not by calling the predicates or by building its own `useQuery` for a related id.
+- [ ] The predicates behind the hook stay exported, and are what a route guard, a column definition or a composing helper calls. No component calls them directly.
+- [ ] A model hook takes the record, not an id, so a table row costs no extra request; a relation it fetches is opt-in.
+- [ ] A model hook reads an absent record as `false` and is called above any early return, and reports loading through `relationState`, not `query.isPending`: a disabled query reports `isPending: true` with `fetchStatus: 'idle'`.
 - [ ] A mutation invalidates the narrowest key that is now wrong. Invalidating a parent reloads tables the user never touched, which reads to them as a page reload.
 - [ ] A toggle or counter that the response already confirms is written into the cache rather than refetched.
 - [ ] A table shows its skeleton on `isPending || isPlaceholderData`, and the skeleton mirrors the real columns so widths do not jump when data lands.

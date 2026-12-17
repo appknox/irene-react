@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 import { http, HttpResponse } from 'msw';
+import { Fragment } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { StoreknoxEndpoints } from '@irene/api/services/storeknox';
@@ -505,7 +506,9 @@ describe('the monitoring switch for a trial or ended subscription', () => {
     const dialog = await screen.findByRole('dialog');
 
     /* The message carries markup, so it is compared as the text it renders to. */
-    const note = render(<>{akMT('storeknox.licenseAllocationNote', { availableLicenses: 0 })}</>);
+    const note = render(
+      <Fragment>{akMT('storeknox.licenseAllocationNote', { availableLicenses: 0 })}</Fragment>
+    );
 
     await waitFor(() => expect(dialog).toHaveTextContent(note.container.textContent));
   });

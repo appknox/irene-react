@@ -25,7 +25,7 @@ import {
   signInToStoreknox,
 } from '@tests/storeknox';
 
-import { fakeAppConfidence } from '@/features/storeknox/utils/fake-app';
+import { fakeAppConfidence } from '@/relations/storeknox/fake-app';
 import { renderAtRoute } from '@tests/render';
 
 const detailsOf = (skAppId: number, id: number) =>
@@ -456,7 +456,7 @@ describe('a fake app’s details', () => {
 
     await renderAtRoute(path);
 
-    const trail = await screen.findByRole('navigation', { name: akMT('storeknox.fakeAppsTitle') });
+    const trail = await screen.findByRole('navigation', { name: 'Breadcrumb' });
 
     expect(
       within(trail).getByRole('link', { name: akMT('storeknox.fakeAppsTitle') })

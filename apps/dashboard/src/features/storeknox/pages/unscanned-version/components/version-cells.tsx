@@ -30,20 +30,37 @@ export function ScanStatusCell({ version }: VersionCellProps) {
   return (
     <div className="flex items-center justify-center gap-4" data-test-sk-scan-status>
       {(transitioned || isNotScanned) && (
-        <AkChip size="small" variant="semi-filled" color="error" label={akMT('notScanned')} />
+        <AkChip
+          size="small"
+          variant="semi-filled"
+          color="error"
+          fontWeight="medium"
+          labelClassName="uppercase"
+          label={akMT('notScanned')}
+        />
       )}
 
-      {transitioned && <AkIcon name="material-symbols:east" aria-hidden="true" />}
+      {transitioned && (
+        <AkIcon name="material-symbols:east" className="size-5" aria-hidden="true" />
+      )}
 
       {isScanned && fileId !== null && (
         <span className="flex items-center gap-2">
-          <AkChip size="small" variant="semi-filled" color="success" label={akMT('scanned')} />-
+          <AkChip
+            size="small"
+            variant="semi-filled"
+            color="success"
+            fontWeight="medium"
+            labelClassName="uppercase"
+            label={akMT('scanned')}
+          />
+          -
           <Link
             to="/dashboard/file/$fileId"
             params={{ fileId: String(fileId) }}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-primary underline"
+            className="text-base font-medium text-primary underline"
           >
             {akMT('fileID')} - {fileId}
           </Link>

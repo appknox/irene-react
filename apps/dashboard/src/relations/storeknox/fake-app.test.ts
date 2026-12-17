@@ -2,13 +2,6 @@ import { faker } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 
 import {
-  buildAddedToInventorySkFakeApp,
-  buildIgnoredSkFakeApp,
-  buildSkFakeApp,
-  buildSkFakeAppStore,
-} from '@tests/factories';
-
-import {
   canAddFakeAppToInventory,
   fakeAppConfidence,
   hasSuspectedApps,
@@ -16,7 +9,14 @@ import {
   isFakeAppIgnored,
   suspectedShare,
   suspectedTotal,
-} from './fake-app';
+} from '@/relations/storeknox/fake-app';
+
+import {
+  buildAddedToInventorySkFakeApp,
+  buildIgnoredSkFakeApp,
+  buildSkFakeApp,
+  buildSkFakeAppStore,
+} from '@tests/factories';
 
 describe('fake app helpers', () => {
   it('treats ignored and added-to-inventory as ignored, pending as not', () => {

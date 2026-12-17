@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
@@ -11,6 +11,7 @@ import { cn } from '@irene/ui/cn';
 import NoAccessImage from '@irene/ui/svgs/no-access-image.svg?react';
 import UploadCompleted from '@irene/ui/svgs/sox-upload-completed.svg?react';
 import UploadProcessing from '@irene/ui/svgs/sox-upload-processing.svg?react';
+import { useWebsocketRecord } from '@irene/websocket';
 import type { ApiSkCoreFile, ApiSkInventoryApp } from '@irene/api/services/storeknox';
 import type { ApiSubmission } from '@irene/api/services/submission';
 
@@ -21,7 +22,8 @@ import {
 
 import { DetailsInfoRows } from '@/features/storeknox/components/details-info-rows';
 import { useVaResults } from '@/features/storeknox/hooks/use-va-results';
-import { skFileRiskOptions } from '@/features/storeknox/queries/inventory';
+import { storeknoxKeys } from '@/features/storeknox/queries/inventory';
+import { useSkCoreFile } from '@/relations/storeknox/core-file';
 
 import { InitiateUpload } from './initiate-upload';
 
@@ -36,7 +38,7 @@ const RISK_CATEGORIES = [
 ] as const;
 
 /** Stands in for the section while the file and the upload load. */
-function _Loading() {
+function Loading() {
   return (
     <DetailsSectionInfo className="items-center">
       <DetailsInfoRows
@@ -73,7 +75,7 @@ function _Loading() {
 }
 
 /** Says the account cannot see the app's latest file on Appknox. */
-function _FileInaccessible() {
+function FileInaccessible() {
   return (
     <DetailsSectionInfo className="flex-col items-center gap-6 py-12" data-test-sk-va-inaccessible>
       <NoAccessImage aria-hidden="true" />
@@ -98,7 +100,7 @@ interface UploadProgressProps {
 }
 
 /** The upload's progress; the "Completed" branch at 100% is unreachable but kept as irene has it. */
-function _UploadProgress({ progress, uploadNotStarted }: Readonly<UploadProgressProps>) {
+function UploadProgress({ progress, uploadNotStarted }: Readonly<UploadProgressProps>) {
   const shown = uploadNotStarted ? 0 : (progress ?? 0);
   const completed = progress === 100;
 
@@ -113,14 +115,31 @@ function _UploadProgress({ progress, uploadNotStarted }: Readonly<UploadProgress
         {completed ? akMT('completed') : akMT('processing')} <strong>{shown}%</strong>
       </AkTypography>
 
-      <AkProgressLinear value={shown} label={akMT('processing')} className="max-w-67.5" />
+      <AkProgressLinear
+        value={shown}
+        color="success"
+        label={akMT('processing')}
+        className="max-w-67.5"
+      />
     </DetailsSectionInfo>
   );
 }
 
 /** The latest Appknox file's finding counts, id, version and scan date. */
 function LatestFileResults({ file }: Readonly<{ file: ApiSkCoreFile | undefined }>) {
-  const risk = useQuery({ ...skFileRiskOptions(file?.id ?? ''), enabled: Boolean(file) });
+  const queryClient = useQueryClient();
+  const { risk, isPending: riskIsPending } = useSkCoreFile(file);
+
+  /*
+    The counts change as the scan finds things, and the server pushes the whole
+    summary each time. It carries the file it counts rather than an id of its
+    own, so the push is matched to the file on screen and written to its query.
+  */
+  useWebsocketRecord('file-risk', (pushed) => {
+    if (file && pushed.file === file.id) {
+      queryClient.setQueryData(storeknoxKeys.fileRisk(file.id), pushed);
+    }
+  });
 
   const summary = (
     <span className="flex flex-wrap items-center gap-5">
@@ -138,11 +157,11 @@ function LatestFileResults({ file }: Readonly<{ file: ApiSkCoreFile | undefined 
             </AkTypography>
           </span>
 
-          {risk.isPending ? (
+          {riskIsPending ? (
             <AkSkeleton variant="rectangular" width="22px" height="19px" />
           ) : (
             <AkTypography tag="span" fontWeight="bold">
-              {risk.data?.[category.field]}
+              {risk?.[category.field]}
             </AkTypography>
           )}
         </span>
@@ -195,12 +214,12 @@ export function VaResults({ app }: Readonly<{ app: ApiSkInventoryApp }>) {
         </AkTypography>
       </DetailsSectionHeader>
 
-      {va.panel === 'loading' && <_Loading />}
+      {va.panel === 'loading' && <Loading />}
 
-      {va.panel === 'inaccessible' && <_FileInaccessible />}
+      {va.panel === 'inaccessible' && <FileInaccessible />}
 
       {va.panel === 'progress' && (
-        <_UploadProgress
+        <UploadProgress
           submission={va.submission}
           progress={va.progress}
           uploadNotStarted={va.uploadNotStarted}

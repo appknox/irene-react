@@ -1,22 +1,17 @@
-import {
-  AkSelect,
-  AkSelectContent,
-  AkSelectItem,
-  AkSelectTrigger,
-  AkSelectValue,
-} from '@irene/ui/ak-select';
-
 import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
+import { AkSelect, AkSelectContent, AkSelectItem, AkSelectTrigger } from '@irene/ui/ak-select';
 import { AkTypography } from '@irene/ui/ak-typography';
-import type { ApiSkThirdPartyConfig, ApiSkThirdPartyStore } from '@irene/api/services/storeknox';
+import { cn } from '@irene/ui/cn';
 
 import {
-  availableStores,
-  regionLabel,
-  regionsByStore,
-} from '@/features/storeknox/utils/third-party';
+  type ApiSkThirdPartyConfig,
+  type ApiSkThirdPartyStore,
+} from '@irene/api/services/storeknox';
+
+import { regionLabel } from '@/features/storeknox/utils/third-party';
+import { useSkThirdPartyConfig } from '@/relations/storeknox/third-party';
 
 interface ThirdPartyFiltersProps {
   config: ApiSkThirdPartyConfig;
@@ -37,23 +32,56 @@ interface FilterSelectProps {
   onChange: (value: string) => void;
 }
 
-/* A filter as a select whose trigger names what it filters: "Store" beside the choice made. */
-function _FilterSelect({ label, value, options, onChange }: Readonly<FilterSelectProps>) {
+function FilterSelect({ label, value, options, onChange }: Readonly<FilterSelectProps>) {
+  const selected = options.find((option) => option.value === value) ?? options[0];
+
   return (
     <AkSelect value={value} onValueChange={onChange}>
-      <AkSelectTrigger aria-label={label} className="min-w-35 gap-1 pl-2">
-        <AkIcon name="material-symbols:filter-list" className="size-4.5 text-foreground-muted" />
+      <AkSelectTrigger
+        aria-label={label}
+        className={`
+          h-8 gap-1 rounded-xs border-border px-2 py-0
+          hover:border-border-strong
+          [&>svg:last-child]:hidden
+        `}
+      >
+        <span className="flex items-center gap-1.75">
+          <AkIcon name="material-symbols:filter-list" className="size-4.5 text-primary" />
 
-        <AkTypography tag="span" color="textSecondary" className="mr-0.5">
-          {label}:
+          <AkTypography tag="span" className="text-sm">
+            {label} -
+          </AkTypography>
+        </span>
+
+        <AkTypography tag="span" fontWeight="medium" className="text-sm">
+          {selected?.label}
         </AkTypography>
-
-        <AkSelectValue />
       </AkSelectTrigger>
 
-      <AkSelectContent position="popper" side="bottom" align="start">
+      <AkSelectContent
+        position="popper"
+        side="bottom"
+        align="start"
+        className="min-w-max rounded-xs border-border p-0 **:data-radix-select-viewport:p-0"
+      >
         {options.map((option) => (
-          <AkSelectItem key={option.value} value={option.value}>
+          <AkSelectItem
+            key={option.value}
+            value={option.value}
+            className={`
+              gap-1.75 rounded-none border-divider px-2.5 py-1.75
+              not-last:border-b
+              focus:bg-hover-light
+              **:data-[slot=select-item-indicator]:hidden
+            `}
+          >
+            <AkIcon
+              name={
+                option.value === value ? 'mdi:radio-button-checked' : 'mdi:radio-button-unchecked'
+              }
+              className={cn('size-5.25', option.value === value && 'text-success')}
+            />
+
             {option.label}
           </AkSelectItem>
         ))}
@@ -80,8 +108,8 @@ export function ThirdPartyFilters({
   onRegionChange,
   onRiskStatusChange,
 }: Readonly<ThirdPartyFiltersProps>) {
-  const stores = availableStores(config);
-  const regions = regionsByStore(config)[store];
+  const { stores, regions: regionsOf } = useSkThirdPartyConfig(config);
+  const regions = regionsOf[store];
 
   const storeNames = {
     appstore: akMT('storeknox.appStore'),
@@ -105,7 +133,7 @@ export function ThirdPartyFilters({
     <div className="flex items-center justify-between gap-4 px-5 py-3">
       <div className="flex flex-wrap items-center gap-3">
         {stores.length > 1 && (
-          <_FilterSelect
+          <FilterSelect
             label={akMT('storeknox.store')}
             value={store}
             options={stores.map((option) => ({ value: option, label: storeNames[option] }))}
@@ -120,7 +148,7 @@ export function ThirdPartyFilters({
         )}
 
         {regions.length > 1 && (
-          <_FilterSelect
+          <FilterSelect
             label={akMT('storeknox.region')}
             value={region}
             options={regions.map((code) => ({ value: code, label: regionLabel(code) }))}
@@ -128,7 +156,7 @@ export function ThirdPartyFilters({
           />
         )}
 
-        <_FilterSelect
+        <FilterSelect
           label={akMT('riskStatus')}
           value={String(riskStatus)}
           options={riskOptions.map((option) => ({

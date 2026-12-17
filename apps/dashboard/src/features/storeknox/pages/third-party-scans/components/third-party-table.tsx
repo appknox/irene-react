@@ -18,6 +18,7 @@ import {
   type SkCellApp,
 } from '@/features/storeknox/components/table-cells';
 
+import { useRememberThirdPartyListSearch } from '@/features/storeknox/store';
 import { ireneColumnShares } from '@/features/storeknox/utils/column-widths';
 import type { ThirdPartyListSearch } from '@/features/storeknox/utils/third-party';
 
@@ -38,7 +39,7 @@ interface ThirdPartyTableProps {
   /** The resolved region, which a row carries to the app's details. */
   region: string;
 
-  /** The list's search as it is now, which a row carries so the details can return to it. */
+  /** The list's search as it is now, which the details page returns to. */
   listSearch: ThirdPartyListSearch;
 
   /** Whether the shown page is the previous one, kept while the next loads. */
@@ -86,6 +87,8 @@ export function ThirdPartyTable({
 }: Readonly<ThirdPartyTableProps>) {
   const navigate = useNavigate();
   const isLoading = !apps;
+
+  useRememberThirdPartyListSearch(listSearch);
 
   const columns = column.columns([
     column.display({
@@ -142,7 +145,7 @@ export function ThirdPartyTable({
   ]);
 
   return (
-    <div className="flex flex-col border border-border bg-background">
+    <div className="flex flex-col bg-background">
       <AkTable
         columns={columns}
         data={isLoading ? LOADING_ROWS : apps.map((app) => ({ app }))}
@@ -160,7 +163,6 @@ export function ThirdPartyTable({
                   to: '/dashboard/storeknox/third-party-scans/$packageName',
                   params: { packageName: row.app.package_name },
                   search: { tp_store: row.app.store, tp_region: region },
-                  state: { thirdPartyListSearch: listSearch },
                 })
         }
       />

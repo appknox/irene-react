@@ -6,7 +6,7 @@ import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
 import { AkDivider } from '@irene/ui/ak-divider';
 import { AkTypography } from '@irene/ui/ak-typography';
-import type { ApiSkThirdPartyAppsRequest } from '@irene/api/services/storeknox';
+import { type ApiSkThirdPartyAppsRequest } from '@irene/api/services/storeknox';
 import type { AkPaginationPage } from '@irene/ui/ak-pagination';
 
 import {
@@ -15,9 +15,7 @@ import {
 } from '@/features/storeknox/queries/third-party';
 
 import {
-  hasThirdPartyScope,
   resolveThirdPartyScope,
-  riskStatusLabel,
   type ThirdPartyListSearch,
 } from '@/features/storeknox/utils/third-party';
 
@@ -25,6 +23,7 @@ import { PageWrapper } from '@/components/page-wrapper';
 import { SkListEmpty } from '@/features/storeknox/components/list-empty';
 import { ListingSearch } from '@/features/storeknox/components/listing-search';
 import { useErrorToast } from '@/features/storeknox/hooks/use-error-toast';
+import { riskStatusLabel, useSkThirdPartyConfig } from '@/relations/storeknox/third-party';
 
 import { ThirdPartyFilters } from './components/third-party-filters';
 import { ThirdPartyTable } from './components/third-party-table';
@@ -45,7 +44,7 @@ export function ThirdPartyScansPage() {
   const navigate = useNavigate();
 
   const { data: config } = useQuery(skThirdPartyConfigOptions());
-  const hasScope = hasThirdPartyScope(config);
+  const { hasScope } = useSkThirdPartyConfig(config);
 
   const { store, region } = resolveThirdPartyScope(config, {
     store: search.tp_store,

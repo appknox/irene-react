@@ -22,12 +22,13 @@ export function FindingGroup({ group }: Readonly<{ group: FindingGroupData }>) {
     <AkAccordion
       variant="secondary"
       defaultExpanded
+      hideExpandIcon
       className="border-border border-t"
-      summaryClassName="rounded-none border-0"
+      summaryClassName="rounded-none border-0 px-5.25 py-2.5 [&>span]:min-w-0 [&>span]:flex-1"
       data-test-sk-third-party-category-group
       summaryText={
         <span
-          className="flex w-full items-center justify-between gap-3"
+          className="relative flex w-full items-center justify-between gap-3"
           data-test-sk-third-party-category={group.label}
         >
           <span className="flex items-center gap-1">
@@ -44,7 +45,7 @@ export function FindingGroup({ group }: Readonly<{ group: FindingGroupData }>) {
                 title={akMT(group.descriptionKey)}
               >
                 <span
-                  className="text-foreground-secondary inline-flex"
+                  className="text-foreground-muted inline-flex"
                   data-test-sk-third-party-category-info
                 >
                   <AkIcon name="material-symbols:info" size="1.25em" />

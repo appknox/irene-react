@@ -205,7 +205,8 @@ export interface ApiSkCoreFile {
 
 /** A file's finding counts, by severity. */
 export interface ApiSkFileRisk {
-  id: number;
+  /** The file counted, which is also what the record is keyed by. */
+  file: number;
   risk_count_critical: number;
   risk_count_high: number;
   risk_count_medium: number;

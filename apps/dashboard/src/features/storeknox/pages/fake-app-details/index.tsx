@@ -2,13 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { cn } from '@irene/ui/cn';
-
 import { PageWrapper } from '@/components/page-wrapper';
+import { useRegisterCrumb } from '@/components/route-breadcrumbs/use-register-crumb';
 import { skFakeAppOptions } from '@/features/storeknox/queries/fake-apps';
 import { skInventoryAppOptions } from '@/features/storeknox/queries/inventory';
-import { isFakeAppIgnored } from '@/features/storeknox/utils/fake-app';
+import { fakeAppDetailsCrumb } from '@/features/storeknox/utils/fake-app-crumbs';
 import { buildSignalGroups, type Signal } from '@/features/storeknox/utils/fake-app-signals';
+import { useSkFakeApp } from '@/relations/storeknox/fake-app';
 
 import { DetailsHeader } from './components/details-header';
 import { FindingsCard } from './components/findings-card';
@@ -31,12 +31,15 @@ export function FakeAppDetailsPage() {
   const { data: skInventoryApp } = useQuery(skInventoryAppOptions(skApp));
   const { data: fakeApp } = useQuery(skFakeAppOptions(skApp, appId));
   const [selected, setSelected] = useState<{ signal: Signal; groupTitle: string } | null>(null);
+  const { isIgnored: ignored } = useSkFakeApp(fakeApp);
+
+  useRegisterCrumb(
+    fakeAppDetailsCrumb(skApp, appId, skInventoryApp?.app_metadata.package_name ?? '')
+  );
 
   if (!skInventoryApp || !fakeApp) {
     return null;
   }
-
-  const ignored = isFakeAppIgnored(fakeApp);
 
   return (
     <div className="flex w-full flex-col gap-2" data-test-sk-fake-app-details>
@@ -46,22 +49,20 @@ export function FakeAppDetailsPage() {
         <DetailsHeader fakeApp={fakeApp} skInventoryApp={skInventoryApp} />
 
         <div className="flex w-full items-stretch gap-4">
-          <div
-            className={cn('flex w-[70%] flex-col gap-4', ignored && 'opacity-60')}
-            data-test-sk-fake-app-findings
-          >
+          <div className="flex w-[70%] flex-col gap-4" data-test-sk-fake-app-findings>
             <FindingsCard fakeApp={fakeApp} isIgnored={ignored} />
 
             {buildSignalGroups(fakeApp).map((group) => (
               <SignalGroup
                 key={group.id}
                 group={group}
+                isIgnored={ignored}
                 onSignalClick={(signal, groupTitle) => setSelected({ signal, groupTitle })}
               />
             ))}
           </div>
 
-          <OriginalAppInfo app={skInventoryApp} isIgnored={ignored} />
+          <OriginalAppInfo app={skInventoryApp} />
         </div>
 
         <SignalDrawer

@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { StoreknoxEndpoints } from '@irene/api/services/storeknox';
@@ -30,7 +30,7 @@ function renderDrawer(
   { addToInventory = false, onClose = vi.fn() } = {}
 ) {
   renderWithRouterContext(
-    <>
+    <Fragment>
       <IgnoreDrawer
         skAppId={SK_APP_ID}
         fakeApp={fakeApp}
@@ -40,7 +40,7 @@ function renderDrawer(
       />
 
       <AkToaster />
-    </>
+    </Fragment>
   );
 
   return { fakeApp, onClose };
@@ -204,7 +204,7 @@ describe('the ignore drawer', () => {
       const [open, setOpen] = useState(true);
 
       return (
-        <>
+        <Fragment>
           <button type="button" onClick={() => setOpen(true)}>
             reopen
           </button>
@@ -216,7 +216,7 @@ describe('the ignore drawer', () => {
             open={open}
             onClose={() => setOpen(false)}
           />
-        </>
+        </Fragment>
       );
     }
 

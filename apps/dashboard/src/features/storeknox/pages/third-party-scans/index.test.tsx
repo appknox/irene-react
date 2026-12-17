@@ -495,9 +495,9 @@ describe('the third-party scans list', () => {
     await userEvent.click(await screen.findByText(apps[1].package_name));
 
     await userEvent.click(
-      within(
-        await screen.findByRole('navigation', { name: akMT('storeknox.thirdPartyScansTitle') })
-      ).getByRole('link', { name: akMT('storeknox.thirdPartyScansTitle') })
+      within(await screen.findByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', {
+        name: akMT('storeknox.thirdPartyScansTitle'),
+      })
     );
 
     await waitFor(() => expect(router.state.location.pathname).toBe(THIRD_PARTY));

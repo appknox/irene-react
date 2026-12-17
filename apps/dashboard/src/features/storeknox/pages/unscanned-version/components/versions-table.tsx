@@ -27,7 +27,7 @@ import { CountriesCell, ScanStatusCell } from './version-cells';
 const column = createAkTableColumns<ApiSkAppVersion>();
 
 /** The action column's heading, with what the actions do on hover. */
-function _ActionsHeader() {
+function ActionsHeader() {
   return (
     <span className="flex items-center justify-center gap-2">
       <AkTypography tag="span" fontWeight="medium">
@@ -35,7 +35,7 @@ function _ActionsHeader() {
       </AkTypography>
 
       <AkTooltip arrow side="top" title={akMT('storeknox.actionsInfo')}>
-        <span className="inline-flex" aria-label={akMT('storeknox.actionsInfo')} tabIndex={0}>
+        <span className="inline-flex" aria-label={akMT('storeknox.actionsInfo')}>
           <AkIcon name="material-symbols:info" className="size-4" />
         </span>
       </AkTooltip>
@@ -69,7 +69,9 @@ export function VersionsTable({ app, isHistory = false }: Readonly<VersionsTable
               id: 'found-on',
               header: () => akMT('storeknox.foundOn'),
               cell: ({ row }) => (
-                <AkTypography>{formatDateTime(row.original.created_on, 'mediumDate')}</AkTypography>
+                <AkTypography>
+                  {formatDateTime(row.original.created_on, 'ordinalDate')}
+                </AkTypography>
               ),
               meta: { width: widths[0] },
             }),
@@ -101,7 +103,7 @@ export function VersionsTable({ app, isHistory = false }: Readonly<VersionsTable
       }),
       column.display({
         id: 'action',
-        header: () => <_ActionsHeader />,
+        header: () => <ActionsHeader />,
         cell: ({ row }) => <VersionActionsCell version={row.original} app={app} />,
         meta: { width: widths[4], align: 'center' },
       }),

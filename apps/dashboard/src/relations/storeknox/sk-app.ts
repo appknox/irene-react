@@ -1,9 +1,18 @@
-import dayjs from 'dayjs';
+import { useQuery } from '@tanstack/react-query';
 
 import { ENUMS } from '@irene/enums';
 import type { ApiSkApp, ApiSkAppMetadata } from '@irene/api/services/storeknox';
 
-/* irene's `SkAppModel` getters as functions of the record, with irene's guards kept exactly. */
+import { skOrganizationUserOptions } from '@/features/storeknox/queries/inventory';
+import { useOrganization } from '@/hooks/use-organization';
+import { relationState } from '@/relations/relation-state';
+
+/*
+  What a StoreKnox app record means, as functions of the record itself: the questions the screens
+  ask of it, answered in one place so two of them cannot answer the same question differently.
+  They stay plain functions because route guards and table column definitions ask them outside a
+  component, and because they compose with each other.
+*/
 
 /** Whether store monitoring is still gathering its first results. */
 export const storeMonitoringIsPending = (app: ApiSkApp) =>
@@ -37,6 +46,9 @@ export const fakeAppDetectionHasNoResults = (app: ApiSkApp) =>
 export const fakeAppDetectionHasResults = (app: ApiSkApp) =>
   app.fake_app_detection_status === ENUMS.SK_FAKE_APP_DETECTION_STATUS.HAS_RESULTS;
 
+/** Whether a member asked for the app, rather than auto-discovery finding it. */
+export const isManuallyAdded = (app: ApiSkApp) => app.app_source === ENUMS.SK_DISCOVERY.MANUAL;
+
 /** Whether the app is archived. irene requires both the date and the status. */
 export const isArchived = (app: ApiSkApp) =>
   Boolean(app.archived_on) && app.app_status === ENUMS.SK_APP_STATUS.ARCHIVED;
@@ -50,7 +62,9 @@ export const isReadOnly = (app: ApiSkApp) => isArchived(app) || isDecommissioned
 
 /** Whether an archived app's lock period has passed, so it can be restored. */
 export const canUnarchive = (app: ApiSkApp) =>
-  Boolean(app.archived_on) && dayjs().isAfter(app.unarchive_available_on);
+  Boolean(app.archived_on) &&
+  app.unarchive_available_on !== null &&
+  new Date(app.unarchive_available_on).getTime() < Date.now();
 
 /** Whether a monitoring licence is held for the app. */
 export const hasLicense = (app: ApiSkApp) => app.license_allocated > 0;
@@ -62,6 +76,10 @@ export const needsAction = (app: ApiSkApp) =>
 /** Monitoring is on and either check is still gathering its first results. */
 export const isInitializing = (app: ApiSkApp) =>
   app.monitoring_enabled && (storeMonitoringIsPending(app) || fakeAppDetectionIsInitializing(app));
+
+/** Whether the details pages carry the warning banner above the header. */
+export const showsDetailsBanner = (app: ApiSkApp) =>
+  isArchived(app) || isDecommissioned(app) || !app.monitoring_enabled;
 
 /** Monitoring is off and neither check has ever produced results to show. */
 export const monitoringIsDisabledWithNoResults = (app: ApiSkApp) =>
@@ -75,3 +93,63 @@ export const isAndroid = (app: _SkListing) => app.app_metadata.platform === ENUM
 
 /** Whether the app is an App Store listing. */
 export const isIos = (app: _SkListing) => app.app_metadata.platform === ENUMS.PLATFORM.IOS;
+
+/** Every question the screens ask of an app, false for an app that has not loaded. */
+export function skAppStates(app: ApiSkApp | undefined) {
+  const check = (state: (app: ApiSkApp) => boolean) => app !== undefined && state(app);
+
+  return {
+    isManuallyAdded: check(isManuallyAdded),
+    isArchived: check(isArchived),
+    isDecommissioned: check(isDecommissioned),
+    isReadOnly: check(isReadOnly),
+    canUnarchive: check(canUnarchive),
+    hasLicense: check(hasLicense),
+    needsAction: check(needsAction),
+    isInitializing: check(isInitializing),
+    monitoringIsDisabledWithNoResults: check(monitoringIsDisabledWithNoResults),
+    showsDetailsBanner: check(showsDetailsBanner),
+    isAndroid: check(isAndroid),
+    isIos: check(isIos),
+    storeMonitoringIsPending: check(storeMonitoringIsPending),
+    storeMonitoringIsDisabled: check(storeMonitoringIsDisabled),
+    storeMonitoringNeedsAction: check(storeMonitoringNeedsAction),
+    storeMonitoringHasNoActionNeeded: check(storeMonitoringHasNoActionNeeded),
+    fakeAppDetectionIsDisabled: check(fakeAppDetectionIsDisabled),
+    fakeAppDetectionIsInitializing: check(fakeAppDetectionIsInitializing),
+    fakeAppDetectionHasNoResults: check(fakeAppDetectionHasNoResults),
+    fakeAppDetectionHasResults: check(fakeAppDetectionHasResults),
+  };
+}
+
+/**
+ * A StoreKnox app as a screen reads it: the record, every question that can be
+ * asked of it, and the records it points at by id.
+ *
+ * A relation is only fetched when the screen asks for it, so a table row that
+ * reads a state does not also fetch the member who asked for the app. The
+ * predicates above are the same answers for a caller that is not a component,
+ * such as a route guard or a table's column definitions.
+ *
+ * @param app - The app on screen, absent while it loads.
+ * @param relations - Which related records to fetch; none by default.
+ */
+export function useSkApp(app: ApiSkApp | undefined, relations: { requester?: boolean } = {}) {
+  const { selectedId } = useOrganization();
+  const addedBy = app?.added_by;
+
+  const shouldFetchRequester =
+    relations.requester === true && app !== undefined && isManuallyAdded(app) && addedBy !== null;
+
+  const requester = useQuery({
+    ...skOrganizationUserOptions(selectedId(), addedBy ?? ''),
+    enabled: shouldFetchRequester,
+  });
+
+  return {
+    app,
+    requester: requester.data,
+    ...skAppStates(app),
+    ...relationState([requester]),
+  };
+}

@@ -41,7 +41,7 @@ export function MonitoringStatusCell({
 }: Readonly<MonitoringStatusCellProps>) {
   if (!app) {
     return (
-      <span className="flex items-center gap-1">
+      <span className="inline-flex items-center gap-1">
         <AkSkeleton variant="circular" width="16px" height="16px" />
 
         <AkSkeleton variant="rounded" width="100px" height="19px" />
@@ -70,7 +70,7 @@ export function MonitoringStatusCell({
         </div>
       }
     >
-      <span className="flex items-center gap-1" data-test-sk-monitoring-status={icon}>
+      <span className="inline-flex items-center gap-1" data-test-sk-monitoring-status={icon}>
         <Icon aria-hidden="true" />
 
         <AkTypography tag="span">{getMonitoringStatusText(app)}</AkTypography>

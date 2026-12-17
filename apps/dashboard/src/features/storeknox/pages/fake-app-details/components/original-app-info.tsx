@@ -1,27 +1,25 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
 import { AkDivider } from '@irene/ui/ak-divider';
 import { AkTypography } from '@irene/ui/ak-typography';
-import { cn } from '@irene/ui/cn';
-import type { ApiSkInventoryApp } from '@irene/api/services/storeknox';
+import { type ApiSkInventoryApp } from '@irene/api/services/storeknox';
 
 import { SkPlatformLabel } from '@/features/storeknox/components/sk-platform-label';
 import { SkRoundAppIcon } from '@/features/storeknox/components/sk-round-app-icon';
 import { SkStoreLabel } from '@/features/storeknox/components/sk-store-label';
-import { isAndroid } from '@/features/storeknox/utils/sk-app';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 interface OriginalAppInfoProps {
   app: ApiSkInventoryApp;
   /** Fades the panel once the copy has been ignored. */
-  isIgnored: boolean;
 }
 
 /** A labelled line of the panel; the label column keeps the values aligned. */
 function InfoLine({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
-    <>
+    <Fragment>
       <div className="flex items-center gap-2">
         <AkTypography color="textSecondary" className="min-w-40">
           {label}
@@ -31,7 +29,7 @@ function InfoLine({ label, children }: Readonly<{ label: string; children: React
       </div>
 
       <AkDivider color="dark" />
-    </>
+    </Fragment>
   );
 }
 
@@ -40,18 +38,14 @@ function InfoLine({ label, children }: Readonly<{ label: string; children: React
  * and the date of the last monitoring run. Its icon falls back to a placeholder if it fails to load.
  *
  * @param props.app - The inventory app the fake-app list is about.
- * @param props.isIgnored - Whether the copy has been ignored, which fades the panel.
  */
-export function OriginalAppInfo({ app, isIgnored }: Readonly<OriginalAppInfoProps>) {
+export function OriginalAppInfo({ app }: Readonly<OriginalAppInfoProps>) {
   const { app_metadata: metadata } = app;
-  const android = isAndroid(app);
+  const { isAndroid: android } = useSkApp(app);
 
   return (
     <section
-      className={cn(
-        'flex h-fit w-full max-w-100 flex-col self-start border border-border bg-background',
-        isIgnored && 'opacity-60'
-      )}
+      className="flex h-fit w-full max-w-100 flex-col self-start border border-border bg-background"
       aria-label={akMT('storeknox.fakeApps.originalAppDetails')}
       data-test-sk-original-app-info
     >

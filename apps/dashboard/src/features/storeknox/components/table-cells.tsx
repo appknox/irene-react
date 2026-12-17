@@ -2,13 +2,14 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
+import { akMT } from '@irene/translations/intl';
 import { AkSkeleton } from '@irene/ui/ak-skeleton';
 import { AkTypography } from '@irene/ui/ak-typography';
 import AppstoreLogo from '@irene/ui/svgs/appstore-logo.svg?react';
 import StoreknoxPlaystoreLogo from '@irene/ui/svgs/storeknox-playstore-logo.svg?react';
-import type { ApiSkAppMetadata } from '@irene/api/services/storeknox';
+import { type ApiSkAppMetadata } from '@irene/api/services/storeknox';
 
-import { isAndroid, isIos } from '@/features/storeknox/utils/sk-app';
+import { isAndroid, isIos } from '@/relations/storeknox/sk-app';
 
 /** The store listing the shared cells read; a search result is mapped into it by `discoveryResultAsCellApp`. */
 export interface SkCellApp {
@@ -32,10 +33,15 @@ export function SkStoreCell({ app }: Readonly<SkCellProps>) {
 
   return (
     <span className="inline-flex justify-center">
-      {isIos(app) && <AppstoreLogo aria-label="App Store" data-test-sk-store-ios />}
+      {isIos(app) && (
+        <AppstoreLogo aria-label={akMT('storeknox.appStore')} data-test-sk-store-ios />
+      )}
 
       {isAndroid(app) && (
-        <StoreknoxPlaystoreLogo aria-label="Play Store" data-test-sk-store-play-store />
+        <StoreknoxPlaystoreLogo
+          aria-label={akMT('storeknox.playStore')}
+          data-test-sk-store-play-store
+        />
       )}
     </span>
   );

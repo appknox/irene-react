@@ -7,7 +7,7 @@ import type { ApiSkThirdPartyFinding } from '@irene/api/services/storeknox';
 import type { MessageId } from '@irene/translations/messages';
 
 /* A labelled block of the opened finding; the label is upper-cased as in irene. */
-function _Section({
+function Section({
   labelId,
   children,
 }: Readonly<{ labelId: MessageId; children: React.ReactNode }>) {
@@ -41,7 +41,7 @@ export function FindingItem({ finding }: Readonly<{ finding: ApiSkThirdPartyFind
     <AkAccordion
       variant="secondary"
       className="border-border border-t"
-      summaryClassName="rounded-none border-0 bg-background px-6"
+      summaryClassName="rounded-none border-0 bg-background px-5.25 py-2.5 [&>span]:min-w-0 [&>span]:flex-1 [&>svg]:text-foreground-muted"
       summaryText={
         <span
           className="flex w-full items-center justify-between gap-3"
@@ -74,13 +74,13 @@ export function FindingItem({ finding }: Readonly<{ finding: ApiSkThirdPartyFind
     >
       <div className="border-border mx-8 mb-4 flex flex-col gap-2 border p-4">
         {finding.checks && (
-          <_Section labelId="storeknox.thirdPartyFinding.whatItChecks">
+          <Section labelId="storeknox.thirdPartyFinding.whatItChecks">
             <AkTypography variant="body2">{finding.checks}</AkTypography>
-          </_Section>
+          </Section>
         )}
 
         {finding.details.length > 0 && (
-          <_Section labelId="storeknox.thirdPartyFinding.findings">
+          <Section labelId="storeknox.thirdPartyFinding.findings">
             <ul className="m-0 list-disc pl-5">
               {finding.details.map((detail, index) => (
                 <li key={`${index}-${detail}`} className="mb-1 last:mb-0">
@@ -88,19 +88,19 @@ export function FindingItem({ finding }: Readonly<{ finding: ApiSkThirdPartyFind
                 </li>
               ))}
             </ul>
-          </_Section>
+          </Section>
         )}
 
         {!isRisk && finding.description && (
-          <_Section labelId="description">
+          <Section labelId="description">
             <AkTypography variant="body2">{finding.description}</AkTypography>
-          </_Section>
+          </Section>
         )}
 
         {isRisk && finding.business_impact && (
-          <_Section labelId="storeknox.thirdPartyFinding.potentialBusinessImpact">
+          <Section labelId="storeknox.thirdPartyFinding.potentialBusinessImpact">
             <AkTypography variant="body2">{finding.business_impact}</AkTypography>
-          </_Section>
+          </Section>
         )}
       </div>
     </AkAccordion>

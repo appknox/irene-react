@@ -119,9 +119,7 @@ describe('a third-party app’s details', () => {
 
     await renderAtRoute(detailsOf(app));
 
-    const trail = await screen.findByRole('navigation', {
-      name: akMT('storeknox.thirdPartyScansTitle'),
-    });
+    const trail = await screen.findByRole('navigation', { name: 'Breadcrumb' });
 
     expect(
       within(trail).getByRole('link', { name: akMT('storeknox.thirdPartyScansTitle') })
@@ -140,9 +138,9 @@ describe('a third-party app’s details', () => {
     const { router } = await renderAtRoute(detailsOf(app));
 
     await userEvent.click(
-      within(
-        await screen.findByRole('navigation', { name: akMT('storeknox.thirdPartyScansTitle') })
-      ).getByRole('link', { name: akMT('storeknox.thirdPartyScansTitle') })
+      within(await screen.findByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', {
+        name: akMT('storeknox.thirdPartyScansTitle'),
+      })
     );
 
     await waitFor(() =>

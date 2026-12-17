@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import advancedFormat from 'dayjs/plugin/advancedFormat';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import utc from 'dayjs/plugin/utc';
@@ -9,6 +10,9 @@ import { getLocale } from '@irene/translations/intl';
 
 // `localizedFormat` is what makes the tokens below follow the language.
 dayjs.extend(localizedFormat);
+
+// `advancedFormat` is what makes the `Do` token, the day with its ordinal, available.
+dayjs.extend(advancedFormat);
 dayjs.extend(relativeTime);
 dayjs.extend(utc);
 
@@ -53,7 +57,7 @@ export enum DateTimeFormat {
 
 /** The shapes a date or time is written in, named by what they are for. */
 export type DateTimeStyle =
-  'date' | 'mediumDate' | 'longDate' | 'time' | 'dateTime' | 'longDateTime';
+  'date' | 'mediumDate' | 'longDate' | 'ordinalDate' | 'time' | 'dateTime' | 'longDateTime';
 
 /* Named styles over the tokens above, for callers that would rather say why than how. */
 const STYLE_TOKENS: Record<string, string> = {
@@ -65,6 +69,9 @@ const STYLE_TOKENS: Record<string, string> = {
 
   /** The month written out: "April 3, 2026". */
   longDate: DateTimeFormat.LL,
+
+  /** The day with its ordinal, as the StoreKnox tables are written: "3rd Apr 2026". */
+  ordinalDate: 'Do MMM YYYY',
 
   /** The time of day, on the clock the language keeps: "8:02 PM", "20:02". */
   time: DateTimeFormat.LT,

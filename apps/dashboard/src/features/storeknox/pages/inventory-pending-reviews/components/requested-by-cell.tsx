@@ -1,6 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
-
-import { ENUMS } from '@irene/enums';
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
@@ -11,8 +8,7 @@ import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiSkApp } from '@irene/api/services/storeknox';
 
-import { skOrganizationUserOptions } from '@/features/storeknox/queries/inventory';
-import { useOrganization } from '@/hooks/use-organization';
+import { useSkApp } from '@/relations/storeknox/sk-app';
 
 /**
  * Who asked for an app: the member's email for a manual search, or "System"
@@ -21,14 +17,7 @@ import { useOrganization } from '@/hooks/use-organization';
  * @param props.app - Absent while its row loads.
  */
 export function RequestedByCell({ app }: Readonly<{ app?: ApiSkApp }>) {
-  const { selectedId } = useOrganization();
-  const isManual = app?.app_source === ENUMS.SK_DISCOVERY.MANUAL;
-  const addedBy = app?.added_by;
-
-  const { data: requester } = useQuery({
-    ...skOrganizationUserOptions(selectedId(), addedBy ?? ''),
-    enabled: isManual && Boolean(addedBy),
-  });
+  const { requester, isManuallyAdded: isManual } = useSkApp(app, { requester: true });
 
   if (!app) {
     return <AkSkeleton width="120px" height="16px" />;

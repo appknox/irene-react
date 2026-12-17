@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { ENUMS } from '@irene/enums';
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
@@ -8,7 +10,7 @@ import TpMinimalRisk from '@irene/ui/svgs/tp-minimal-risk.svg?react';
 import type { ApiSkThirdPartyApp } from '@irene/api/services/storeknox';
 
 /* The illustration for a risk status; a code the enum does not name has none, where irene drew the minimal one. */
-function _RiskIllustration({ status }: Readonly<{ status: number }>) {
+function RiskIllustration({ status }: Readonly<{ status: number }>) {
   switch (status) {
     case ENUMS.SK_THIRD_PARTY_APP_RISK_STATUS.HIGH:
       return <TpHighRisk className="w-25" data-test-sk-third-party-risk-illustration="high" />;
@@ -33,7 +35,7 @@ function _RiskIllustration({ status }: Readonly<{ status: number }>) {
 export function RiskSection({ app }: Readonly<{ app: ApiSkThirdPartyApp }>) {
   return (
     <section
-      className="flex w-full items-center justify-between border border-border bg-background p-6"
+      className="flex w-full items-center justify-between border border-border bg-background p-5.25"
       aria-label={akMT('riskScore')}
       data-test-sk-third-party-risk-section
     >
@@ -47,7 +49,7 @@ export function RiskSection({ app }: Readonly<{ app: ApiSkThirdPartyApp }>) {
             <AkMessageTranslate id="storeknox.riskScoreUnavailable" />
           </AkTypography>
         ) : (
-          <>
+          <Fragment>
             <AkTypography variant="h1" fontWeight="bold" data-test-sk-third-party-score>
               {app.score}
               <span className="text-foreground-muted text-2xl">/100</span>
@@ -63,11 +65,11 @@ export function RiskSection({ app }: Readonly<{ app: ApiSkThirdPartyApp }>) {
                 values={{ version: app.version }}
               />
             </AkTypography>
-          </>
+          </Fragment>
         )}
       </div>
 
-      {app.score !== null && <_RiskIllustration status={app.risk_status} />}
+      {app.score !== null && <RiskIllustration status={app.risk_status} />}
     </section>
   );
 }

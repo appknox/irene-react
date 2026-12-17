@@ -10,6 +10,7 @@ import { SubmissionEndpoints } from '@irene/api/services/submission';
 import { HTTP_STATUS_CODES } from '@irene/constants';
 import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
+import { publishWebsocketRecord } from '@irene/websocket/signals';
 
 import {
   buildOrganization,
@@ -27,7 +28,7 @@ import {
   signInToStoreknox,
 } from '@tests/storeknox';
 
-import { skSubmissionProgress } from '@/features/storeknox/utils/submission';
+import { submissionProgress } from '@/relations/submission';
 import { renderAtRoute } from '@tests/render';
 import { buildAPITestURL, server } from '@tests/server';
 
@@ -133,6 +134,36 @@ describe('an app’s checks and scan', () => {
     await waitFor(() => expect(critical).toHaveTextContent(String(risk.risk_count_critical)));
   });
 
+  it('reads the finding counts again once the file’s static scan has finished', async () => {
+    mockStoreknoxOrganization();
+
+    const file = buildSkCoreFile();
+    const app = buildSkInventoryApp({ core_project: 4, core_project_latest_version: file.id });
+
+    let counted = buildSkFileRisk({ risk_count_critical: 2 });
+
+    mockSkInventoryApp(app);
+
+    server.use(
+      http.get(buildAPITestURL(FileEndpoints.detail(file.id)), () => HttpResponse.json(file)),
+      http.get(buildAPITestURL(FileEndpoints.risk(file.id)), () => HttpResponse.json(counted))
+    );
+
+    await renderAtRoute(detailsOf(app.id));
+
+    const critical = await screen.findByText(akMT('critical'));
+    const criticalCount = critical.closest('[data-test-sk-risk="critical"]');
+
+    await waitFor(() => expect(criticalCount).toHaveTextContent('2'));
+
+    /* The scan found more after the page read the counts, and the server sends no summary of its own. */
+    counted = buildSkFileRisk({ risk_count_critical: 9 });
+
+    publishWebsocketRecord('file', { id: file.id, static_scan_progress: 100 });
+
+    await waitFor(() => expect(criticalCount).toHaveTextContent('9'));
+  });
+
   it('says the account cannot see the latest file', async () => {
     mockStoreknoxOrganization();
 
@@ -169,7 +200,7 @@ describe('an app’s checks and scan', () => {
 
     await renderAtRoute(detailsOf(app.id));
 
-    expect(await screen.findByText(`${skSubmissionProgress(submission)}%`)).toBeInTheDocument();
+    expect(await screen.findByText(`${submissionProgress(submission)}%`)).toBeInTheDocument();
   });
 
   it('starts an upload of an app not on Appknox and follows it', async () => {
@@ -195,7 +226,7 @@ describe('an app’s checks and scan', () => {
 
     await userEvent.click(screen.getByRole('button', { name: akMT('storeknox.initiateUpload') }));
 
-    expect(await screen.findByText(`${skSubmissionProgress(submission)}%`)).toBeInTheDocument();
+    expect(await screen.findByText(`${submissionProgress(submission)}%`)).toBeInTheDocument();
   });
 
   it('refuses an upload another member has already started', async () => {
@@ -490,9 +521,7 @@ describe('an upload the server has not started', () => {
     await renderAtRoute(detailsOf(app.id));
 
     /* A stage with no percentage of its own draws the bar empty. */
-    expect(
-      await screen.findByText(`${skSubmissionProgress(submission) ?? 0}%`)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(`${submissionProgress(submission) ?? 0}%`)).toBeInTheDocument();
   });
 });
 

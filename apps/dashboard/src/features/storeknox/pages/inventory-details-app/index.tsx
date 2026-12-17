@@ -4,7 +4,7 @@ import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
 import { AkTypography } from '@irene/ui/ak-typography';
-import type { ApiSkInventoryApp } from '@irene/api/services/storeknox';
+import { type ApiSkInventoryApp } from '@irene/api/services/storeknox';
 
 import {
   DetailsSectionHeader,
@@ -15,7 +15,7 @@ import {
   fakeAppDetectionIsInitializing,
   monitoringIsDisabledWithNoResults,
   storeMonitoringIsPending,
-} from '@/features/storeknox/utils/sk-app';
+} from '@/relations/storeknox/sk-app';
 
 import { DetailsInfoRows } from '@/features/storeknox/components/details-info-rows';
 import { useInventoryApp } from '@/features/storeknox/hooks/use-inventory-app';

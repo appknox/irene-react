@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, Outlet, useMatchRoute, useSearch } from '@tanstack/react-router';
+import { Fragment } from 'react';
 
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
@@ -95,7 +96,7 @@ export function InventoryLayout() {
           </AkButton>
 
           {isOwner() && (
-            <>
+            <Fragment>
               <AkDivider direction="vertical" color="dark" className="h-8" />
 
               <AkDrawer>
@@ -111,7 +112,7 @@ export function InventoryLayout() {
 
                 <SettingsDrawer />
               </AkDrawer>
-            </>
+            </Fragment>
           )}
         </div>
       </div>

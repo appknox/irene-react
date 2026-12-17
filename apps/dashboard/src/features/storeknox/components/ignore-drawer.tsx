@@ -1,17 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
-import { AkDivider } from '@irene/ui/ak-divider';
 import { AkDrawer, AkDrawerClose, AkDrawerContent, AkDrawerHeader } from '@irene/ui/ak-drawer';
 import { AkFormProvider } from '@irene/ui/ak-form';
+import { AkTextarea } from '@irene/ui/ak-textarea';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
-import type { ApiSkFakeApp } from '@irene/api/services/storeknox';
+import { type ApiSkFakeApp } from '@irene/api/services/storeknox';
+
+import {
+  SkDrawerActions,
+  SkDrawerBody,
+  SkDrawerCard,
+} from '@/features/storeknox/components/sk-drawer-card';
 
 import {
   IgnoreFakeAppField,
@@ -20,7 +26,7 @@ import {
 } from '@/features/storeknox/schemas/ignore-fake-app';
 
 import { useFakeAppReview } from '@/features/storeknox/hooks/use-fake-app-review';
-import { isFakeAppAddedToInventory, isFakeAppIgnored } from '@/features/storeknox/utils/fake-app';
+import { useSkFakeApp } from '@/relations/storeknox/fake-app';
 
 interface IgnoreDrawerProps {
   skAppId: number | string;
@@ -33,7 +39,7 @@ interface IgnoreDrawerProps {
 
 /** Who ignored the copy, when, and why, for a copy that has been ignored. */
 function IgnoredDetails({ fakeApp }: Readonly<{ fakeApp: ApiSkFakeApp }>) {
-  const addedToInventory = isFakeAppAddedToInventory(fakeApp);
+  const { isAddedToInventory: addedToInventory } = useSkFakeApp(fakeApp);
 
   const details = [
     {
@@ -52,10 +58,10 @@ function IgnoredDetails({ fakeApp }: Readonly<{ fakeApp: ApiSkFakeApp }>) {
   ];
 
   return (
-    <>
-      <dl className="flex flex-col gap-3 p-4">
+    <Fragment>
+      <dl className="flex flex-col gap-2.5 p-5.25">
         {details.map(({ label, value }) => (
-          <div key={label} className="flex items-start gap-2">
+          <div key={label} className="flex items-start gap-1.75">
             <AkTypography
               tag="dt"
               color="textSecondary"
@@ -73,22 +79,18 @@ function IgnoredDetails({ fakeApp }: Readonly<{ fakeApp: ApiSkFakeApp }>) {
 
       {/* The wording follows the status; the link needs the inventory app's id. */}
       {addedToInventory && fakeApp.added_to_inventory_app !== null && (
-        <>
-          <AkDivider color="dark" />
-
-          <div className="p-4">
-            <AkButton asChild variant="outlined" color="neutral">
-              <Link
-                to="/dashboard/storeknox/inventory-details/$id"
-                params={{ id: String(fakeApp.added_to_inventory_app) }}
-              >
-                {akMT('storeknox.viewInInventory')}
-              </Link>
-            </AkButton>
-          </div>
-        </>
+        <SkDrawerActions className="gap-4 p-5.25 shadow-13">
+          <AkButton asChild variant="outlined" color="neutral">
+            <Link
+              to="/dashboard/storeknox/inventory-details/$id"
+              params={{ id: String(fakeApp.added_to_inventory_app) }}
+            >
+              {akMT('storeknox.viewInInventory')}
+            </Link>
+          </AkButton>
+        </SkDrawerActions>
       )}
-    </>
+    </Fragment>
   );
 }
 
@@ -114,7 +116,7 @@ function IgnoreForm({
   return (
     <AkFormProvider {...form}>
       <form noValidate onSubmit={submit}>
-        <div className="flex flex-col gap-5 p-4">
+        <SkDrawerBody className="gap-6 p-5.25">
           <AkTypography>
             {addToInventory
               ? akMT('storeknox.ignoreConfirmationPromptAndAddToInventory', {
@@ -128,23 +130,11 @@ function IgnoreForm({
             label={akMT('reason')}
             labelProps={{ className: 'text-sm text-foreground-muted' }}
           >
-            <textarea
-              rows={6}
-              placeholder={akMT('storeknox.ignoreReasonPlaceholder')}
-              className="
-                w-full resize-y rounded-sm border border-input bg-transparent px-3 py-2 text-base
-                outline-none
-                placeholder:text-muted-foreground
-                focus-visible:border-border-strong
-                aria-invalid:border-danger
-              "
-            />
+            <AkTextarea rows={6} placeholder={akMT('storeknox.ignoreReasonPlaceholder')} />
           </IgnoreFakeAppField>
-        </div>
+        </SkDrawerBody>
 
-        <AkDivider color="dark" />
-
-        <div className="flex items-center gap-3 p-4">
+        <SkDrawerActions className="gap-4 p-5.25 shadow-13">
           <AkButton
             type="submit"
             loading={review.isPending}
@@ -161,7 +151,7 @@ function IgnoreForm({
               {akMT('cancel')}
             </AkButton>
           </AkDrawerClose>
-        </div>
+        </SkDrawerActions>
       </form>
     </AkFormProvider>
   );
@@ -185,8 +175,9 @@ export function IgnoreDrawer({
   open,
   onClose,
 }: Readonly<IgnoreDrawerProps>) {
+  const { isIgnored } = useSkFakeApp(fakeApp);
   const [wasOpen, setWasOpen] = useState(open);
-  const [ignored, setIgnored] = useState(() => isFakeAppIgnored(fakeApp));
+  const [ignored, setIgnored] = useState(isIgnored);
 
   /*
    * The mode is taken when the drawer opens and held until it closes: confirming merges the
@@ -197,7 +188,7 @@ export function IgnoreDrawer({
     setWasOpen(open);
 
     if (open) {
-      setIgnored(isFakeAppIgnored(fakeApp));
+      setIgnored(isIgnored);
     }
   }
 
@@ -205,7 +196,7 @@ export function IgnoreDrawer({
     <AkDrawer open={open} onOpenChange={(next) => !next && onClose()}>
       <AkDrawerContent
         aria-describedby={undefined}
-        className="w-125 max-w-full"
+        className="w-173 max-w-full"
         data-test-sk-ignore-drawer
       >
         <AkDrawerHeader
@@ -213,16 +204,18 @@ export function IgnoreDrawer({
           closeLabel={akMT('close')}
         />
 
-        {ignored ? (
-          <IgnoredDetails fakeApp={fakeApp} />
-        ) : (
-          <IgnoreForm
-            skAppId={skAppId}
-            fakeApp={fakeApp}
-            addToInventory={addToInventory}
-            onClose={onClose}
-          />
-        )}
+        <SkDrawerCard className="w-162.5">
+          {ignored ? (
+            <IgnoredDetails fakeApp={fakeApp} />
+          ) : (
+            <IgnoreForm
+              skAppId={skAppId}
+              fakeApp={fakeApp}
+              addToInventory={addToInventory}
+              onClose={onClose}
+            />
+          )}
+        </SkDrawerCard>
       </AkDrawerContent>
     </AkDrawer>
   );

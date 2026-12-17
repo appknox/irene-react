@@ -72,12 +72,20 @@ export function MonitoringStatusHeader({
           </AkIconButton>
         </AkPopoverTrigger>
 
-        <AkPopoverContent side="bottom" className="w-50 p-0" data-test-sk-monitoring-filter>
-          <AkTypography variant="subtitle2" className="bg-background-subtle px-4 py-2">
+        <AkPopoverContent
+          side="bottom"
+          align="start"
+          sideOffset={0}
+          alignOffset={-12}
+          className="w-50 p-0"
+          data-test-sk-monitoring-filter
+        >
+          <AkTypography variant="subtitle2" className="bg-background-subtle px-4 py-2 uppercase">
             <AkMessageTranslate id="status" />
           </AkTypography>
 
           <AkRadioGroup
+            className="flex-col flex-nowrap items-stretch gap-0"
             aria-label={akMT('status')}
             value={String(selected)}
             onValueChange={(value) => {
@@ -92,11 +100,11 @@ export function MonitoringStatusHeader({
               <div key={option.value}>
                 <label
                   className="
-                    flex cursor-pointer items-center gap-2 py-2 pl-4
+                    flex h-11.5 cursor-pointer items-center gap-2 pl-3.5
                     hover:bg-background-subtle
                   "
                 >
-                  <AkRadio value={String(option.value)} />
+                  <AkRadio value={String(option.value)} className="size-4.25" />
 
                   <AkTypography tag="span">{option.label}</AkTypography>
                 </label>

@@ -5,6 +5,7 @@ import { unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 
+import { SkTableSkeleton } from '@/features/storeknox/components/sk-list-skeleton';
 import { DiscoverResultsPage } from '@/features/storeknox/pages/discover-results';
 import { skDiscoveryResultsSearchSchema } from '@/features/storeknox/utils/discovery';
 import { skErrorMessage } from '@/features/storeknox/utils/error-message';
@@ -39,5 +40,6 @@ export const Route = createFileRoute('/_authenticated/dashboard_/storeknox/disco
     });
   },
 
+  pendingComponent: SkTableSkeleton,
   component: DiscoverResultsPage,
 });

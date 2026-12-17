@@ -3,10 +3,11 @@ import { Link } from '@tanstack/react-router';
 import { formatDateTime } from '@irene/translations/date-time';
 import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
-import { AkTypography } from '@irene/ui/ak-typography';
-import type { ApiSkFakeApp } from '@irene/api/services/storeknox';
+import { AkLink } from '@irene/ui/ak-link';
+import { AkNotificationBanner } from '@irene/ui/ak-notification-banner';
+import { type ApiSkFakeApp } from '@irene/api/services/storeknox';
 
-import { isFakeAppAddedToInventory, isFakeAppIgnored } from '@/features/storeknox/utils/fake-app';
+import { useSkFakeApp } from '@/relations/storeknox/fake-app';
 
 /**
  * The note above an ignored copy: when it was ignored, and a link to the inventory app when it was
@@ -15,39 +16,47 @@ import { isFakeAppAddedToInventory, isFakeAppIgnored } from '@/features/storekno
  * @param props.fakeApp - The copy; nothing renders unless it has been ignored.
  */
 export function IgnoredBanner({ fakeApp }: Readonly<{ fakeApp: ApiSkFakeApp }>) {
-  if (!isFakeAppIgnored(fakeApp)) {
+  const { isIgnored, isAddedToInventory: addedToInventory } = useSkFakeApp(fakeApp);
+
+  if (!isIgnored) {
     return null;
   }
 
-  const addedToInventory = isFakeAppAddedToInventory(fakeApp);
-
-  return (
-    <div
-      role="status"
-      className="flex h-11 w-full items-center gap-3 bg-warning-surface px-6 text-warning-strong"
-      data-test-sk-fake-app-ignored-banner
-    >
-      <AkIcon name="material-symbols:warning" />
-
-      <AkTypography color="inherit">
+  const message = (
+    <span className="inline-flex items-center">
+      <span>
         {addedToInventory
           ? akMT('storeknox.fakeApps.ignoredBannerIgnoredAndAddedToInventory')
           : akMT('storeknox.fakeApps.ignoredBannerIgnored')}{' '}
         <strong>{formatDateTime(fakeApp.reviewed_on, 'mediumDate')}</strong>
         {addedToInventory && '.'}
-      </AkTypography>
+      </span>
 
       {addedToInventory && fakeApp.added_to_inventory_app !== null && (
-        <Link
-          to="/dashboard/storeknox/inventory-details/$id"
-          params={{ id: String(fakeApp.added_to_inventory_app) }}
-          className="inline-flex items-center gap-1 text-sm font-medium text-secondary"
-        >
-          {akMT('storeknox.viewInInventory')}
+        <AkLink color="textPrimary" underline="none" asChild>
+          <Link
+            to="/dashboard/storeknox/inventory-details/$id"
+            params={{ id: String(fakeApp.added_to_inventory_app) }}
+            className="
+              ml-3.5 inline-flex items-center gap-1 rounded-xs bg-neutral-200 px-2 pt-1 pb-1.5
+            "
+          >
+            {akMT('storeknox.viewInInventory')}
 
-          <AkIcon name="material-symbols:arrow-right-alt" className="size-4" />
-        </Link>
+            <AkIcon name="material-symbols:arrow-right-alt" className="size-3.5" />
+          </Link>
+        </AkLink>
       )}
-    </div>
+    </span>
+  );
+
+  return (
+    <AkNotificationBanner
+      messages={[
+        { id: 'sk-fake-app-ignored', icon: 'material-symbols:warning', color: 'error', message },
+      ]}
+      role="status"
+      data-test-sk-fake-app-ignored-banner
+    />
   );
 }

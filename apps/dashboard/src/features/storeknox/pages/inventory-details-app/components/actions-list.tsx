@@ -7,25 +7,17 @@ import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
 import { AkTypography } from '@irene/ui/ak-typography';
-import type { ApiSkInventoryApp } from '@irene/api/services/storeknox';
+import { type ApiSkInventoryApp } from '@irene/api/services/storeknox';
 
 import {
   DetailsSectionHeader,
   DetailsSectionInfo,
 } from '@/features/storeknox/components/details-section';
 
-import {
-  fakeAppDetectionHasResults,
-  fakeAppDetectionIsInitializing,
-  isDecommissioned,
-  isReadOnly,
-  storeMonitoringIsPending,
-  storeMonitoringNeedsAction,
-} from '@/features/storeknox/utils/sk-app';
-
 import { SkCheckChip } from '@/features/storeknox/components/sk-check-chip';
 import { useOrganization } from '@/hooks/use-organization';
 import { storeknoxOrganizationOptions } from '@/queries/organization';
+import { isDecommissioned, isReadOnly, useSkApp } from '@/relations/storeknox/sk-app';
 
 interface AppAction {
   id: 'unscanned-version' | 'brand-abuse' | 'malware-detected';
@@ -60,10 +52,17 @@ function useAppActions(app: ApiSkInventoryApp): AppAction[] {
   const detectsFakeApps = Boolean(storeknoxOrganization?.sk_features.fake_app_detection);
   const monitoringOff = !app.monitoring_enabled;
 
-  const storePending = storeMonitoringIsPending(app);
+  const {
+    storeMonitoringIsPending,
+    storeMonitoringNeedsAction,
+    fakeAppDetectionIsInitializing,
+    fakeAppDetectionHasResults,
+  } = useSkApp(app);
+
+  const storePending = storeMonitoringIsPending;
   const storeUnavailable = storePending || (monitoringOff && !app.has_store_monitoring_data);
 
-  const fakePending = fakeAppDetectionIsInitializing(app);
+  const fakePending = fakeAppDetectionIsInitializing;
   const fakeUnavailable = fakePending || (monitoringOff && !app.has_fake_app_detection_data);
 
   const notSold = { needsAction: false, showDisabledState: false, statusIsInitializing: false };
@@ -73,7 +72,7 @@ function useAppActions(app: ApiSkInventoryApp): AppAction[] {
       id: 'unscanned-version',
       label: akMT('storeknox.unscannedVersion'),
       hidden: false,
-      needsAction: storeMonitoringNeedsAction(app),
+      needsAction: storeMonitoringNeedsAction,
       featureInProgress: false,
       showDisabledState: monitoringOff,
       statusIsInitializing: storePending,
@@ -87,7 +86,7 @@ function useAppActions(app: ApiSkInventoryApp): AppAction[] {
           id: 'brand-abuse',
           label: akMT('storeknox.fakeAppsTitle'),
           hidden: false,
-          needsAction: fakeAppDetectionHasResults(app),
+          needsAction: fakeAppDetectionHasResults,
           featureInProgress: false,
           showDisabledState: monitoringOff,
           statusIsInitializing: fakePending,
@@ -118,7 +117,7 @@ function useAppActions(app: ApiSkInventoryApp): AppAction[] {
 }
 
 /** The link a check opens; the fake-apps check opens the app's own fake-app list. */
-function _ActionLink({
+function ActionLink({
   action,
   appId,
   children,
@@ -168,7 +167,7 @@ export function ActionsList({ app }: Readonly<{ app: ApiSkInventoryApp }>) {
   ).length;
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="mt-5.25 flex w-full flex-col">
       <DetailsSectionHeader
         color="white"
         className="h-12.5"
@@ -192,7 +191,7 @@ export function ActionsList({ app }: Readonly<{ app: ApiSkInventoryApp }>) {
               title={action.disabledTooltip}
             >
               <span className="inline-flex" data-test-sk-action={action.id}>
-                <_ActionLink action={action} appId={app.id}>
+                <ActionLink action={action} appId={app.id}>
                   <SkCheckChip
                     label={action.label}
                     needsAction={action.needsAction}
@@ -202,7 +201,7 @@ export function ActionsList({ app }: Readonly<{ app: ApiSkInventoryApp }>) {
                     disabled={action.disabled}
                     readOnly={isReadOnly(app)}
                   />
-                </_ActionLink>
+                </ActionLink>
               </span>
             </AkTooltip>
           ))}

@@ -1,14 +1,18 @@
-import { getRouteApi, Link, useLocation } from '@tanstack/react-router';
+import { getRouteApi, Link } from '@tanstack/react-router';
 
-import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
-import { AkBreadcrumbs, AkBreadcrumbsItem } from '@irene/ui/ak-breadcrumbs';
+import { AkBreadcrumbs } from '@irene/ui/ak-breadcrumbs';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiSkThirdPartyApp } from '@irene/api/services/storeknox';
 
-import { SkPlatformLabel } from '@/features/storeknox/components/sk-platform-label';
+import {
+  SkChipStrip,
+  SkPlatformChip,
+  SkStoreChip,
+} from '@/features/storeknox/components/sk-detail-chips';
+
 import { SkRoundAppIcon } from '@/features/storeknox/components/sk-round-app-icon';
-import { SkStoreLabel } from '@/features/storeknox/components/sk-store-label';
+import { useThirdPartyListSearch } from '@/features/storeknox/store';
 
 import { VersionSelect } from './version-select';
 
@@ -39,28 +43,33 @@ const routeApi = getRouteApi('/_authenticated/dashboard_/storeknox/third-party-s
  */
 export function DetailsHeader({ app, region, selectedVersion }: Readonly<DetailsHeaderProps>) {
   const navigate = routeApi.useNavigate();
-  const listSearch = useLocation({ select: (location) => location.state.thirdPartyListSearch });
+  const listSearch = useThirdPartyListSearch();
   const name = app.title || app.package_name;
   const android = app.store === 'playstore';
 
   return (
     <section className="w-full" aria-label={name} data-test-sk-third-party-details-header>
-      <AkBreadcrumbs aria-label={akMT('storeknox.thirdPartyScansTitle')} className="pb-2">
-        <AkBreadcrumbsItem asChild>
-          <Link
-            to="/dashboard/storeknox/third-party-scans"
-            search={listSearch ?? { tp_store: app.store, tp_region: region }}
-          >
-            <AkMessageTranslate id="storeknox.thirdPartyScansTitle" />
-          </Link>
-        </AkBreadcrumbsItem>
-
-        <AkBreadcrumbsItem current>{name}</AkBreadcrumbsItem>
-      </AkBreadcrumbs>
+      <AkBreadcrumbs
+        items={[
+          {
+            title: akMT('storeknox.thirdPartyScansTitle'),
+            link: (
+              <Link
+                to="/dashboard/storeknox/third-party-scans"
+                search={listSearch ?? { tp_store: app.store, tp_region: region }}
+              >
+                {akMT('storeknox.thirdPartyScansTitle')}
+              </Link>
+            ),
+          },
+          { title: name },
+        ]}
+        className="pb-2"
+      />
 
       <div
         className="
-          flex w-full items-center justify-between gap-2 border border-border bg-background p-6
+          flex w-full items-center justify-between gap-2 border border-border bg-background p-5.25
         "
       >
         <div className="flex min-w-0 items-center gap-4">
@@ -96,15 +105,11 @@ export function DetailsHeader({ app, region, selectedVersion }: Readonly<Details
         )}
       </div>
 
-      <div className="flex w-full gap-2 border border-t-0 border-border bg-background px-4 py-2">
-        <span className="flex items-center gap-2 rounded-sm bg-background-subtle px-3 py-1">
-          <SkPlatformLabel android={android} />
-        </span>
+      <SkChipStrip>
+        <SkPlatformChip android={android} />
 
-        <span className="flex items-center gap-2 rounded-sm bg-background-subtle px-3 py-1">
-          <SkStoreLabel android={android} />
-        </span>
-      </div>
+        <SkStoreChip android={android} />
+      </SkChipStrip>
     </section>
   );
 }

@@ -48,12 +48,13 @@ export function useTrackedSubmission(
     submission,
     isLoading: followedId !== null && query.isPending,
     userCanAccessSubmission: Boolean(submission) || (query.isError && !cannotSee),
+    follow: setStartedId,
+
     /* A no-op with no upload, as irene's `resolveVersionSubmission`. */
     refetch: () => {
       if (followedId !== null) {
         void query.refetch();
       }
     },
-    follow: setStartedId,
   };
 }

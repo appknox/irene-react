@@ -129,10 +129,6 @@ Two layers, deliberately separate:
   --color-disabled-field: var(--color-neutral-100);
   --color-disabled-button: var(--color-neutral-400);
 
-  /* What each platform is marked with, wherever an app's platform is shown. */
-  --color-android: #33a852;
-  --color-ios: #8d9096;
-
   /* What the AI features are marked with, wherever one is offered. */
   --color-ai: var(--color-teal-400);
   --color-ai-hover: var(--color-teal-500);
@@ -155,6 +151,9 @@ Two layers, deliberately separate:
   /* A copy's overall AI finding: a pale blue card with its confidence in rose. */
   --color-fake-app-finding: #e6f9ff;
   --color-fake-app-confidence: #f43f5e;
+
+  /* The findings of a copy that has been ignored, which grey out rather than fade. */
+  --color-fake-app-ignored: #f1f1f1;
 
   /* ---------------------------------------------------------------------
      Severity — how a finding is ranked. A scan reports counts at each.
@@ -205,6 +204,9 @@ Two layers, deliberately separate:
 
   /* The layout: the top bar, the side navigation, and the panels they open. */
   --shadow-18: 4px 4px 20px rgba(222, 222, 222, 0.25);
+
+  /* The notification banner, which sits over the page it covers. */
+  --shadow-19: 0px 4px 20px rgba(64, 64, 64, 0.15);
 
   /* ---------------------------------------------------------------------
      Typography — px for the same reason as spacing.
