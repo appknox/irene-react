@@ -12,10 +12,19 @@ import { AkButton } from '@irene/ui/ak-button';
 import { AkDivider } from '@irene/ui/ak-divider';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTypography } from '@irene/ui/ak-typography';
+import { cn } from '@irene/ui/cn';
 
-function _WarningMark() {
+/**
+ * The warning square the bar and the modal both carry.
+ *
+ * @param props.className - Merged into the square, for the bar that stretches it to its own height.
+ */
+function _WarningMark({ className }: Readonly<{ className?: string }>) {
   return (
-    <span className="flex bg-warning-surface p-1.75 text-warning-strong" aria-hidden="true">
+    <span
+      className={cn('flex items-center bg-warning-surface p-1.75 text-warning-strong', className)}
+      aria-hidden="true"
+    >
       <AkIcon name="material-symbols:warning" className="size-5" />
     </span>
   );
@@ -31,7 +40,7 @@ export function Disclaimer() {
       className="mt-7.5 flex items-center border border-border bg-background"
       data-test-sk-discovery-disclaimer
     >
-      <_WarningMark />
+      <_WarningMark className="self-stretch" />
 
       <AkTypography fontWeight="medium" className="ml-3.5">
         <AkMessageTranslate id="storeknox.disclaimerLabel" />
