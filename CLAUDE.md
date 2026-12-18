@@ -101,6 +101,54 @@ Not `toHaveTextContent('version: 9.0.16')`. A test that hardcodes what the
 factory generated passes for the wrong reason and breaks when the factory
 changes.
 
+## Relations
+
+A model's derived fields and its related-record fetching live in one module,
+`apps/dashboard/src/relations/<model>.ts`, imported by every feature that
+renders the model.
+
+**Derived fields are plain exported predicates** taking the record, not hooks,
+so a table's column definitions can call them outside a component:
+
+```ts
+export const hasMultipleFiles = (project: ApiProject) => project.file_count > 1;
+export const isManualScanAvailable = (project: ApiProject) => project.is_manual_scan_available;
+```
+
+**Related records are fetched by a single `use<Model>` hook**, each relation
+enabled by an option, so a screen that hides the column issues no request:
+
+```ts
+export function useProject(project: ApiProject | undefined, relations: { risk?: boolean } = {}) {
+  const lastFile = project?.last_file ?? undefined;
+  const fetchRisk = relations.risk === true && lastFile !== undefined;
+  const risk = useQuery({ ...projectFileRiskOptions(lastFile?.id ?? ''), enabled: fetchRisk });
+
+  return { project, lastFile, risk: risk.data, ...relationState([risk]) };
+}
+```
+
+**Combine the loading flags with `relationState`**, never `a.isPending ||
+b.isPending`. A query held off by `enabled: false` reports `isPending: true`
+with `fetchStatus: 'idle'` indefinitely, so combining the flags by hand leaves a
+skeleton on every record that has no relation to fetch:
+
+```ts
+isPending: queries.some((query) => query.isPending && query.fetchStatus !== 'idle');
+```
+
+**A record pushed over the websocket is written into the query cache inside the
+hook**, not in the component, and written rather than invalidated when the
+payload is complete:
+
+```ts
+useWebsocketRecord('file-risk', (pushed) => {
+  queryClient.setQueryData<ApiFileRisk>(projectKeys.fileRisk(lastFile.id), (held) =>
+    held === undefined ? held : { ...held, ...pushed }
+  );
+});
+```
+
 ## Porting from irene
 
 `appknox/irene` is the source of truth, not the notes in `migration/`. Carry
