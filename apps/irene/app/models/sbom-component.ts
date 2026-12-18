@@ -40,9 +40,9 @@ export default class SbomComponentModel extends Model {
   @belongsTo('sbom-file', { async: true, inverse: null })
   declare sbFile: AsyncBelongsTo<SbomFileModel>;
 
-  /** The file when already loaded; never triggers a fetch. */
+  /** The file the relationship holds, read without awaiting the proxy. */
   get loadedSbFile() {
-    return this.belongsTo('sbFile').value() as SbomFileModel | null;
+    return this.sbFile.get('content');
   }
 
   @attr('string')

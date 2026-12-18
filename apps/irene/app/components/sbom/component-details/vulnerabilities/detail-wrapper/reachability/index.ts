@@ -91,21 +91,23 @@ export default class SbomComponentDetailsVulnerabilitiesDetailWrapperReachabilit
   }
 
   get reasoningSegments(): ReasoningSegmentView[] {
-    const segments = tokenizeReasoning(this.reasoning).map((segment) => {
-      if (segment.kind !== 'verdict') {
+    const segments = tokenizeReasoning(this.reasoning).map(
+      (segment): ReasoningSegmentView => {
+        if (segment.kind !== 'verdict') {
+          return {
+            isVerdict: false,
+            text: segment.text,
+            tone: 'inconclusive',
+          };
+        }
+
         return {
-          isVerdict: false,
-          text: segment.text,
-          tone: 'inconclusive',
+          isVerdict: true,
+          text: this.intl.t(reachabilityLabelKey(segment.verdict)),
+          tone: reachabilityTone(segment.verdict),
         };
       }
-
-      return {
-        isVerdict: true,
-        text: this.intl.t(reachabilityLabelKey(segment.verdict)),
-        tone: reachabilityTone(segment.verdict),
-      };
-    });
+    );
 
     const last = segments.at(-1);
 
