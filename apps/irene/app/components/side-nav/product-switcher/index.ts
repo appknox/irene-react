@@ -16,9 +16,12 @@ interface SwitcherMenuItem {
     | 'ak-svg/sm-indicator'
     | 'ak-svg/vapt-indicator'
     | 'ak-svg/security-indicator'
-    | 'ak-svg/offensive-security-indicator';
+    | 'ak-svg/offensive-security-indicator'
+    | 'ak-svg/rasp-indicator';
   label: string;
-  route: string;
+  route?: string;
+  /* A page the React app serves, which the Ember router has no route for. */
+  href?: string;
   key: string;
   openInNewTab?: boolean;
 }
@@ -66,6 +69,10 @@ export default class SideNavProductSwitcherComponent extends Component<SideNavPr
     return this.organization?.selected?.features?.storeknox;
   }
 
+  get showRasp() {
+    return this.organization?.selected?.features?.rasp;
+  }
+
   get isSecurityEnabled() {
     return this.me.org?.has_security_permission;
   }
@@ -101,6 +108,13 @@ export default class SideNavProductSwitcherComponent extends Component<SideNavPr
           : this.intl.t('storeknox.title'),
         route: 'authenticated.storeknox.inventory.app-list',
         key: 'storeknox',
+      },
+      this.showRasp && {
+        id: 'rasp-svg',
+        svg: 'ak-svg/rasp-indicator',
+        label: this.intl.t('rasp.title'),
+        href: '/dashboard/rasp/apps',
+        key: 'rasp',
       },
       this.isSecurityEnabled && {
         id: 'security-svg',

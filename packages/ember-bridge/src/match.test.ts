@@ -148,6 +148,31 @@ describe('findEmberPath', () => {
   });
 });
 
+describe('the RASP console in REACT_OWNED_PATHS', () => {
+  it('claims the console route and every page under it', () => {
+    for (const pathname of [
+      '/dashboard/rasp',
+      '/dashboard/rasp/apps',
+      '/dashboard/rasp/apps/42/builds',
+    ]) {
+      expect(isReactOwned(pathname)).toBe(true);
+      expect(findEmberPath(pathname)).toBeUndefined();
+    }
+  });
+
+  it('leaves a sibling that merely starts with the same letters to the Ember app', () => {
+    expect(isReactOwned('/dashboard/rasp-reports')).toBe(false);
+    expect(findEmberPath('/dashboard/rasp-reports')).toBe('/dashboard/rasp-reports');
+  });
+
+  it('hands the pages around it back to the Ember app', () => {
+    for (const pathname of ['/dashboard/home', '/dashboard/projects', '/dashboard/storeknox']) {
+      expect(isReactOwned(pathname)).toBe(false);
+      expect(findEmberPath(pathname)).toBe(pathname);
+    }
+  });
+});
+
 describe('REACT_OWNED_PATHS', () => {
   it('lists only absolute paths, each a route or a /* branch', () => {
     for (const path of REACT_OWNED_PATHS) {

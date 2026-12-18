@@ -170,6 +170,60 @@ module('Acceptance | home page', function (hooks) {
     );
   });
 
+  test('it shows the RASP card, linking to the React console, when the organization has RASP', async function (assert) {
+    this.organization.update({
+      features: { storeknox: true, offensive_security: true, rasp: true },
+    });
+
+    await visit('/dashboard/home');
+
+    assert.dom('[data-test-home-page-product-card]').exists({ count: 5 });
+
+    const titles = findAll('[data-test-home-page-product-card-title]');
+
+    assert.dom(titles[2]).hasText(t('rasp.title'));
+
+    const links = findAll('[data-test-home-page-product-card-link]');
+
+    assert.strictEqual(
+      links[2].getAttribute('href'),
+      '/dashboard/rasp/apps',
+      'a plain link, so the click loads the document the React app answers'
+    );
+
+    assert.dom(links[2]).hasText(t('takeMeToDashboard'));
+
+    assert
+      .dom('[data-test-home-page-product-card-indicator-icon]')
+      .exists({ count: 5 });
+  });
+
+  test('it leaves the RASP card out when the organization has no RASP', async function (assert) {
+    await visit('/dashboard/home');
+
+    assert.dom(`[href='/dashboard/rasp/apps']`).doesNotExist();
+
+    const titles = findAll('[data-test-home-page-product-card-title]');
+
+    assert.notOk(
+      titles.some((title) => title.textContent.trim() === t('rasp.title'))
+    );
+  });
+
+  test('it stays on the home page for an organization whose only other product is RASP', async function (assert) {
+    this.organization.update({
+      features: { storeknox: false, offensive_security: false, rasp: true },
+    });
+
+    this.currentOrganizationMe.update({ has_security_permission: false });
+
+    await visit('/dashboard/home');
+
+    assert.strictEqual(currentURL(), '/dashboard/home');
+
+    assert.dom('[data-test-home-page-product-card]').exists({ count: 2 });
+  });
+
   test('it redirects to appknox dashboard if app monitoring and security is disabled', async function (assert) {
     this.organization.update({
       features: {

@@ -22,4 +22,10 @@
     background-color: var(--home-page-product-card-beta-tag-bg);
     color: var(--home-page-product-card-beta-tag-color) !important;
   }
+
+  .product-card-link {
+    color: var(--ak-link-color-primary);
+    text-decoration: underline;
+    font-size: 1rem;
+  }
 }

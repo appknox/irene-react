@@ -185,7 +185,8 @@ describe('RaspThreatEventsPage', () => {
 
       expect(detailPanel()).toHaveTextContent(older.eventId);
       expect(detailPanel()).toHaveTextContent(`${older.riskScore} / 100`);
-      expect(detailPanel()).not.toHaveTextContent('agreement');
+      /* The label, not the word: faker's sample text can contain "agreement". */
+      expect(detailPanel()).not.toHaveTextContent(/· agreement:/);
     });
 
     it('says what to do when no event matches', async () => {

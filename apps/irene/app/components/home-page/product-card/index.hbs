@@ -46,16 +46,28 @@
     </AkStack>
 
     <AkStack @direction='row' @spacing='1' @alignItems='center'>
-      <AkLink
-        data-test-home-page-product-card-link
-        @route={{this.route}}
-        @underline='always'
-        @fontWeight='medium'
-        target={{if @openInNewTab '_blank'}}
-        rel={{if @openInNewTab 'noopener noreferrer'}}
-      >
-        {{@linkText}}
-      </AkLink>
+      {{#if @href}}
+        <a
+          data-test-home-page-product-card-link
+          href={{@href}}
+          local-class='product-card-link'
+        >
+          <AkTypography @tag='span' @color='inherit' @fontWeight='medium'>
+            {{@linkText}}
+          </AkTypography>
+        </a>
+      {{else}}
+        <AkLink
+          data-test-home-page-product-card-link
+          @route={{this.route}}
+          @underline='always'
+          @fontWeight='medium'
+          target={{if @openInNewTab '_blank'}}
+          rel={{if @openInNewTab 'noopener noreferrer'}}
+        >
+          {{@linkText}}
+        </AkLink>
+      {{/if}}
 
       <AkIcon @iconName='north-east' @size='small' @color='primary' />
     </AkStack>

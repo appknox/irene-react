@@ -8,7 +8,9 @@ export interface ProductCardDetails {
   title: string;
   description: string;
   linkText?: string;
-  route: string;
+  route?: string;
+  /* A page the React app serves, which the Ember router has no route for. */
+  href?: string;
   isBeta?: boolean;
   openInNewTab?: boolean;
   pendoContainerId?: string;
@@ -18,14 +20,16 @@ export interface ProductCardDetails {
     | 'ak-svg/appknox-bg-img'
     | 'ak-svg/security-bg-img'
     | 'ak-svg/report-bg-img'
-    | 'ak-svg/offensive-security-bg-img';
+    | 'ak-svg/offensive-security-bg-img'
+    | 'ak-svg/rasp-bg-img';
 
   indicatorSvg:
     | 'ak-svg/sm-indicator'
     | 'ak-svg/vapt-indicator'
     | 'ak-svg/security-indicator'
     | 'ak-svg/report-indicator'
-    | 'ak-svg/offensive-security-indicator';
+    | 'ak-svg/offensive-security-indicator'
+    | 'ak-svg/rasp-indicator';
 }
 
 export interface ProductCardComponentSignature {

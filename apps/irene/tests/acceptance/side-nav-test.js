@@ -277,4 +277,40 @@ module('Acceptance | side nav test', function (hooks) {
       }
     }
   );
+
+  test('it offers RASP in the product switcher as a link to the React console', async function (assert) {
+    this.organization.update({
+      features: { storeknox: false, offensive_security: false, rasp: true },
+    });
+
+    this.currentOrganizationMe.update({ has_security_permission: false });
+
+    await visit('/dashboard/projects');
+
+    assert.dom('[data-test-side-menu-switcher]').exists();
+
+    await click('[data-test-side-menu-switcher]');
+
+    const items = findAll('[data-test-switcher-popover-item-link]');
+
+    assert.strictEqual(items.length, 1);
+
+    assert.dom(items[0]).hasText(t('rasp.title'));
+
+    assert.strictEqual(
+      items[0].getAttribute('href'),
+      '/dashboard/rasp/apps',
+      'a plain link, so the click loads the document the React app answers'
+    );
+
+    assert.dom('[data-test-side-menu-switcher-modal="rasp-svg"]').exists();
+  });
+
+  test('it leaves RASP out of the product switcher without the feature', async function (assert) {
+    await visit('/dashboard/projects');
+
+    await click('[data-test-side-menu-switcher]');
+
+    assert.dom(`[href='/dashboard/rasp/apps']`).doesNotExist();
+  });
 });

@@ -33,6 +33,10 @@ export default class HomePageComponent extends Component {
     return this.organization.selected?.features?.storeknox;
   }
 
+  get isRaspEnabled() {
+    return this.organization.selected?.features?.rasp;
+  }
+
   get isWhitelabel() {
     return !this.whitelabel.is_appknox_url;
   }
@@ -74,6 +78,13 @@ export default class HomePageComponent extends Component {
         indicatorSvg: 'ak-svg/sm-indicator',
         coverBackgroundImage: 'ak-svg/storeknox-bg-img',
         pendoContainerId: 'sk-pendo-version-container',
+      },
+      this.isRaspEnabled && {
+        title: this.intl.t('rasp.title'),
+        description: this.intl.t('rasp.description'),
+        href: '/dashboard/rasp/apps',
+        indicatorSvg: 'ak-svg/rasp-indicator',
+        coverBackgroundImage: 'ak-svg/rasp-bg-img',
       },
       this.showOffensiveSecurity && {
         title: this.intl.t('offensiveSecurity.title'),

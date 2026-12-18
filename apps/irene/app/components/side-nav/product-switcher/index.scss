@@ -43,6 +43,15 @@
       background-color: var(--side-nav-product-switcher-item-hover-background);
     }
   }
+
+  /* A plain anchor, for a page the Ember router has no route for. */
+  .switcher-menu-item-anchor {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    color: inherit;
+    text-decoration: none;
+  }
   
   .switcher-menu-title {
     text-transform: uppercase;

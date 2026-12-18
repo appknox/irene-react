@@ -76,28 +76,49 @@
         <AkDivider />
       {{/if}}
 
-      <AkLink
-        data-test-switcher-popover-item-link
-        local-class='switcher-menu-item'
-        @underline='none'
-        @route={{item.route}}
-        target={{if item.openInNewTab '_blank'}}
-        rel={{if item.openInNewTab 'noopener noreferrer'}}
-        {{on 'click' this.closeSwitcherPopover}}
-      >
-        <AkStack @direction='row' @alignItems='center' @spacing='1'>
-          {{#let (component item.svg) as |SvgIcon|}}
-            <SvgIcon
-              local-class='switcher-menu-item-icon'
-              data-test-side-menu-switcher-modal='{{item.id}}'
-            />
-          {{/let}}
+      {{#if item.href}}
+        <a
+          data-test-switcher-popover-item-link
+          local-class='switcher-menu-item switcher-menu-item-anchor'
+          href={{item.href}}
+        >
+          <AkStack @direction='row' @alignItems='center' @spacing='1'>
+            {{#let (component item.svg) as |SvgIcon|}}
+              <SvgIcon
+                local-class='switcher-menu-item-icon'
+                data-test-side-menu-switcher-modal='{{item.id}}'
+              />
+            {{/let}}
 
-          <AkTypography data-test-side-menu-switcher-modal-switch-to>
-            {{item.label}}
-          </AkTypography>
-        </AkStack>
-      </AkLink>
+            <AkTypography data-test-side-menu-switcher-modal-switch-to>
+              {{item.label}}
+            </AkTypography>
+          </AkStack>
+        </a>
+      {{else}}
+        <AkLink
+          data-test-switcher-popover-item-link
+          local-class='switcher-menu-item'
+          @underline='none'
+          @route={{item.route}}
+          target={{if item.openInNewTab '_blank'}}
+          rel={{if item.openInNewTab 'noopener noreferrer'}}
+          {{on 'click' this.closeSwitcherPopover}}
+        >
+          <AkStack @direction='row' @alignItems='center' @spacing='1'>
+            {{#let (component item.svg) as |SvgIcon|}}
+              <SvgIcon
+                local-class='switcher-menu-item-icon'
+                data-test-side-menu-switcher-modal='{{item.id}}'
+              />
+            {{/let}}
+
+            <AkTypography data-test-side-menu-switcher-modal-switch-to>
+              {{item.label}}
+            </AkTypography>
+          </AkStack>
+        </AkLink>
+      {{/if}}
     {{/each}}
   </div>
 </AkPopover>

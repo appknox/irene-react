@@ -145,6 +145,10 @@ export default class SideNavComponent extends Component<SideNavSignature> {
     return this.organization?.selected?.features?.storeknox;
   }
 
+  get showRasp() {
+    return this.organization?.selected?.features?.rasp;
+  }
+
   get showReport() {
     return this.organization?.selected?.aiFeatures?.reporting;
   }
@@ -168,6 +172,7 @@ export default class SideNavComponent extends Component<SideNavSignature> {
     return (
       this.isSecurityEnabled ||
       this.showStoreknox ||
+      this.showRasp ||
       this.showReport ||
       this.showOffensiveSecurity
     );

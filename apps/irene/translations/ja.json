@@ -2004,6 +2004,10 @@
   "pt": "PT",
   "publicApi": "Public Api",
   "quarterly": "３か月",
+  "rasp": {
+    "title": "RASP",
+    "description": "Protect apps at runtime. Wrap a finished APK or AAB, or add the SDK build plugin. Same protections either way."
+  },
   "rateLimitExceeded": "Rate limit exceeded. Try again in",
   "rateLimitLifted": "Rate limit has been lifted. You may continue.",
   "read": "Read",

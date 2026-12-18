@@ -17,8 +17,10 @@ export default class HomeRoute extends Route {
   beforeModel() {
     const securityDashboard = this.isSecurityEnabled;
     const storeknox = this.organization.selected?.features?.storeknox;
+    const rasp = this.organization.selected?.features?.rasp;
 
-    if (!storeknox && !securityDashboard) {
+    /* RASP counts as a product, as it does in the React home page's guard. */
+    if (!storeknox && !securityDashboard && !rasp) {
       this.router.transitionTo('authenticated.dashboard.projects');
     }
   }

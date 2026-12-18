@@ -15,6 +15,7 @@ export interface Features {
   store_release_readiness: boolean;
   public_apis: boolean;
   storeknox: boolean;
+  rasp: boolean;
   privacy: boolean;
   upload_via_url: boolean;
   cyod: boolean;
