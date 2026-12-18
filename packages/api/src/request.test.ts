@@ -133,10 +133,16 @@ describe('host resolution', () => {
     expect(fresh.defaults.baseURL).toBe('https://api.appknox.com');
   });
 
-  it('turns a host of / into an empty baseURL', async () => {
+  it('roots a same-origin host of / at the site root', async () => {
     const fresh = await clientWith({ injected: '/' });
 
-    expect(fresh.defaults.baseURL).toBe('');
+    expect(fresh.defaults.baseURL).toBe('/');
+  });
+
+  it('resolves request paths from the site root on a nested page', async () => {
+    const fresh = await clientWith({ injected: '/' });
+
+    expect(fresh.getUri({ url: 'api/organizations' })).toBe('/api/organizations');
   });
 });
 

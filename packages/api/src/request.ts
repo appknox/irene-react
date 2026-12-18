@@ -70,8 +70,13 @@ export const SELF_HANDLING_UNAUTHORIZED_API_ENDPOINTS = [
  */
 
 /** The axios instance every API request goes through, with the API host and product header set. */
+/*
+  Same-origin reads as an empty host, but an empty baseURL leaves axios's
+  relative paths ('api/…') to resolve against the page, so on
+  /dashboard/rasp/apps they would hit /dashboard/rasp/api/…. '/' roots them.
+*/
 export const client = axios.create({
-  baseURL: getConfigValue('IRENE_API_HOST'),
+  baseURL: getConfigValue('IRENE_API_HOST') || '/',
   headers: { Accept: 'application/json, text/plain, */*', 'X-Product': String(currentProduct()) },
 });
 
