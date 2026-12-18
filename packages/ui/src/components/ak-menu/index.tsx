@@ -13,7 +13,7 @@ import { cn } from '@irene/ui/cn';
  *
  * @param props.modal - Holds focus within the menu and covers the page behind it.
  */
-function AkMenu({ modal = false, ...props }: ComponentProps<typeof MenuPrimitive.Root>) {
+function AkMenu({ modal = false, ...props }: Readonly<ComponentProps<typeof MenuPrimitive.Root>>) {
   return <MenuPrimitive.Root data-slot="menu" modal={modal} {...props} />;
 }
 
@@ -22,7 +22,7 @@ function AkMenu({ modal = false, ...props }: ComponentProps<typeof MenuPrimitive
  *
  * @param props.asChild - Makes the child the trigger, rather than wrapping it in a button.
  */
-function AkMenuTrigger({ ...props }: ComponentProps<typeof MenuPrimitive.Trigger>) {
+function AkMenuTrigger({ ...props }: Readonly<ComponentProps<typeof MenuPrimitive.Trigger>>) {
   return <MenuPrimitive.Trigger data-slot="menu-trigger" {...props} />;
 }
 
@@ -35,6 +35,9 @@ type AkMenuContentProps = ComponentProps<typeof MenuPrimitive.Content> & {
  * The menu itself, drawn in a portal so nothing on the page clips it.
  *
  * @param props.arrow - Draws a pointer at the trigger.
+ * @param props.collisionPadding - How close to the viewport's edge the panel may be drawn
+ *   before it is moved. It flips to the other side, or slides along the one it is on, to
+ *   stay in view.
  * @param props.arrowClassName - Fills the pointer, for a menu whose edge is not the border.
  */
 function AkMenuContent({
@@ -43,18 +46,20 @@ function AkMenuContent({
   children,
   className,
   align = 'end',
-  sideOffset = 6,
+  sideOffset = 8,
+  collisionPadding = 8,
   ...props
-}: AkMenuContentProps) {
+}: Readonly<AkMenuContentProps>) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Content
         data-slot="menu-content"
         align={align}
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
-          'z-50 min-w-52 origin-(--radix-dropdown-menu-content-transform-origin)',
-          'overflow-hidden rounded-sm border border-border bg-popover py-1',
+          'z-50 min-w-25 origin-(--radix-dropdown-menu-content-transform-origin)',
+          'rounded-xs border border-border bg-popover px-0 py-1.75',
           'font-sans text-popover-foreground',
           'text-popover-foreground shadow-2 outline-hidden',
           `
@@ -75,7 +80,7 @@ function AkMenuContent({
             data-slot="menu-arrow"
             width={14}
             height={8}
-            className={cn('fill-border', arrowClassName)}
+            className={cn('fill-popover', arrowClassName)}
           />
         )}
       </MenuPrimitive.Content>
@@ -105,7 +110,7 @@ function AkMenuItem({
   onSelect,
   asChild,
   ...props
-}: AkMenuItemProps) {
+}: Readonly<AkMenuItemProps>) {
   const isAction = Boolean(onSelect) || Boolean(asChild);
 
   return (
@@ -114,7 +119,7 @@ function AkMenuItem({
       onSelect={onSelect}
       asChild={asChild}
       className={cn(
-        'flex w-full items-center gap-2 px-3.5 py-1.75 text-base outline-hidden select-none',
+        'flex w-full items-center gap-1.75 px-3.5 py-1.75 text-base outline-hidden select-none',
         'data-disabled:pointer-events-none data-disabled:opacity-50',
         isAction ? 'cursor-pointer focus:bg-hover-light' : 'cursor-default',
         color === 'primary' ? 'text-primary' : 'text-foreground',
@@ -126,11 +131,14 @@ function AkMenuItem({
 }
 
 /** A rule between groups of actions. */
-function AkMenuSeparator({ className, ...props }: ComponentProps<typeof MenuPrimitive.Separator>) {
+function AkMenuSeparator({
+  className,
+  ...props
+}: Readonly<ComponentProps<typeof MenuPrimitive.Separator>>) {
   return (
     <MenuPrimitive.Separator
       data-slot="menu-separator"
-      className={cn('my-1 h-px bg-divider', className)}
+      className={cn('my-0 h-px bg-divider', className)}
       {...props}
     />
   );

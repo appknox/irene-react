@@ -30,9 +30,12 @@ type AkChipProps = Omit<ComponentProps<'div'>, 'children' | 'color' | 'onClick'>
  * as a control for a screen reader; `onDelete` adds a dismiss control, which
  * stops the click reaching the chip so dismissing one never also opens it.
  *
+ * `deleteIcon` without `onDelete` draws the same mark as plain content rather
+ * than as a control, for a chip that is annotated but cannot be dismissed.
+ *
  * @param props.label - What it reads.
  * @param props.icon - Rendered before the label.
- * @param props.deleteIcon - Replaces the close mark on the dismiss control.
+ * @param props.deleteIcon - The mark after the label. Replaces the close mark where the chip can be dismissed.
  * @param props.onDelete - Adds a dismiss control and is called when it is pressed.
  * @param props.labelVariant - Which step of the type scale the label takes, over the chip's size.
  * @param props.labelClassName - Classes for the label.
@@ -108,6 +111,15 @@ function AkChip({
         >
           {deleteIcon ?? <AkIcon name="material-symbols:close" className="size-full" />}
         </button>
+      )}
+
+      {!onDelete && deleteIcon && (
+        <span
+          data-slot="chip-delete"
+          className="mr-1.75 inline-flex items-center p-0.5 text-inherit"
+        >
+          {deleteIcon}
+        </span>
       )}
     </div>
   );

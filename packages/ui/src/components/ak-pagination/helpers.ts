@@ -11,7 +11,7 @@ interface AkPaginationInput {
   totalItems: number;
   limit: number;
   offset: number;
-  itemPerPageOptions?: number[];
+  itemPerPageOptions?: readonly number[];
 }
 
 /**

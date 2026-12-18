@@ -2,8 +2,10 @@ import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import betterTailwind from 'eslint-plugin-better-tailwindcss';
 import { getDefaultSelectors } from 'eslint-plugin-better-tailwindcss/api/defaults';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+import sonarjs from 'eslint-plugin-sonarjs';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -150,6 +152,39 @@ export default defineConfig([
         },
       ],
     },
+  },
+
+  /*
+    The accessibility half of the Sonar way profile. SonarQube implements those
+    thirty rules itself; eslint-plugin-sonarjs does not carry them, so without
+    this block they are reported in the IDE and nowhere else.
+  */
+  {
+    files: ['**/*.tsx'],
+    extends: [jsxA11y.flatConfigs.recommended],
+    rules: {
+      /*
+        Eight forms focus their first field on open, which irene does too. The
+        rule cannot tell that case from a field focused in the middle of a
+        page, and dropping the behaviour is a product decision rather than a
+        lint fix, so it is recorded as a gap in DESIGN-DECISIONS.md instead.
+      */
+      'jsx-a11y/no-autofocus': 'off',
+    },
+  },
+
+  /*
+    SonarQube's own analyser for TypeScript, so what the SonarQube IDE
+    extension reports is what this task reports. The plugin's `recommended`
+    set is the Sonar way quality profile for the rules it implements, plus
+    five test-quality rules Sonar way leaves out.
+
+    The remaining Sonar way rules are not here because SonarQube delegates
+    them to core ESLint and typescript-eslint, which are extended above.
+  */
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [sonarjs.configs.recommended],
   },
 
   {

@@ -108,6 +108,22 @@ export interface ApiStoreknoxOrganization {
   sk_features: ApiStoreknoxFeatures;
 }
 
+/** One team of an organization, which the project listing filters by. */
+export interface ApiOrganizationTeam {
+  id: number;
+  name: string;
+  members_count: number;
+  projects_count: number;
+  created_on: string;
+}
+
+/** What the teams endpoint accepts. `q` filters by team name. */
+export interface ApiOrganizationTeamListRequest {
+  limit: number;
+  offset?: number;
+  q?: string;
+}
+
 /** One namespace an organization has claimed, as the API sends it. */
 export interface ApiOrganizationNamespace {
   id: number;

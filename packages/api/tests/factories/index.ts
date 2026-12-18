@@ -14,7 +14,7 @@ export {
 } from '@tests/factories/organization';
 
 export { buildPartner } from '@tests/factories/partner';
-export { buildProject } from '@tests/factories/project';
+export { buildProject, buildProjectFileTag, buildProjectLastFile } from '@tests/factories/project';
 export { buildSubmission, buildSubmissionAppData } from '@tests/factories/submission';
 export { buildSsoCheck } from '@tests/factories/sso';
 export { buildUploadedApp, buildPresignedUpload } from '@tests/factories/upload-app';

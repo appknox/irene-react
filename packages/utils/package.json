@@ -1,0 +1,14 @@
+{
+  "name": "@irene/utils",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest run --coverage",
+    "type-check": "tsc -b --noEmit"
+  }
+}
