@@ -1,0 +1,527 @@
+import { faker } from '@faker-js/faker';
+import { http, HttpResponse, type JsonBodyType } from 'msw';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { RaspEndpoints, RaspService } from '@irene/api/services/rasp';
+import { buildRaspAppRow, buildRaspAssistantAnswer, buildRaspBuildRow } from '@tests/factories';
+import { buildAPITestURL, server } from '@tests/server';
+import { recordRequestConfigs } from '@tests/utils';
+
+/** One request as it reached the network: what mycroft would be asked to forward. */
+interface CapturedRequest {
+  method: string;
+  path: string;
+  query: Record<string, string>;
+  body: unknown;
+  headers: Headers;
+}
+
+let organizationId: number;
+let captured: CapturedRequest[] = [];
+
+/**
+ * Answers every RASP call of every organization with `answer`, recording what was sent.
+ *
+ * @param answer - The body to answer with.
+ */
+const answerRasp = (answer: JsonBodyType = {}) =>
+  server.use(
+    http.all(buildAPITestURL('api/organizations/:organization/rasp/*'), async ({ request }) => {
+      const url = new URL(request.url);
+      const contentType = request.headers.get('content-type') ?? '';
+
+      /* A multipart body is read from the request config instead, where the form is intact. */
+      const body: unknown = contentType.includes('application/json') ? await request.json() : null;
+
+      captured.push({
+        method: request.method,
+        path: decodeURIComponent(url.pathname).replace(/^\//, ''),
+        query: Object.fromEntries(url.searchParams),
+        body,
+        headers: request.headers,
+      });
+
+      return HttpResponse.json(answer);
+    })
+  );
+
+const lastRequest = () => captured.at(-1);
+
+/** The console path mycroft forwards, under this organization. */
+const consolePath = (path: string) => `api/organizations/${organizationId}/rasp/${path}`;
+
+beforeEach(() => {
+  organizationId = faker.number.int({ min: 1, max: 9999 });
+  captured = [];
+});
+
+afterEach(() => {
+  captured = [];
+});
+
+describe('RaspEndpoints', () => {
+  it('nests every console path under the organization in the URL', () => {
+    expect(RaspEndpoints.apps(organizationId)).toBe(consolePath('apps'));
+  });
+
+  it('encodes the organization and every segment, so a value cannot add a segment', () => {
+    expect(RaspEndpoints.event('4/2', 'a/b')).toBe('api/organizations/4%2F2/rasp/events/a%2Fb');
+  });
+
+  it.each([
+    ['me', RaspEndpoints.me, 'me'],
+    ['tenantReadiness', RaspEndpoints.tenantReadiness, 'tenant/readiness'],
+    ['tenantDefaultPolicy', RaspEndpoints.tenantDefaultPolicy, 'tenant/default-policy'],
+    ['sdkEnrollments', RaspEndpoints.sdkEnrollments, 'sdk/enrollments'],
+    ['installsRisk', RaspEndpoints.installsRisk, 'installs/risk'],
+    ['eventsDigest', RaspEndpoints.eventsDigest, 'events/digest'],
+    ['quarantineSummary', RaspEndpoints.quarantineSummary, 'quarantine/summary'],
+    ['evalRuns', RaspEndpoints.evalRuns, 'evals/runs'],
+    ['evalCompare', RaspEndpoints.evalCompare, 'evals/compare'],
+  ])('builds %s as the console path %s', (_, build, path) => {
+    expect(build(organizationId)).toBe(consolePath(path));
+  });
+
+  it.each([
+    ['reportRender', RaspEndpoints.reportRender, 'reports/7/render'],
+    ['buildArtefact', RaspEndpoints.buildArtefact, 'builds/7/artefact'],
+    ['sdkEnrollmentBundle', RaspEndpoints.sdkEnrollmentBundle, 'sdk/enrollments/7/bundle'],
+  ])('builds the download path %s for one resource', (_, build, path) => {
+    expect(build(organizationId, '7')).toBe(consolePath(path));
+  });
+});
+
+describe('RaspService reads', () => {
+  beforeEach(() => answerRasp());
+
+  it.each([
+    ['getMe', () => RaspService.getMe(organizationId), 'me'],
+    [
+      'getTenantReadiness',
+      () => RaspService.getTenantReadiness(organizationId),
+      'tenant/readiness',
+    ],
+    [
+      'getDefaultPolicy',
+      () => RaspService.getDefaultPolicy(organizationId),
+      'tenant/default-policy',
+    ],
+    ['getSdkIntegrations', () => RaspService.getSdkIntegrations(organizationId), 'sdk/enrollments'],
+    [
+      'getSdkBundle',
+      () => RaspService.getSdkBundle(organizationId, 'enr-1'),
+      'sdk/enrollments/enr-1/bundle',
+    ],
+    ['getApps', () => RaspService.getApps(organizationId), 'apps'],
+    ['getRisk', () => RaspService.getRisk(organizationId), 'installs/risk'],
+    ['getEventsDigest', () => RaspService.getEventsDigest(organizationId), 'events/digest'],
+    ['getEvent', () => RaspService.getEvent(organizationId, 'evt-1'), 'events/evt-1'],
+    [
+      'getQuarantineSummary',
+      () => RaspService.getQuarantineSummary(organizationId),
+      'quarantine/summary',
+    ],
+    ['getThreats', () => RaspService.getThreats(organizationId), 'threats'],
+    ['getApprovals', () => RaspService.getApprovals(organizationId), 'approvals'],
+    ['getProfiles', () => RaspService.getProfiles(organizationId), 'profiles'],
+    [
+      'getMessages',
+      () => RaspService.getMessages(organizationId, 'com.acme'),
+      'apps/com.acme/messages',
+    ],
+    [
+      'getCurrentPolicy',
+      () => RaspService.getCurrentPolicy(organizationId, 'com.acme'),
+      'apps/com.acme/policies/current',
+    ],
+    [
+      'getLocaleTable',
+      () => RaspService.getLocaleTable(organizationId, 'com.acme'),
+      'apps/com.acme/messages/table',
+    ],
+    ['getHealth', () => RaspService.getHealth(organizationId), 'health'],
+    ['getReports', () => RaspService.getReports(organizationId), 'reports'],
+    ['getIntegrations', () => RaspService.getIntegrations(organizationId), 'integrations'],
+    ['getBuild', () => RaspService.getBuild(organizationId, 'b-1'), 'builds/b-1'],
+    ['getEvalRun', () => RaspService.getEvalRun(organizationId, 'run-1'), 'evals/runs/run-1'],
+    ['getEvalCase', () => RaspService.getEvalCase(organizationId, 'case-1'), 'evals/cases/case-1'],
+    [
+      'getEvalEvidence',
+      () => RaspService.getEvalEvidence(organizationId, 'ev-1'),
+      'evals/evidence/ev-1',
+    ],
+  ])('%s reads GET %s of the organization', async (_, call, path) => {
+    await call();
+
+    expect(lastRequest()).toMatchObject({ method: 'GET', path: consolePath(path), query: {} });
+  });
+
+  it.each([
+    [
+      'getInstalls',
+      () => RaspService.getInstalls(organizationId, { state: 'active', appId: '', limit: 20 }),
+      'installs',
+      { state: 'active', limit: '20' },
+    ],
+    [
+      'getEvents',
+      () => RaspService.getEvents(organizationId, { threat_id: 'hook', cursor: '' }),
+      'events',
+      { threat_id: 'hook' },
+    ],
+    [
+      'getQuarantine',
+      () => RaspService.getQuarantine(organizationId),
+      'quarantine',
+      { limit: '50' },
+    ],
+    ['getAudit', () => RaspService.getAudit(organizationId, 10), 'audit', { limit: '10' }],
+    ['getPatterns', () => RaspService.getPatterns(organizationId), 'patterns', { window: '24' }],
+    ['search', () => RaspService.search(organizationId, 'root'), 'search', { q: 'root' }],
+    [
+      'getDeliveries',
+      () => RaspService.getDeliveries(organizationId, 'int-1', 'dead'),
+      'integrations/int-1/deliveries',
+      { state: 'dead', limit: '50' },
+    ],
+    [
+      'getAppOverview',
+      () => RaspService.getAppOverview(organizationId, 'com.acme', { from: '2026-12-01' }),
+      'apps/com.acme/overview',
+      { from_: '2026-12-01' },
+    ],
+    [
+      'getAppBuilds',
+      () => RaspService.getAppBuilds(organizationId, 'com.acme', 10, 'next'),
+      'apps/com.acme/builds',
+      { limit: '10', cursor: 'next' },
+    ],
+    [
+      'getCapabilities',
+      () => RaspService.getCapabilities(organizationId, 'com.acme', 'b-1'),
+      'apps/com.acme/capabilities',
+      { buildId: 'b-1' },
+    ],
+    [
+      'getOverview',
+      () => RaspService.getOverview(organizationId, { from: '2026-12-01', to: '2026-12-08' }),
+      'overview',
+      { from_: '2026-12-01', to: '2026-12-08' },
+    ],
+    [
+      'getEvalCases',
+      () => RaspService.getEvalCases(organizationId, 'run-1'),
+      'evals/runs/run-1/cases',
+      { limit: '50' },
+    ],
+    [
+      'compareEvalRuns',
+      () => RaspService.compareEvalRuns(organizationId, 'run-1', 'run-2'),
+      'evals/compare',
+      { baseline_run_id: 'run-1', candidate_run_id: 'run-2' },
+    ],
+  ])('%s sends only the filters that carry a value', async (_, call, path, query) => {
+    await call();
+
+    expect(lastRequest()).toMatchObject({ method: 'GET', path: consolePath(path), query });
+  });
+
+  it('sends no filters for a list read with its defaults', async () => {
+    await RaspService.getInstalls(organizationId);
+    await RaspService.getEvents(organizationId);
+    await RaspService.getAppOverview(organizationId, 'com.acme');
+    await RaspService.getOverview(organizationId);
+    await RaspService.getCapabilities(organizationId, 'com.acme');
+    await RaspService.getEvalRuns(organizationId);
+
+    expect(captured.map((request) => request.query)).toEqual([{}, {}, {}, {}, {}, {}]);
+  });
+
+  it('names the eval run filters as the server reads them', async () => {
+    await RaspService.getEvalRuns(organizationId, {
+      sourceKind: 'lab',
+      platform: 'android',
+      carrier: 'wrap',
+      scenarioId: 'frida',
+      targetCoreCommit: 'abc',
+      artifactSha256: 'def',
+      environmentCode: 'pixel',
+      from: '2026-12-01',
+      to: '2026-12-08',
+      limit: 25,
+      cursor: '',
+    });
+
+    expect(lastRequest()).toMatchObject({
+      path: consolePath('evals/runs'),
+      query: {
+        source_kind: 'lab',
+        platform: 'android',
+        carrier: 'wrap',
+        scenario_id: 'frida',
+        target_core_commit: 'abc',
+        artifact_sha256: 'def',
+        environment_code: 'pixel',
+        from_: '2026-12-01',
+        to: '2026-12-08',
+        limit: '25',
+      },
+    });
+  });
+
+  it('returns the body rasp-api answered with', async () => {
+    const apps = [buildRaspAppRow(), buildRaspAppRow()];
+
+    answerRasp({ apps });
+
+    await expect(RaspService.getApps(organizationId)).resolves.toEqual({ apps });
+  });
+});
+
+describe('RaspService writes', () => {
+  beforeEach(() => answerRasp());
+
+  it.each([
+    [
+      'setDefaultPolicy',
+      () => RaspService.setDefaultPolicy(organizationId, 'p-1', 3),
+      'PUT',
+      'tenant/default-policy',
+      { profileId: 'p-1', revision: 3 },
+    ],
+    [
+      'enrollSdk',
+      () =>
+        RaspService.enrollSdk(organizationId, {
+          appId: 'com.acme',
+          platform: 'android',
+          certSha256: 'aa',
+          releaseDigest: 'bb',
+        }),
+      'POST',
+      'sdk/enrollments',
+      { appId: 'com.acme', platform: 'android', certSha256: 'aa', releaseDigest: 'bb' },
+    ],
+    [
+      'revokeInstall',
+      () => RaspService.revokeInstall(organizationId, 'i-1'),
+      'POST',
+      'installs/i-1/revoke-request',
+      {},
+    ],
+    [
+      'restoreInstall',
+      () => RaspService.restoreInstall(organizationId, 'i-1'),
+      'POST',
+      'installs/i-1/restore-request',
+      {},
+    ],
+    [
+      'decideApproval',
+      () => RaspService.decideApproval(organizationId, 'a-1', false),
+      'POST',
+      'approvals/a-1/decide',
+      { approve: false },
+    ],
+    [
+      'requestPublish',
+      () => RaspService.requestPublish(organizationId, 'com.acme', { rules: [] }),
+      'POST',
+      'apps/com.acme/policies/publish-request',
+      { appId: 'com.acme', document: { rules: [] }, rolloutPercent: 100 },
+    ],
+    [
+      'createProfile',
+      () => RaspService.createProfile(organizationId, { name: 'Strict' }),
+      'POST',
+      'profiles',
+      { name: 'Strict' },
+    ],
+    [
+      'putMessage',
+      () =>
+        RaspService.putMessage(organizationId, 'com.acme', {
+          language: 'en',
+          key: 'warn',
+          text: 'Careful',
+        }),
+      'PUT',
+      'apps/com.acme/messages',
+      { language: 'en', key: 'warn', text: 'Careful' },
+    ],
+    [
+      'deleteMessage',
+      () => RaspService.deleteMessage(organizationId, 'com.acme', 'en', 'warn'),
+      'DELETE',
+      'apps/com.acme/messages/en/warn',
+      null,
+    ],
+    [
+      'previewPolicy',
+      () => RaspService.previewPolicy(organizationId, 'com.acme', { rules: [] }),
+      'POST',
+      'apps/com.acme/policies/preview',
+      { document: { rules: [] }, expectedVersion: 0, expectedEtag: '' },
+    ],
+    [
+      'createReport',
+      () =>
+        RaspService.createReport(organizationId, {
+          name: 'Weekly',
+          cadence: 'weekly',
+          recipients: ['soc@example.com'],
+          format: 'pdf',
+        }),
+      'POST',
+      'reports',
+      { name: 'Weekly', cadence: 'weekly', recipients: ['soc@example.com'], format: 'pdf' },
+    ],
+    [
+      'deleteReport',
+      () => RaspService.deleteReport(organizationId, 'r-1'),
+      'DELETE',
+      'reports/r-1',
+      null,
+    ],
+    [
+      'createIntegration',
+      () =>
+        RaspService.createIntegration(organizationId, {
+          kind: 'webhook',
+          url: 'https://soc.example.com',
+        }),
+      'POST',
+      'integrations',
+      { kind: 'webhook', url: 'https://soc.example.com' },
+    ],
+    [
+      'resumeIntegration',
+      () => RaspService.resumeIntegration(organizationId, 'int-1'),
+      'POST',
+      'integrations/int-1/resume',
+      null,
+    ],
+    [
+      'deleteIntegration',
+      () => RaspService.deleteIntegration(organizationId, 'int-1'),
+      'DELETE',
+      'integrations/int-1',
+      null,
+    ],
+  ])('%s sends %s to %s with its body', async (_, call, method, path, body) => {
+    await call();
+
+    expect(lastRequest()).toMatchObject({ method, path: consolePath(path), body });
+  });
+});
+
+describe('RaspService.uploadBuild', () => {
+  const file = new File(['apk'], `${faker.word.noun()}.apk`);
+  let recorder: ReturnType<typeof recordRequestConfigs>;
+
+  /** The form the latest upload sent, entry by entry. */
+  const sentForm = () => {
+    const form = recorder.latest()?.data;
+
+    return form instanceof FormData ? Object.fromEntries(form.entries()) : null;
+  };
+
+  beforeEach(() => {
+    recorder = recordRequestConfigs();
+  });
+
+  afterEach(() => {
+    recorder.stop();
+  });
+
+  it('uploads the binary with its mode, and no profile when none is pinned', async () => {
+    answerRasp({ buildId: 'b-1', status: 'queued' });
+
+    await RaspService.uploadBuild(organizationId, 'com.acme', { file });
+
+    expect(lastRequest()).toMatchObject({
+      method: 'POST',
+      path: consolePath('apps/com.acme/builds'),
+    });
+
+    expect(sentForm()).toEqual({ binary: file, protectionMode: 'monitor' });
+  });
+
+  it('pins the profile revision it is given', async () => {
+    answerRasp({ buildId: 'b-1', status: 'queued' });
+
+    await RaspService.uploadBuild(organizationId, 'com.acme', {
+      file,
+      profile: { id: 'p-1', revision: 4 },
+      protectionMode: 'protective',
+    });
+
+    expect(sentForm()).toEqual({
+      binary: file,
+      protectionMode: 'protective',
+      profileId: 'p-1',
+      revision: '4',
+    });
+  });
+
+  it('asks for an asynchronous build under the idempotency key it is given', async () => {
+    answerRasp({ buildId: 'b-1', status: 'queued' });
+
+    await expect(
+      RaspService.uploadBuild(organizationId, 'com.acme', { file, idempotencyKey: 'key-1' })
+    ).resolves.toEqual({ buildId: 'b-1', status: 'queued' });
+
+    expect(lastRequest()?.headers.get('x-idempotency-key')).toBe('key-1');
+    expect(lastRequest()?.headers.get('prefer')).toBe('respond-async');
+  });
+
+  it('reads the build id and status from the whole build when the server answers at once', async () => {
+    const build = buildRaspBuildRow();
+
+    answerRasp({ build });
+
+    await expect(RaspService.uploadBuild(organizationId, 'com.acme', { file })).resolves.toEqual({
+      buildId: build.id,
+      status: build.status,
+    });
+
+    expect(lastRequest()?.headers.get('x-idempotency-key')).toBeNull();
+  });
+});
+
+describe('RaspService.askAssistant', () => {
+  it('asks production questions over the last 24 complete hours', async () => {
+    const answer = buildRaspAssistantAnswer('detection_trend');
+
+    answerRasp(answer);
+
+    await expect(
+      RaspService.askAssistant(organizationId, 'detection_trend', 'en')
+    ).resolves.toEqual(answer);
+
+    expect(lastRequest()).toMatchObject({
+      method: 'POST',
+      path: consolePath('assistant/production/ask'),
+      body: { intent: 'detection_trend', windowPreset: 'last_24_complete_hours', locale: 'en' },
+    });
+  });
+
+  it('asks the eval question over the last 30 complete days', async () => {
+    answerRasp(buildRaspAssistantAnswer('eval_evidence_mix'));
+
+    await RaspService.askAssistant(organizationId, 'eval_evidence_mix', 'de');
+
+    expect(lastRequest()).toMatchObject({
+      path: consolePath('assistant/evals/ask'),
+      body: { intent: 'eval_evidence_mix', windowPreset: 'last_30_complete_days', locale: 'de' },
+    });
+  });
+
+  it('rejects an answer whose figures do not reconcile', async () => {
+    answerRasp(buildRaspAssistantAnswer('threat_family_mix', { facts: [] }));
+
+    await expect(
+      RaspService.askAssistant(organizationId, 'threat_family_mix', 'en')
+    ).rejects.toMatchObject({ name: 'RaspAssistantContractError' });
+  });
+});

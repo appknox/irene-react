@@ -68,6 +68,27 @@ describe('HomePage', () => {
       await waitFor(() => expect(cardTitles()).toContain(akMT('storeknox.title')));
     });
 
+    it('renders the RASP card, marked new, when features.rasp is enabled', async () => {
+      mockOrganizationFeatures({ storeknox: true, rasp: true });
+
+      await openHome();
+
+      await waitFor(() => expect(cardTitles()).toContain(akMT('rasp.title')));
+
+      expect(screen.getByText(akMT('rasp.description'))).toBeInTheDocument();
+      expect(screen.getByText(akMT('new'))).toBeInTheDocument();
+    });
+
+    it('renders no RASP card when features.rasp is disabled', async () => {
+      mockOrganizationFeatures({ storeknox: true });
+
+      await openHome();
+
+      await waitFor(() => expect(cardTitles()).toContain(akMT('storeknox.title')));
+
+      expect(cardTitles()).not.toContain(akMT('rasp.title'));
+    });
+
     it('renders the offensive security card when features.offensive_security is enabled', async () => {
       mockOrganizationFeatures({ storeknox: true, offensive_security: true });
 
@@ -131,17 +152,22 @@ describe('HomePage', () => {
       expect(cardTitles()).not.toContain(akMT('securityDashboard'));
     });
 
-    it('renders the cards in order: Appknox, StoreKnox, offensive security, reporting, security dashboard', async () => {
-      mockOrganizationFeatures({ storeknox: true, offensive_security: true }, { reporting: true });
+    it('renders the cards in order: Appknox, StoreKnox, RASP, offensive security, reporting, security dashboard', async () => {
+      mockOrganizationFeatures(
+        { storeknox: true, rasp: true, offensive_security: true },
+        { reporting: true }
+      );
+
       mockOrganizationMe({ has_security_permission: true });
 
       await openHome();
 
-      await waitFor(() => expect(cardTitles()).toHaveLength(5));
+      await waitFor(() => expect(cardTitles()).toHaveLength(6));
 
       expect(cardTitles()).toEqual([
         akMT('appknox'),
         akMT('storeknox.title'),
+        akMT('rasp.title'),
         akMT('offensiveSecurity.title'),
         akMT('reportModule.title'),
         akMT('securityDashboard'),
@@ -181,6 +207,20 @@ describe('HomePage', () => {
       await userEvent.click(links[1]);
 
       await waitFor(() => expect(router.state.location.pathname).toBe(STOREKNOX_INVENTORY));
+    });
+
+    it('navigates to the RASP apps through the router when the user clicks the RASP card', async () => {
+      mockOrganizationFeatures({ storeknox: true, rasp: true });
+
+      const { router } = await openHome();
+
+      await waitFor(() => expect(cardTitles()).toContain(akMT('rasp.title')));
+
+      const links = screen.getAllByRole('link', { name: akMT('takeMeToDashboard') });
+
+      await userEvent.click(links[cardTitles().indexOf(akMT('rasp.title'))]);
+
+      await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard/rasp/apps'));
     });
 
     it('renders the security dashboard card as an anchor to /security/projects, which is served by another app', async () => {

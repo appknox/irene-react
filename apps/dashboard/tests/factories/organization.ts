@@ -27,6 +27,7 @@ const buildFeatures = (
   cyod: false,
   member_override_request: false,
   offensive_security: false,
+  rasp: false,
   ...overrides,
 });
 

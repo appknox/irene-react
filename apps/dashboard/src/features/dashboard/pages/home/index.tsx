@@ -30,6 +30,7 @@ export function HomePage() {
     () =>
       buildProductFeatures({
         hasStoreknox: organization.features().storeknox,
+        hasRasp: organization.features().rasp,
         hasReporting: organization.aiFeatures().reporting,
         hasSecurityPermission: organization.hasSecurityPermission(),
         showsOffensiveSecurity: organization.showsOffensiveSecurity(),

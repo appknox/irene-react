@@ -60,6 +60,7 @@ export function ProductSwitcher({ isCollapsed, className }: Readonly<ProductSwit
 
   const productFeatures = buildProductFeatures({
     hasStoreknox: features.storeknox,
+    hasRasp: features.rasp,
     showsOffensiveSecurity: organization.showsOffensiveSecurity(),
     hasReporting: organization.aiFeatures().reporting,
     hasSecurityPermission: organization.hasSecurityPermission(),

@@ -4,6 +4,8 @@ import { akMT } from '@irene/translations/intl';
 import AppknoxCover from '@irene/ui/svgs/appknox-bg-img.svg?url';
 import OffensiveSecurityCover from '@irene/ui/svgs/offensive-security-bg-img.svg?url';
 import OffensiveSecurityIndicator from '@irene/ui/svgs/offensive-security-indicator.svg?react';
+import RaspCover from '@irene/ui/svgs/rasp-bg-img.svg?url';
+import RaspIndicator from '@irene/ui/svgs/rasp-indicator.svg?react';
 import ReportCover from '@irene/ui/svgs/report-bg-img.svg?url';
 import ReportIndicator from '@irene/ui/svgs/report-indicator.svg?react';
 import SecurityCover from '@irene/ui/svgs/security-bg-img.svg?url';
@@ -16,6 +18,7 @@ import VaptIndicator from '@irene/ui/svgs/vapt-indicator.svg?react';
 type ProductFeatureRoute =
   | '/dashboard/projects'
   | '/dashboard/storeknox/inventory/app-list'
+  | '/dashboard/rasp'
   | '/dashboard/offensive-security'
   | '/dashboard/reports';
 
@@ -31,7 +34,7 @@ export type ProductFeatureDestination =
 
 /** The product features this app knows about. */
 export type ProductFeatureId =
-  'appknox' | 'storeknox' | 'offensive-security' | 'reporting' | 'security';
+  'appknox' | 'storeknox' | 'rasp' | 'offensive-security' | 'reporting' | 'security';
 
 /** One product feature the account may open from the home page. */
 export interface ProductFeature {
@@ -43,11 +46,14 @@ export interface ProductFeature {
   cover: string;
   indicator: ComponentType<SVGProps<SVGSVGElement>>;
   opensInNewTab?: boolean;
+  /** Marks a product launched recently enough that its card says so. */
+  isNew?: boolean;
 }
 
 /** What the account is entitled to, and how this install is branded. */
 interface ProductFeatureAccess {
   hasStoreknox: boolean;
+  hasRasp: boolean;
   showsOffensiveSecurity: boolean;
   hasReporting: boolean;
   hasSecurityPermission: boolean;
@@ -69,6 +75,7 @@ export const getProductFeatureName = (id: ProductFeatureId, isAppknoxUrl: boolea
   const names: Record<ProductFeatureId, string> = {
     appknox: isAppknoxUrl ? akMT('appknox') : akMT('vapt'),
     storeknox: isAppknoxUrl ? akMT('storeknox.title') : akMT('appMonitoring'),
+    rasp: akMT('rasp.title'),
     reporting: akMT('reportModule.title'),
     security: akMT('securityDashboard'),
     'offensive-security': akMT('offensiveSecurity.title'),
@@ -96,6 +103,16 @@ export const buildProductFeatures = (access: ProductFeatureAccess): ProductFeatu
       destination: { kind: 'route', to: '/dashboard/storeknox/inventory/app-list' },
       cover: StoreknoxCover,
       indicator: StoreknoxIndicator,
+    },
+
+    access.hasRasp && {
+      id: 'rasp',
+      title: getProductFeatureName('rasp', access.isAppknoxUrl),
+      description: akMT('rasp.description'),
+      destination: { kind: 'route', to: '/dashboard/rasp' },
+      cover: RaspCover,
+      indicator: RaspIndicator,
+      isNew: true,
     },
 
     access.showsOffensiveSecurity && {
@@ -138,6 +155,7 @@ export const buildProductFeatures = (access: ProductFeatureAccess): ProductFeatu
 */
 const PRODUCT_FEATURE_PATHS: Array<[string, ProductFeatureId]> = [
   ['/dashboard/storeknox', 'storeknox'],
+  ['/dashboard/rasp', 'rasp'],
   ['/dashboard/offensive-security', 'offensive-security'],
   ['/dashboard/reports', 'reporting'],
   ['/security', 'security'],

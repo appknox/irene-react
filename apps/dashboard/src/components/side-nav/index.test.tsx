@@ -209,6 +209,30 @@ describe('SideNav', () => {
       await waitFor(() => expect(screen.queryByText(akMT('switchTo'))).not.toBeInTheDocument());
     });
 
+    it('offers RASP to an organization with features.rasp, and links it to /dashboard/rasp', async () => {
+      mockOrganizationFeatures({ rasp: true });
+
+      await openProjects();
+
+      await userEvent.click(await screen.findByRole('button', { name: akMT('appSwitcher') }));
+
+      expect(await screen.findByRole('link', { name: akMT('rasp.title') })).toHaveAttribute(
+        'href',
+        '/dashboard/rasp'
+      );
+    });
+
+    it('leaves RASP out for an organization without features.rasp', async () => {
+      mockOrganizationFeatures({ storeknox: true });
+
+      await openProjects();
+
+      await userEvent.click(await screen.findByRole('button', { name: akMT('appSwitcher') }));
+      await screen.findByText(akMT('switchTo'));
+
+      expect(screen.queryByRole('link', { name: akMT('rasp.title') })).not.toBeInTheDocument();
+    });
+
     it('leaves StoreKnox out for an organization entitled only to offensive security', async () => {
       mockOrganizationFeatures({ offensive_security: true });
 

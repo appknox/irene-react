@@ -1,0 +1,937 @@
+import { apiRequest } from '@irene/api/request';
+
+import { isAssistantAnswer, RaspAssistantContractError } from './assistant';
+import { RaspEndpoints } from './endpoints';
+
+import type {
+  ApiRaspAppBuildRow,
+  ApiRaspAppOverviewRow,
+  ApiRaspApprovalDecision,
+  ApiRaspApprovalRow,
+  ApiRaspAppRow,
+  ApiRaspAssistantIntent,
+  ApiRaspAssistantLocale,
+  ApiRaspAuditRow,
+  ApiRaspBuildAccepted,
+  ApiRaspBuildRow,
+  ApiRaspCapabilitiesRow,
+  ApiRaspCurrentPolicy,
+  ApiRaspCursorPage,
+  ApiRaspDefaultPolicy,
+  ApiRaspDeliveriesRow,
+  ApiRaspEvalCaseDetail,
+  ApiRaspEvalCaseRow,
+  ApiRaspEvalCompareRow,
+  ApiRaspEvalEvidenceMetadata,
+  ApiRaspEvalRunDetail,
+  ApiRaspEvalRunRow,
+  ApiRaspEvalRunsFilter,
+  ApiRaspEventDetail,
+  ApiRaspEventsDigest,
+  ApiRaspEventsPage,
+  ApiRaspEventsRequest,
+  ApiRaspHealthRow,
+  ApiRaspInstallRow,
+  ApiRaspInstallsRequest,
+  ApiRaspIntegrationRequest,
+  ApiRaspIntegrationRow,
+  ApiRaspLocaleTableRow,
+  ApiRaspMeRow,
+  ApiRaspMessageEntryRequest,
+  ApiRaspMessageEntryRow,
+  ApiRaspOverviewRow,
+  ApiRaspPatternsPage,
+  ApiRaspPolicyPreview,
+  ApiRaspProfileRevision,
+  ApiRaspProfileRow,
+  ApiRaspProtectionMode,
+  ApiRaspQuarantineRow,
+  ApiRaspQuarantineSummary,
+  ApiRaspReportRequest,
+  ApiRaspReportRow,
+  ApiRaspRiskPage,
+  ApiRaspSdkEnrollRequest,
+  ApiRaspSdkIntegrationRow,
+  ApiRaspSdkPublicBundle,
+  ApiRaspSearchResult,
+  ApiRaspTenantReadiness,
+  ApiRaspThreatRow,
+  ApiRaspWindow,
+} from './types';
+
+/** Query parameters before the empty ones are dropped. */
+type RaspQuery = Record<string, string | number | undefined>;
+
+/** What `uploadBuild` needs beyond the app: the binary, and how to protect it. */
+interface RaspBuildUpload {
+  file: File;
+  profile?: ApiRaspProfileRevision | null;
+  protectionMode?: ApiRaspProtectionMode;
+  idempotencyKey?: string;
+}
+
+/** The two shapes a build upload answers with: queued, or the whole build at once. */
+type RaspBuildUploadAnswer = ApiRaspBuildAccepted | { build: ApiRaspBuildRow };
+
+/**
+ * Drops the parameters left unset or empty, as the console's forms leave them,
+ * so the server reads an absent filter rather than an empty one.
+ *
+ * @param query - The parameters, some of them unset.
+ * @returns Those with a value.
+ */
+function _withoutEmpty(query: RaspQuery) {
+  return Object.fromEntries(
+    Object.entries(query).filter(([, value]) => value !== undefined && value !== '')
+  );
+}
+
+/**
+ * The window parameters, named as the server reads them: `from` is a keyword
+ * in Python, so the server takes `from_`.
+ *
+ * @param window - The bounds; either may be left open.
+ * @returns The query parameters.
+ */
+function _windowParams({ from, to }: ApiRaspWindow) {
+  return _withoutEmpty({ from_: from, to });
+}
+
+/**
+ * Talks to the RASP console of one organization, through mycroft's pass-through
+ * to rasp-api. Every call names the organization, since mycroft reads the
+ * member's role in it and forwards it as rasp-api's tenant.
+ */
+export default class RaspService {
+  /**
+   * ============================================================
+   * MEMBER AND TENANT
+   * ============================================================
+   */
+
+  /**
+   * Fetches the signed-in member as rasp-api sees them.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns Their tenant, role and scopes.
+   */
+  public static readonly getMe = (organizationId: number | string) =>
+    apiRequest.get<ApiRaspMeRow>(RaspEndpoints.me(organizationId));
+
+  /**
+   * Fetches whether the organization is ready to protect apps.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns Its state, and whether its signing key exists.
+   */
+  public static readonly getTenantReadiness = (organizationId: number | string) =>
+    apiRequest.get<ApiRaspTenantReadiness>(RaspEndpoints.tenantReadiness(organizationId));
+
+  /**
+   * Fetches the profile newly enrolled apps start on.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The profile and its pinned revision, or null when none is chosen.
+   */
+  public static readonly getDefaultPolicy = (organizationId: number | string) =>
+    apiRequest.get<{ default: ApiRaspDefaultPolicy | null }>(
+      RaspEndpoints.tenantDefaultPolicy(organizationId)
+    );
+
+  /**
+   * Chooses the profile newly enrolled apps start on.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param profileId - The profile.
+   * @param revision - The revision of it to pin.
+   * @returns The chosen default.
+   */
+  public static readonly setDefaultPolicy = (
+    organizationId: number | string,
+    profileId: string,
+    revision: number
+  ) =>
+    apiRequest.put<{ default: ApiRaspDefaultPolicy }>(
+      RaspEndpoints.tenantDefaultPolicy(organizationId),
+      { profileId, revision }
+    );
+
+  /**
+   * ============================================================
+   * SDK ONBOARDING
+   * ============================================================
+   */
+
+  /**
+   * Fetches the apps enrolled through the SDK build plugin.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The enrollments.
+   */
+  public static readonly getSdkIntegrations = (organizationId: number | string) =>
+    apiRequest.get<{ integrations: ApiRaspSdkIntegrationRow[] }>(
+      RaspEndpoints.sdkEnrollments(organizationId)
+    );
+
+  /**
+   * Enrolls an app for the SDK build plugin, bound to its release certificate.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param body - The app, its platform, its certificate and its release digest.
+   * @returns The enrollment.
+   */
+  public static readonly enrollSdk = (
+    organizationId: number | string,
+    body: ApiRaspSdkEnrollRequest
+  ) =>
+    apiRequest.post<{ integration: ApiRaspSdkIntegrationRow }>(
+      RaspEndpoints.sdkEnrollments(organizationId),
+      body
+    );
+
+  /**
+   * Fetches the public bundle the SDK build plugin embeds for one enrollment.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param enrollmentId - The enrollment.
+   * @returns The bundle.
+   */
+  public static readonly getSdkBundle = (organizationId: number | string, enrollmentId: string) =>
+    apiRequest.get<ApiRaspSdkPublicBundle>(
+      RaspEndpoints.sdkEnrollmentBundle(organizationId, enrollmentId)
+    );
+
+  /**
+   * ============================================================
+   * ASSISTANT
+   * ============================================================
+   */
+
+  /**
+   * Asks the assistant one of its fixed questions.
+   *
+   * The eval question reads the imported evals over the last 30 complete days;
+   * every other reads production events over the last 24 complete hours.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param intent - The question.
+   * @param locale - The language to answer in.
+   * @returns The answer; rejects with `RaspAssistantContractError` when it is not self-consistent.
+   */
+  public static readonly askAssistant = async (
+    organizationId: number | string,
+    intent: ApiRaspAssistantIntent,
+    locale: ApiRaspAssistantLocale
+  ) => {
+    const isProduction = intent !== 'eval_evidence_mix';
+
+    const answer = await apiRequest.post<unknown>(
+      RaspEndpoints.assistantAsk(organizationId, isProduction ? 'production' : 'evals'),
+      {
+        intent,
+        windowPreset: isProduction ? 'last_24_complete_hours' : 'last_30_complete_days',
+        locale,
+      }
+    );
+
+    if (!isAssistantAnswer(answer)) {
+      throw new RaspAssistantContractError();
+    }
+
+    return answer;
+  };
+
+  /**
+   * ============================================================
+   * APPS, INSTALLS AND EVENTS
+   * ============================================================
+   */
+
+  /**
+   * Fetches the organization's apps.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The apps, and whether each was wrapped or built with the SDK.
+   */
+  public static readonly getApps = (organizationId: number | string) =>
+    apiRequest.get<{ apps: ApiRaspAppRow[] }>(RaspEndpoints.apps(organizationId));
+
+  /**
+   * Fetches a page of installs.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param params - The state and app to narrow to, and the page.
+   * @returns The installs, and the total.
+   */
+  public static readonly getInstalls = (
+    organizationId: number | string,
+    params: ApiRaspInstallsRequest = {}
+  ) =>
+    apiRequest.get<{ installs?: ApiRaspInstallRow[]; total?: number }>(
+      RaspEndpoints.installs(organizationId),
+      { params: _withoutEmpty({ ...params }) }
+    );
+
+  /**
+   * Asks to revoke one install. A second operator decides it before the
+   * install's state changes.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param installId - The install row's primary key.
+   * @returns The approval opened.
+   */
+  public static readonly revokeInstall = (organizationId: number | string, installId: string) =>
+    apiRequest.post<{ approval: ApiRaspApprovalRow }>(
+      RaspEndpoints.installRevokeRequest(organizationId, installId),
+      {}
+    );
+
+  /**
+   * Asks to restore one revoked install, decided as a revocation is.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param installId - The install row's primary key.
+   * @returns The approval opened.
+   */
+  public static readonly restoreInstall = (organizationId: number | string, installId: string) =>
+    apiRequest.post<{ approval: ApiRaspApprovalRow }>(
+      RaspEndpoints.installRestoreRequest(organizationId, installId),
+      {}
+    );
+
+  /**
+   * Fetches each install's risk score, and the formula behind it.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The scores and the formula.
+   */
+  public static readonly getRisk = (organizationId: number | string) =>
+    apiRequest.get<ApiRaspRiskPage>(RaspEndpoints.installsRisk(organizationId));
+
+  /**
+   * Fetches a page of events, newest first.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param params - The filters, and the cursor of the page.
+   * @returns The events, the total and the next cursor.
+   */
+  public static readonly getEvents = (
+    organizationId: number | string,
+    params: ApiRaspEventsRequest = {}
+  ) =>
+    apiRequest.get<ApiRaspEventsPage>(RaspEndpoints.events(organizationId), {
+      params: _withoutEmpty({ ...params }),
+    });
+
+  /**
+   * Fetches the last day's detections, in total and per app.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The digest.
+   */
+  public static readonly getEventsDigest = (organizationId: number | string) =>
+    apiRequest.get<ApiRaspEventsDigest>(RaspEndpoints.eventsDigest(organizationId));
+
+  /**
+   * Fetches one event, by the id it carried on the wire.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param eventId - The event's wire id.
+   * @returns The event.
+   */
+  public static readonly getEvent = (organizationId: number | string, eventId: string) =>
+    apiRequest.get<ApiRaspEventDetail>(RaspEndpoints.event(organizationId, eventId));
+
+  /**
+   * Fetches how many reports were quarantined, by reason and by app.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The summary.
+   */
+  public static readonly getQuarantineSummary = (organizationId: number | string) =>
+    apiRequest.get<ApiRaspQuarantineSummary>(RaspEndpoints.quarantineSummary(organizationId));
+
+  /**
+   * Fetches the latest quarantined reports.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param limit - How many.
+   * @returns The reports.
+   */
+  public static readonly getQuarantine = (organizationId: number | string, limit = 50) =>
+    apiRequest.get<{ rows: ApiRaspQuarantineRow[] }>(RaspEndpoints.quarantine(organizationId), {
+      params: { limit },
+    });
+
+  /**
+   * Fetches the latest entries of the audit trail.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param limit - How many.
+   * @returns The entries, and the total.
+   */
+  public static readonly getAudit = (organizationId: number | string, limit = 50) =>
+    apiRequest.get<{ entries?: ApiRaspAuditRow[]; total?: number }>(
+      RaspEndpoints.audit(organizationId),
+      { params: { limit } }
+    );
+
+  /**
+   * Fetches the threat catalog the runtime knows.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The threats.
+   */
+  public static readonly getThreats = (organizationId: number | string) =>
+    apiRequest.get<{ threats: ApiRaspThreatRow[] }>(RaspEndpoints.threats(organizationId));
+
+  /**
+   * ============================================================
+   * THE CONTROL LOOP
+   * ============================================================
+   */
+
+  /**
+   * Fetches the approvals waiting for a decision, and those already decided.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns Both lists.
+   */
+  public static readonly getApprovals = (organizationId: number | string) =>
+    apiRequest.get<{ pending: ApiRaspApprovalRow[]; decided: ApiRaspApprovalRow[] }>(
+      RaspEndpoints.approvals(organizationId)
+    );
+
+  /**
+   * Approves or rejects one approval. An approved publish executes at once.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param approvalId - The approval.
+   * @param approve - Whether to approve it.
+   * @returns The decided approval, and what it executed.
+   */
+  public static readonly decideApproval = (
+    organizationId: number | string,
+    approvalId: string,
+    approve: boolean
+  ) =>
+    apiRequest.post<ApiRaspApprovalDecision>(
+      RaspEndpoints.approvalDecide(organizationId, approvalId),
+      { approve }
+    );
+
+  /**
+   * Asks to publish a policy for one app, which a second operator decides.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param document - The policy document.
+   * @param rolloutPercent - The share of installs it reaches.
+   * @returns The approval opened.
+   */
+  public static readonly requestPublish = (
+    organizationId: number | string,
+    appId: string,
+    document: Record<string, unknown>,
+    rolloutPercent = 100
+  ) =>
+    apiRequest.post<{ approval: ApiRaspApprovalRow }>(
+      RaspEndpoints.policyPublishRequest(organizationId, appId),
+      { appId, document, rolloutPercent }
+    );
+
+  /**
+   * Fetches the protection profiles.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The profiles.
+   */
+  public static readonly getProfiles = (organizationId: number | string) =>
+    apiRequest.get<{ profiles: ApiRaspProfileRow[] }>(RaspEndpoints.profiles(organizationId));
+
+  /**
+   * Creates a protection profile.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param body - The profile's fields.
+   * @returns The profile.
+   */
+  public static readonly createProfile = (
+    organizationId: number | string,
+    body: Partial<ApiRaspProfileRow>
+  ) =>
+    apiRequest.post<{ profile: ApiRaspProfileRow }>(RaspEndpoints.profiles(organizationId), body);
+
+  /**
+   * Fetches the messages an app shows on the device.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @returns The messages.
+   */
+  public static readonly getMessages = (organizationId: number | string, appId: string) =>
+    apiRequest.get<{ entries: ApiRaspMessageEntryRow[] }>(
+      RaspEndpoints.messages(organizationId, appId)
+    );
+
+  /**
+   * Sets one message an app shows on the device.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param entry - The language, key and text.
+   * @returns The message.
+   */
+  public static readonly putMessage = (
+    organizationId: number | string,
+    appId: string,
+    entry: ApiRaspMessageEntryRequest
+  ) =>
+    apiRequest.put<{ entry: ApiRaspMessageEntryRow }>(
+      RaspEndpoints.messages(organizationId, appId),
+      entry
+    );
+
+  /**
+   * Removes one message an app shows on the device.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param language - The message's language.
+   * @param key - The message's key.
+   */
+  public static readonly deleteMessage = (
+    organizationId: number | string,
+    appId: string,
+    language: string,
+    key: string
+  ) =>
+    apiRequest.delete<{ ok: boolean }>(RaspEndpoints.message(organizationId, appId, language, key));
+
+  /**
+   * ============================================================
+   * POLICY, MESSAGES AND THE DERIVED LAYER
+   * ============================================================
+   */
+
+  /**
+   * Fetches the app's current policy, whole, so a draft keeps what it does not touch.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @returns The document, its version, its ETag and its rollout.
+   */
+  public static readonly getCurrentPolicy = (organizationId: number | string, appId: string) =>
+    apiRequest.get<ApiRaspCurrentPolicy>(RaspEndpoints.policyCurrent(organizationId, appId));
+
+  /**
+   * Previews the next publish: the exact command it would store, without storing it.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param document - The draft.
+   * @param expectedVersion - The version the draft was made from.
+   * @param expectedEtag - The ETag the draft was made from.
+   * @returns The completed command.
+   */
+  public static readonly previewPolicy = (
+    organizationId: number | string,
+    appId: string,
+    document: Record<string, unknown>,
+    expectedVersion = 0,
+    expectedEtag = ''
+  ) =>
+    apiRequest.post<ApiRaspPolicyPreview>(RaspEndpoints.policyPreview(organizationId, appId), {
+      document,
+      expectedVersion,
+      expectedEtag,
+    });
+
+  /**
+   * Fetches the app's whole locale table, as the wrap embeds it.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @returns The table, and the digest of its bytes.
+   */
+  public static readonly getLocaleTable = (organizationId: number | string, appId: string) =>
+    apiRequest.get<ApiRaspLocaleTableRow>(RaspEndpoints.messagesTable(organizationId, appId));
+
+  /**
+   * Fetches recurring attack patterns.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param windowHours - How many hours back to look.
+   * @returns The patterns, and how they were labelled.
+   */
+  public static readonly getPatterns = (organizationId: number | string, windowHours = 24) =>
+    apiRequest.get<ApiRaspPatternsPage>(RaspEndpoints.patterns(organizationId), {
+      params: { window: windowHours },
+    });
+
+  /**
+   * Fetches how many installs report, and how many have gone silent.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The health figures.
+   */
+  public static readonly getHealth = (organizationId: number | string) =>
+    apiRequest.get<ApiRaspHealthRow>(RaspEndpoints.health(organizationId));
+
+  /**
+   * Searches apps, installs, events and threats at once.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param query - What to look for.
+   * @returns The matches, grouped.
+   */
+  public static readonly search = (organizationId: number | string, query: string) =>
+    apiRequest.get<ApiRaspSearchResult>(RaspEndpoints.search(organizationId), {
+      params: { q: query },
+    });
+
+  /**
+   * ============================================================
+   * REPORTS AND INTEGRATIONS
+   * ============================================================
+   */
+
+  /**
+   * Fetches the scheduled reports.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The reports.
+   */
+  public static readonly getReports = (organizationId: number | string) =>
+    apiRequest.get<{ reports: ApiRaspReportRow[] }>(RaspEndpoints.reports(organizationId));
+
+  /**
+   * Schedules a report.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param body - Its name, apps, cadence, recipients and format.
+   * @returns The report's id and name.
+   */
+  public static readonly createReport = (
+    organizationId: number | string,
+    body: ApiRaspReportRequest
+  ) =>
+    apiRequest.post<{ report: { id: string; name: string } }>(
+      RaspEndpoints.reports(organizationId),
+      body
+    );
+
+  /**
+   * Removes a scheduled report.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param reportId - The report.
+   */
+  public static readonly deleteReport = (organizationId: number | string, reportId: string) =>
+    apiRequest.delete<{ ok: boolean }>(RaspEndpoints.report(organizationId, reportId));
+
+  /**
+   * Fetches where events go besides the console.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The integrations.
+   */
+  public static readonly getIntegrations = (organizationId: number | string) =>
+    apiRequest.get<{ integrations: ApiRaspIntegrationRow[] }>(
+      RaspEndpoints.integrations(organizationId)
+    );
+
+  /**
+   * Adds an integration.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param body - Its kind, name, URL and signing secret.
+   * @returns The integration.
+   */
+  public static readonly createIntegration = (
+    organizationId: number | string,
+    body: ApiRaspIntegrationRequest
+  ) =>
+    apiRequest.post<{ integration: ApiRaspIntegrationRow }>(
+      RaspEndpoints.integrations(organizationId),
+      body
+    );
+
+  /**
+   * Resumes an integration that paused itself after failing.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   * @returns The integration.
+   */
+  public static readonly resumeIntegration = (
+    organizationId: number | string,
+    integrationId: string
+  ) =>
+    apiRequest.post<{ integration: ApiRaspIntegrationRow }>(
+      RaspEndpoints.integrationResume(organizationId, integrationId)
+    );
+
+  /**
+   * Removes an integration.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   */
+  public static readonly deleteIntegration = (
+    organizationId: number | string,
+    integrationId: string
+  ) => apiRequest.delete<{ ok: boolean }>(RaspEndpoints.integration(organizationId, integrationId));
+
+  /**
+   * Fetches a page of an integration's outbox.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   * @param state - The delivery state to narrow to, or every state when empty.
+   * @param limit - The page size.
+   * @param cursor - Where the page starts.
+   * @returns The deliveries, the count in each state and the next cursor.
+   */
+  public static readonly getDeliveries = (
+    organizationId: number | string,
+    integrationId: string,
+    state = '',
+    limit = 50,
+    cursor = ''
+  ) =>
+    apiRequest.get<ApiRaspDeliveriesRow>(
+      RaspEndpoints.integrationDeliveries(organizationId, integrationId),
+      { params: _withoutEmpty({ state, limit, cursor }) }
+    );
+
+  /**
+   * ============================================================
+   * THE PROTECT FLOW AND APP DETAIL
+   * ============================================================
+   */
+
+  /**
+   * Uploads a finished binary to wrap.
+   *
+   * With an idempotency key the server queues the build and answers at once;
+   * the same key for the same file and profile opens the same build again
+   * rather than a second one. Without one it answers the whole build.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param upload - The binary, the profile revision to pin, the mode and the key.
+   * @returns The build's id and status, whichever way the server answered.
+   */
+  public static readonly uploadBuild = async (
+    organizationId: number | string,
+    appId: string,
+    { file, profile = null, protectionMode = 'monitor', idempotencyKey = '' }: RaspBuildUpload
+  ): Promise<ApiRaspBuildAccepted> => {
+    const form = new FormData();
+    form.append('binary', file);
+    form.append('protectionMode', protectionMode);
+
+    if (profile) {
+      form.append('profileId', profile.id);
+      form.append('revision', String(profile.revision));
+    }
+
+    const answer = await apiRequest.post<RaspBuildUploadAnswer>(
+      RaspEndpoints.appBuilds(organizationId, appId),
+      form,
+      {
+        headers: idempotencyKey
+          ? { 'X-Idempotency-Key': idempotencyKey, Prefer: 'respond-async' }
+          : {},
+      }
+    );
+
+    if ('build' in answer) {
+      return { buildId: answer.build.id, status: answer.build.status };
+    }
+
+    return { buildId: answer.buildId, status: answer.status };
+  };
+
+  /**
+   * Fetches one build.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param buildId - The build.
+   * @returns The build, with its stages.
+   */
+  public static readonly getBuild = (organizationId: number | string, buildId: string) =>
+    apiRequest.get<{ build: ApiRaspBuildRow }>(RaspEndpoints.build(organizationId, buildId));
+
+  /**
+   * Fetches an app's latest build, policy, licence and window of events, joined.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param window - The window of events, which the server bounds to 30 days.
+   * @returns The overview.
+   */
+  public static readonly getAppOverview = (
+    organizationId: number | string,
+    appId: string,
+    window: ApiRaspWindow = {}
+  ) =>
+    apiRequest.get<ApiRaspAppOverviewRow>(RaspEndpoints.appOverview(organizationId, appId), {
+      params: _windowParams(window),
+    });
+
+  /**
+   * Fetches a page of an app's wrap jobs, newest first.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param limit - The page size.
+   * @param cursor - Where the page starts.
+   * @returns The builds and the next cursor.
+   */
+  public static readonly getAppBuilds = (
+    organizationId: number | string,
+    appId: string,
+    limit = 50,
+    cursor = ''
+  ) =>
+    apiRequest.get<ApiRaspCursorPage<ApiRaspAppBuildRow>>(
+      RaspEndpoints.appBuilds(organizationId, appId),
+      { params: _withoutEmpty({ limit, cursor }) }
+    );
+
+  /**
+   * Fetches an app's capability catalog, or one build's.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param buildId - The build, or the app's catalog when empty.
+   * @returns The catalog.
+   */
+  public static readonly getCapabilities = (
+    organizationId: number | string,
+    appId: string,
+    buildId = ''
+  ) =>
+    apiRequest.get<ApiRaspCapabilitiesRow>(RaspEndpoints.appCapabilities(organizationId, appId), {
+      params: _withoutEmpty({ buildId }),
+    });
+
+  /**
+   * Fetches the organization's production events over a bounded window.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param window - The window.
+   * @returns The counts and the daily series.
+   */
+  public static readonly getOverview = (
+    organizationId: number | string,
+    window: ApiRaspWindow = {}
+  ) =>
+    apiRequest.get<ApiRaspOverviewRow>(RaspEndpoints.overview(organizationId), {
+      params: _windowParams(window),
+    });
+
+  /**
+   * ============================================================
+   * THE EVAL EXPLORER
+   * ============================================================
+   */
+
+  /**
+   * Fetches a page of the organization's imported eval runs, newest first.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param filters - The run dimensions to narrow to, and the page.
+   * @returns The runs and the next cursor.
+   */
+  public static readonly getEvalRuns = (
+    organizationId: number | string,
+    filters: ApiRaspEvalRunsFilter = {}
+  ) =>
+    apiRequest.get<ApiRaspCursorPage<ApiRaspEvalRunRow>>(RaspEndpoints.evalRuns(organizationId), {
+      params: _withoutEmpty({
+        source_kind: filters.sourceKind,
+        platform: filters.platform,
+        carrier: filters.carrier,
+        scenario_id: filters.scenarioId,
+        target_core_commit: filters.targetCoreCommit,
+        artifact_sha256: filters.artifactSha256,
+        environment_code: filters.environmentCode,
+        from_: filters.from,
+        to: filters.to,
+        limit: filters.limit,
+        cursor: filters.cursor,
+      }),
+    });
+
+  /**
+   * Fetches one eval run, with its sources and artifacts.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param runId - The run.
+   * @returns The run.
+   */
+  public static readonly getEvalRun = (organizationId: number | string, runId: string) =>
+    apiRequest.get<{ run: ApiRaspEvalRunDetail }>(RaspEndpoints.evalRun(organizationId, runId));
+
+  /**
+   * Fetches a page of one eval run's cases.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param runId - The run.
+   * @param limit - The page size.
+   * @param cursor - Where the page starts.
+   * @returns The cases and the next cursor.
+   */
+  public static readonly getEvalCases = (
+    organizationId: number | string,
+    runId: string,
+    limit = 50,
+    cursor = ''
+  ) =>
+    apiRequest.get<ApiRaspCursorPage<ApiRaspEvalCaseRow>>(
+      RaspEndpoints.evalRunCases(organizationId, runId),
+      { params: _withoutEmpty({ limit, cursor }) }
+    );
+
+  /**
+   * Fetches one eval case, with how it reads and its evidence.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param caseId - The case.
+   * @returns The case.
+   */
+  public static readonly getEvalCase = (organizationId: number | string, caseId: string) =>
+    apiRequest.get<{ case: ApiRaspEvalCaseDetail }>(RaspEndpoints.evalCase(organizationId, caseId));
+
+  /**
+   * Fetches what is known about one piece of eval evidence.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param evidenceId - The evidence.
+   * @returns Its metadata, and whether it can be downloaded.
+   */
+  public static readonly getEvalEvidence = (organizationId: number | string, evidenceId: string) =>
+    apiRequest.get<{ evidence: ApiRaspEvalEvidenceMetadata }>(
+      RaspEndpoints.evalEvidence(organizationId, evidenceId)
+    );
+
+  /**
+   * Compares two eval runs, scenario by scenario.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param baselineRunId - The run compared against.
+   * @param candidateRunId - The run compared.
+   * @returns The scenarios both ran, and which changed.
+   */
+  public static readonly compareEvalRuns = (
+    organizationId: number | string,
+    baselineRunId: string,
+    candidateRunId: string
+  ) =>
+    apiRequest.get<ApiRaspEvalCompareRow>(RaspEndpoints.evalCompare(organizationId), {
+      params: { baseline_run_id: baselineRunId, candidate_run_id: candidateRunId },
+    });
+}

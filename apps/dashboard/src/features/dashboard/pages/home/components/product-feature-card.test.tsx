@@ -2,10 +2,12 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { akMT } from '@irene/translations/intl';
+import RaspCover from '@irene/ui/svgs/rasp-bg-img.svg?url';
+import RaspIndicator from '@irene/ui/svgs/rasp-indicator.svg?react';
 import SecurityCover from '@irene/ui/svgs/security-bg-img.svg?url';
 import SecurityIndicator from '@irene/ui/svgs/security-indicator.svg?react';
 
-import { renderWithProviders } from '@tests/render';
+import { renderWithProviders, renderWithRouterContext } from '@tests/render';
 
 import { ProductFeatureCard } from './product-feature-card';
 
@@ -19,6 +21,19 @@ const renderSeparatelyServedCard = (opensInNewTab?: boolean) =>
       cover={SecurityCover}
       indicator={SecurityIndicator}
       opensInNewTab={opensInNewTab}
+    />
+  );
+
+/** A routed product's card, with or without the badge a recently launched product carries. */
+const renderRoutedCard = (isNew?: boolean) =>
+  renderWithRouterContext(
+    <ProductFeatureCard
+      title="RASP"
+      description="Protect apps at runtime"
+      destination={{ kind: 'route', to: '/dashboard/rasp' }}
+      cover={RaspCover}
+      indicator={RaspIndicator}
+      isNew={isNew}
     />
   );
 
@@ -40,5 +55,19 @@ describe('ProductFeatureCard', () => {
 
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('renders a New badge on the cover when isNew is true', async () => {
+    renderRoutedCard(true);
+
+    expect(await screen.findByText(akMT('new'))).toBeInTheDocument();
+  });
+
+  it('renders no New badge when isNew is unset', async () => {
+    renderRoutedCard();
+
+    await screen.findByRole('link', { name: akMT('takeMeToDashboard') });
+
+    expect(screen.queryByText(akMT('new'))).not.toBeInTheDocument();
   });
 });

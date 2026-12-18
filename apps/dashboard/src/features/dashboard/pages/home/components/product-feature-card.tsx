@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router';
 import type { ComponentType, SVGProps } from 'react';
 
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
+import { akMT } from '@irene/translations/intl';
+import { AkChip } from '@irene/ui/ak-chip';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTypography } from '@irene/ui/ak-typography';
 
@@ -17,6 +19,7 @@ interface ProductFeatureCardProps {
   cover: string;
   indicator: ProductCardArtwork;
   opensInNewTab?: boolean;
+  isNew?: boolean;
 }
 
 /**
@@ -28,6 +31,7 @@ interface ProductFeatureCardProps {
  * @param props.cover - The banner behind the card's head, as a URL.
  * @param props.indicator - The product's own mark.
  * @param props.opensInNewTab - Whether the link leaves this tab, for a product served separately.
+ * @param props.isNew - Whether the cover carries a "New" badge, for a recently launched product.
  */
 export function ProductFeatureCard({
   title,
@@ -36,13 +40,28 @@ export function ProductFeatureCard({
   cover,
   indicator: ProductFeatureIndicator,
   opensInNewTab,
+  isNew,
 }: Readonly<ProductFeatureCardProps>) {
   return (
     <article
       className="flex max-w-78.5 flex-col overflow-hidden rounded-xs border border-border"
       data-test-product-feature-card
     >
-      <img src={cover} alt="" role="presentation" />
+      <div className="relative">
+        <img src={cover} alt="" role="presentation" />
+
+        {isNew && (
+          <AkChip
+            label={akMT('new')}
+            color="primary"
+            size="small"
+            fontWeight="bold"
+            labelClassName="capitalize"
+            className="absolute top-2.75 right-2.75"
+            data-test-product-feature-card-new
+          />
+        )}
+      </div>
 
       <div className="flex max-h-50 flex-1 flex-col gap-7 bg-background p-5.25">
         <div className="flex flex-col gap-1.75">

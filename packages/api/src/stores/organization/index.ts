@@ -96,6 +96,7 @@ const NO_FEATURES: ApiOrganizationFeatures = {
   cyod: false,
   member_override_request: false,
   offensive_security: false,
+  rasp: false,
 };
 
 const NO_AI_FEATURES: ApiOrganizationAiFeatures = {

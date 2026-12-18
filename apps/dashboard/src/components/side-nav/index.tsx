@@ -60,6 +60,7 @@ export function SideNav({
   /* Nothing to switch to means no switcher: the account would open its own dashboard again. */
   const hasOtherProducts =
     organizationFeatures.storeknox ||
+    organizationFeatures.rasp ||
     organization.aiFeatures().reporting ||
     organization.hasSecurityPermission() ||
     organization.showsOffensiveSecurity();

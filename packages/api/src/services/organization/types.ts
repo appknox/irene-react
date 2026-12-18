@@ -20,6 +20,7 @@ export interface ApiOrganizationFeatures {
   cyod: boolean;
   member_override_request: boolean;
   offensive_security: boolean;
+  rasp: boolean;
 }
 
 /** Organization-specific AI features. */

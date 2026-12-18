@@ -2745,6 +2745,43 @@
     "violationDetails": "Violation Details",
     "yesIgnore": "Yes, Ignore"
   },
+  "rasp": {
+    "title": "RASP",
+    "description": "Protect apps at runtime. Wrap a finished APK or AAB, or add the SDK build plugin. Same protections either way.",
+    "screenComesNext": "This screen comes next.",
+    "apps": {
+      "title": "Apps",
+      "subtitle": "Protected apps, and how each one is protected at runtime."
+    },
+    "threats": {
+      "title": "Threats",
+      "subtitle": "What attackers are doing across every protected app, and what the policy did about it."
+    },
+    "installs": {
+      "title": "Installs",
+      "subtitle": "Every installation of your protected apps, the policy it last fetched and its standing."
+    },
+    "policy": {
+      "title": "Policy",
+      "subtitle": "Which protections fire, and what happens on the device when each one does."
+    },
+    "approvals": {
+      "title": "Approvals",
+      "subtitle": "Strong actions wait here for a second operator before they take effect."
+    },
+    "integrations": {
+      "title": "Integrations",
+      "subtitle": "Where detections go after they reach Appknox."
+    },
+    "assistant": {
+      "title": "Assistant",
+      "subtitle": "Ask about detection trends, threat families or eval evidence."
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Tenant readiness, and the default policy for newly enrolled apps."
+    }
+  },
   "storeknox": {
     "fakeAppsTitle": "Brand Abuse & Fake Apps",
     "thirdPartyScansTitle": "Third-Party App Risk Assessment",

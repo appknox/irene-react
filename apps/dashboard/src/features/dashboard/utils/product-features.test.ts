@@ -11,6 +11,7 @@ import { akMT } from '@irene/translations/intl';
 /** An account on a whitelabel install, entitled to nothing beyond Appknox. */
 const NO_FEATURES = {
   hasStoreknox: false,
+  hasRasp: false,
   showsOffensiveSecurity: false,
   hasReporting: false,
   hasSecurityPermission: false,
@@ -27,6 +28,7 @@ const buildProduct = (id: string, access: Partial<typeof NO_FEATURES> = {}) =>
 describe('getProductFeatureIdForPath', () => {
   it.each([
     ['/dashboard/storeknox/inventory/app-list', 'storeknox'],
+    ['/dashboard/rasp', 'rasp'],
     ['/dashboard/offensive-security', 'offensive-security'],
     ['/dashboard/reports', 'reporting'],
     ['/security/projects', 'security'],
@@ -37,6 +39,7 @@ describe('getProductFeatureIdForPath', () => {
   it.each([
     '/dashboard/storeknox',
     '/dashboard/storeknox/inventory/pending-review',
+    '/dashboard/rasp/threats',
     '/dashboard/reports/12',
     '/security/projects/4/scans/9',
   ])('%s belongs to the product whose entry page it sits beneath', (pathname) => {
@@ -57,6 +60,7 @@ describe('getProductFeatureIdForPath', () => {
     '/dashboard/store-release-readiness',
     '/dashboard/storeknox-archive',
     '/dashboard/reports-archive',
+    '/dashboard/raspberry',
     '/security-settings',
   ])("%s belongs to Appknox although its name starts with another product's path", (pathname) => {
     expect(getProductFeatureIdForPath(pathname)).toBe('appknox');
@@ -67,6 +71,7 @@ describe('getProductFeatureName', () => {
   it.each([
     ['appknox', 'vapt'],
     ['storeknox', 'appMonitoring'],
+    ['rasp', 'rasp.title'],
     ['offensive-security', 'offensiveSecurity.title'],
     ['reporting', 'reportModule.title'],
     ['security', 'securityDashboard'],
@@ -77,6 +82,7 @@ describe('getProductFeatureName', () => {
   it.each([
     ['appknox', 'appknox'],
     ['storeknox', 'storeknox.title'],
+    ['rasp', 'rasp.title'],
     ['offensive-security', 'offensiveSecurity.title'],
     ['reporting', 'reportModule.title'],
     ['security', 'securityDashboard'],
@@ -101,6 +107,26 @@ describe('buildProductFeatures', () => {
   it('offers StoreKnox only to an organization entitled to it', () => {
     expect(buildIds({})).not.toContain('storeknox');
     expect(buildIds({ hasStoreknox: true })).toContain('storeknox');
+  });
+
+  it('offers RASP only to an organization with features.rasp', () => {
+    expect(buildIds({})).not.toContain('rasp');
+    expect(buildIds({ hasRasp: true })).toContain('rasp');
+  });
+
+  it('marks RASP as new, and no other product', () => {
+    const marked = buildProductFeatures({
+      ...NO_FEATURES,
+      hasStoreknox: true,
+      hasRasp: true,
+      showsOffensiveSecurity: true,
+      hasReporting: true,
+      hasSecurityPermission: true,
+    })
+      .filter((product) => product.isNew)
+      .map((product) => product.id);
+
+    expect(marked).toEqual(['rasp']);
   });
 
   it('offers offensive security only to an organization entitled to it', () => {
@@ -131,11 +157,13 @@ describe('buildProductFeatures', () => {
   it.each([
     ['appknox', '/dashboard/projects'],
     ['storeknox', '/dashboard/storeknox/inventory/app-list'],
+    ['rasp', '/dashboard/rasp'],
     ['offensive-security', '/dashboard/offensive-security'],
     ['reporting', '/dashboard/reports'],
   ])('leads %s to %s through the router', (id, to) => {
     const product = buildProduct(id, {
       hasStoreknox: true,
+      hasRasp: true,
       showsOffensiveSecurity: true,
       hasReporting: true,
     });
@@ -146,18 +174,27 @@ describe('buildProductFeatures', () => {
   it('orders the products as the landing page shows them', () => {
     const ids = buildIds({
       hasStoreknox: true,
+      hasRasp: true,
       showsOffensiveSecurity: true,
       hasReporting: true,
       hasSecurityPermission: true,
     });
 
-    expect(ids).toEqual(['appknox', 'storeknox', 'offensive-security', 'reporting', 'security']);
+    expect(ids).toEqual([
+      'appknox',
+      'storeknox',
+      'rasp',
+      'offensive-security',
+      'reporting',
+      'security',
+    ]);
   });
 
   it('describes every product, so no card renders with an empty body', () => {
     const undescribed = buildProductFeatures({
       ...NO_FEATURES,
       hasStoreknox: true,
+      hasRasp: true,
       showsOffensiveSecurity: true,
       hasReporting: true,
       hasSecurityPermission: true,

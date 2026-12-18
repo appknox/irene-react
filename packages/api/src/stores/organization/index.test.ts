@@ -54,17 +54,20 @@ describe('what the organization is entitled to', () => {
 
   it('reads every feature as off before an organization has arrived', () => {
     expect(organization().features().storeknox).toBe(false);
+    expect(organization().features().rasp).toBe(false);
     expect(organization().aiFeatures().reporting).toBe(false);
   });
 
   it('reads them from the organization once one is selected', () => {
     const selected = buildOrganization();
     selected.features.storeknox = true;
+    selected.features.rasp = true;
     selected.ai_features.reporting = true;
 
     organization().select(selected, buildOrganizationMe());
 
     expect(organization().features().storeknox).toBe(true);
+    expect(organization().features().rasp).toBe(true);
     expect(organization().aiFeatures().reporting).toBe(true);
   });
 

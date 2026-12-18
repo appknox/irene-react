@@ -1,0 +1,717 @@
+/**
+ * The shapes the RASP console reads and sends, as rasp-api serves them under
+ * `/v1/console`. Ported from the standalone RASP console's client; each name
+ * keeps the source's, prefixed `ApiRasp`.
+ */
+
+/**
+ * ============================================================
+ * MEMBER AND TENANT
+ * ============================================================
+ */
+
+/** The signed-in member as rasp-api sees them. */
+export interface ApiRaspMeRow {
+  tenant: string;
+  subject: string;
+  role: string;
+  scopes: string[];
+}
+
+export interface ApiRaspTenantReadiness {
+  slug: string;
+  name: string;
+  state: string;
+  signingKeyReady: boolean;
+}
+
+/** The profile newly enrolled apps start on, pinned to one revision. */
+export interface ApiRaspDefaultPolicy {
+  profileId: string;
+  profileName: string;
+  revision: number;
+  mode: string;
+}
+
+/**
+ * ============================================================
+ * SDK ONBOARDING
+ * ============================================================
+ */
+
+export interface ApiRaspSdkIntegrationRow {
+  id: string;
+  appId: string;
+  platform: 'android';
+  enrollmentRef: string;
+  releaseDigest: string;
+  certSha256: string;
+  releaseTrust: 'declared' | 'revoked';
+  createdAt: string;
+}
+
+/** What the SDK build plugin embeds: public keys and pins, never a secret. */
+export interface ApiRaspSdkPublicBundle {
+  formatVersion: number;
+  carrier: 'android-sdk';
+  releaseTrust: 'declared';
+  appId: string;
+  platform: 'android';
+  enrollmentVersion: number;
+  enrollmentRef: string;
+  releaseDigest: string;
+  certSha256: string;
+  telemetryUrl: string;
+  telemetryPins: string[];
+  policyKeyId: string;
+  policyPublicKeyBase64: string;
+}
+
+export interface ApiRaspSdkEnrollRequest {
+  appId: string;
+  platform: 'android';
+  certSha256: string;
+  releaseDigest: string;
+}
+
+/**
+ * ============================================================
+ * ASSISTANT
+ * ============================================================
+ */
+
+/** A fixed set of aggregate questions; arbitrary text never becomes SQL. */
+export type ApiRaspAssistantIntent = 'detection_trend' | 'threat_family_mix' | 'eval_evidence_mix';
+
+export type ApiRaspAssistantState = 'ready' | 'empty' | 'stale' | 'suppressed' | 'unavailable';
+
+/** The locales the assistant answers in. */
+export type ApiRaspAssistantLocale = 'en' | 'de';
+
+/** One measured value, or why there is none. */
+export interface ApiRaspAssistantValue {
+  value: number | null;
+  state: 'measured' | 'unknown' | 'suppressed';
+}
+
+export interface ApiRaspAssistantAnswer {
+  state: ApiRaspAssistantState;
+  completeness: 'complete' | 'unknown';
+  intent: ApiRaspAssistantIntent;
+  window: { from: string; to: string; bucket: 'hour' | 'day' } | null;
+  asOf: string | null;
+  metricVersion: number;
+  headline: string;
+  explanation?: string | null;
+  facts: Array<ApiRaspAssistantValue & { id: string; unit: string }>;
+  chart: {
+    kind: 'line' | 'bar';
+    title: string;
+    categories: string[];
+    series: { id: string; values: ApiRaspAssistantValue[] }[];
+  } | null;
+  tableRows: { label: string; value: number | null; prior?: number | null }[];
+  sources: { id: string; table: string; status: string; completeThrough: string | null }[];
+  limitations: string[];
+}
+
+/**
+ * ============================================================
+ * APPS, INSTALLS AND EVENTS
+ * ============================================================
+ */
+
+export interface ApiRaspAppRow {
+  path?: 'wrapped' | 'sdk';
+  appId: string;
+  platform: string;
+  createdAt: string;
+}
+
+export interface ApiRaspInstallRow {
+  /** The primary key, which the revoke and restore routes resolve. */
+  id: string;
+  installId: string;
+  appId: string;
+  state: string;
+  algorithm: string;
+  platform?: string;
+  appVersion?: string;
+  policyVersionServed?: number | null;
+  firstSeenAt?: string;
+  lastSeenAt?: string;
+}
+
+export interface ApiRaspInstallsRequest {
+  state?: string;
+  appId?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface ApiRaspEventRow {
+  seq: number;
+  appId: string;
+  action: string;
+  buildId: string;
+  eventId: string;
+  category: string;
+  evidence?: Record<string, unknown>;
+  severity: string;
+  threatId: string;
+  agreement?: string;
+  installId: string;
+  osVersion: string;
+  riskScore: number;
+  timestamp: string;
+  confidence?: number;
+  providerId?: string;
+}
+
+export interface ApiRaspEventsRequest {
+  app_id?: string;
+  threat_id?: string;
+  install_id?: string;
+  severity?: string;
+  action?: string;
+  cursor?: string;
+  limit?: number;
+}
+
+export interface ApiRaspEventsPage {
+  events: ApiRaspEventRow[];
+  total: number;
+  totalKind?: string;
+  theView?: string;
+  schemaVersion?: number;
+  nextCursor?: string;
+}
+
+export interface ApiRaspEventsDigest {
+  detections24h: number;
+  blocked24h: number;
+  blockedShare: number;
+  devices24h: number;
+  byApp: { appId: string; count: number; blocked: number }[];
+}
+
+export interface ApiRaspQuarantineRow {
+  installId: string;
+  reasonCode: string;
+  payload?: unknown;
+  receivedAt?: string;
+}
+
+export interface ApiRaspQuarantineSummary {
+  total?: number;
+  byReason?: Record<string, number>;
+  byApp?: Record<string, number>;
+  [key: string]: unknown;
+}
+
+export interface ApiRaspAuditRow {
+  id?: string;
+  at?: string;
+  actorKind?: string;
+  actorId?: string;
+  action: string;
+  entityType?: string;
+  entityId?: string;
+  reason?: string;
+  details?: Record<string, unknown>;
+}
+
+export interface ApiRaspThreatRow {
+  id: string;
+  category: string;
+  defaultSeverity: string;
+  description: string;
+}
+
+/**
+ * ============================================================
+ * THE CONTROL LOOP
+ * ============================================================
+ */
+
+export interface ApiRaspApprovalRow {
+  id: string;
+  action: string;
+  payload: Record<string, unknown>;
+  requestedBy: string;
+  decidedBy: string;
+  state: string;
+  requestedAt: string;
+  decidedAt: string | null;
+}
+
+/** What deciding an approval answers: the approval, and what it executed, if anything. */
+export interface ApiRaspApprovalDecision {
+  approval: ApiRaspApprovalRow;
+  executed: { policy?: { appId: string; version: number; rolloutPercent: number } } | null;
+}
+
+export interface ApiRaspProfileRow {
+  id: string;
+  name: string;
+  description: string;
+  protections: string[];
+  defaultResponses: Record<string, { action?: string; requiresAgreement?: boolean }>;
+  isBaseline: boolean;
+  owner: string;
+  assignedApps: number;
+  /** The current immutable revision: a build names it and pins it. */
+  revision: number;
+  updatedAt: string | null;
+}
+
+export interface ApiRaspMessageEntryRow {
+  id: string;
+  appId: string;
+  language: string;
+  key: string;
+  text: string;
+}
+
+export interface ApiRaspMessageEntryRequest {
+  language: string;
+  key: string;
+  text: string;
+}
+
+/**
+ * ============================================================
+ * THE PROTECT FLOW
+ * ============================================================
+ */
+
+export type ApiRaspProtectionMode = 'monitor' | 'protective';
+
+export interface ApiRaspBuildRow {
+  id: string;
+  kind: string;
+  status: string;
+  protectionMode: ApiRaspProtectionMode;
+  stages: { name: string; state: string }[];
+  sourceName: string;
+  sourceSha256: string;
+  outputName: string;
+  outputSha256: string;
+  report: Record<string, unknown> | null;
+  error: string;
+  exitCode: number;
+  actor: string;
+  profile: string;
+  profileId: string;
+  createdAt: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  /** The revision of the profile the build pinned; 0 when it pinned none. */
+  profileRevision: number;
+  /** The digest of the exact revision content the build was made from. */
+  profileRevisionHash: string;
+}
+
+/** The profile revision a build pins. */
+export interface ApiRaspProfileRevision {
+  id: string;
+  revision: number;
+}
+
+/** A build that has been accepted, whether it answered at once or was queued. */
+export interface ApiRaspBuildAccepted {
+  buildId: string;
+  status: string;
+}
+
+/**
+ * ============================================================
+ * THE DERIVED LAYER
+ * ============================================================
+ */
+
+export interface ApiRaspPatternRow {
+  id: string;
+  title: string;
+  severity: string;
+  count: number;
+  deviceCount: number;
+  firstSeen: string;
+  lastSeen: string | null;
+  drillFilter: { threatId: string; appId: string; toolSignature: string | null };
+}
+
+export interface ApiRaspPatternsPage {
+  patterns: ApiRaspPatternRow[];
+  windowHours: number;
+  threshold: number;
+  labelling: string;
+  note: string;
+}
+
+export interface ApiRaspHealthRow {
+  label: string;
+  installsRegistered: number;
+  installsReporting24h: number;
+  installsSilent24h: number;
+  telemetryGaps: number;
+  policyVersionsServed: number;
+  events24h: number;
+  computedAt: string;
+}
+
+export interface ApiRaspSearchResult {
+  query: string;
+  groups: {
+    apps: { appId: string; platform: string }[];
+    installs: { installId: string; state: string; platform: string }[];
+    events: { eventId: string; threatId: string; severity: string }[];
+    threats: { threatId: string; name: string }[];
+  };
+}
+
+export interface ApiRaspRiskRow {
+  installPk: string;
+  installId: string;
+  riskScore: number;
+  risky: boolean;
+  severityMax: string;
+  events: number;
+  lastSeenDays: number;
+}
+
+export interface ApiRaspRiskPage {
+  installs: ApiRaspRiskRow[];
+  formula: { weights: Record<string, number>; decayHalfLifeDays: number; riskyWhen: string };
+  note: string;
+}
+
+export interface ApiRaspReportRow {
+  id: string;
+  name: string;
+  appIds: string[];
+  platforms: string[];
+  cadence: string;
+  recipients: string[];
+  format: string;
+  lastSentAt: string | null;
+}
+
+export interface ApiRaspReportRequest {
+  name: string;
+  appIds?: string[];
+  cadence: string;
+  recipients: string[];
+  format: string;
+}
+
+export interface ApiRaspIntegrationRow {
+  id: string;
+  kind: string;
+  name: string;
+  url: string;
+  state: string;
+  failures: number;
+  delivered: number;
+  lastError: string;
+  lastAttemptAt: string | null;
+}
+
+export interface ApiRaspIntegrationRequest {
+  kind: string;
+  name?: string;
+  url: string;
+  secret?: string;
+}
+
+/** The app's whole locale table, with the digest of the exact bytes the wrap embeds. */
+export interface ApiRaspLocaleTableRow {
+  version: number;
+  defaultLocale: string;
+  locales: Record<string, Record<string, string>>;
+  sha256: string;
+}
+
+/** The action vocabulary of the policy wire: the four the device speaks. */
+export type ApiRaspPolicyAction = 'LOG' | 'WARN' | 'RESTRICT' | 'TERMINATE';
+
+/**
+ * The composed-risk section of the signed policy: how the device composes its
+ * current observations into one band, and the action each band escalates to.
+ * A policy that carries none keeps its old behaviour, so every member but the
+ * first three is optional.
+ */
+export interface ApiRaspRiskComposition {
+  version: number;
+  /** How long an observation stays current, in milliseconds. */
+  freshnessMillis: number;
+  families: Record<string, { weight: number; cap: number }>;
+  attackedOnly?: string[];
+  highRisk?: string[];
+  challengeAction?: ApiRaspPolicyAction;
+  restrictAction?: ApiRaspPolicyAction;
+  blockAction?: ApiRaspPolicyAction;
+}
+
+export interface ApiRaspCurrentPolicy {
+  version: number;
+  etag: string;
+  document: Record<string, unknown>;
+  rolloutPercent: number;
+}
+
+/** The exact command the next publish would store. */
+export interface ApiRaspPolicyPreview {
+  theCommand: {
+    document: Record<string, unknown> & { riskComposition?: ApiRaspRiskComposition };
+    candidateSha256: string;
+    expectedVersion: number;
+    expectedEtag: string;
+    exceptionScopes?: Record<string, string>;
+  };
+}
+
+export interface ApiRaspEventDetail {
+  event: Record<string, unknown>;
+  theView: string;
+  schemaVersion: number;
+}
+
+/**
+ * ============================================================
+ * THE EVAL EXPLORER
+ * ============================================================
+ */
+
+export interface ApiRaspEvalRunRow {
+  id: string;
+  sourceKind: string;
+  externalRunId: string;
+  runDate: string;
+  runAt: string | null;
+  targetCoreCommit: string | null;
+  platform: string | null;
+  carrier: string | null;
+  environmentCode: string | null;
+  recordVerdict: string | null;
+  blockedClass: string | null;
+  evidenceLevel: string;
+  artifactSha256: string | null;
+  artifactDigestState: string | null;
+  summary: string;
+}
+
+export interface ApiRaspEvalRunDetail extends ApiRaspEvalRunRow {
+  sources: { path: string; sha256: string; sourceCommit: string | null }[];
+  artifacts: {
+    role: string;
+    sha256: string | null;
+    digestState: string | null;
+    variant: string | null;
+  }[];
+  importedAt: string;
+}
+
+/** A threat the runtime detected, and which provider saw it. */
+export interface ApiRaspEvalDetection {
+  threatId: string;
+  source: string;
+}
+
+export interface ApiRaspEvalCaseRow {
+  id: string;
+  sourceRowKey: string;
+  scenarioId: string | null;
+  leg: string;
+  attackExecuted: boolean | null;
+  attackLanded: boolean | null;
+  detections: ApiRaspEvalDetection[];
+  policyDecision: string | null;
+  observedResponse: string | null;
+  businessEffectCount: number | null;
+  effectProbeKind: string | null;
+  runnerVerdict: string;
+  blockedClass: string | null;
+  evidenceLabel: string;
+  sourcePointer: string;
+}
+
+export interface ApiRaspEvalEvidenceRefRow {
+  id: string;
+  kind: string;
+  sha256: string | null;
+  verification: string;
+  visibility: string;
+  redactionState: string;
+  sourcePointer: string | null;
+}
+
+export interface ApiRaspEvalCaseDetail extends ApiRaspEvalCaseRow {
+  runId: string;
+  environmentCode: string | null;
+  note: string | null;
+  interpretation: {
+    prevention: 'not-prevented' | 'unproven';
+    preventionNote: string;
+    effectMeasured: boolean;
+  };
+  evidence: ApiRaspEvalEvidenceRefRow[];
+}
+
+export interface ApiRaspEvalEvidenceMetadata extends ApiRaspEvalEvidenceRefRow {
+  caseId: string;
+  downloadable: boolean;
+  downloadState: string;
+}
+
+/** A page of rows, cursor-paged, as of one moment. */
+export interface ApiRaspCursorPage<TRow> {
+  items: TRow[];
+  nextCursor: string | null;
+  asOf: string;
+}
+
+/** One side of a compared scenario. */
+export interface ApiRaspEvalCompareSide {
+  id: string;
+  runnerVerdict: string;
+  observedResponse: string | null;
+  businessEffectCount: number | null;
+  detections: ApiRaspEvalDetection[];
+}
+
+export interface ApiRaspEvalCompareRow {
+  baseline: ApiRaspEvalRunRow;
+  candidate: ApiRaspEvalRunRow;
+  matched: {
+    scenarioId: string;
+    baseline: ApiRaspEvalCompareSide;
+    candidate: ApiRaspEvalCompareSide;
+    changed: boolean;
+  }[];
+  comparability: { sharedScenarios: number };
+  asOf: string;
+}
+
+/** The filters the eval runs list takes, named as the form names them. */
+export interface ApiRaspEvalRunsFilter {
+  sourceKind?: string;
+  platform?: string;
+  carrier?: string;
+  scenarioId?: string;
+  targetCoreCommit?: string;
+  artifactSha256?: string;
+  environmentCode?: string;
+  from?: string;
+  to?: string;
+  limit?: number | string;
+  cursor?: string;
+}
+
+/**
+ * ============================================================
+ * APP DETAIL, OVERVIEW, DELIVERIES AND CAPABILITIES
+ * ============================================================
+ */
+
+export interface ApiRaspAppOverviewRow {
+  app: { appId: string; platform: string | null; createdAt: string | null };
+  latestBuild: null | {
+    id: string;
+    status: string;
+    carrier: string;
+    outputSha256: string | null;
+    profileRevision: number;
+    provenanceState: string;
+  };
+  sdkReceipt: null;
+  currentPolicy: null | {
+    version: number;
+    rolloutPercent: number;
+    signed: boolean;
+    servedAt: null;
+  };
+  licence: { state: string; operationVerdict: string; asOf: string };
+  metrics: {
+    acceptedDetections: number;
+    uniqueInstalls: number;
+    observedDeniedEffects: number | null;
+    from: string;
+    to: string;
+    source: string;
+    complete: boolean;
+  };
+  asOf: string;
+}
+
+export interface ApiRaspAppBuildRow {
+  id: string;
+  status: string;
+  kind: string;
+  sourceName: string;
+  sourceSha256: string | null;
+  outputSha256: string | null;
+  profileRevision: number;
+  profileRevisionHash: string | null;
+  createdAt: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  provenanceState: string;
+}
+
+export interface ApiRaspOverviewRow {
+  window: { from: string; to: string };
+  metrics: {
+    acceptedDetections: number;
+    observedDeniedEffects: number | null;
+    uniqueInstalls: number;
+    activeInstalls: null;
+    telemetryCompleteness: null;
+  };
+  series: { bucketStart: string; acceptedDetections: number }[];
+  asOf: string;
+  sourceVersions: { wire: number };
+}
+
+export interface ApiRaspDeliveryRow {
+  id: string;
+  eventId: number;
+  state: 'pending' | 'delivered' | 'dead' | 'dropped';
+  attempts: number;
+  nextAttemptAt: string | null;
+  deliveredAt: string | null;
+  lastErrorClass: string;
+  latencyMs: null;
+  lastStatusCode: null;
+  createdAt: string;
+}
+
+export interface ApiRaspDeliveriesRow extends ApiRaspCursorPage<ApiRaspDeliveryRow> {
+  counts: { pending: number; delivered: number; dead: number; dropped: number };
+}
+
+export interface ApiRaspCapabilityRow {
+  id: string;
+  platform: string | null;
+  carrier: string;
+  support: 'unverified';
+  mode: 'detect' | 'operation-denial';
+  reason: string;
+  minimumCoreVersion: null;
+  buildId: string | null;
+  evidenceRef: { source: string; commit: string; platforms: string[]; preventedOn: string[] };
+  requiresHostHook: boolean;
+}
+
+export interface ApiRaspCapabilitiesRow {
+  items: ApiRaspCapabilityRow[];
+  manifest: { present: boolean; reason: string };
+  carrierState: 'derived' | 'unknown';
+  asOf: string;
+}
+
+/** The bounds of a window, as dates the server reads; either may be left open. */
+export interface ApiRaspWindow {
+  from?: string;
+  to?: string;
+}
