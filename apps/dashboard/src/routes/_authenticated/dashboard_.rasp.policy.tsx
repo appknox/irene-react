@@ -1,12 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { z } from 'zod';
 
 import { akMT } from '@irene/translations/intl';
-import { RaspSectionPage } from '@/features/rasp';
+import { RaspPolicyLayout } from '@/features/rasp';
 
-/* A heading until this screen is ported; the RASP navigation links here. */
+/* The Policy section: its header and tabs around whichever tab is open. */
 export const Route = createFileRoute('/_authenticated/dashboard_/rasp/policy')({
   staticData: { pageTitle: () => akMT('rasp.policy.title') },
-  component: () => (
-    <RaspSectionPage title={akMT('rasp.policy.title')} subtitle={akMT('rasp.policy.subtitle')} />
-  ),
+
+  /* The app the section works on; an app's Policy tab opens the section on it. */
+  validateSearch: z.object({ app: z.string().max(255).optional() }),
+
+  component: function PolicyRoute() {
+    const { app } = Route.useSearch();
+
+    return <RaspPolicyLayout app={app} />;
+  },
 });

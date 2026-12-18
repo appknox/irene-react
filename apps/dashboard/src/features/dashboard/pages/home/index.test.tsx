@@ -257,6 +257,15 @@ describe('HomePage', () => {
       expect(router.state.location.pathname).toBe(HOME);
     });
 
+    it('renders the page when features.rasp is the only product besides Appknox', async () => {
+      mockOrganizationFeatures({ rasp: true });
+
+      const { router } = await openHome();
+
+      expect(router.state.location.pathname).toBe(HOME);
+      await waitFor(() => expect(cardTitles()).toContain(akMT('rasp.title')));
+    });
+
     it('renders the page when has_security_permission is true', async () => {
       mockOrganizationFeatures({});
       mockOrganizationMe({ has_security_permission: true });

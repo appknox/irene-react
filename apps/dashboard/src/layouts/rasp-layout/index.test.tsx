@@ -7,23 +7,13 @@ import { akMT } from '@irene/translations/intl';
 
 import { buildSession } from '@tests/factories';
 import { mockOrganizationFeatures } from '@tests/organization';
+import { mockRaspAppsSection } from '@tests/rasp/apps';
+import { mockRaspMe } from '@tests/rasp/common';
 import { renderAtRoute } from '@tests/render';
 
 import { buildRaspNavItems } from './nav-items';
 
 const RASP_APPS = '/dashboard/rasp/apps';
-
-/** Every RASP section, in the order the navigation lists it. */
-const SECTIONS = [
-  'apps',
-  'threats',
-  'installs',
-  'policy',
-  'approvals',
-  'integrations',
-  'assistant',
-  'settings',
-] as const;
 
 describe('buildRaspNavItems', () => {
   it('lists the eight RASP sections, in order, each with its own icon', () => {
@@ -76,6 +66,8 @@ describe('RaspLayout', () => {
   beforeEach(() => {
     storeSession(buildSession());
     mockOrganizationFeatures({ rasp: true });
+    mockRaspMe();
+    mockRaspAppsSection();
   });
 
   it('renders RASP in its own layout, with its own navigation rather than the dashboard items', async () => {
@@ -106,20 +98,6 @@ describe('RaspLayout', () => {
 
     expect(router.state.location.pathname).toBe(RASP_APPS);
   });
-
-  it.each(SECTIONS)(
-    'renders the %s section with its title, subtitle and a line saying the screen comes next',
-    async (section) => {
-      await renderAtRoute(`/dashboard/rasp/${section}`);
-
-      expect(
-        await screen.findByRole('heading', { name: akMT(`rasp.${section}.title`) })
-      ).toBeInTheDocument();
-
-      expect(screen.getByText(akMT(`rasp.${section}.subtitle`))).toBeInTheDocument();
-      expect(screen.getByText(akMT('rasp.screenComesNext'))).toBeInTheDocument();
-    }
-  );
 
   it('leaves itself out of the switcher, and leads back to the dashboard', async () => {
     renderAtRoute(RASP_APPS);

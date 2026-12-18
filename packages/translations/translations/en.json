@@ -2751,35 +2751,1098 @@
     "screenComesNext": "This screen comes next.",
     "apps": {
       "title": "Apps",
-      "subtitle": "Protected apps, and how each one is protected at runtime."
+      "subtitle": "Protected apps, and how each one is protected at runtime.",
+      "list": {
+        "subtitle": "{count, plural, one {# app} other {# apps}} registered in this tenant.",
+        "registeredApps": "Registered apps",
+        "registeredAppsHint": "registered in this tenant",
+        "detections24h": "Detections, 24 h",
+        "counting": "counting…",
+        "installsReported": "{count, plural, one {# install} other {# installs}} reported",
+        "deniedEffects": "Denied effects",
+        "effectNeedsReceipt": "An effect needs its receipt.",
+        "effectsFromReceipts": "Counted from the effect receipts.",
+        "activeInstalls": "Active installs",
+        "activeInstallsHint": "No heartbeat contract defines the denominator.",
+        "quarantinedInstalls": "Quarantined installs",
+        "cloneStory": "The clone story →",
+        "panelNote": "from the enrolments of this tenant",
+        "emptyTitle": "No apps yet",
+        "emptyHint": "An app appears here when the wrap pipeline enrols it, or the SDK app registers.",
+        "noMatch": "No apps match these filters.",
+        "filterLabel": "Filter apps",
+        "filterPlaceholder": "App id contains",
+        "platformLabel": "Platform",
+        "allPlatforms": "All platforms",
+        "tableCaption": "Apps registered in this tenant",
+        "columns": {
+          "app": "App",
+          "platform": "Platform",
+          "path": "Path",
+          "enrolled": "Enrolled",
+          "detections24h": "Detections, 24 h",
+          "blocked": "Blocked"
+        }
+      },
+      "detail": {
+        "subtitle": "What this app actually is, joined from the rows that own the truth: the wrap jobs, the current policy, the licence ladder and the accepted events of the window. Unknown stays unknown.",
+        "sections": "App sections",
+        "protectNewBuild": "Protect a new build",
+        "readOnly": "Your role does not carry apps:read. This page is read-only for you.",
+        "tabs": {
+          "overview": "Overview",
+          "builds": "Builds",
+          "policy": "Policy",
+          "threats": "Threats"
+        }
+      },
+      "overview": {
+        "carrier": "Carrier",
+        "carrierUnknown": "no wrap job, the carrier is unknown",
+        "carrierFromBuild": "from the latest successful wrap job",
+        "carrierNoBuild": "no wrap job exists for this app",
+        "detections": "Detections in window",
+        "detectionsWindow": "{count, plural, one {# install} other {# installs}} reporting · {from} → {to}",
+        "deniedEffects": "Observed denied effects",
+        "notMeasured": "not measured",
+        "licence": "Licence",
+        "licenceAsOf": "mirrors the verdict ladder, as of {time} UTC",
+        "latestBuild": "The latest wrap job",
+        "noOutputDigest": "no output digest recorded",
+        "latestBuildNote": "Profile revision {revision}. The latest successful job, not necessarily the release devices run.",
+        "noBuildTitle": "No wrap job",
+        "noBuildHint": "This app has no build row, so the carrier is unknown. An SDK integration is one possibility, never a claim the ledger makes.",
+        "currentPolicy": "The current policy",
+        "policyVersion": "version {version}",
+        "signed": "signed",
+        "unsigned": "unsigned",
+        "rollout": "rollout {percent}%",
+        "servedAtUnknown": "Served at: unknown. No verified install-serve observation exists.",
+        "noPolicyTitle": "No published policy",
+        "noPolicyHint": "Nothing is served to devices of this app."
+      },
+      "builds": {
+        "title": "Wrap jobs",
+        "note": "newest first, display names only, never server paths",
+        "nextPage": "Next page →",
+        "noDigest": "no digest recorded",
+        "revision": "revision {revision}",
+        "emptyTitle": "No wrap jobs",
+        "emptyHint": "The async wrap worker is the only writer of this list.",
+        "columns": {
+          "status": "Status",
+          "kind": "Kind",
+          "source": "Source",
+          "output": "Output digest",
+          "profile": "Profile",
+          "created": "Created"
+        }
+      },
+      "capabilities": {
+        "title": "Capabilities: what this app may claim",
+        "carrierDerived": "Carrier: wrapper, derived from this build",
+        "carrierUnknown": "Carrier unknown: no wrap job exists for this app",
+        "summary": "{count, plural, one {# capability} other {# capabilities}} from the core's pinned honesty ledger. Every claim stays unverified until a versioned capability manifest is published.",
+        "measured": "{count, plural, one {# measured fact} other {# measured facts}}",
+        "preventionCandidates": "{count, plural, one {# prevention candidate} other {# prevention candidates}}",
+        "requiringHostHook": "{count, plural, one {# requires a host hook} other {# require a host hook}}",
+        "verified": "{count} verified",
+        "entries": "{count, plural, one {The # entry, honestly labelled} other {The # entries, honestly labelled}}",
+        "requiresHostHook": "requires host hook",
+        "noHostHook": "none",
+        "columns": {
+          "support": "Support",
+          "capability": "Capability",
+          "mode": "Mode",
+          "hostHook": "Host hook",
+          "evidence": "Evidence"
+        }
+      },
+      "protect": {
+        "title": "Protect a build",
+        "subtitle": "Wrap a finished binary. Nothing in your source changes; protections load before the first line of app code.",
+        "notAllowed": "Your role does not carry enrollments:write, so starting a build is refused for you.",
+        "steps": "Build steps",
+        "step": {
+          "binary": {
+            "label": "Binary",
+            "hint": "APK or AAB, up to 500 MB",
+            "title": "Binary"
+          },
+          "protections": {
+            "label": "Protections",
+            "hint": "Mode and an optional profile"
+          },
+          "responses": {
+            "label": "Responses",
+            "hint": "Review what this build will do"
+          },
+          "build": {
+            "label": "Review & build",
+            "hint": "Start the wrap and follow it"
+          }
+        },
+        "dropTitle": "Drop an APK or AAB",
+        "dropHint": "Release builds only. Up to 500 MB.",
+        "chooseFile": "Choose file",
+        "changeFile": "Change",
+        "fileSize": "{size} MB · Android",
+        "wrongBinary": "This hosted flow currently accepts Android APK and AAB files. iOS device wraps need signing setup.",
+        "androidApp": "Android app",
+        "noAndroidApps": "Register an Android app before starting a hosted wrap.",
+        "iosNote": "iOS device wrapping requires signing setup and is not available in this hosted flow.",
+        "modeTitle": "Protection mode",
+        "monitor": "Monitor",
+        "monitorHint": "Record detections. The wrapper's baked default does not terminate the app.",
+        "protective": "Protective",
+        "protectiveHint": "Apply the installed wrapper's protective defaults. These may terminate the app on rooted devices, emulators, debuggers or instrumentation. Verify clean-device controls before rollout.",
+        "modeNote": "The selected mode is pinned to this build. Other detections keep their configured responses.",
+        "profileTitle": "Profile",
+        "profileNote": "A profile revision is recorded with the build; published runtime policy remains a separate control.",
+        "noProfile": "No profile",
+        "noProfileHint": "Use the wrapper's selected protection mode.",
+        "profileRevision": "{description} · revision {revision} pinned",
+        "profileSelected": "profile selected",
+        "reviewTitle": "Review",
+        "binary": "Binary",
+        "app": "App",
+        "mode": "Mode",
+        "monitorSummary": "Monitor: log only",
+        "protectiveSummary": "Protective: terminate on named debugger and Frida signals",
+        "profile": "Profile",
+        "noProfileSummary": "none",
+        "revision": "Revision",
+        "size": "Size",
+        "megabytes": "{size} MB",
+        "idempotencyNote": "Starting the build twice with the same file, profile and mode opens the same build, never a second one. The page follows the build by its id after a refresh.",
+        "back": "Back",
+        "continue": "Continue",
+        "startBuild": "Start build",
+        "loadingBuild": "Loading build",
+        "didNotSettle": "The build did not settle inside the window.",
+        "wrapperTitle": "What the wrapper does",
+        "wrapperDoes": "The wrapper adds RASP bootstrap code and libraries to the uploaded Android build, then produces a new artefact and report.",
+        "wrapperCaution": "It may change the APK layout and signing. Check the output on clean and test devices before distribution.",
+        "result": {
+          "title": "Build status",
+          "completed": "The wrapper completed and produced the protected build.",
+          "failed": "The wrapper failed; see the error below.",
+          "running": "The wrapper is processing the build.",
+          "queued": "The build is waiting for the wrapper worker.",
+          "ready": "The protected build is ready. Verify its signing and run your release checks before distribution.",
+          "detailsTitle": "This build",
+          "source": "Source",
+          "profileAt": "{profile} @ revision {revision}",
+          "behind": "behind: the profile moved past this artefact",
+          "protected": "Protected",
+          "report": "Report",
+          "reportAttached": "attached",
+          "reportNone": "none",
+          "finished": "Finished",
+          "download": "Download the protected build",
+          "copyReport": "Copy the report",
+          "reportCopied": "The report is copied."
+        }
+      }
     },
     "threats": {
       "title": "Threats",
-      "subtitle": "What attackers are doing across every protected app, and what the policy did about it."
+      "subtitle": "What attackers are doing across every protected app, and what the policy did about it, live from the devices.",
+      "sections": "Threats sections",
+      "tabs": {
+        "events": "Events",
+        "patterns": "Patterns"
+      },
+      "reaction": {
+        "closed": "Closed",
+        "blocked": "Blocked",
+        "warned": "Warned",
+        "monitoring": "Monitoring"
+      },
+      "events": {
+        "title": "Events",
+        "note": "{total} in window · newest first · refresh 20 s",
+        "tableCaption": "Events in the window, newest first",
+        "emptyTitle": "No events match",
+        "emptyHint": "Widen the filters, or wait for the devices to report.",
+        "firstPage": "First page",
+        "nextPage": "Next page",
+        "pageCount": "{size} per page · {total} events · count",
+        "pageCountExact": "{size} per page · {total} events · exact count",
+        "appLabel": "App",
+        "allApps": "All apps",
+        "threatLabel": "Threat",
+        "anyThreat": "Any threat",
+        "severityLabel": "Severity",
+        "anySeverity": "Any severity",
+        "events24h": "Events, 24 h",
+        "events24hHint": "reported by the devices in the last 24 hours.",
+        "installsAffected": "Installs reporting a threat, 24 h",
+        "installsAffectedHint": "Their share of active installs is unknown until a contract measures active installs.",
+        "monitoringNote": "Monitoring means a threat type is detected and reported but the policy has no reaction for it. It is shown apart from Blocked, Warned and Closed so a gap in coverage is visible. The reactions run on the device; this console only shows what happened.",
+        "incomplete": "{count, plural, one {# stored event on this page lacks} other {# stored events on this page lack}} fields needed to show a threat. They remain in the record and are excluded from the threat list.",
+        "showIncomplete": "Show incomplete event IDs",
+        "idUnavailable": "ID unavailable",
+        "linkedIncomplete": "The linked event lacks fields needed to show a threat. Its record remains stored.",
+        "linkedRefused": "The linked event could not be read: {refusal}",
+        "columns": {
+          "time": "Time",
+          "threat": "Threat",
+          "where": "App, install, OS",
+          "reaction": "Policy reaction"
+        }
+      },
+      "detail": {
+        "title": "Event detail",
+        "nothingSelected": "Nothing selected",
+        "applied": "Policy applied {reaction} on the device. The console records the reaction; it never decides it.",
+        "event": "Event",
+        "app": "App",
+        "provider": "Provider",
+        "install": "Install",
+        "buildOs": "Build, OS",
+        "riskScore": "Risk score",
+        "risk": "{score} / 100",
+        "riskWithAgreement": "{score} / 100 · agreement: {agreement}",
+        "confidence": "Confidence",
+        "time": "Time",
+        "evidence": "Evidence",
+        "evidenceNote": "The evidence exactly as the wire schema redacted it. No personal data exists in this payload."
+      },
+      "patterns": {
+        "title": "Emerging patterns",
+        "note": "derived, never a detection",
+        "honesty": "Patterns are {labelling}. They never count as detections in the key figures, and the drill lands on the real event list.",
+        "defaultLabelling": "clustered by tool signature, build and device model",
+        "clusters": "Clusters",
+        "clustersHint": "derived from the events of the {window}.",
+        "eventsInClusters": "Events in clusters",
+        "eventsInClustersHint": "Counted once, as events.",
+        "windowLabel": "Window",
+        "window": {
+          "h24": "last 24 hours",
+          "h72": "last 3 days",
+          "h168": "last 7 days"
+        },
+        "summary": "{count, plural, one {# cluster} other {# clusters}} · threshold {threshold} events",
+        "emptyTitle": "No pattern in this window",
+        "emptyHint": "Fewer than {threshold} events share a signature: the devices are quiet, or the cluster has not formed yet.",
+        "tableCaption": "Clusters of events in the window",
+        "toolSignature": "tool signature {signature}",
+        "noToolSignature": "no tool signature, clustered on the device model",
+        "drill": "Drill into the events",
+        "columns": {
+          "pattern": "Pattern",
+          "severity": "Severity",
+          "events": "Events",
+          "devices": "Devices",
+          "lastSeen": "Last seen",
+          "drill": "Drill"
+        }
+      }
     },
     "installs": {
       "title": "Installs",
-      "subtitle": "Every installation of your protected apps, the policy it last fetched and its standing."
+      "subtitle": "Every installation of your protected apps: its hardware-bound identity, the policy it last fetched, and its standing. IDs are salted hashes, no hardware identifiers.",
+      "sections": "Installs sections",
+      "tabs": {
+        "installs": "Installs",
+        "quarantine": "Quarantine",
+        "health": "Health"
+      },
+      "list": {
+        "registeredHint": "Installs in good standing, fetching policy.",
+        "riskyInstalls": "Risky installs",
+        "riskyHint": "{count, plural, one {# install} other {# installs}} scored. Risky when {rule}.",
+        "quarantinedHint": "Refused at first contact.",
+        "openQuarantine": "Open quarantine",
+        "revokedHint": "Revoked by an operator after a second approval.",
+        "panelTitle": "Installs",
+        "panelNote": "identity, standing and risk",
+        "stateLabel": "State",
+        "allStates": "All",
+        "states": {
+          "registered": "Registered",
+          "quarantined": "Quarantined",
+          "revoked": "Revoked"
+        },
+        "findLabel": "Install id",
+        "findPlaceholder": "Starts with",
+        "ladder": "the refusal ladder: cert_mismatch → install_unknown → install_revoked",
+        "tableCaption": "Installs of the protected apps",
+        "noMatch": "No install on this page matches.",
+        "emptyTitle": "No installs",
+        "emptyHint": "Installs appear when a protected app makes its first contact.",
+        "columns": {
+          "install": "Install",
+          "risk": "Risk",
+          "app": "App",
+          "state": "State",
+          "policy": "Policy",
+          "seen": "First · last seen",
+          "action": "Action"
+        },
+        "riskOutOf": "/100",
+        "risky": "risky",
+        "riskDetail": "severity max {severity} · {events, plural, one {# event} other {# events}} · last seen {days} d ago",
+        "policyVersion": "v{version}",
+        "revoke": "Revoke",
+        "restore": "Restore",
+        "requested": "Request {id} is waiting in Approvals. A different human must decide it before the install state changes.",
+        "openApprovals": "Open approvals",
+        "requestRefused": "The request was refused.",
+        "range": "{from}–{to} of {total} · read again every 30 s",
+        "firstPage": "First page",
+        "nextPage": "Next page",
+        "formula": "Risk = {severity} · severity + {repetition} · repetition + {recency} · recency (half-life {days} days). Risky when {rule}. {note}.",
+        "revocationNote": "Revocation stops policy and quarantines reports at the next fetch (within the policy TTL); it never reaches into a running app. Revocation and restore both require an independent approval."
+      },
+      "quarantine": {
+        "intro": "The clones that ran and got nothing. A re-signed build is refused at first contact; its reports are held here, never mixed into the trusted stream.",
+        "refusedInstalls": "Refused installs",
+        "refusedHint": "Across all protected apps.",
+        "reportsHeld": "Reports held",
+        "reportsHeldHint": "Held apart from the trusted stream, across the newest {count, plural, one {# refusal} other {# refusals}}.",
+        "lastRefusal": "Last refusal",
+        "lastRefusalNone": "Nothing refused yet.",
+        "panelNote": "{count, plural, one {# refused} other {# refused}} · newest first",
+        "tableCaption": "Refused installs, newest first",
+        "columns": {
+          "install": "Install",
+          "reason": "Reason",
+          "tried": "What it tried",
+          "refusedAt": "Refused at"
+        },
+        "reportsCount": "{count, plural, one {# report} other {# reports}} held",
+        "reasons": {
+          "cert_mismatch": "Presented a certificate the enrolment does not name: a re-signed build. It received no policy.",
+          "install_unknown": "A key id bound to another install: an identity replay. Refused before any trust was extended.",
+          "install_revoked": "Revoked by an operator. Policy answers 403; reports are refused with the reason.",
+          "tenant_suspended": "The tenant is suspended; nothing is served."
+        },
+        "emptyTitle": "Nothing refused",
+        "emptyHint": "No clone has been caught: the genuine apps are the only ones reporting.",
+        "shown": "Showing the newest {shown} of {total} refused",
+        "byReason": "By reason",
+        "byReasonNote": "every refusal",
+        "byReasonEmpty": "Nothing refused.",
+        "reasonShare": "{reason}: {count} of {total}",
+        "cloneQuestion": "“How many clones did we see?” is answerable from this page alone.",
+        "refusalIsProduct": "The refusal is the product: the clone runs, but receives no policy, no trust and no telemetry acceptance. Protection on genuine installs is unchanged."
+      },
+      "health": {
+        "note": "{label}. Nothing here adds a device field: installs reporting, policy versions served, telemetry gaps and the events of the window are read together. Computed {time}. A silent install is not a suspended one: protection keeps running on the device.",
+        "reporting": "Installs reporting",
+        "reportingHint": "{share} of {total, plural, one {# registered install} other {# registered installs}}. Telemetry seen in the last 24 h.",
+        "silent": "Silent installs",
+        "silentHint": "{share} of registered installs. Registered, nothing in 24 h.",
+        "gaps": "Telemetry gaps",
+        "gapsHint": "Reported last week, quiet since.",
+        "versions": "Policy versions served",
+        "versionsHint": "Distinct versions in the field.",
+        "events": "Events, 24 h",
+        "eventsHint": "Accepted by the sink.",
+        "readiness": "Readiness",
+        "readinessNote": "tenant checks",
+        "ready": "Ready",
+        "notReady": "Not ready",
+        "tenant": "Tenant",
+        "state": "State",
+        "signingKey": "Policy signing key",
+        "signingKeyReady": "ready",
+        "signingKeyPending": "pending",
+        "signingKeyHint": "Policies for this tenant are signed with this key. Devices only act on signed policies."
+      }
     },
     "policy": {
       "title": "Policy",
-      "subtitle": "Which protections fire, and what happens on the device when each one does."
+      "subtitle": "What the device does for each threat, the texts it shows, and the default for new apps. Every rule you set publishes through an approval by a second operator. Nothing in the console suspends protection on the device: a device keeps enforcing the last signed policy it holds until it pulls a newer signed one.",
+      "sections": "Policy sections",
+      "tabs": {
+        "policy": "Policy",
+        "messages": "Messages",
+        "default": "Default for new apps"
+      },
+      "app": "App",
+      "appOption": "{appId} · {platform}",
+      "noApp": "Choose an app",
+      "noAppsTitle": "No apps yet",
+      "noAppsHint": "A policy belongs to an app. An app appears here once the wrap pipeline enrols it, or the SDK app registers.",
+      "readOnly": "Your role does not carry policy:write. You can read the policy, and cannot draft or request rules.",
+      "version": "v{version}",
+      "ruleCount": "{count, plural, one {# rule} other {# rules}}",
+      "rulesSet": "{count, plural, one {# rule set} other {# rules set}}",
+      "threatCount": "{count, plural, one {# threat} other {# threats}}",
+      "reactionCount": "{reaction} {count}",
+      "tiles": {
+        "live": "Live policy",
+        "liveRollout": "signed, {percent}% rollout",
+        "noLive": "No policy has been published for this app. It keeps its built-in local policy.",
+        "draft": "Draft",
+        "draftHint": "not yet requested",
+        "waiting": "Waiting for approval",
+        "openApprovals": "Open approvals",
+        "monitoring": "Monitoring",
+        "monitoringHint": "of {count} threats are detected and reported with no reaction in the live policy."
+      },
+      "catalog": {
+        "title": "Threats",
+        "note": "{shown} of {total} threats shown"
+      },
+      "category": "Category",
+      "allCategories": "All categories",
+      "filterLabel": "Filter threats",
+      "filterPlaceholder": "Id or description contains",
+      "noMatch": "No threats match these filters.",
+      "monitoringLegend": "Monitoring: detected and reported to the console, with no reaction configured. Warned, Blocked and Closed are the warn, restrict and terminate reactions.",
+      "categories": {
+        "device": "Device",
+        "tamper": "Tampering",
+        "instr": "Instrumentation",
+        "ai": "AI-assisted attacks",
+        "net": "Network",
+        "screen": "Screen",
+        "debug": "Debugging",
+        "ui": "User interface",
+        "attest": "Attestation"
+      },
+      "categoryCaption": "{category} threats and their reactions",
+      "columns": {
+        "threat": "Threat",
+        "severity": "Severity",
+        "live": "Live",
+        "draft": "Reaction in the draft",
+        "twoSources": "Two sources",
+        "scope": "Screen scope · message key"
+      },
+      "reactions": {
+        "LOG": "Monitoring",
+        "WARN": "Warned",
+        "RESTRICT": "Blocked",
+        "TERMINATE": "Closed"
+      },
+      "actions": {
+        "LOG": "Monitoring",
+        "WARN": "Warn",
+        "RESTRICT": "Restrict",
+        "TERMINATE": "Terminate"
+      },
+      "scopes": {
+        "all": "All screens",
+        "Payment": "Payment screens"
+      },
+      "reactionFor": "Reaction for {threat}",
+      "twoSourcesFor": "Two sources required for {threat}",
+      "scopeFor": "Screen scope for {threat}",
+      "messageKeyFor": "Message key for {threat}",
+      "required": "Required",
+      "noMessage": "No message",
+      "risk": {
+        "title": "Composed risk",
+        "note": "in the last preview: the exact formula the device will evaluate",
+        "scopes": "The exceptions’ scopes, as the policy’s own parse labels them. A legacy string scope is a legacy broad scope and must be reissued before it claims a precise scope.",
+        "unreadable": "The preview’s candidate carries a riskComposition member this page cannot read as the section the schema names. The formula is not previewed here, and the approval opens anyway; a second operator can still refuse it.",
+        "families": "Families",
+        "family": "{name}: weight {weight}, cap {cap}",
+        "freshness": "Freshness window",
+        "freshnessValue": "{millis} ms. An observation the window leaves behind is dropped: a stale source is not clean, it is gone.",
+        "attackedOnly": "Attacked-only families",
+        "noRestrict": "none, so no restrict band can fire",
+        "highRisk": "Signed high-risk",
+        "noBlock": "none, so no block band can fire",
+        "bandsNote": "The bands, in order of escalation. A band only strengthens the action the rule chose; a source counts once per family, and one vote never confirms.",
+        "bandsCaption": "Bands of the composed risk, in order of escalation",
+        "rulesOwnAction": "the rule’s own action",
+        "columns": {
+          "band": "Band",
+          "action": "Action",
+          "firesWhen": "Fires when"
+        },
+        "bands": {
+          "monitor": "one family, none of the attacked-only ones",
+          "challenge": "two families, or one family only the attacked controls fire",
+          "restrict": "two families or more including an attacked-only one, without a signed high-risk rule",
+          "block": "only a threat you signed as high-risk, with two independent families. One vote never confirms, and no weight buys past that floor."
+        }
+      },
+      "publish": {
+        "title": "Publish",
+        "note": "draft, request, approve, deploy",
+        "rollout": "Rollout, % of installs",
+        "rolloutInvalid": "A whole number from 0 to 100.",
+        "request": "Request approval for {count, plural, one {# rule} other {# rules}}",
+        "discard": "Discard draft",
+        "secondApprover": "Needs a second approver. Nothing goes live on your request alone; once approved, devices pull the signed policy at their next fetch.",
+        "twoSources": "A strong action with two sources fires only when the pair agrees; one source degrades to warn.",
+        "opened": "Approval opened ({approval}…). A second operator must approve it.",
+        "refused": "Refused: {refusal}"
+      },
+      "messages": {
+        "title": "Texts",
+        "note": "ship with the next wrap",
+        "tiles": {
+          "keys": "Message keys",
+          "referenced": "{count} referenced by the live policy",
+          "missing": "Missing texts",
+          "missingHint": "cells the table cannot fill for the referenced keys, across the locales",
+          "languages": "Languages",
+          "languagesHint": "{locales}. Default language {fallback}."
+        },
+        "preview": {
+          "title": "The fallback preview",
+          "body": "The cells the table cannot fill, per locale, for the {count, plural, one {# key} other {# keys}} the live policy references. Fill the gaps before the next wrap; devices count each fallback.",
+          "locale": "{locale}: {count}"
+        },
+        "fallback": {
+          "title": "The safe fallback",
+          "body": "“the policy of the RASP asked for a warning” is shown when a key resolves to nothing. It is counted on the device and surfaced here. The policy carries a key, never a text."
+        },
+        "filterLabel": "Filter keys",
+        "filterPlaceholder": "Key contains",
+        "onlyMissing": "Only keys with a missing text",
+        "counts": "{keys, plural, one {# key} other {# keys}} · {texts, plural, one {# text} other {# texts}}",
+        "emptyTitle": "No messages yet",
+        "emptyHint": "Add the first key below. It ships with the next wrap.",
+        "noMatch": "No keys match these filters.",
+        "tableCaption": "Message keys and their texts per language",
+        "columns": {
+          "key": "Key",
+          "delete": "Delete a text"
+        },
+        "missing": "missing → fallback",
+        "deleteText": "Delete {language} text of {key}",
+        "add": {
+          "title": "Add a text",
+          "language": "Language",
+          "key": "Key",
+          "text": "Text the customer sees",
+          "save": "Save",
+          "rules": "Keys use lowercase letters, digits, dots and underscores, up to 128 characters. A text is up to 1024 bytes. A key you add ships with the next wrap.",
+          "refused": "{refusal}. Keys are lowercase letters, digits, dots and underscores."
+        }
+      },
+      "default": {
+        "title": "Default policy for new apps",
+        "note": "monitor-only baselines",
+        "revision": "revision {revision}",
+        "none": "No tenant default selected. A newly enrolled app keeps its built-in local policy until one is published.",
+        "choose": "Choose an existing monitor baseline",
+        "selectProfile": "Select a profile",
+        "profileOption": "{name} · revision {revision}",
+        "use": "Use for new apps",
+        "create": "Create a monitor baseline",
+        "namePlaceholder": "Default monitor",
+        "createAndSelect": "Create and select",
+        "createdDescription": "Monitor-only default for newly enrolled apps",
+        "chosen": "New apps will receive this signed monitor policy at enrollment.",
+        "created": "Monitor default created. New apps will receive a signed policy.",
+        "refused": "Refused: {refusal}",
+        "footnote": "This selection affects future enrollments only. Blocking actions still need their normal approval by a second operator."
+      }
     },
     "approvals": {
       "title": "Approvals",
-      "subtitle": "Strong actions wait here for a second operator before they take effect."
+      "subtitle": "The strong actions wait here for a second operator. Nothing publishes, rolls back, blocks or revokes on one key alone.",
+      "law": "The person who requests a change cannot approve it. The approver must be a different operator in the same tenant, and automation tokens cannot approve. Both people are recorded in the audit trail. Deciding here never suspends protection on a device.",
+      "notAllowed": "Your role does not carry policy:write, so you cannot read or decide approvals.",
+      "tiles": {
+        "pending": "Pending",
+        "pendingHint": "waiting for a second operator",
+        "canDecide": "You can decide",
+        "canDecideHint": "requested by someone else",
+        "own": "Your own requests",
+        "ownHint": "waiting for another operator to decide",
+        "decided": "Decided",
+        "decidedHint": "{approved} approved, {refused} refused"
+      },
+      "pending": {
+        "title": "Pending",
+        "note": "{count} waiting for a second operator",
+        "emptyTitle": "Nothing pending",
+        "emptyHint": "A publish request, a rollback, a kill switch or a revocation opens an approval here.",
+        "noMatch": "No pending request matches these filters."
+      },
+      "filters": {
+        "action": "Action",
+        "allActions": "All actions",
+        "requester": "Requested by",
+        "anyone": "Anyone",
+        "app": "App",
+        "appPlaceholder": "App id contains"
+      },
+      "actions": {
+        "publish": "Publish policy",
+        "rollback": "Rollback",
+        "killSwitchBlock": "Kill switch",
+        "killSwitchUnblock": "Lift kill switch",
+        "installRevoke": "Revoke install",
+        "installRestore": "Restore install",
+        "installRecover": "Recover install"
+      },
+      "needsSecond": "Needs a second approver",
+      "requestedBy": "Requested by",
+      "you": "you",
+      "killSwitchNote": "A kill switch blocks an app version for your users at each device’s next policy fetch: the app shows your message. It does not switch protection off: the device keeps its last signed policy and keeps enforcing it.",
+      "refuse": "Refuse",
+      "approve": "Approve",
+      "ownRequest": "You requested this. A different operator must decide it.",
+      "decided": {
+        "title": "Decided",
+        "note": "the history of the second eyes",
+        "caption": "Decided requests",
+        "emptyTitle": "Nothing decided yet"
+      },
+      "columns": {
+        "when": "When",
+        "action": "Action",
+        "summary": "Summary",
+        "requestedBy": "Requested by",
+        "decidedBy": "Decided by",
+        "outcome": "Outcome"
+      }
     },
     "integrations": {
       "title": "Integrations",
-      "subtitle": "Where detections go after they reach Appknox."
+      "subtitle": "Where the events go besides the console. The payload is the wire event verbatim.",
+      "sections": "Integrations sections",
+      "tabs": {
+        "sinks": "Sinks",
+        "reports": "Reports"
+      },
+      "addSink": "Add a sink",
+      "sinks": {
+        "signingNote": "A webhook signs every delivery with HMAC-SHA256. A failing sink pauses itself and never blocks ingestion: events stay buffered and reach the console as usual.",
+        "connected": "Connected sinks",
+        "connectedValue": "{connected} of {total}",
+        "needAttention": "{count, plural, =0 {none needs attention} one {# needs attention} other {# need attention}}",
+        "delivered": "Delivered",
+        "deliveredFootnote": "{count, plural, one {across # sink} other {across # sinks}}",
+        "failures": "Failures",
+        "failuresFootnote": "counted until a sink is resumed",
+        "panelTitle": "Sinks",
+        "panelNote": "status refreshed every 10 s",
+        "tableCaption": "Outbound sinks",
+        "columns": {
+          "sink": "Sink",
+          "state": "State",
+          "lastAttempt": "Last attempt",
+          "delivered": "Delivered",
+          "failures": "Failures",
+          "lastError": "Last error",
+          "actions": "Actions"
+        },
+        "state": {
+          "active": "Connected",
+          "paused": "Paused"
+        },
+        "noError": "none",
+        "never": "never",
+        "resume": "Resume",
+        "resumeLabel": "Resume {name}",
+        "openLog": "Delivery log",
+        "openLogLabel": "Open the delivery log of {name}",
+        "closeLog": "Close log",
+        "deleteLabel": "Delete {name}",
+        "emptyTitle": "No sink yet",
+        "emptyHint": "Add the SOC webhook below; it signs every delivery."
+      },
+      "log": {
+        "title": "Delivery log: {name}",
+        "note": "newest first",
+        "filterLabel": "Filter by state",
+        "all": "all",
+        "count": "{state}: {count}",
+        "tableCaption": "Deliveries of {name}",
+        "columns": {
+          "state": "State",
+          "event": "Event",
+          "attempts": "Attempts",
+          "errorClass": "Error class",
+          "nextAttempt": "Next attempt",
+          "deliveredAt": "Delivered at"
+        },
+        "hints": {
+          "delivered": "the receiver confirmed it",
+          "pending": "the buffer holds it; a sink down never stopped ingestion",
+          "dead": "it kept failing and is no longer retried",
+          "dropped": "the queue was full at enqueue; the reason is audited"
+        },
+        "noAttemptYet": "no attempt yet",
+        "noneRecorded": "none recorded",
+        "emptyTitle": "No deliveries in this state",
+        "emptyHint": "A committed event always has its delivery owed; an empty state means none match the filter.",
+        "footnote": "The raw receiver body never travels here, only the sanitized error class. Latency and the receiver status code appear once a per-attempt worker records them."
+      },
+      "add": {
+        "title": "Add a sink",
+        "note": "one secret per sink",
+        "kind": "Kind",
+        "kinds": {
+          "webhook": "Signed webhook",
+          "splunk": "Splunk HEC",
+          "sentinel": "Microsoft Sentinel",
+          "slack": "Slack"
+        },
+        "name": "Name",
+        "namePlaceholder": "SOC relay",
+        "url": "Endpoint",
+        "urlPlaceholder": "https://soc.example.com/hook",
+        "secret": "Signing secret (write-once)",
+        "secretPlaceholder": "write-once",
+        "submit": "Add",
+        "footnote": "The secret is written once and never shown again; it is stored sealed, never in the clear. Verify deliveries with HMAC-SHA256(body, secret) against X-Appknox-Signature."
+      },
+      "reports": {
+        "scheduled": "Scheduled reports",
+        "cadenceSummary": "{daily} daily, {weekly} weekly, {monthly} monthly",
+        "neverSent": "Never sent",
+        "neverSentFootnote": "not rendered or sent yet",
+        "panelTitle": "Scheduled reports",
+        "schedule": "Schedule a report",
+        "tableCaption": "Scheduled reports",
+        "columns": {
+          "name": "Name",
+          "cadence": "Cadence",
+          "recipients": "Recipients",
+          "format": "Format",
+          "lastSent": "Last sent",
+          "actions": "Actions"
+        },
+        "never": "never",
+        "render": "Render now",
+        "renderLabel": "Render {name} now",
+        "deleteLabel": "Delete {name}",
+        "emptyTitle": "No report scheduled",
+        "emptyHint": "Schedule the weekly one below; it renders on demand too.",
+        "form": {
+          "title": "Schedule a report",
+          "note": "new report",
+          "name": "Name",
+          "namePlaceholder": "Weekly SOC digest",
+          "cadence": "Cadence",
+          "cadences": {
+            "daily": "daily",
+            "weekly": "weekly",
+            "monthly": "monthly"
+          },
+          "recipients": "Recipients, comma separated",
+          "recipientsPlaceholder": "cs@example.com",
+          "format": "Format",
+          "submit": "Schedule",
+          "footnote": "A report renders on demand too."
+        },
+        "honesty": {
+          "title": "The honesty line",
+          "note": "footer of every report",
+          "measured": "Measured",
+          "measuredText": "Counts of accepted events per threat in the report's window.",
+          "notMeasured": "Not measured",
+          "notMeasuredText": "Manual findings, quarantined reports and threats no install measured.",
+          "protection": "Protection",
+          "protectionText": "Protection runs on the device. Nothing in this console suspends it."
+        }
+      }
     },
     "assistant": {
       "title": "Assistant",
-      "subtitle": "Ask about detection trends, threat families or eval evidence."
+      "subtitle": "Explore accepted detection reports and imported evaluation evidence. Every answer shows its source and freshness.",
+      "chip": "Security assistant",
+      "backToApps": "Back to apps",
+      "noScope": "Your role cannot read assistant aggregates.",
+      "panelTitle": "Aggregate analysis",
+      "newChat": "New chat",
+      "welcomeTitle": "Ask your RASP data",
+      "welcomeText": "Pick a question below, or ask about detection trends, threat families or eval evidence in your own words.",
+      "suggestions": {
+        "detection_trend": "How did detections change over the last 24 complete hours?",
+        "threat_family_mix": "Which threat families produced the most reports?",
+        "eval_evidence_mix": "What evidence do the imported evals contain?"
+      },
+      "promptLabel": "Ask an aggregate question",
+      "promptPlaceholder": "Ask about detection trends, threat families or eval evidence",
+      "ask": "Ask",
+      "footnote": "Uses stored tenant aggregates. Individual device and event records are not available here.",
+      "reading": "Reading aggregates…",
+      "outOfScope": "I can answer the three aggregate questions below. Individual devices, events and payments are outside this view.",
+      "roleCannot": "Your role cannot read that aggregate.",
+      "failed": "The aggregate answer could not be loaded. Try again after the backend is available.",
+      "answer": {
+        "label": "Aggregate answer",
+        "window": "UTC window: {from} to {to}",
+        "unknown": "Unknown",
+        "exactValues": "{title}, exact values",
+        "columns": {
+          "hour": "UTC hour",
+          "family": "Threat family",
+          "evidence": "Evidence · environment · platform · carrier · source",
+          "count": "Count",
+          "prior": "Previous 24 h"
+        },
+        "series": {
+          "current": "Current 24 h",
+          "prior": "Previous 24 h"
+        },
+        "empty": "No eligible reports or cases in this complete window.",
+        "suppressed": "The breakdown is hidden to protect small groups.",
+        "limitations": "Reading this result",
+        "source": "Source",
+        "sourceLine": "{table} · v{version} · complete through {through}",
+        "refreshed": "Refreshed {asOf}",
+        "notAvailable": "not available"
+      }
     },
     "settings": {
       "title": "Settings",
-      "subtitle": "Tenant readiness, and the default policy for newly enrolled apps."
+      "subtitle": "Enroll Android SDK releases, review licensing, read the audit log and run evaluations for this tenant.",
+      "sections": "Settings sections",
+      "tabs": {
+        "sdkEnrollment": "SDK enrollment",
+        "licensing": "Licensing",
+        "audit": "Audit log",
+        "evaluations": "Evaluations"
+      },
+      "sdk": {
+        "title": "Android SDK enrollment",
+        "count": "{count, plural, one {# release} other {# releases}}",
+        "declaredNote": "A certificate digest and release digest supplied here identify an intended release. They do not independently verify it. Each installed app generates its own install identity and key. Never embed a tenant token or private key in the app.",
+        "platform": "Platform",
+        "android": "Android",
+        "androidHint": "Declare a signed Android release.",
+        "ios": "iOS",
+        "iosUnavailable": "iOS SDK enrollment is not available yet. The enrollment API accepts Android releases only.",
+        "appId": "Android application ID",
+        "appIdPlaceholder": "com.example.app",
+        "appIdInvalid": "Enter an application ID such as com.example.app: letters, digits and underscores in two or more dot-separated parts, at most 128 characters.",
+        "certSha256": "Signing certificate SHA-256",
+        "releaseDigest": "Release APK SHA-256",
+        "digestPlaceholder": "64 lowercase hex characters",
+        "digestInvalid": "Enter 64 lowercase hex characters.",
+        "register": "Register release",
+        "enrolled": "Enrollment {ref} created. The release remains declared, not independently verified.",
+        "refused": "Enrollment refused: {reason}",
+        "cannotEnroll": "Your role can read the registered releases. Registering one needs the enrollments:write scope.",
+        "tableCaption": "Registered SDK releases",
+        "emptyTitle": "No Android SDK releases registered yet.",
+        "trustDeclared": "declared, not verified",
+        "viewBundle": "View",
+        "viewBundleOf": "View public bundle of {app}",
+        "bundleTitle": "Public integration bundle for {app}",
+        "bundleHint": "Pass these public fields into AKRaspConfiguration. Generate and persist a unique installId per installation. The bundle contains no reusable device or tenant credential.",
+        "bundleUnavailable": "Bundle unavailable: {reason}",
+        "columns": {
+          "app": "App",
+          "release": "Release",
+          "trust": "Trust",
+          "bundle": "Public bundle"
+        }
+      },
+      "licensing": {
+        "ladder": "The ladder: an expired licence stops new wraps and telemetry ingest for that app. Apps already in the field keep protecting. The runtime on the device never stops defending; expiry is a state on every report, never a kill switch.",
+        "tiles": {
+          "active": "Active entitlements",
+          "activeHint": "of {count} in the ledger.",
+          "endingSoon": "Ending in 30 days",
+          "endingSoonNone": "None of the active entitlements.",
+          "lapsed": "Expired or revoked",
+          "lapsedHint": "New wraps and ingest are refused for these."
+        },
+        "keys": {
+          "title": "The signing key",
+          "caption": "Signing keys",
+          "emptyTitle": "No key yet",
+          "sealed": "The key is sealed and write-once, and every read of it is an audit row.",
+          "columns": {
+            "key": "Key",
+            "custody": "Custody",
+            "created": "Created"
+          }
+        },
+        "grant": {
+          "title": "Grant an entitlement",
+          "needs": "needs licence:issue",
+          "account": "Account (required)",
+          "accountPlaceholder": "example-bank",
+          "appId": "App id",
+          "appIdPlaceholder": "blank is every app (*)",
+          "platform": "Platform",
+          "bundle": "Bundle id (optional)",
+          "bundlePlaceholder": "com.example.wallet",
+          "endsOn": "Last covered day",
+          "submit": "Grant",
+          "note": "The grant is dated and audited; a signed issuance outranks it for the naming, never for the gate. The end date is the last covered day: the day after, new wraps and telemetry ingest are refused, and apps in the field keep protecting."
+        },
+        "ledger": {
+          "title": "Entitlements",
+          "note": "refreshed every 15 s",
+          "emptyTitle": "No entitlement yet",
+          "emptyHint": "The pipeline’s signed issuance writes it; granting needs the licence:issue scope.",
+          "emptyHintIssuer": "Grant one above, or let the pipeline’s signed issuance write it.",
+          "revoke": "Revoke",
+          "revokeOf": "Revoke the entitlement of {app} ({platform})",
+          "revokeQuestion": "Revoke the entitlement of {app} ({platform})? The verdict denies until someone reconciles it in writing.",
+          "columns": {
+            "account": "Account",
+            "app": "App",
+            "platform": "Platform",
+            "bundle": "Bundle",
+            "source": "Source",
+            "epoch": "Epoch",
+            "state": "State",
+            "ends": "Ends"
+          }
+        },
+        "refusals": {
+          "title": "The verdict names its refusals",
+          "note": "four reasons",
+          "caption": "Licence refusals",
+          "footnote": "A refused wrap or telemetry batch answers with the exact reason, shown verbatim here. The machine API (/v1/licences) stays pipeline-only; this console never holds a pipeline credential.",
+          "columns": {
+            "reason": "Reason on the wire",
+            "meaning": "What it means"
+          },
+          "meaning": {
+            "license_revoked": "a revoked grant denies until someone reconciles in writing",
+            "license_expired": "every grant of the app is past its end date",
+            "license_platform": "the app holds grants, but none for this platform",
+            "license_no_entitlement": "the app holds no grant and the dated trial is over"
+          }
+        }
+      },
+      "audit": {
+        "appendOnly": "The audit log is append-only: entries cannot be edited or deleted from this console.",
+        "approvals": {
+          "title": "Four-eyes approvals",
+          "note": "request, approve, deploy",
+          "caption": "Four-eyes approval records",
+          "emptyTitle": "No approvals requested yet.",
+          "notYet": "not yet",
+          "footnote": "The requester can never approve their own change. Deciding a pending approval happens in Approvals.",
+          "columns": {
+            "change": "Change",
+            "requestedBy": "Requested by",
+            "decidedBy": "Decided by",
+            "state": "State",
+            "decided": "Decided"
+          }
+        },
+        "log": {
+          "title": "Audit log",
+          "note": "newest first",
+          "emptyTitle": "Nothing decided yet",
+          "noMatch": "No entries match these filters.",
+          "actor": "Actor",
+          "actorPlaceholder": "Name or id",
+          "action": "Action",
+          "allActions": "All actions",
+          "entity": "Entity",
+          "allEntities": "All entities",
+          "from": "From",
+          "to": "To",
+          "shown": "Showing {shown} of the {loaded} newest entries loaded.",
+          "columns": {
+            "when": "When",
+            "actor": "Actor",
+            "action": "Action",
+            "entity": "Entity",
+            "details": "Reason and details"
+          }
+        }
+      },
+      "evals": {
+        "honesty": "A bench that could not perform an attack is not prevention, and an unmeasured effect is not zero. This is the ledger view of an authorised analyst, not a live attack.",
+        "importerNote": "The importer, a trusted command-line job, is the only writer of this ledger. Nothing on this page changes protection on any device.",
+        "environment": "Environment",
+        "notMeasured": "not measured",
+        "noCount": "no count recorded",
+        "effectMeasured": "{count} (probe: {probe})",
+        "notNamed": "not named",
+        "leg": {
+          "baseline": "clean control",
+          "attack": "attack",
+          "acceptance": "acceptance row",
+          "manual": "manual run"
+        },
+        "filters": {
+          "title": "Filter the runs",
+          "sourceKind": "Source kind",
+          "allKinds": "All kinds",
+          "scenario": "Scenario",
+          "scenarioPlaceholder": "AT-I02",
+          "environment": "Environment",
+          "allEnvironments": "All",
+          "from": "From",
+          "to": "To",
+          "apply": "Filter",
+          "clear": "Clear"
+        },
+        "runs": {
+          "line": "{day} · env {environment} · commit {commit}",
+          "nextPage": "Next page",
+          "emptyTitle": "No imported runs",
+          "emptyHint": "The ledger of this tenant holds no published record yet. The importer, a trusted command-line job, is the only writer.",
+          "selectTitle": "Select a run",
+          "selectHint": "Choose a run to see its published sources, its artefacts and the clean and attack timeline of its cases."
+        },
+        "run": {
+          "runDate": "Run date",
+          "noTime": "{day} (no time in the record)",
+          "commit": "Target core commit",
+          "imported": "Imported",
+          "sources": "The published sources (raw digests)",
+          "artefacts": "The artefacts the run measured",
+          "noDigestNamed": "no digest named",
+          "timeline": "The honest timeline (a replay of the record, not a live attack)",
+          "detections": "Detections:",
+          "noDetections": "none in the record",
+          "effect": "Effect: {effect}",
+          "noProbe": "(the record carries no instrumented effect probe)",
+          "cases": "Cases of this run"
+        },
+        "case": {
+          "runnerVerdict": "Runner verdict",
+          "blockedClass": "Blocked class",
+          "none": "none",
+          "attackExecuted": "Attack executed",
+          "observedResponse": "Observed response",
+          "notObserved": "not observed",
+          "businessEffect": "Business effect",
+          "sourcePointer": "Source pointer",
+          "theRecord": "(the record itself)",
+          "evidence": "The evidence",
+          "noEvidence": "The record names no evidence pointer.",
+          "noDigest": "no digest"
+        },
+        "evidence": {
+          "downloadable": "download available",
+          "unavailable": "unavailable: {bars}",
+          "notRedacted": "not redacted",
+          "declared": "digest declared, not verified",
+          "noDigest": "no digest",
+          "notVerified": "not hash-verified content"
+        }
+      }
+    },
+    "common": {
+      "live": "Live",
+      "updatedSecondsAgo": "Updated {seconds} s ago",
+      "updatedMinutesAgo": "Updated {minutes} min ago",
+      "notUpdatedYet": "Not updated yet",
+      "refreshNow": "Refresh now",
+      "loading": "Loading",
+      "refused": "Something refused.",
+      "refusalWithoutReason": "The refusal carried no reason.",
+      "none": "—",
+      "ellipsis": "…",
+      "unknown": "unknown",
+      "optional": "(optional)",
+      "effectNeverClaimed": "An effect the runtime never reported is never claimed.",
+      "severity": {
+        "critical": "Critical",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low",
+        "info": "Info"
+      }
     }
   },
   "storeknox": {

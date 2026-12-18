@@ -185,4 +185,15 @@ export const RaspEndpoints = {
     consolePath(organizationId, 'evals', 'evidence', evidenceId),
 
   evalCompare: (organizationId: number | string) => consolePath(organizationId, 'evals', 'compare'),
+
+  /** The organization's entitlement ledger; POST grants an entitlement. */
+  licensing: (organizationId: number | string) => consolePath(organizationId, 'licensing'),
+
+  /** The licence signing keys and their custody. */
+  licensingKeyStatus: (organizationId: number | string) =>
+    consolePath(organizationId, 'licensing', 'key-status'),
+
+  /** Revokes one entitlement of the ledger. */
+  licensingRevoke: (organizationId: number | string, entitlementId: string) =>
+    consolePath(organizationId, 'licensing', entitlementId, 'revoke'),
 };

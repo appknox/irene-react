@@ -15,7 +15,7 @@ import type {
  * one returning a single organization carrying these features.
  *
  * `buildOrganization` leaves every feature off, and the `/dashboard/home` guard
- * redirects to `/dashboard/projects` unless `storeknox` or
+ * redirects to `/dashboard/projects` unless `storeknox`, `rasp` or
  * `has_security_permission` is set. A test that renders `HomePage` enables one
  * here.
  *

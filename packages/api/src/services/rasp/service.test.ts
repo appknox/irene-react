@@ -3,6 +3,7 @@ import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { RaspEndpoints, RaspService } from '@irene/api/services/rasp';
+import { getApiErrorPayload } from '@irene/api/utils/errors';
 import { buildRaspAppRow, buildRaspAssistantAnswer, buildRaspBuildRow } from '@tests/factories';
 import { buildAPITestURL, server } from '@tests/server';
 import { recordRequestConfigs } from '@tests/utils';
@@ -123,6 +124,12 @@ describe('RaspService reads', () => {
     ],
     ['getThreats', () => RaspService.getThreats(organizationId), 'threats'],
     ['getApprovals', () => RaspService.getApprovals(organizationId), 'approvals'],
+    ['getLicences', () => RaspService.getLicences(organizationId), 'licensing'],
+    [
+      'getLicenceKeyStatus',
+      () => RaspService.getLicenceKeyStatus(organizationId),
+      'licensing/key-status',
+    ],
     ['getProfiles', () => RaspService.getProfiles(organizationId), 'profiles'],
     [
       'getMessages',
@@ -317,6 +324,27 @@ describe('RaspService writes', () => {
       {},
     ],
     [
+      'grantLicence',
+      () =>
+        RaspService.grantLicence(organizationId, {
+          account: 'acme',
+          appId: '*',
+          platform: 'android',
+          bundle: '',
+          endsAt: null,
+        }),
+      'POST',
+      'licensing',
+      { account: 'acme', appId: '*', platform: 'android', bundle: '', endsAt: null },
+    ],
+    [
+      'revokeLicence',
+      () => RaspService.revokeLicence(organizationId, 'ent-1'),
+      'POST',
+      'licensing/ent-1/revoke',
+      {},
+    ],
+    [
       'decideApproval',
       () => RaspService.decideApproval(organizationId, 'a-1', false),
       'POST',
@@ -486,6 +514,110 @@ describe('RaspService.uploadBuild', () => {
     });
 
     expect(lastRequest()?.headers.get('x-idempotency-key')).toBeNull();
+  });
+});
+
+describe('RaspService.downloadBuildArtefact', () => {
+  it('reads the artefact of the build as a binary, under the organization', async () => {
+    const buildId = faker.string.uuid();
+    const bytes = faker.string.alphanumeric(32);
+
+    server.use(
+      http.get(
+        buildAPITestURL(`api/organizations/${organizationId}/rasp/builds/${buildId}/artefact`),
+        () => new HttpResponse(bytes, { headers: { 'Content-Type': 'application/octet-stream' } })
+      )
+    );
+
+    const artefact = await RaspService.downloadBuildArtefact(organizationId, buildId);
+
+    expect(artefact).toBeInstanceOf(Blob);
+    await expect(artefact.text()).resolves.toBe(bytes);
+  });
+
+  it('reads back the reason of a refusal that arrived as a blob', async () => {
+    const buildId = faker.string.uuid();
+    const detail = faker.lorem.sentence();
+
+    server.use(
+      http.get(
+        buildAPITestURL(`api/organizations/${organizationId}/rasp/builds/${buildId}/artefact`),
+        () => HttpResponse.json({ reason: 'artefact_expired', detail }, { status: 410 })
+      )
+    );
+
+    const refusal = await RaspService.downloadBuildArtefact(organizationId, buildId).catch(
+      (error: unknown) => error
+    );
+
+    expect(getApiErrorPayload(refusal)).toEqual({ reason: 'artefact_expired', detail });
+  });
+
+  it('leaves a refusal body that is not JSON as it came', async () => {
+    const buildId = faker.string.uuid();
+
+    server.use(
+      http.get(
+        buildAPITestURL(`api/organizations/${organizationId}/rasp/builds/${buildId}/artefact`),
+        () => new HttpResponse('gateway timeout', { status: 504 })
+      )
+    );
+
+    const refusal = await RaspService.downloadBuildArtefact(organizationId, buildId).catch(
+      (error: unknown) => error
+    );
+
+    expect(getApiErrorPayload(refusal)).toBeInstanceOf(Blob);
+  });
+
+  it('passes on a failure that carried no response', async () => {
+    const buildId = faker.string.uuid();
+
+    server.use(
+      http.get(
+        buildAPITestURL(`api/organizations/${organizationId}/rasp/builds/${buildId}/artefact`),
+        () => HttpResponse.error()
+      )
+    );
+
+    await expect(RaspService.downloadBuildArtefact(organizationId, buildId)).rejects.toThrow();
+  });
+});
+
+describe('RaspService.renderReport', () => {
+  it('reads the rendered report as a file, under the organization', async () => {
+    const reportId = faker.string.uuid();
+    const csv = `threatId,events\n${faker.word.noun()},${faker.number.int({ max: 99 })}\n`;
+
+    server.use(
+      http.get(
+        buildAPITestURL(`api/organizations/${organizationId}/rasp/reports/${reportId}/render`),
+        () => new HttpResponse(csv, { headers: { 'Content-Type': 'text/csv' } })
+      )
+    );
+
+    const file = await RaspService.renderReport(organizationId, reportId);
+
+    expect(file).toBeInstanceOf(Blob);
+    await expect(file.text()).resolves.toBe(csv);
+  });
+
+  it('reads back the reason of a refusal that arrived as a blob', async () => {
+    const reportId = faker.string.uuid();
+    const detail = faker.lorem.sentence();
+
+    server.use(
+      http.get(
+        buildAPITestURL(`api/organizations/${organizationId}/rasp/reports/${reportId}/render`),
+        () => HttpResponse.json({ reason: 'pdf_renderer_not_built', detail }, { status: 400 })
+      )
+    );
+
+    const refusal = await RaspService.renderReport(organizationId, reportId).catch(
+      (error: unknown) => error
+    );
+
+    expect(getApiErrorPayload(refusal)).toEqual({ reason: 'pdf_renderer_not_built', detail });
   });
 });
 

@@ -289,6 +289,133 @@ with the entitlements it needs.
 | Partner screens offer no upload        | `/partner/clients`                                          | No upload section and no walkthroughs: the screens are not a scannable product    |
 | Reporting explains its AI              | `/dashboard/reports/generate`, press the Powered by AI chip | A drawer titled "AI Powered Features", three sections, the last a three-item list |
 
+## RASP apps
+
+The Apps section of `/dashboard/rasp`, read through mycroft's
+`api/organizations/<id>/rasp/` pass-through. Every scenario needs an
+organization with `features.rasp`.
+
+| Scenario                             | How to get there                                                     | Expected                                                                                                  |
+| ------------------------------------ | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| RASP alone still reaches home        | An organization whose only product besides Appknox is RASP, open `/` | The home page with the RASP card, not a redirect to projects                                              |
+| Unknown is not zero                  | `/dashboard/rasp/apps` on a tenant whose runtime reports no receipts | Denied effects and active installs read "unknown", never 0                                                |
+| Refusals are quoted                  | Any RASP read the member's role lacks the scope for                  | "Something refused." with the status, the `reason` and the sentence rasp-api sent                         |
+| Protect needs `enrollments:write`    | A member without it, `/dashboard/rasp/apps`                          | No "Protect a build" action; on `/dashboard/rasp/apps/protect` a notice, and Start build disabled         |
+| A retried upload is the same build   | Start a build, let it fail on the network, press Start build again   | Both requests carry the same `X-Idempotency-Key`; changing the file, app, profile or mode draws a new key |
+| A build survives a refresh           | Start a build, reload the page                                       | The address carries `?build=`, and the page resumes polling that build                                    |
+| A licence refusal names its verdict  | Start a build on a tenant whose licence expired                      | The error reads `license_expired — <sentence>`                                                            |
+| A build behind its profile is marked | A build pinned to a profile revision older than the profile's now    | "behind: the profile moved past this artefact" beside the profile                                         |
+
+## RASP threats
+
+The Threats section of `/dashboard/rasp`: the Events and Patterns tabs. Every
+scenario needs an organization with `features.rasp`.
+
+| Scenario                            | How to get there                                                     | Expected                                                                                        |
+| ----------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| An app's Threats tab filters events | An app's page, its Threats tab                                       | `/dashboard/rasp/threats?app=<app>`, the App filter set to it and only its events listed        |
+| A link reproduces the filters       | Choose an app, threat and severity, copy the address, open it anew   | The same filters and the same events                                                            |
+| A filter change starts over         | Go to the next page, then change a filter                            | The address drops `cursor`, and the first page of the new filters is shown                      |
+| Incomplete events are not threats   | A page holding a stored event that lacks a required field            | A warning counting them, their ids under "Show incomplete event IDs"; they are not in the table |
+| A linked event opens itself         | `/dashboard/rasp/threats?event=<id>` for an event not on the page    | Its detail beside the stream; a refused or incomplete one says so above the key figures         |
+| Monitoring is its own reaction      | An event whose action is `LOG`                                       | A blue "Monitoring" chip, never Blocked, Warned or Closed                                       |
+| A pattern drills to its events      | `/dashboard/rasp/threats/patterns`, "Drill into the events" on a row | The Events tab filtered by that pattern's threat and app                                        |
+| Patterns follow the window          | Change the window to "last 3 days"                                   | The patterns are read with `window=72`; no pattern names the threshold it did not reach         |
+
+## RASP installs
+
+The Installs section of `/dashboard/rasp`: the Installs, Quarantine and Health
+tabs. Every scenario needs an organization with `features.rasp`.
+
+| Scenario                                 | How to get there                                                    | Expected                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Revoking needs `installs:write`          | A member without it (the security or reader role), the Installs tab | No Revoke or Restore button on any row                                                        |
+| A revocation waits for a second approver | An operator, Revoke on a registered install                         | "Request <id> is waiting in Approvals", a link to Approvals; the install's state is unchanged |
+| A refused request is quoted              | Revoke on a tenant that refuses it                                  | "The request was refused." with `reason — sentence` as rasp-api sent it                       |
+| The state filter is the server's         | Choose Revoked in State                                             | The installs are read with `state=revoked`, from the first page, and the total is the state's |
+| Paging past 200                          | A tenant with more than 200 installs, Next page                     | The installs are read with `offset=200`; First page returns to the start                      |
+| An unscored install is not safe          | An install the risk read does not name                              | A dash in Risk, never 0                                                                       |
+| The quarantined tile leads to the clones | Apps, the Quarantined installs tile's link                          | `/dashboard/rasp/installs/quarantine`                                                         |
+| Refusal counts survive any summary name  | A summary answering `counts`, `byReason` or `reasons`               | The same By reason breakdown and the same total                                               |
+| A silent install is not unprotected      | The Health tab                                                      | The note says protection keeps running on the device                                          |
+| Readiness is checked                     | The Health tab on a tenant without a policy signing key             | Readiness reads "Not ready" and the signing key "pending"                                     |
+
+## RASP integrations
+
+The Integrations section of `/dashboard/rasp`: the Sinks and Reports tabs.
+Every scenario needs an organization with `features.rasp`.
+
+| Scenario                                | How to get there                                         | Expected                                                                                     |
+| --------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Writing sinks needs `integration:write` | A member without it, `/dashboard/rasp/integrations`      | No "Add a sink" action or form, no Resume and no Delete on any row; Delivery log still opens |
+| A paused sink resumes                   | A sink that paused itself after failing, Resume          | Its state reads Connected and its failures 0                                                 |
+| The egress wall's refusal is quoted     | Add a sink whose endpoint host the tenant does not allow | The form says `reason — sentence` as rasp-api sent it, and the sink is not listed            |
+| The delivery log counts every state     | Delivery log on any sink, then the dead filter           | Four counts, zero included; the rows are read with `state=dead`                              |
+| A report downloads with the session     | Reports tab, Render now                                  | A CSV is saved; the request carries the Authorization header; Last sent moves to now         |
+| A PDF report is refused, not faked      | A report scheduled in pdf, Render now                    | A notification reading `pdf_renderer_not_built — csv only in v1`                             |
+| Scheduling needs `policy:write`         | A member without it, the Reports tab                     | Render now on every row; no Schedule action, form or Delete                                  |
+
+## RASP assistant
+
+The Assistant section of `/dashboard/rasp`. Every scenario needs an
+organization with `features.rasp`.
+
+| Scenario                              | How to get there                                         | Expected                                                                                   |
+| ------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Asked in English in either language   | Switch the account to Japanese, ask a suggested question | The request carries `locale: "en"`; the answer is in English                               |
+| A role without events or evals        | A member with neither `events:read` nor `eval:read`      | "Your role cannot read assistant aggregates." and no prompt                                |
+| Evals only for `eval:read`            | A member with `events:read` but not `eval:read`          | Two suggestions; a typed eval question is met with "Your role cannot read that aggregate." |
+| Out-of-scope questions are never sent | Type "Show me the card payments made on that device"     | The sentence naming the three questions; no request leaves the page                        |
+| An inconsistent answer is refused     | An answer whose table disagrees with its chart           | "The aggregate answer could not be loaded." with `Assistant response is invalid`           |
+| A new chat drops a late answer        | Ask, then New chat before the answer arrives             | The welcome stays; the late answer never appears                                           |
+
+## RASP settings
+
+The Settings section of `/dashboard/rasp`: SDK enrollment, Licensing, Audit
+log and Evaluations. Every scenario needs an organization with `features.rasp`.
+
+| Scenario                              | How to get there                                                     | Expected                                                                                     |
+| ------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| iOS cannot be enrolled                | `/dashboard/rasp/settings` as an owner or admin                      | Android chosen; iOS disabled with "iOS SDK enrollment is not available yet…"                 |
+| Enrolling needs `enrollments:write`   | A member, `/dashboard/rasp/settings`                                 | The releases list only, and the line naming the scope; no form                               |
+| A declared release is not verified    | Register a release with valid digests                                | "Enrollment enr_… created. The release remains declared, not independently verified."        |
+| Licensing through mycroft is refused  | Any member, `/dashboard/rasp/settings/licensing`                     | Mycroft grants no `licence:*` scope, so the ledger and keys quote the 403; figures "unknown" |
+| Revoking asks first                   | A role with `licence:revoke`, Revoke on an active row                | The question naming the app and platform; the ledger reads again after confirming            |
+| Four-eyes record needs `policy:write` | A member, `/dashboard/rasp/settings/audit`                           | The audit log only; an owner or admin also sees the approvals record                         |
+| Audit filters are local               | Filter the audit log by action                                       | "Showing N of the 200 newest entries loaded."; no new request                                |
+| Evaluations need `eval:read`          | An owner or admin (operator), `/dashboard/rasp/settings/evaluations` | rasp-api grants `eval:read` to readers only, so an operator sees the refusal quoted          |
+| The chosen case is the one shown      | Open a run, choose a case                                            | That case's button is pressed and its detail is the same case                                |
+
+## RASP policy
+
+The Policy section of `/dashboard/rasp`: Policy, Messages and Default for new
+apps. Every scenario needs an organization with `features.rasp`.
+
+| Scenario                              | How to get there                                            | Expected                                                                                           |
+| ------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| An app's Policy tab opens on that app | An app, its Policy tab                                      | `/dashboard/rasp/policy?app=<id>` with that app chosen; Messages keeps `?app=`                     |
+| One category open                     | `/dashboard/rasp/policy`                                    | Every category collapsed to a row with Closed, Blocked, Warned and Monitoring counts but the first |
+| No live policy is not an error        | An app nothing was ever published for                       | Live policy "—" and "It keeps its built-in local policy."                                          |
+| Drafting needs `policy:write`         | A member (reader)                                           | The policy, a read-only notice, every rule control and the request disabled                        |
+| A request opens an approval           | Set a reaction, Request approval                            | The preview first; then "Approval opened (xxxxxxxx…)" and the request in Approvals                 |
+| A missing message key stops the draft | Name a key the app's table lacks, Request approval          | "Refused: message_key_absent — …"; no approval opened                                              |
+| The fallback is counted per locale    | Messages, on an app whose policy names a key a locale lacks | The fallback preview names that locale with its count                                              |
+| A bad key is never sent               | Messages, type `Bank Warn` as a key                         | Save stays disabled                                                                                |
+| Only monitor baselines are offered    | Default for new apps, as an owner or admin                  | Profiles that react to anything are left out of the choice                                         |
+
+## RASP approvals
+
+`/dashboard/rasp/approvals`, the four-eyes inbox. Every scenario needs an
+organization with `features.rasp`.
+
+| Scenario                         | How to get there                                    | Expected                                                                        |
+| -------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Your own request cannot be yours | Request a policy, open Approvals as the same person | Approve disabled, "You requested this. A different operator must decide it."    |
+| A second operator approves       | Another owner or admin opens Approvals              | Approve enabled; after it the request moves to Decided, approved                |
+| A kill switch leaves protection  | A pending `kill_switch.block` request               | The line saying the device keeps its last signed policy and protection stays on |
+| Reading needs `policy:write`     | A member (reader)                                   | The notice naming the scope, and rasp-api's 403 quoted                          |
+| The inbox refreshes itself       | Keep it open while another operator requests        | The request appears within 15 s                                                 |
+
 ## Dashboard navigation
 
 The side navigation every signed-in page sits beside: the logo, the product

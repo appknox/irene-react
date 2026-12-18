@@ -715,3 +715,37 @@ export interface ApiRaspWindow {
   from?: string;
   to?: string;
 }
+
+/**
+ * ============================================================
+ * LICENSING
+ * ============================================================
+ */
+
+/** One entitlement of the ledger; expiry is its date, revocation its state. */
+export interface ApiRaspLicenceRow {
+  id: string;
+  account: string;
+  appId: string;
+  platform: string;
+  bundle: string;
+  state: string;
+  source: string;
+  endsAt: string | null;
+  epoch: number;
+}
+
+/** What granting an entitlement sends: the console route's own model. */
+export interface ApiRaspLicenceGrantRequest {
+  account: string;
+  appId: string;
+  platform: string;
+  bundle: string;
+  endsAt: string | null;
+}
+
+/** The licence signing keys, and the line naming their custody ladder. */
+export interface ApiRaspLicenceKeyStatus {
+  theKeys: { keyId: string; custody: string; created: string | null }[];
+  theLadder: string;
+}

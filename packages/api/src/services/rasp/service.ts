@@ -1,3 +1,5 @@
+import { isAxiosError } from 'axios';
+
 import { apiRequest } from '@irene/api/request';
 
 import { isAssistantAnswer, RaspAssistantContractError } from './assistant';
@@ -35,6 +37,9 @@ import type {
   ApiRaspInstallsRequest,
   ApiRaspIntegrationRequest,
   ApiRaspIntegrationRow,
+  ApiRaspLicenceGrantRequest,
+  ApiRaspLicenceKeyStatus,
+  ApiRaspLicenceRow,
   ApiRaspLocaleTableRow,
   ApiRaspMeRow,
   ApiRaspMessageEntryRequest,
@@ -84,6 +89,28 @@ function _withoutEmpty(query: RaspQuery) {
   return Object.fromEntries(
     Object.entries(query).filter(([, value]) => value !== undefined && value !== '')
   );
+}
+
+/**
+ * Reads back the JSON body of a refusal that a blob request received as a
+ * blob, so the refusal's reason reaches the page as it does for any other
+ * call. A body that is not JSON stays as it came.
+ *
+ * @param error - Whatever the request rejected with.
+ * @returns The same error, its body parsed when it was a JSON blob.
+ */
+async function _withRefusalBodyRead(error: unknown) {
+  const response = isAxiosError(error) ? error.response : undefined;
+
+  if (response?.data instanceof Blob) {
+    try {
+      response.data = JSON.parse(await response.data.text());
+    } catch {
+      /* Not JSON: the page falls back to the client's message, as for any other body. */
+    }
+  }
+
+  return error;
 }
 
 /**
@@ -631,6 +658,31 @@ export default class RaspService {
     apiRequest.delete<{ ok: boolean }>(RaspEndpoints.report(organizationId, reportId));
 
   /**
+   * Renders a scheduled report now, as a file, and marks it sent.
+   *
+   * Read through the client rather than linked, since mycroft takes the
+   * member's credential from a header an anchor cannot send. A refusal
+   * arrives as a blob too, so its JSON body is read back before the request
+   * rejects: the page can then name the refusal's reason.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param reportId - The report.
+   * @returns The rendered file.
+   */
+  public static readonly renderReport = async (
+    organizationId: number | string,
+    reportId: string
+  ) => {
+    try {
+      return await apiRequest.get<Blob>(RaspEndpoints.reportRender(organizationId, reportId), {
+        responseType: 'blob',
+      });
+    } catch (error) {
+      throw await _withRefusalBodyRead(error);
+    }
+  };
+
+  /**
    * Fetches where events go besides the console.
    *
    * @param organizationId - The organization whose console it is.
@@ -763,6 +815,31 @@ export default class RaspService {
    */
   public static readonly getBuild = (organizationId: number | string, buildId: string) =>
     apiRequest.get<{ build: ApiRaspBuildRow }>(RaspEndpoints.build(organizationId, buildId));
+
+  /**
+   * Downloads the wrapped binary a finished build produced.
+   *
+   * Read through the client rather than linked, since mycroft takes the
+   * member's credential from a header an anchor cannot send. A refusal
+   * arrives as a blob too, so its JSON body is read back before the request
+   * rejects: the page can then name the refusal's reason.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param buildId - The build.
+   * @returns The binary.
+   */
+  public static readonly downloadBuildArtefact = async (
+    organizationId: number | string,
+    buildId: string
+  ) => {
+    try {
+      return await apiRequest.get<Blob>(RaspEndpoints.buildArtefact(organizationId, buildId), {
+        responseType: 'blob',
+      });
+    } catch (error) {
+      throw await _withRefusalBodyRead(error);
+    }
+  };
 
   /**
    * Fetches an app's latest build, policy, licence and window of events, joined.
@@ -934,4 +1011,54 @@ export default class RaspService {
     apiRequest.get<ApiRaspEvalCompareRow>(RaspEndpoints.evalCompare(organizationId), {
       params: { baseline_run_id: baselineRunId, candidate_run_id: candidateRunId },
     });
+
+  /**
+   * ============================================================
+   * LICENSING
+   * ============================================================
+   */
+
+  /**
+   * Fetches the organization's entitlement ledger.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The entitlements, oldest first.
+   */
+  public static readonly getLicences = (organizationId: number | string) =>
+    apiRequest.get<{ licences: ApiRaspLicenceRow[] }>(RaspEndpoints.licensing(organizationId));
+
+  /**
+   * Fetches the licence signing keys and their custody.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @returns The keys, and the custody ladder.
+   */
+  public static readonly getLicenceKeyStatus = (organizationId: number | string) =>
+    apiRequest.get<ApiRaspLicenceKeyStatus>(RaspEndpoints.licensingKeyStatus(organizationId));
+
+  /**
+   * Grants an entitlement, dated and audited.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param body - The account, app, platform, bundle and last covered instant.
+   * @returns The entitlement.
+   */
+  public static readonly grantLicence = (
+    organizationId: number | string,
+    body: ApiRaspLicenceGrantRequest
+  ) =>
+    apiRequest.post<{ licence: ApiRaspLicenceRow }>(RaspEndpoints.licensing(organizationId), body);
+
+  /**
+   * Revokes an entitlement: its state turns and its epoch rises.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param entitlementId - The entitlement.
+   * @returns The entitlement, revoked.
+   */
+  public static readonly revokeLicence = (organizationId: number | string, entitlementId: string) =>
+    apiRequest.post<{ licence: ApiRaspLicenceRow }>(
+      RaspEndpoints.licensingRevoke(organizationId, entitlementId),
+      {}
+    );
 }
