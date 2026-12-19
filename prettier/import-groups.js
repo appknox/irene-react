@@ -108,6 +108,7 @@ function _readImports(code, options) {
     true,
     ts.ScriptKind.TSX
   );
+
   const statements = [];
 
   for (const statement of sourceFile.statements) {
@@ -251,6 +252,7 @@ export const parsers = Object.fromEntries(
 
     const preprocess = (code, parserOptions) => {
       const importOwnPatterns = ownPatternsFor(parserOptions.filepath);
+
       const fileOptions = {
         ...parserOptions,
         importOrder: importOrderFor(importOwnPatterns),

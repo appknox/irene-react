@@ -33,9 +33,10 @@ const CLASSNAME_IN_PROPS_OBJECT = [
 
 /* Everything this repo owns; the Ember app is linted by the block at the end. */
 const REACT_FILES = [
-  '{apps/dashboard,packages,deploy,eslint,prettier}/**/*.{ts,tsx}',
-  '*.{ts,tsx}',
+  '{apps/dashboard,packages,deploy,eslint,prettier,types}/**/*.{js,ts,tsx}',
+  '*.{js,ts,tsx}',
 ];
+
 const REACT_TSX = ['{apps/dashboard,packages}/**/*.tsx'];
 
 const MULTILINE_STATEMENTS = [
@@ -51,7 +52,15 @@ const MULTILINE_STATEMENTS = [
 
 export default defineConfig([
   /* The Ember app's own ignores; the rest of its .eslintignore is covered above. */
-  globalIgnores(['**/dist', '**/coverage', '**/.turbo', '**/routeTree.gen.ts', ...IRENE_IGNORES]),
+  globalIgnores([
+    '**/dist',
+    '**/embed-dist',
+    'apps/dashboard/public',
+    '**/coverage',
+    '**/.turbo',
+    '**/routeTree.gen.ts',
+    ...IRENE_IGNORES,
+  ]),
 
   {
     files: REACT_FILES,
@@ -227,5 +236,13 @@ export default defineConfig([
     files: ['packages/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': 'off' },
   },
+
+  {
+    // The express server that serves the built app runs on Node and uses require().
+    files: ['deploy/server/**/*.js'],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+
   ...ireneConfigs(),
 ]);

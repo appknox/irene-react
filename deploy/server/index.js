@@ -48,6 +48,9 @@ function getRuntimeConfig() {
 
 const app = express();
 
+// Express advertises itself in X-Powered-By, which names the stack to a scanner.
+app.disable('x-powered-by');
+
 app.use(morgan('tiny'));
 
 /*

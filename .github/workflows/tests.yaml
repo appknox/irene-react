@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   react:
-    name: Lint and type-check the React workspace
+    name: Lint, type-check and test the React workspace
     runs-on: [ubuntu-latest]
     steps:
       - name: Check out the repository
