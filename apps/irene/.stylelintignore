@@ -5,6 +5,9 @@
 /dist/
 /coverage/
 
+# the React build's output, copied in by `pnpm build:embed`
+/public/assets/embed/
+
 # addons
 /.node_modules.ember-try/
 

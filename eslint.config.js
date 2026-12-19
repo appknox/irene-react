@@ -10,6 +10,8 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// The vendored Ember app's rules, scoped to its folder.
+import { IRENE_IGNORES, ireneConfigs } from './eslint/configs/irene.js';
 // Custom rules
 import jsxSiblingBlankLine from './eslint/rules/jsx-sibling-blank-line.js';
 import maxComponentLines from './eslint/rules/max-component-lines.js';
@@ -29,6 +31,10 @@ const CLASSNAME_IN_PROPS_OBJECT = [
   },
 ];
 
+/* Everything this repo owns; the Ember app is linted by the block at the end. */
+const REACT_FILES = ['{apps/dashboard,packages,deploy,eslint,prettier}/**/*.{ts,tsx}'];
+const REACT_TSX = ['{apps/dashboard,packages}/**/*.tsx'];
+
 const MULTILINE_STATEMENTS = [
   'multiline-const',
   'multiline-let',
@@ -41,14 +47,11 @@ const MULTILINE_STATEMENTS = [
 ];
 
 export default defineConfig([
-  /*
-    apps/irene is the vendored Ember app. It carries its own eslintrc and its
-    own rules, and is linted by its own tasks, not these.
-  */
-  globalIgnores(['**/dist', '**/coverage', '**/.turbo', '**/routeTree.gen.ts', 'apps/irene/**']),
+  /* The Ember app's own ignores; the rest of its .eslintignore is covered above. */
+  globalIgnores(['**/dist', '**/coverage', '**/.turbo', '**/routeTree.gen.ts', ...IRENE_IGNORES]),
 
   {
-    files: ['**/*.{ts,tsx}'],
+    files: REACT_FILES,
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,
@@ -160,7 +163,7 @@ export default defineConfig([
     this block they are reported in the IDE and nowhere else.
   */
   {
-    files: ['**/*.tsx'],
+    files: REACT_TSX,
     extends: [jsxA11y.flatConfigs.recommended],
     rules: {
       /*
@@ -183,13 +186,13 @@ export default defineConfig([
     them to core ESLint and typescript-eslint, which are extended above.
   */
   {
-    files: ['**/*.{ts,tsx}'],
+    files: REACT_FILES,
     extends: [sonarjs.configs.recommended],
   },
 
   {
     // The rules written for this repo, in eslint/rules.
-    files: ['**/*.{ts,tsx}'],
+    files: REACT_FILES,
     plugins: {
       irene: {
         rules: {
@@ -211,7 +214,7 @@ export default defineConfig([
 
   {
     // A component past 350 lines of code does too much; the error says how to split it.
-    files: ['**/*.tsx'],
+    files: REACT_TSX,
     ignores: ['**/*.test.tsx', '**/*.stories.tsx'],
     rules: { 'irene/max-component-lines': ['error', { max: 350 }] },
   },
@@ -221,4 +224,5 @@ export default defineConfig([
     files: ['packages/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': 'off' },
   },
+  ...ireneConfigs(),
 ]);

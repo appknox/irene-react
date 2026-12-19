@@ -29,6 +29,14 @@
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
 
+  /*
+    The Ember app carries its own eslint 8, which the extension would resolve
+    for files under apps/irene and which cannot read this repo's flat config.
+    Both apps are linted by the root eslint instead.
+  */
+  "eslint.nodePath": "node_modules",
+  "eslint.useFlatConfig": true,
+
   "editor.codeActionsOnSave": {
     "source.removeUnusedImports": "explicit",
     "source.fixAll.eslint": "explicit"

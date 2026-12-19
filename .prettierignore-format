@@ -1,0 +1,6 @@
+# Only `pnpm format` reads this, on top of .prettierignore.
+#
+# The vendored Ember app carries its own Prettier config, which the editor
+# and lint-staged honour per file. A repo-wide --write would reformat every
+# upstream file it has never touched, so it is held out of that one command.
+apps/irene
