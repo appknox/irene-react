@@ -2,6 +2,7 @@
   "recommendations": [
     "esbenp.prettier-vscode",
     "dbaeumer.vscode-eslint",
+    "typed-ember.glint-vscode",
     "bradlc.vscode-tailwindcss",
     "SonarSource.sonarlint-vscode",
     "lokalise.i18n-ally"

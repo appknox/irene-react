@@ -1,0 +1,38 @@
+/*
+  A stripe laid over the segment's own colour, sliding to the right so a
+  segment that is still waiting reads as in motion. The stripe is a tint of
+  the page background, so it follows the theme. Its width counts on the
+  spacing scale, so it matches the 4px rhythm rather than the root font size.
+
+  A stylesheet rather than utilities, because the stripe is a gradient and a
+  keyframe the utility classes cannot express.
+*/
+@layer components {
+  .striped {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--color-background) 35%, transparent) 0,
+      color-mix(in srgb, var(--color-background) 35%, transparent) calc(var(--spacing) * 2),
+      transparent calc(var(--spacing) * 2),
+      transparent calc(var(--spacing) * 4)
+    );
+    background-size: 200% 100%;
+    animation: stripe-slide 0.8s linear infinite;
+  }
+
+  @keyframes stripe-slide {
+    0% {
+      background-position: 0 0;
+    }
+
+    100% {
+      background-position: calc(var(--spacing) * 4) 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .striped {
+      animation: none;
+    }
+  }
+}

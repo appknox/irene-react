@@ -42,6 +42,23 @@ function interceptCheck(respond: () => Response) {
   return seen;
 }
 
+const LOGIN_URL = buildAPITestURL(AuthEndpoints.login());
+
+/** Captures the login body msw received. */
+function interceptLogin(respond: () => Response) {
+  const seen: { body: unknown } = { body: undefined };
+
+  server.use(
+    http.post(LOGIN_URL, async ({ request }) => {
+      seen.body = await request.json();
+
+      return respond();
+    })
+  );
+
+  return seen;
+}
+
 describe('AuthService.checkSession', () => {
   beforeEach(signedIn);
 
@@ -117,26 +134,10 @@ describe('AuthService.checkSession', () => {
 });
 
 describe('AuthService.login', () => {
-  const LOGIN_URL = buildAPITestURL(AuthEndpoints.login());
-
   const credentials = {
     username: faker.internet.email(),
     password: faker.internet.password(),
   };
-
-  function interceptLogin(respond: () => Response) {
-    const seen: { body: unknown } = { body: undefined };
-
-    server.use(
-      http.post(LOGIN_URL, async ({ request }) => {
-        seen.body = await request.json();
-
-        return respond();
-      })
-    );
-
-    return seen;
-  }
 
   describe('when the credentials are accepted', () => {
     it('resolves to the token and user id', async () => {
@@ -269,25 +270,8 @@ describe('AuthService.recoverPassword', () => {
 });
 
 describe('AuthService.login with a second factor', () => {
-  const LOGIN_URL = buildAPITestURL(AuthEndpoints.login());
-
-  /** Captures the login body msw received. */
-  function sendLogin(respond: () => Response) {
-    const seen: { body: unknown } = { body: undefined };
-
-    server.use(
-      http.post(LOGIN_URL, async ({ request }) => {
-        seen.body = await request.json();
-
-        return respond();
-      })
-    );
-
-    return seen;
-  }
-
   it('posts no otp field when no code is given', async () => {
-    const seen = sendLogin(() => HttpResponse.json({ token: 't', user_id: 1 }));
+    const seen = interceptLogin(() => HttpResponse.json({ token: 't', user_id: 1 }));
 
     await AuthService.login({ username: 'jane', password: 'pw' });
 
@@ -295,7 +279,7 @@ describe('AuthService.login with a second factor', () => {
   });
 
   it('posts the otp field once a code is given', async () => {
-    const seen = sendLogin(() => HttpResponse.json({ token: 't', user_id: 1 }));
+    const seen = interceptLogin(() => HttpResponse.json({ token: 't', user_id: 1 }));
 
     await AuthService.login({ username: 'jane', password: 'pw', otp: '123456' });
 
@@ -303,7 +287,7 @@ describe('AuthService.login with a second factor', () => {
   });
 
   it('rejects with the mfa challenge a 401 carries', async () => {
-    sendLogin(() =>
+    interceptLogin(() =>
       HttpResponse.json(
         { type: 'TOTP', forced: 'true' },
         { status: HTTP_STATUS_CODES.UNAUTHORIZED }

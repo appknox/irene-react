@@ -143,6 +143,36 @@ function routes() {
     };
   });
 
+  const handleScreenStream = (schema, request) => {
+    const scan = schema.db.offsecScans.find(Number(request.params.id));
+    if (
+      scan &&
+      (scan.screen_url ||
+        scan.vnc_url ||
+        scan.screen_token ||
+        scan.vnc_token ||
+        scan.device_serial)
+    ) {
+      return {
+        url:
+          scan.screen_url ||
+          scan.vnc_url ||
+          'ws://localhost:8091/websockify?token=mock',
+        vnc_url:
+          scan.vnc_url ||
+          scan.screen_url ||
+          'ws://localhost:8091/websockify?token=mock',
+        token: scan.screen_token || scan.vnc_token || 'mock-token',
+        vnc_token: scan.vnc_token || scan.screen_token || 'mock-token',
+        password: '1234',
+      };
+    }
+
+    return new Response(404, {}, { detail: 'Not Found' });
+  };
+
+  this.get('/api/v2/offsec/scans/:id/screen/', handleScreenStream);
+
   this.get(
     '/api/v2/offsec/scans/:id/artifacts/:artifactName/download_url',
     (schema, request) => {
@@ -399,6 +429,42 @@ function routes() {
   this.get('/hudson-api/projects/:id', (schema, req) =>
     schema['security/projects'].find(`${req.params.id}`)?.toJSON()
   );
+
+  this.get('/knoxiq/project/:projectId/autofix_prs/', (schema, request) => {
+    const { file_id: fileId, limit = 10, offset = 0 } = request.queryParams;
+    const projectId = Number(request.params.projectId);
+    const records = schema.autofixPrs.all().models.filter((record) => {
+      const belongsToProject = Number(record.attrs.project) === projectId;
+
+      if (!fileId) {
+        return belongsToProject;
+      }
+
+      return (
+        belongsToProject &&
+        record.attrs.commits.some(
+          (commit) => Number(commit.file) === Number(fileId)
+        )
+      );
+    });
+    const filteredRecords = records.map((record) => ({
+      ...record.attrs,
+      commits: fileId
+        ? record.attrs.commits.filter(
+            (commit) => Number(commit.file) === Number(fileId)
+          )
+        : record.attrs.commits,
+    }));
+    const start = Number(offset);
+    const end = start + Number(limit);
+
+    return {
+      count: filteredRecords.length,
+      next: null,
+      previous: null,
+      results: filteredRecords.slice(start, end),
+    };
+  });
 
   this.get('/organizations/:id/projects', (schema) => {
     return schema.projects.all().models;
@@ -945,6 +1011,17 @@ function routes() {
 
   this.post('/api_scan_options/:id', () => {
     return {};
+  });
+
+  this.get('/profiles/:id/apiscanautomation_preference', (_, req) => {
+    return {
+      id: req.params.id,
+      api_scan_automation_enabled: false,
+    };
+  });
+
+  this.put('/profiles/:id/apiscanautomation_preference', (_, req) => {
+    return { id: req.params.id, ...JSON.parse(req.requestBody) };
   });
 
   this.get('/invoices/:id/download_url', () => {

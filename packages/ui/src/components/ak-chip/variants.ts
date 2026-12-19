@@ -33,7 +33,8 @@ export const akChipVariants = cva(
       /* The marks scale with the chip, so a small one does not carry a full-size icon. */
       size: {
         small: 'h-5.5 text-sm **:data-[slot=chip-delete]:size-3.5 **:data-[slot=chip-icon]:size-3',
-        medium: 'h-8 text-base **:data-[slot=chip-delete]:size-4.5 **:data-[slot=chip-icon]:size-4',
+        medium:
+          'h-8 text-base **:data-[slot=chip-delete]:size-5.25 **:data-[slot=chip-icon]:size-4',
       },
 
       /** A chip that acts on a click reads and behaves as a control. */

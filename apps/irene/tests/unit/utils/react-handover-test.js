@@ -1,6 +1,9 @@
 import { module, test } from 'qunit';
 
-import { loadMigratedRoutes, startReactHandover } from 'irene/utils/react-handover';
+import {
+  loadMigratedRoutes,
+  startReactHandover,
+} from 'irene/utils/react-handover';
 
 const HANDOVER_KEY = 'irene:react-handover';
 

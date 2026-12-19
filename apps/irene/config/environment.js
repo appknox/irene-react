@@ -155,7 +155,7 @@ module.exports = function (environment) {
   var ENV = {
     ENVHandlerCONST: ENVHandlerCONST,
     productVersions: {
-      appknox: '26.11',
+      appknox: '26.12.2',
       storeknox: '26.9',
     },
     version: Date.now(),
@@ -300,6 +300,7 @@ module.exports = function (environment) {
       deleteGHRepo: 'delete_github_repo',
       deleteJIRAProject: 'delete_jira_project',
       apiScanOptions: 'api_scan_options',
+      apiScanUrls: 'api_scan_urls',
       enableMFA: 'mfa/enable',
       disableMFA: 'mfa/disable',
       mfa: 'mfa',
@@ -352,6 +353,7 @@ module.exports = function (environment) {
       capturedApiScanStart: 'start_apiscan_v2',
       amAppVersions: 'v2/am_app_versions',
       userVaNotificationPref: 'nf_email_notification_preference',
+      autofixPrs: 'autofix_prs',
     },
     whitelabel: {
       theme: 'dark',

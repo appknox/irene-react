@@ -8,10 +8,12 @@ import type OrganizationTeamModel from './organization-team';
 export interface Features {
   app_monitoring: boolean;
   dynamicscan_automation: boolean;
+  automated_apiscan: boolean;
   manualscan: boolean;
   partner_dashboard: boolean;
   sso: boolean;
   sbom: boolean;
+  reachability: boolean;
   store_release_readiness: boolean;
   public_apis: boolean;
   storeknox: boolean;
@@ -30,6 +32,7 @@ export interface AiFeatures {
   knoxiq: boolean;
   ai_dast: boolean;
   knoxiq_api_scan: boolean;
+  autofix: boolean;
 }
 
 export default class OrganizationModel extends Model {

@@ -3,13 +3,24 @@ import { describe, expect, it } from 'vitest';
 
 import { HTTP_STATUS_CODES } from '@irene/constants';
 
+import { tagRecordForCaching } from '@irene/api/normalization';
 import { ProjectEndpoints, ProjectService } from '@irene/api/services/project';
 import { getApiErrorStatus } from '@irene/api/utils/errors';
-import { buildProject } from '@tests/factories';
+import { buildProject, buildProjectLastFile } from '@tests/factories';
 import { buildAPITestURL, server } from '@tests/server';
 import { buildDrfPage } from '@tests/utils';
 
 const LIST_URL = buildAPITestURL(ProjectEndpoints.list());
+
+/*
+  A project as the service hands it on. The upload is tagged as a `file`, so the
+  websocket's own file records reach it through the normalized cache.
+*/
+const asCached = (project: ReturnType<typeof buildProject>) =>
+  project.last_file === null
+    ? project
+    : { ...project, last_file: tagRecordForCaching('file', project.last_file) };
+
 const detailUrl = (id: string) => buildAPITestURL(ProjectEndpoints.detail(id));
 
 /** Captures the query string msw received, so assertions can read the params. */
@@ -61,7 +72,7 @@ describe('ProjectService.list', () => {
       interceptList(() => HttpResponse.json(buildDrfPage(projects, { count: 40, next })));
 
       await expect(ProjectService.getProjects({ limit: 9, offset: 0 })).resolves.toEqual({
-        items: projects,
+        items: projects.map(asCached),
         count: 40,
         hasNext: true,
         hasPrevious: false,
@@ -129,8 +140,29 @@ describe('ProjectService.list', () => {
 
     const page = await ProjectService.getProjects({ limit: 9, offset: 0 });
 
-    expect(page.items).toEqual(projects);
+    expect(page.items).toEqual(projects.map(asCached));
     expect(page.count).toBe(40);
+  });
+
+  /* The listing shows counts the server pushes per file, which only reach a tagged record. */
+  it('tags the upload of each project as a file', async () => {
+    const projects = [buildProject({ last_file: buildProjectLastFile() })];
+
+    interceptList(() => HttpResponse.json(buildDrfPage(projects)));
+
+    const page = await ProjectService.getProjects({ limit: 9, offset: 0 });
+
+    expect(page.items[0]?.last_file).toMatchObject({ __record: 'file' });
+  });
+
+  it('leaves a project nothing has been uploaded to untagged', async () => {
+    const projects = [buildProject({ last_file: null })];
+
+    interceptList(() => HttpResponse.json(buildDrfPage(projects)));
+
+    const page = await ProjectService.getProjects({ limit: 9, offset: 0 });
+
+    expect(page.items[0]?.last_file).toBeNull();
   });
 
   it('reports hasNext from the next URL', async () => {

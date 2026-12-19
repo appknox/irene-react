@@ -1,4 +1,4 @@
-import { Fragment, useId, type ComponentProps, type ReactNode } from 'react';
+import { Fragment, useId, useMemo, type ComponentProps, type ReactNode } from 'react';
 
 import { akMT } from '@irene/translations/intl';
 
@@ -21,7 +21,7 @@ type AkPaginationProps = Omit<ComponentProps<'nav'>, 'onChange'> & {
   totalItems: number;
   limit: number;
   offset: number;
-  itemPerPageOptions?: number[];
+  itemPerPageOptions?: readonly number[];
   onPageChange: (page: AkPaginationPage) => void;
   onItemPerPageChange: (page: AkPaginationPage) => void;
   tableItemLabel?: string;
@@ -115,40 +115,80 @@ function AkPagination({
           <span className="mr-2.25 h-full min-h-8 w-px bg-divider-strong" aria-hidden />
         )}
 
-        {/*
-          Compact carries the arrow alone, so it is a square with the arrow in
-          the middle of it. With a label beside it the padding is uneven
-          instead, drawing the arrow in towards the word.
-        */}
-        <AkButton
-          variant="outlined"
-          color="neutral"
-          size={isCompact ? 'icon-sm' : 'default'}
-          className={cn('bg-background', isCompact ? 'size-7.5' : 'h-7.5 min-w-0 pr-3 pl-0.5')}
+        <PaginationStep
+          step="previous"
+          label={akMT('previous')}
+          compact={isCompact}
           disabled={state.disablePrev}
-          aria-label={isCompact ? akMT('previous') : undefined}
-          leftIcon={<AkIcon name="material-symbols:arrow-left" />}
           onClick={() =>
             onPageChange({ limit: state.limit, offset: Math.max(0, state.offset - state.limit) })
           }
-        >
-          {!isCompact && akMT('previous')}
-        </AkButton>
+        />
 
-        <AkButton
-          variant="outlined"
-          color="neutral"
-          size={isCompact ? 'icon-sm' : 'default'}
-          className={cn('bg-background', isCompact ? 'size-7.5' : 'h-7.5 min-w-0 pr-0.5 pl-3')}
+        <PaginationStep
+          step="next"
+          label={akMT('next')}
+          compact={isCompact}
           disabled={state.disableNext}
-          aria-label={isCompact ? akMT('next') : undefined}
-          rightIcon={<AkIcon name="material-symbols:arrow-right" />}
           onClick={() => onPageChange({ limit: state.limit, offset: state.offset + state.limit })}
-        >
-          {!isCompact && akMT('next')}
-        </AkButton>
+        />
       </div>
     </nav>
+  );
+}
+
+/**
+ * One of the two buttons that step a page at a time.
+ *
+ * Compact carries the arrow alone, so it is a square with the arrow in the
+ * middle of it. With a label beside it the padding is uneven instead, drawing
+ * the arrow in towards the word.
+ *
+ * @param props.step - Which way it moves, which sets the arrow and the side it sits on.
+ * @param props.label - What it is called, read out when the label is not drawn.
+ * @param props.compact - Whether to drop the label and keep the arrow.
+ */
+function PaginationStep({
+  step,
+  label,
+  compact,
+  disabled,
+  onClick,
+}: Readonly<{
+  step: 'previous' | 'next';
+  label: string;
+  compact: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}>) {
+  const goesBack = step === 'previous';
+
+  const arrow = useMemo(
+    () => (
+      <AkIcon name={goesBack ? 'material-symbols:arrow-left' : 'material-symbols:arrow-right'} />
+    ),
+    [goesBack]
+  );
+
+  return (
+    <AkButton
+      variant="outlined"
+      color="neutral"
+      size={compact ? 'icon-sm' : 'default'}
+      className={cn(
+        'bg-background',
+        compact && 'size-7.5',
+        !compact && 'h-7.5 min-w-0',
+        !compact && (goesBack ? 'pr-3 pl-0.5' : 'pr-0.5 pl-3')
+      )}
+      disabled={disabled}
+      aria-label={compact ? label : undefined}
+      leftIcon={goesBack ? arrow : undefined}
+      rightIcon={goesBack ? undefined : arrow}
+      onClick={onClick}
+    >
+      {!compact && label}
+    </AkButton>
   );
 }
 

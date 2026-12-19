@@ -156,3 +156,72 @@ describe('the timeout on the organization setup', () => {
     expect(recorder.latest()?.signal?.aborted).toBe(false);
   });
 });
+
+describe('OrganizationService.getOrganizationTeams', () => {
+  const TEAMS_URL = buildAPITestURL(OrganizationEndpoints.teams(ORGANIZATION_ID));
+
+  const buildTeam = (name: string) => ({
+    id: 7,
+    name,
+    members_count: 3,
+    projects_count: 4,
+    created_on: '2026-01-01T00:00:00.000Z',
+  });
+
+  it('returns the teams as items with a count', async () => {
+    const teams = [buildTeam('Payments')];
+
+    server.use(http.get(TEAMS_URL, () => HttpResponse.json(buildDrfPage(teams, { count: 1 }))));
+
+    const page = await OrganizationService.getOrganizationTeams(ORGANIZATION_ID, { limit: 10 });
+
+    expect(page.items).toEqual(teams);
+    expect(page.count).toBe(1);
+  });
+
+  it('passes the page size and the search text on to the server', async () => {
+    const seen: { params: URLSearchParams } = { params: new URLSearchParams() };
+
+    server.use(
+      http.get(TEAMS_URL, ({ request }) => {
+        seen.params = new URL(request.url).searchParams;
+
+        return HttpResponse.json(buildDrfPage([]));
+      })
+    );
+
+    await OrganizationService.getOrganizationTeams(ORGANIZATION_ID, { limit: 10, q: 'pay' });
+
+    expect(seen.params.get('limit')).toBe('10');
+    expect(seen.params.get('q')).toBe('pay');
+  });
+
+  it('reports whether there is another page to read', async () => {
+    server.use(
+      http.get(TEAMS_URL, () =>
+        HttpResponse.json(
+          buildDrfPage([buildTeam('Payments')], { next: '/teams?offset=10', previous: null })
+        )
+      )
+    );
+
+    const page = await OrganizationService.getOrganizationTeams(ORGANIZATION_ID, { limit: 10 });
+
+    expect(page.hasNext).toBe(true);
+    expect(page.hasPrevious).toBe(false);
+  });
+
+  it('rejects for an organization the account cannot see', async () => {
+    server.use(
+      http.get(TEAMS_URL, () =>
+        HttpResponse.json({ detail: 'Forbidden' }, { status: HTTP_STATUS_CODES.FORBIDDEN })
+      )
+    );
+
+    const error = await OrganizationService.getOrganizationTeams(ORGANIZATION_ID, {
+      limit: 10,
+    }).catch((reason: unknown) => reason);
+
+    expect(getApiErrorStatus(error)).toBe(HTTP_STATUS_CODES.FORBIDDEN);
+  });
+});

@@ -35,6 +35,7 @@ redundant.
 ## 2. Where the code went
 
 - [ ] Screen code sits under `apps/dashboard/src/features/<area>/` in the folder that names its kind — `pages`, `components`, `queries`, `schemas`, `hooks`, `actions`, `stores`, `utils`. Nothing screen-specific in `src/components`, which is app chrome.
+- [ ] A model's derived fields and related-record fetching live in `apps/dashboard/src/relations/<model>.ts`, one module per model, imported by every feature that renders the model. Not a helper file beside a single component.
 - [ ] A new API call is a service: `packages/api/src/services/<area>/` with `endpoints.ts`, `types.ts`, `service.ts`, `index.ts`. Paths only in `endpoints.ts`, built off `API_NAMESPACES`; no URL string in a component or a query file.
 - [ ] A generic control is an `ak-*` in `packages/ui`, not a local copy. 24 exist — check before writing a 25th.
 - [ ] An irene enum value is read from `@irene/enums`, an HTTP status or shared number from `@irene/constants`. No magic literal re-declared locally.
@@ -59,6 +60,40 @@ redundant.
 - [ ] API types mirror the server's own field names (`'first-name'`), and a transform normalises them. Components never read a hyphenated key.
 - [ ] Errors go through `@irene/api/utils/errors` — `getApiErrorStatus`, field errors keyed by field. No `error.response.data` reached into by hand.
 - [ ] A request that can hang carries `AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS)`.
+- [ ] Derived fields are exported predicates taking the record, not hooks, so a table's column definitions can call them outside a component.
+- [ ] Related records are fetched by the model's `use<Model>` hook, each relation enabled by an option, so a screen that hides the column issues no request for it.
+- [ ] Loading flags are combined with `relationState`, never `a.isPending || b.isPending`. A query held off by `enabled: false` reports `isPending: true` with `fetchStatus: 'idle'` indefinitely, so combining the flags by hand leaves a skeleton on every record that has no relation to fetch.
+- [ ] A record pushed over the websocket is written into the query cache inside the relation hook, not in the component, and written rather than invalidated when the payload is complete.
+
+```ts
+// The relation module: predicates take the record, the hook enables each relation by option.
+export const hasMultipleFiles = (project: ApiProject) => project.file_count > 1;
+
+export function useProject(project: ApiProject | undefined, relations: { risk?: boolean } = {}) {
+  const lastFile = project?.last_file ?? undefined;
+  const fetchRisk = relations.risk === true && lastFile !== undefined;
+  const risk = useQuery({ ...projectFileRiskOptions(lastFile?.id ?? ''), enabled: fetchRisk });
+
+  return { project, lastFile, risk: risk.data, ...relationState([risk]) };
+}
+```
+
+The rejected forms, in order of how often they appear:
+
+```ts
+// `hasMultipleFiles` as a hook: a column definition is not a component and cannot call it.
+const { hasMultipleFiles } = useProjectFlags(project);
+
+// Combining by hand: `risk` is held off by `enabled: false`, so `isPending` never clears
+// and every project without an upload keeps its skeleton.
+isPending: project.isPending || risk.isPending;
+
+// Invalidating on a complete payload: a refetch the pushed counts already answered.
+useWebsocketRecord('file-risk', () =>
+  queryClient.invalidateQueries({ queryKey: projectKeys.all() })
+);
+```
+
 - [ ] A record held in more than one list is written through the normalizer, not patched in each cache by hand.
 - [ ] Realtime updates use `@irene/websocket`'s hooks; no bare `new WebSocket` and no polling loop beside one.
 - [ ] A screen the server reports on over an `object` event has its record type in `API_RECORD_TYPES`, mapped in `_RECORD_TYPE_BY_OBJECT_TYPE`, and its response tagged with `tagRecordForCaching` — all three, or the event is dropped.

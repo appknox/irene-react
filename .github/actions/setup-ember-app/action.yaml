@@ -10,7 +10,18 @@ runs:
         cache: 'npm'
         cache-dependency-path: 'apps/irene/package-lock.json'
 
+    # setup-node caches the downloads, not the tree, and npm ci relinks the
+    # whole tree every run. The lockfile pins exact versions, so a hit is the
+    # same tree and the install can be skipped.
+    - name: Restore node_modules
+      id: modules
+      uses: actions/cache@v4
+      with:
+        path: apps/irene/node_modules
+        key: ember-modules-${{ runner.os }}-${{ hashFiles('apps/irene/package-lock.json') }}
+
     - name: Install dependencies
+      if: steps.modules.outputs.cache-hit != 'true'
       shell: bash
       working-directory: apps/irene
       run: npm ci

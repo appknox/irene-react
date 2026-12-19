@@ -6,13 +6,17 @@ import type RouteInfo from '@ember/routing/route-info';
 import type Transition from '@ember/routing/transition';
 import type IntlService from 'ember-intl/services/intl';
 
+import {
+  loadMigratedRoutes,
+  startReactHandover,
+} from 'irene/utils/react-handover';
+
 import type { SessionService } from 'irene/adapters/auth-base';
 import type ConfigurationService from 'irene/services/configuration';
 import type WhitelabelService from 'irene/services/whitelabel';
 import type AnalyticsService from 'irene/services/analytics';
 import type LoggerService from 'irene/services/logger';
 import { adoptReactSession } from 'irene/utils/react-session';
-import { loadMigratedRoutes, startReactHandover } from 'irene/utils/react-handover';
 
 interface HeadDataService {
   title: string;
@@ -51,11 +55,7 @@ export default class ApplicationRoute extends Route {
       this.configuration.getFrontendConfig(),
     ]);
 
-    try {
-      this.analytics.initializePosthog();
-    } catch (error) {
-      this.logger.error('Failed to initialize PostHog', error);
-    }
+    this.initializePosthogAfterFirstRender();
 
     return this.intl.setLocale(['en']);
   }
@@ -127,6 +127,39 @@ export default class ApplicationRoute extends Route {
         this.window.location.assign(handover);
       }
     });
+  }
+
+  /**
+   * Starts PostHog once the first page has rendered and the browser is idle,
+   * so its start-up work does not delay the first paint.
+   */
+  initializePosthogAfterFirstRender() {
+    const initialize = () => {
+      // Tests tear the app down before the idle callback can run.
+      if (this.isDestroying || this.isDestroyed) {
+        return;
+      }
+
+      try {
+        this.analytics.initializePosthog();
+      } catch (error) {
+        this.logger.error('Failed to initialize PostHog', error);
+      }
+    };
+
+    // The first route has rendered by the time routeDidChange fires; the idle
+    // callback then runs after the browser paints it.
+    const initializeWhenIdle = () => {
+      this.router.off('routeDidChange', initializeWhenIdle);
+
+      if (typeof this.window.requestIdleCallback === 'function') {
+        this.window.requestIdleCallback(initialize, { timeout: 3000 });
+      } else {
+        setTimeout(initialize, 0);
+      }
+    };
+
+    this.router.on('routeDidChange', initializeWhenIdle);
   }
 
   afterModel(): void {

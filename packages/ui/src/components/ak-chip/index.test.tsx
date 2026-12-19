@@ -141,6 +141,22 @@ describe('a chip that can be dismissed', () => {
 
     expect(screen.getByTestId('own-mark')).toBeInTheDocument();
   });
+
+  it('draws a mark given without a handler, so an annotation is not a control', () => {
+    render(<AkChip label="Critical" deleteIcon={<span data-testid="own-mark" />} />);
+
+    expect(screen.getByTestId('own-mark')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
+  });
+
+  it('sizes a mark given without a handler as it sizes the dismiss control', () => {
+    render(<AkChip label="Critical" deleteIcon={<span data-testid="own-mark" />} />);
+
+    expect(screen.getByTestId('own-mark').parentElement).toHaveAttribute(
+      'data-slot',
+      'chip-delete'
+    );
+  });
 });
 
 describe('how the label is set', () => {

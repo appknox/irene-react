@@ -14,6 +14,15 @@ const buildRecord = () => ({
   name: faker.system.fileName(),
 });
 
+const buildPage = <T>(items: T[]) => ({
+  items,
+  count: items.length,
+  hasNext: false,
+  hasPrevious: false,
+  nextUrl: null,
+  previousUrl: null,
+});
+
 describe('tagRecordForCaching', () => {
   it('tags a record with its kind', () => {
     expect(tagRecordForCaching('file', buildRecord())).toMatchObject({
@@ -37,15 +46,6 @@ describe('tagRecordForCaching', () => {
 });
 
 describe('tagPaginatedRecordsForCaching', () => {
-  const buildPage = (items: ReturnType<typeof buildRecord>[]) => ({
-    items,
-    count: items.length,
-    hasNext: false,
-    hasPrevious: false,
-    nextUrl: null,
-    previousUrl: null,
-  });
-
   it('tags every row with its kind', () => {
     const page = buildPage([buildRecord(), buildRecord()]);
 
@@ -74,15 +74,6 @@ describe('tagPaginatedRecordsForCaching', () => {
   });
 });
 
-const cachedPage = (items: object[]) => ({
-  items,
-  count: items.length,
-  hasNext: false,
-  hasPrevious: false,
-  nextUrl: null,
-  previousUrl: null,
-});
-
 let queryClient: QueryClient;
 
 beforeEach(() => {
@@ -91,10 +82,7 @@ beforeEach(() => {
 
 describe('prependRecordToPage', () => {
   it('puts a record the page does not hold at the top of it', () => {
-    queryClient.setQueryData(
-      ['file', 'list'],
-      cachedPage([tagRecordForCaching('file', { id: 2 })])
-    );
+    queryClient.setQueryData(['file', 'list'], buildPage([tagRecordForCaching('file', { id: 2 })]));
 
     prependRecordToPage(queryClient, ['file', 'list'], 'file', { id: 1, name: 'new' });
 
@@ -104,7 +92,7 @@ describe('prependRecordToPage', () => {
   });
 
   it('tags it, so the server can update it where it now sits', () => {
-    queryClient.setQueryData(['file', 'list'], cachedPage([]));
+    queryClient.setQueryData(['file', 'list'], buildPage([]));
 
     prependRecordToPage(queryClient, ['file', 'list'], 'file', { id: 1 });
 
@@ -114,10 +102,7 @@ describe('prependRecordToPage', () => {
   });
 
   it('counts the record the server created', () => {
-    queryClient.setQueryData(
-      ['file', 'list'],
-      cachedPage([tagRecordForCaching('file', { id: 2 })])
-    );
+    queryClient.setQueryData(['file', 'list'], buildPage([tagRecordForCaching('file', { id: 2 })]));
 
     prependRecordToPage(queryClient, ['file', 'list'], 'file', { id: 1 });
 
@@ -127,7 +112,7 @@ describe('prependRecordToPage', () => {
   it('leaves a record the page already holds alone, which is an update', () => {
     queryClient.setQueryData(
       ['file', 'list'],
-      cachedPage([tagRecordForCaching('file', { id: 1, name: 'before' })])
+      buildPage([tagRecordForCaching('file', { id: 1, name: 'before' })])
     );
 
     prependRecordToPage(queryClient, ['file', 'list'], 'file', { id: 1, name: 'after' });

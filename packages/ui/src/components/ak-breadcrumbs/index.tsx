@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { cn } from '@irene/ui/cn';
 
 /** One step of the trail. The last one is where the reader is, so it is not a link. */
@@ -52,7 +52,7 @@ function AkBreadcrumbs({ items, separator = '/', className }: Readonly<AkBreadcr
                   {item.title}
                 </span>
               ) : (
-                <Fragment>{item.link}</Fragment>
+                <span className="text-neutral-500 hover:underline">{item.link}</span>
               )}
 
               {!isCurrent && (

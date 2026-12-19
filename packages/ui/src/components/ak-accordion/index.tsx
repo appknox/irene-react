@@ -21,6 +21,7 @@ type AkAccordionProps = Omit<
     disabled?: boolean;
     summaryClassName?: string;
     headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+    hideExpandIcon?: boolean;
   };
 
 /* The value of the single item, so Radix can tell it open from shut. */
@@ -32,6 +33,7 @@ const SECTION = 'section';
  *
  * @param props.isExpanded - Controls the state; leave it undefined to use `defaultExpanded`.
  * @param props.headingLevel - The heading wrapping the summary row, so it sits in the page outline.
+ * @param props.hideExpandIcon - Drops the caret, for a summary that carries its own controls.
  */
 function AkAccordion({
   summaryText,
@@ -43,6 +45,7 @@ function AkAccordion({
   disabled = false,
   summaryClassName,
   headingLevel = 3,
+  hideExpandIcon = false,
   className,
   ...props
 }: Readonly<AkAccordionProps>) {
@@ -75,13 +78,15 @@ function AkAccordion({
                 {summaryText}
               </AkTypography>
 
-              <AkIcon
-                name="material-symbols:arrow-drop-down"
-                className="
-                  size-5.25 transition-transform duration-200
-                  group-data-[state=open]/accordion:-rotate-180
-                "
-              />
+              {!hideExpandIcon && (
+                <AkIcon
+                  name="material-symbols:arrow-drop-down"
+                  className="
+                    size-5.25 transition-transform duration-200
+                    group-data-[state=open]/accordion:-rotate-180
+                  "
+                />
+              )}
             </AccordionPrimitive.Trigger>
           </Heading>
         </AccordionPrimitive.Header>

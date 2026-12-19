@@ -7,6 +7,8 @@ import type {
   ApiOrganizationMe,
   ApiOrganizationMembership,
   ApiOrganizationNamespace,
+  ApiOrganizationTeam,
+  ApiOrganizationTeamListRequest,
   ApiStoreknoxOrganization,
 } from '@irene/api/services/organization';
 
@@ -95,6 +97,25 @@ export default class OrganizationService {
     organizationId: number | string,
     namespaceId: number | string
   ) => apiRequest.delete<void>(OrganizationEndpoints.namespace(organizationId, namespaceId));
+
+  /**
+   * Fetches a page of an organization's teams.
+   *
+   * @param organizationId - The organization whose teams to read.
+   * @param params - The page size, and the text to filter team names by.
+   * @returns The teams on the page, and the total count.
+   */
+  public static readonly getOrganizationTeams = async (
+    organizationId: number | string,
+    params: ApiOrganizationTeamListRequest
+  ) => {
+    const page = await apiRequest.get<ApiPageEnvelope<ApiOrganizationTeam>>(
+      OrganizationEndpoints.teams(organizationId),
+      { params }
+    );
+
+    return transformPaginatedResponse(page);
+  };
 
   /**
    * Fetches the StoreKnox organization an account belongs to.

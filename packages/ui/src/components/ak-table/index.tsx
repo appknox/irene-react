@@ -1,10 +1,18 @@
+import {
+  useRef,
+  type ComponentProps,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
+
 import { useTable, type RowData } from '@tanstack/react-table';
 import { type VariantProps } from 'class-variance-authority';
-import { type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 
 import { cn } from '@irene/ui/cn';
 
 import { AK_TABLE_FEATURES, type AkTableColumn } from './helpers';
+import { useScrollIndicators } from './use-scroll-indicators';
 import { akTableVariants } from './variants';
 
 type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'children'> &
@@ -15,6 +23,7 @@ type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'childr
     emptyState?: ReactNode;
     getRowId?: (row: TData, index: number) => string;
     wrapperClassName?: string;
+    scrollIndicators?: boolean;
     onRowClick?: (
       row: TData,
       event: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>
@@ -39,6 +48,9 @@ type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'childr
  * @param props.emptyState - Shown in place of the body when there are no rows.
  * @param props.getRowId - Identifies a row, so React keeps its element across a reorder.
  * @param props.wrapperClassName - Classes for the element that scrolls.
+ * @param props.scrollIndicators - Fades an edge in at either side while there is more table beyond
+ * it, so a reader can tell the table scrolls sideways. The left edge sits where the first column
+ * ends, which is where a table with a fixed first column needs it.
  * @param props.onRowClick - Called with the row behind the one acted on, which also makes the
  * rows reachable by keyboard. A control inside a row is acted on first, so a caller that has one
  * checks what the event came from.
@@ -56,9 +68,16 @@ function AkTable<TData extends RowData>({
   getRowId,
   className,
   wrapperClassName,
+  scrollIndicators = false,
   onRowClick,
   ...props
-}: AkTableProps<TData>) {
+}: Readonly<AkTableProps<TData>>) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const leftEdgeRef = useRef<HTMLSpanElement>(null);
+  const rightEdgeRef = useRef<HTMLSpanElement>(null);
+
+  useScrollIndicators(scrollerRef, leftEdgeRef, rightEdgeRef);
+
   const table = useTable({ features: AK_TABLE_FEATURES, columns, data, getRowId });
   const rows = table.getRowModel().rows;
   const leafColumns = table.getAllLeafColumns();
@@ -73,8 +92,8 @@ function AkTable<TData extends RowData>({
     element that scrolls it — which leaves it hanging below the fold and makes
     the document as tall as the table, scrollbar and all.
   */
-  return (
-    <div className={cn('relative w-full overflow-x-auto', wrapperClassName)}>
+  const scroller = (
+    <div ref={scrollerRef} className={cn('relative w-full overflow-x-auto', wrapperClassName)}>
       <table
         data-slot="table"
         data-variant={variant ?? 'semi-bordered'}
@@ -122,11 +141,12 @@ function AkTable<TData extends RowData>({
               className={cn(onRowClick && 'cursor-pointer')}
               tabIndex={onRowClick && 0}
               onClick={onRowClick && ((event) => onRowClick(row.original, event))}
-              /* Enter and Space act on the focused row, as they do on a control. */
               onKeyDown={
                 onRowClick &&
                 ((event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
+                  const isRowItself = event.target === event.currentTarget;
+
+                  if (isRowItself && (event.key === 'Enter' || event.key === ' ')) {
                     event.preventDefault();
                     onRowClick(row.original, event);
                   }
@@ -156,6 +176,43 @@ function AkTable<TData extends RowData>({
           )}
         </tbody>
       </table>
+    </div>
+  );
+
+  if (!scrollIndicators) {
+    return scroller;
+  }
+
+  /*
+    The edges sit outside what scrolls, because an absolutely positioned child
+    of a scrolling element travels with its content rather than staying over
+    the part of it on screen.
+  */
+  return (
+    <div className="relative w-full">
+      {scroller}
+
+      <span
+        ref={leftEdgeRef}
+        aria-hidden="true"
+        style={{ opacity: 0 }}
+        className="
+          pointer-events-none absolute top-0 z-30 h-full w-2 bg-linear-to-r from-scroll-indicator
+          to-transparent transition-opacity
+        "
+        data-slot="table-scroll-indicator-left"
+      />
+
+      <span
+        ref={rightEdgeRef}
+        aria-hidden="true"
+        style={{ opacity: 0 }}
+        className="
+          pointer-events-none absolute top-0 right-0 z-30 h-full w-2 bg-linear-to-l
+          from-scroll-indicator to-transparent transition-opacity
+        "
+        data-slot="table-scroll-indicator-right"
+      />
     </div>
   );
 }

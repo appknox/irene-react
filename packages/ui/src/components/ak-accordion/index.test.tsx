@@ -65,6 +65,20 @@ describe('AkAccordion', () => {
     expect(screen.queryByText('Details')).not.toBeInTheDocument();
   });
 
+  it('drops the caret when the summary carries its own controls', () => {
+    const { rerender } = render(<AkAccordion summaryText="Overview">Details</AkAccordion>);
+
+    expect(screen.getByRole('button', { name: 'Overview' }).querySelector('svg')).toBeTruthy();
+
+    rerender(
+      <AkAccordion summaryText="Overview" hideExpandIcon>
+        Details
+      </AkAccordion>
+    );
+
+    expect(screen.getByRole('button', { name: 'Overview' }).querySelector('svg')).toBeNull();
+  });
+
   it('draws the light summary on a surface with a shadow', () => {
     render(
       <AkAccordion summaryText="Overview" variant="light">

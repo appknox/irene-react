@@ -2,12 +2,16 @@ import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import betterTailwind from 'eslint-plugin-better-tailwindcss';
 import { getDefaultSelectors } from 'eslint-plugin-better-tailwindcss/api/defaults';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+import sonarjs from 'eslint-plugin-sonarjs';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// The vendored Ember app's rules, scoped to its folder.
+import { IRENE_IGNORES, ireneConfigs } from './eslint/configs/irene.js';
 // Custom rules
 import jsxSiblingBlankLine from './eslint/rules/jsx-sibling-blank-line.js';
 import maxComponentLines from './eslint/rules/max-component-lines.js';
@@ -27,6 +31,14 @@ const CLASSNAME_IN_PROPS_OBJECT = [
   },
 ];
 
+/* Everything this repo owns; the Ember app is linted by the block at the end. */
+const REACT_FILES = [
+  '{apps/dashboard,packages,deploy,eslint,prettier,types}/**/*.{js,ts,tsx}',
+  '*.{js,ts,tsx}',
+];
+
+const REACT_TSX = ['{apps/dashboard,packages}/**/*.tsx'];
+
 const MULTILINE_STATEMENTS = [
   'multiline-const',
   'multiline-let',
@@ -39,14 +51,19 @@ const MULTILINE_STATEMENTS = [
 ];
 
 export default defineConfig([
-  /*
-    apps/irene is the vendored Ember app. It carries its own eslintrc and its
-    own rules, and is linted by its own tasks, not these.
-  */
-  globalIgnores(['**/dist', '**/coverage', '**/.turbo', '**/routeTree.gen.ts', 'apps/irene/**']),
+  /* The Ember app's own ignores; the rest of its .eslintignore is covered above. */
+  globalIgnores([
+    '**/dist',
+    '**/embed-dist',
+    'apps/dashboard/public',
+    '**/coverage',
+    '**/.turbo',
+    '**/routeTree.gen.ts',
+    ...IRENE_IGNORES,
+  ]),
 
   {
-    files: ['**/*.{ts,tsx}'],
+    files: REACT_FILES,
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,
@@ -152,9 +169,42 @@ export default defineConfig([
     },
   },
 
+  /*
+    The accessibility half of the Sonar way profile. SonarQube implements those
+    thirty rules itself; eslint-plugin-sonarjs does not carry them, so without
+    this block they are reported in the IDE and nowhere else.
+  */
+  {
+    files: REACT_TSX,
+    extends: [jsxA11y.flatConfigs.recommended],
+    rules: {
+      /*
+        Eight forms focus their first field on open, which irene does too. The
+        rule cannot tell that case from a field focused in the middle of a
+        page, and dropping the behaviour is a product decision rather than a
+        lint fix, so it is recorded as a gap in DESIGN-DECISIONS.md instead.
+      */
+      'jsx-a11y/no-autofocus': 'off',
+    },
+  },
+
+  /*
+    SonarQube's own analyser for TypeScript, so what the SonarQube IDE
+    extension reports is what this task reports. The plugin's `recommended`
+    set is the Sonar way quality profile for the rules it implements, plus
+    five test-quality rules Sonar way leaves out.
+
+    The remaining Sonar way rules are not here because SonarQube delegates
+    them to core ESLint and typescript-eslint, which are extended above.
+  */
+  {
+    files: REACT_FILES,
+    extends: [sonarjs.configs.recommended],
+  },
+
   {
     // The rules written for this repo, in eslint/rules.
-    files: ['**/*.{ts,tsx}'],
+    files: REACT_FILES,
     plugins: {
       irene: {
         rules: {
@@ -176,7 +226,7 @@ export default defineConfig([
 
   {
     // A component past 350 lines of code does too much; the error says how to split it.
-    files: ['**/*.tsx'],
+    files: REACT_TSX,
     ignores: ['**/*.test.tsx', '**/*.stories.tsx'],
     rules: { 'irene/max-component-lines': ['error', { max: 350 }] },
   },
@@ -186,4 +236,13 @@ export default defineConfig([
     files: ['packages/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': 'off' },
   },
+
+  {
+    // The express server that serves the built app runs on Node and uses require().
+    files: ['deploy/server/**/*.js'],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+
+  ...ireneConfigs(),
 ]);

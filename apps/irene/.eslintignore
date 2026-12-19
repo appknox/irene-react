@@ -6,6 +6,9 @@
 /dist/
 /tmp/
 
+# the React build's output, copied in by `pnpm build:embed`
+/public/assets/embed/
+
 # dependencies
 /bower_components/
 /node_modules/

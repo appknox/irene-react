@@ -13,8 +13,6 @@
     "test": "vitest run --coverage",
     "type-check": "pnpm routes:generate && tsc -b --noEmit",
     "build:embed": "vite build --config vite.embed.config.ts",
-    "test:shard": "vitest run --coverage --reporter=blob",
-    "test:merge": "vitest --merge-reports .vitest/blob --coverage",
     "watch:embed": "vite build --config vite.embed.config.ts --watch"
   },
   "dependencies": {

@@ -183,6 +183,19 @@ describe('column widths', () => {
     expect(cols[1]).toHaveStyle({ width: '30%' });
   });
 
+  it('centres a column’s header and cells together when the column asks to', () => {
+    const aligned = column.columns([
+      column.accessor('title', { header: 'Title' }),
+      column.accessor('severity', { header: 'Severity', meta: { align: 'center' } }),
+    ]);
+
+    render(<AkTable columns={aligned} data={FINDINGS} />);
+
+    expect(screen.getByRole('columnheader', { name: 'Severity' })).toHaveClass('text-center');
+    expect(screen.getByRole('cell', { name: FINDINGS[0].severity })).toHaveClass('text-center');
+    expect(screen.getByRole('columnheader', { name: 'Title' })).not.toHaveClass('text-center');
+  });
+
   it('renders table-layout fixed once any column sets a width', () => {
     const sized = column.columns([
       column.accessor('title', { header: 'Title', meta: { width: '70%' } }),
@@ -297,5 +310,44 @@ describe('acting on a row', () => {
     for (const row of screen.getAllByRole('row')) {
       expect(row).not.toHaveAttribute('tabindex');
     }
+  });
+});
+
+describe('scroll indicators', () => {
+  const leftEdge = () => document.querySelector('[data-slot="table-scroll-indicator-left"]');
+  const rightEdge = () => document.querySelector('[data-slot="table-scroll-indicator-right"]');
+
+  it('draws no edges unless the caller asks for them', () => {
+    renderTable();
+
+    expect(leftEdge()).not.toBeInTheDocument();
+    expect(rightEdge()).not.toBeInTheDocument();
+  });
+
+  it('draws both edges when it does', () => {
+    renderTable({ scrollIndicators: true });
+
+    expect(leftEdge()).toBeInTheDocument();
+    expect(rightEdge()).toBeInTheDocument();
+  });
+
+  it('hides the edges from assistive technology and from the pointer', () => {
+    renderTable({ scrollIndicators: true });
+
+    expect(leftEdge()).toHaveAttribute('aria-hidden', 'true');
+    expect(leftEdge()).toHaveClass('pointer-events-none');
+  });
+
+  it('draws neither edge over a table that has not been scrolled', () => {
+    renderTable({ scrollIndicators: true });
+
+    expect(leftEdge()).toHaveStyle({ opacity: '0' });
+    expect(rightEdge()).toHaveStyle({ opacity: '0' });
+  });
+
+  it('keeps the edges outside what scrolls, so they stay over it', () => {
+    renderTable({ scrollIndicators: true });
+
+    expect(leftEdge()?.closest('.overflow-x-auto')).toBeNull();
   });
 });
