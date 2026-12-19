@@ -1,4 +1,7 @@
-import { EMBED_ASSET_BASE, loadEmbedScript } from 'irene/utils/load-embed-script';
+import {
+  EMBED_ASSET_BASE,
+  loadEmbedScript,
+} from 'irene/utils/load-embed-script';
 
 /*
   Handing a URL over to the React app.
@@ -35,9 +38,12 @@ let migratedRoutes: MigratedRoutes | undefined;
  */
 export async function loadMigratedRoutes(): Promise<void> {
   try {
-    migratedRoutes = await loadEmbedScript<MigratedRoutes>(MIGRATED_ROUTES_URL, {
-      publishedAs: 'ireneMigratedRoutes',
-    });
+    migratedRoutes = await loadEmbedScript<MigratedRoutes>(
+      MIGRATED_ROUTES_URL,
+      {
+        publishedAs: 'ireneMigratedRoutes',
+      }
+    );
   } catch {
     migratedRoutes = undefined;
   }

@@ -6,13 +6,17 @@ import type RouteInfo from '@ember/routing/route-info';
 import type Transition from '@ember/routing/transition';
 import type IntlService from 'ember-intl/services/intl';
 
+import {
+  loadMigratedRoutes,
+  startReactHandover,
+} from 'irene/utils/react-handover';
+
 import type { SessionService } from 'irene/adapters/auth-base';
 import type ConfigurationService from 'irene/services/configuration';
 import type WhitelabelService from 'irene/services/whitelabel';
 import type AnalyticsService from 'irene/services/analytics';
 import type LoggerService from 'irene/services/logger';
 import { adoptReactSession } from 'irene/utils/react-session';
-import { loadMigratedRoutes, startReactHandover } from 'irene/utils/react-handover';
 
 interface HeadDataService {
   title: string;

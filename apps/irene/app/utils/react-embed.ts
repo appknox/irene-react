@@ -1,4 +1,7 @@
-import { EMBED_ASSET_BASE, loadEmbedScript } from 'irene/utils/load-embed-script';
+import {
+  EMBED_ASSET_BASE,
+  loadEmbedScript,
+} from 'irene/utils/load-embed-script';
 
 /* The React side's bundle, fetched when a screen it draws is first opened. */
 const EMBED_URL = `${EMBED_ASSET_BASE}/embed.js`;
