@@ -22,8 +22,10 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/setup-app
 
+      # Not `pnpm lint`: that also runs lint:ember, which needs the Ember app's
+      # own node_modules. The ember-lint job covers it.
       - name: Lint
-        run: pnpm lint
+        run: pnpm lint:js && pnpm lint:css
 
       - name: Type-check
         run: pnpm lint:types
