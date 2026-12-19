@@ -19,7 +19,9 @@ export interface EmbedScriptOptions {
   isModule?: boolean;
 }
 
-/* One request per file, however many callers ask for it. */
+/* One request per file, however many callers ask for it. Successes only: a
+   failure is dropped so the next caller asks again, rather than inheriting a
+   rejection from a request that failed for a reason that has since passed. */
 const requestByUrl = new Map<string, Promise<unknown>>();
 
 /**
@@ -43,6 +45,17 @@ export function loadEmbedScript<T>(
   url: string,
   options: EmbedScriptOptions
 ): Promise<T> {
+  /*
+    Already on the page: another entry point loaded it, or a test stood it up.
+    Read before the cache, because the cache holds what the script published
+    when it first loaded, and the global is what it publishes now.
+  */
+  const publishedValue = readPublishedValue(options.publishedAs);
+
+  if (publishedValue) {
+    return Promise.resolve(publishedValue as T);
+  }
+
   const existingRequest = requestByUrl.get(url) as Promise<T> | undefined;
 
   /* Compared rather than coerced: a promise is always truthy, which reads as a missing await. */
@@ -51,15 +64,6 @@ export function loadEmbedScript<T>(
   }
 
   const request = new Promise<T>((resolve, reject) => {
-    /* Already on the page: another entry point loaded it, or a test stood it up. */
-    const publishedValue = readPublishedValue(options.publishedAs);
-
-    if (publishedValue) {
-      resolve(publishedValue as T);
-
-      return;
-    }
-
     const script = document.createElement('script');
     script.src = url;
 
@@ -85,6 +89,8 @@ export function loadEmbedScript<T>(
   });
 
   requestByUrl.set(url, request);
+
+  request.catch(() => requestByUrl.delete(url));
 
   return request;
 }

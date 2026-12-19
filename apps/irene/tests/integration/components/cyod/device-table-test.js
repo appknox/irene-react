@@ -5,8 +5,8 @@ import {
   find,
   findAll,
   render,
+  settled,
   waitFor,
-  waitUntil,
 } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
@@ -309,7 +309,8 @@ module('Integration | Component | cyod/device-table', function (hooks) {
     assert.dom(selectors.loading).containsText(t('loading'));
     assert.dom(selectors.table).doesNotExist();
 
-    await waitUntil(() => !find(selectors.loading), { timeout: 1000 });
+    await waitFor(selectors.row, { timeout: 1000 });
+    await settled();
 
     assert.dom(selectors.loading).doesNotExist();
     assert.dom(selectors.row).exists({ count: 1 });
