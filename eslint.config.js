@@ -32,7 +32,10 @@ const CLASSNAME_IN_PROPS_OBJECT = [
 ];
 
 /* Everything this repo owns; the Ember app is linted by the block at the end. */
-const REACT_FILES = ['{apps/dashboard,packages,deploy,eslint,prettier}/**/*.{ts,tsx}'];
+const REACT_FILES = [
+  '{apps/dashboard,packages,deploy,eslint,prettier}/**/*.{ts,tsx}',
+  '*.{ts,tsx}',
+];
 const REACT_TSX = ['{apps/dashboard,packages}/**/*.tsx'];
 
 const MULTILINE_STATEMENTS = [

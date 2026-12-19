@@ -29,9 +29,6 @@ const UNMEASURED = [
   'scripts/**',
 ];
 
-/* A partition measures part of the suite. Thresholds apply to the merged report. */
-const MEASURES_ONE_PARTITION = process.argv.some((arg) => arg.startsWith('--shard'));
-
 /**
  * The coverage settings every workspace shares.
  *
@@ -45,7 +42,5 @@ export const coverageConfig: CoverageOptions = {
   /* Named, so a module nobody tests reads as uncovered rather than being absent. */
   include: ['src/**/*.{ts,tsx}', 'scripts/**/*.{ts,tsx}'],
   exclude: UNMEASURED,
-  thresholds: MEASURES_ONE_PARTITION
-    ? undefined
-    : { statements: 93, branches: 95, functions: 94, lines: 91 },
+  thresholds: { statements: 93, branches: 95, functions: 94, lines: 91 },
 };
