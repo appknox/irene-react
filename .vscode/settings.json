@@ -30,6 +30,12 @@
   "editor.defaultFormatter": "esbenp.prettier-vscode",
 
   /*
+    Glint resolves @glint/core from the workspace root, which does not have it:
+    the Ember app keeps its own install. Named here so templates are checked.
+  */
+  "glint.libraryPath": "apps/irene/node_modules/@glint/core",
+
+  /*
     The Ember app carries its own eslint 8, which the extension would resolve
     for files under apps/irene and which cannot read this repo's flat config.
     Both apps are linted by the root eslint instead.
