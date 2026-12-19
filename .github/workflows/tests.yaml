@@ -28,39 +28,41 @@ jobs:
       - name: Type-check
         run: pnpm lint:types
 
-      # The dashboard's own suite is sharded below; this covers the packages.
+      # The dashboard's own suite is partitioned below; this covers the packages.
       - name: Test the workspace packages
         run: pnpm test:unit --filter=!@irene/dashboard
 
   react-test:
-    name: React tests (shard ${{ matrix.shard }} of 4)
+    name: React tests (partition ${{ matrix.partition }} of 4)
     runs-on: [ubuntu-latest]
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        partition: [1, 2, 3, 4]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
 
       - name: Install dependencies
         uses: ./.github/actions/setup-app
+        with:
+          cache-key-suffix: -partition-${{ matrix.partition }}
 
       # The suite imports from the workspace packages, which turbo builds for
       # the test task. Running vitest directly means building them here.
       - name: Build the workspace packages
         run: pnpm build
 
-      # Each shard measures its own files; the blobs are merged afterwards, so
+      # Each partition measures its own files; the blobs are merged afterwards, so
       # coverage is judged on the whole suite rather than a quarter of it.
-      - name: Run shard ${{ matrix.shard }} of 4
+      - name: Run partition ${{ matrix.partition }} of 4
         working-directory: apps/dashboard
-        run: pnpm test:shard --shard=${{ matrix.shard }}/4
+        run: pnpm test:partition --shard=${{ matrix.partition }}/4
 
-      - name: Upload this shard's coverage
+      - name: Upload this partition's coverage
         uses: actions/upload-artifact@v7
         with:
-          name: vitest-blob-${{ matrix.shard }}
+          name: vitest-blob-${{ matrix.partition }}
           path: apps/dashboard/.vitest/blob/*
           retention-days: 1
 
@@ -75,14 +77,14 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/setup-app
 
-      - name: Download every shard's coverage
+      - name: Download every partition's coverage
         uses: actions/download-artifact@v8
         with:
           pattern: vitest-blob-*
           merge-multiple: true
           path: apps/dashboard/.vitest/blob
 
-      - name: Merge the shards and check the thresholds
+      - name: Merge the partitions and check the thresholds
         working-directory: apps/dashboard
         run: pnpm test:merge
 
@@ -235,7 +237,7 @@ jobs:
         working-directory: apps/irene
         run: npm run test:ember -- ${{ matrix.tests.commandArgs }} --path=dist --wmmf
 
-      - name: Summarise the modules this shard ran
+      - name: Summarise the modules this partition ran
         if: always()
         working-directory: apps/irene
         run: |

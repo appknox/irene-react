@@ -239,17 +239,17 @@ against `/` cannot fail, since the catch-all answers every path.
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `publish_staging.yaml`   | builds and pushes `<branch>_<sha>` to ghcr                                                                                                      |
 | `deploy_production.yaml` | on every push to `master`: builds that commit and `helm upgrade`s the `irene-react` namespace. By hand it can also deploy a tag already in ghcr |
-| `tests.yaml`             | lint, type-check, four React shards, coverage, Ember build                                                                                      |
+| `tests.yaml`             | lint, type-check, four React partitions, coverage, Ember build                                                                                  |
 
 ---
 
 ## Checks
 
 ```bash
-pnpm lint          # eslint, stylelint and types
-pnpm lint:types    # turbo type-check, then tsc -p deploy
-pnpm test:unit     # vitest across the workspace packages
-pnpm test:shard    # the dashboard's suite, sharded
+pnpm lint           # eslint, stylelint and types
+pnpm lint:types     # turbo type-check, then tsc -p deploy
+pnpm test:unit      # vitest across the workspace packages
+pnpm test:partition # the dashboard's suite, partitioned
 ```
 
 Ember tests run from `apps/irene` with `npm test`.
