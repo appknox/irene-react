@@ -1,5 +1,10 @@
 name: Setup App
-description: Installs Node and the pnpm workspace's dependencies
+description: Installs Node and the pnpm workspace's dependencies, and restores the turbo cache
+inputs:
+  cache-key-suffix:
+    description: A matrix passes its partition here, so two jobs do not write the same key.
+    required: false
+    default: ''
 runs:
   using: 'composite'
   steps:
@@ -14,3 +19,15 @@ runs:
     - name: Install dependencies
       shell: bash
       run: pnpm install --frozen-lockfile
+
+    # Turbo replays an unchanged package's tasks instead of running them. The
+    # key carries the commit because a key can only be written once; the
+    # restore-keys prefix is what matches an earlier run.
+    - name: Restore the turbo cache
+      uses: actions/cache@v4
+      with:
+        path: .turbo/cache
+        key: turbo-${{ runner.os }}-${{ github.job }}${{ inputs.cache-key-suffix }}-${{ github.sha }}
+        restore-keys: |
+          turbo-${{ runner.os }}-${{ github.job }}${{ inputs.cache-key-suffix }}-
+          turbo-${{ runner.os }}-
