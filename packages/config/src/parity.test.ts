@@ -24,8 +24,7 @@ const emberConfig = require(join(repoRoot, 'apps/irene/config/environment.js'))(
 
 /** What the deployed server re-serves to both documents. */
 const servedKeys = require(join(repoRoot, 'deploy/server/runtime-config-keys.cjs')) as string[];
-
-const sorted = (keys: readonly string[]) => [...keys].sort();
+const sorted = (keys: readonly string[]) => [...keys].sort((a, b) => a.localeCompare(b));
 
 describe('configuration parity', () => {
   it('registers the same keys in both apps', () => {

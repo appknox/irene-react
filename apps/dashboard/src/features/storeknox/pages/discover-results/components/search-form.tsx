@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
 import { akMT } from '@irene/translations/intl';
@@ -24,7 +24,7 @@ interface SearchFormProps {
 export function SearchForm({ initialQuery, isSearching, onSearch }: Readonly<SearchFormProps>) {
   const [query, setQuery] = useState(initialQuery);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (query.length > 1) {

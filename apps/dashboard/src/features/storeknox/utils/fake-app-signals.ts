@@ -164,13 +164,13 @@ function _buildGroup(app: ApiSkFakeApp, config: SignalGroupConfig): SignalGroup 
 
   for (const { rule, titleKey } of config.rules) {
     const score = _numberAt(app.ai_scores, rule);
-    const apiLevel = app.ai_score_levels[rule];
 
-    if (score === undefined || apiLevel === undefined) {
+    /* A rule the server scored but did not rank has no entry in ai_score_levels. */
+    if (score === undefined || !(rule in app.ai_score_levels)) {
       continue;
     }
 
-    const level = _LEVELS[apiLevel];
+    const level = _LEVELS[app.ai_score_levels[rule]];
 
     ranked.push({
       score,
@@ -185,13 +185,14 @@ function _buildGroup(app: ApiSkFakeApp, config: SignalGroupConfig): SignalGroup 
   }
 
   const level = badgeLevel(app[config.scoreField]);
+  ranked.sort((a, b) => b.score - a.score);
 
   return {
     id: config.id,
     title: _text(config.titleKey),
     description: _text(config.descriptionKey),
     badge: { level, label: _text(config.badgeKeys[level]) },
-    signals: ranked.sort((a, b) => b.score - a.score).map(({ signal }) => signal),
+    signals: ranked.map(({ signal }) => signal),
   };
 }
 
