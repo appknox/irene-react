@@ -14,6 +14,7 @@ import type {
   SbomFile,
   SbomInventoryComponent,
   SbomProject,
+  SbomReport,
 } from '@irene/api/services/sbom';
 
 /*
@@ -245,6 +246,18 @@ export const buildSbomFile = (overrides: Partial<SbomFile> = {}): SbomFile => ({
   compositionStatus: COMPLETED_SCAN,
   reachabilityStatus: null,
   reachabilityError: null,
+  ...overrides,
+});
+
+export const buildSbomReport = (overrides: Partial<SbomReport> = {}): SbomReport => ({
+  id: idText(),
+  fileId: idText(),
+  language: faker.helpers.arrayElement(['en', 'ja']),
+  pdfProgress: faker.number.int({ min: 0, max: 100 }),
+  pdfStatus: faker.helpers.arrayElement(REPORT_STATUSES),
+  reportPassword: faker.string.alphanumeric(12).toUpperCase(),
+  reportType: 'sbom',
+  generatedOn: faker.date.recent().toISOString(),
   ...overrides,
 });
 

@@ -372,3 +372,19 @@ nothing, so an unported message is visible rather than silent.
 | Account language       | `/login`, sign in with a Japanese account           | Dashboard opens in Japanese                   |
 | Whitelabel branding    | `/login` on a deployment with its own configuration | Its name, logo, favicon and colours           |
 | No branding configured | `/login` on a plain deployment                      | Appknox name and logo                         |
+
+## SBOM scan reports
+
+The scan report drawer opens from the SBOM apps list, an app's scans and a scan's details. No `?mock=` scenarios exist for it; the rows need an account with the SBOM feature and a scan.
+
+| Scenario                 | How to get there                                                     | Expected                                                                                             |
+| ------------------------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Completed report         | Open the report drawer on a scan whose SBOM report is built          | SBOM PDF row with its password, a copy button and a download button; CycloneDX JSON row below        |
+| Copy the password        | Press the copy button on a PDF row                                   | "Password Copied!" notification, password on the clipboard                                           |
+| Download                 | Press download on a row                                              | The report opens in a new tab                                                                        |
+| Pending or failed report | Open the drawer on a scan whose report is pending or failed          | A generate card in place of the row; pressing it starts the report and the row shows "Generating..." |
+| Live progress            | Leave the drawer open while a report generates                       | "Generating..." turns into the password and download button without a reload                         |
+| Reopen while generating  | Close the drawer mid-generation, reopen it after the report finished | Shows the finished report                                                                            |
+| No AI components         | Open the drawer on a scan whose AI summary has no components         | No AI BoM row; it stays listed if the summary cannot be read                                         |
+| No reports               | Open the drawer on a scan with no reports                            | "No SCA Report Found" with its description                                                           |
+| App details              | Open the drawer from the apps list                                   | App logo, platform, name and package name above the list                                             |
