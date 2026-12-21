@@ -57,7 +57,14 @@ export enum DateTimeFormat {
 
 /** The shapes a date or time is written in, named by what they are for. */
 export type DateTimeStyle =
-  'date' | 'mediumDate' | 'longDate' | 'ordinalDate' | 'time' | 'dateTime' | 'longDateTime';
+  | 'date'
+  | 'mediumDate'
+  | 'longDate'
+  | 'ordinalDate'
+  | 'dayMonthYear'
+  | 'time'
+  | 'dateTime'
+  | 'longDateTime';
 
 /* Named styles over the tokens above, for callers that would rather say why than how. */
 const STYLE_TOKENS: Record<string, string> = {
@@ -72,6 +79,9 @@ const STYLE_TOKENS: Record<string, string> = {
 
   /** The day with its ordinal, as the StoreKnox tables are written: "3rd Apr 2026". */
   ordinalDate: 'Do MMM YYYY',
+
+  /** The day with two digits and the month shortened, as the SBOM tables are written: "03 Apr 2026". */
+  dayMonthYear: 'DD MMM YYYY',
 
   /** The time of day, on the clock the language keeps: "8:02 PM", "20:02". */
   time: DateTimeFormat.LT,

@@ -388,3 +388,25 @@ The scan report drawer opens from the SBOM apps list, an app's scans and a scan'
 | No AI components         | Open the drawer on a scan whose AI summary has no components         | No AI BoM row; it stays listed if the summary cannot be read                                         |
 | No reports               | Open the drawer on a scan with no reports                            | "No SCA Report Found" with its description                                                           |
 | App details              | Open the drawer from the apps list                                   | App logo, platform, name and package name above the list                                             |
+
+## SBOM apps list
+
+The list at `/dashboard/sbom/apps`. No `?mock=` scenarios exist for it; the rows need an account with the SBOM feature and apps with scans in different states.
+
+| Scenario            | How to get there                                                      | Expected                                                                                                 |
+| ------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Rows                | Open the list                                                         | Platform mark, logo, package name and file name, last analysed date (or "-"), status chip and a row menu |
+| Stale scan          | Open the list with an app whose latest scan is stale                  | A clock beside the package name; hovering it explains that the scan has stale data                       |
+| Open a scan         | Click a row with a latest scan                                        | Scan details of that app and scan                                                                        |
+| Never initiated     | Click a row with no scan                                              | "Never Initiated" notice; "Ok" and the close control dismiss it; the row menu is disabled                |
+| Row menu            | Open the menu on an app whose latest scan completed                   | "Past SCA Analyses" and "View Report"; "View Report" is absent for a scan that has not completed         |
+| Report drawer       | Choose "View Report"                                                  | The scan report drawer with the app's details above the reports                                          |
+| Component inventory | Press "Component Search"                                              | The component inventory page                                                                             |
+| Platform filter     | Choose Android or iOS                                                 | Only that platform's apps, the first page, `app_platform` in the address and a "Clear Filter" button     |
+| Clear filter        | Press "Clear Filter"                                                  | Every platform again and the button is gone                                                              |
+| Search              | Type in the search box and stop                                       | After half a second the list narrows to the first page and `app_query` is in the address                 |
+| Clear search        | Press the cross in the search box                                     | The list is searched again at once                                                                       |
+| Pages               | Use "Next" and the "Records per page" select                          | The offset and limit are in the address; changing the page size returns to the first page                |
+| Shared link         | Open `/dashboard/sbom/apps?app_platform=1&app_query=foo&app_limit=25` | The platform, search box, page size and rows match the address                                           |
+| Empty               | Open the list on an account with no SBOM apps                         | "No SCA Applications" with its description, and no pagination bar                                        |
+| Refused             | Make the list request fail                                            | An error notification with the server's reason, and the empty state                                      |

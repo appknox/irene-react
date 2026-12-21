@@ -6,11 +6,18 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { queryClient } from '@irene/api/query-client';
 import { ProjectEndpoints } from '@irene/api/services/project';
+import { SBOM_SCAN_STATUS, type SbomScanStatus } from '@irene/api/services/sbom';
 
-import { buildProject, buildSbomProject } from '@tests/factories';
+import { buildProject, buildSbomFile, buildSbomProject } from '@tests/factories';
 import { buildAPITestURL, server } from '@tests/server';
 
-import { isSbomProjectVulnerable, useSbomProject } from './project';
+import {
+  hasSbomScan,
+  isSbomProjectVulnerable,
+  isSbomScanCompleted,
+  sbomProjectNeedsApp,
+  useSbomProject,
+} from './project';
 
 const wrapper = ({ children }: Readonly<{ children: ReactNode }>) =>
   createElement(QueryClientProvider, { client: queryClient }, children);
@@ -20,6 +27,39 @@ describe('isSbomProjectVulnerable', () => {
     expect(isSbomProjectVulnerable(buildSbomProject({ status: 'VULNERABLE' }))).toBe(true);
     expect(isSbomProjectVulnerable(buildSbomProject({ status: 'SECURE' }))).toBe(false);
     expect(isSbomProjectVulnerable(buildSbomProject({ status: null }))).toBe(false);
+  });
+});
+
+describe('hasSbomScan', () => {
+  it('reads an app with a latest scan as scanned and one without as never scanned', () => {
+    expect(hasSbomScan(buildSbomProject({ latestSbFile: buildSbomFile() }))).toBe(true);
+    expect(hasSbomScan(buildSbomProject({ latestSbFile: null }))).toBe(false);
+    expect(hasSbomScan(buildSbomProject({ latestSbFile: buildSbomFile({ id: '' }) }))).toBe(false);
+  });
+});
+
+describe('isSbomScanCompleted', () => {
+  it('is true only while the latest scan has completed', () => {
+    const scan = (status: SbomScanStatus) =>
+      buildSbomProject({ latestSbFile: buildSbomFile({ status }) });
+
+    expect(isSbomScanCompleted(scan(SBOM_SCAN_STATUS.COMPLETED))).toBe(true);
+    expect(isSbomScanCompleted(scan(SBOM_SCAN_STATUS.IN_PROGRESS))).toBe(false);
+    expect(isSbomScanCompleted(buildSbomProject({ latestSbFile: null }))).toBe(false);
+  });
+});
+
+describe('sbomProjectNeedsApp', () => {
+  it('needs the app for whichever field the SBOM project leaves out', () => {
+    expect(sbomProjectNeedsApp(buildSbomProject())).toBe(false);
+    expect(sbomProjectNeedsApp(buildSbomProject({ platform: null }))).toBe(true);
+    expect(sbomProjectNeedsApp(buildSbomProject({ latestFileName: null }))).toBe(true);
+
+    expect(sbomProjectNeedsApp(buildSbomProject({ iconUrl: '', latestFileIconUrl: null }))).toBe(
+      true
+    );
+
+    expect(sbomProjectNeedsApp(buildSbomProject({ iconUrl: '' }))).toBe(false);
   });
 });
 

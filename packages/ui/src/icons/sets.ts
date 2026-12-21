@@ -212,6 +212,7 @@ export const materialSymbols = [
 /** https://icon-sets.iconify.design/mdi/ */
 export const mdi = [
   'calendar-month-outline',
+  'clock-alert-outline',
   'close-circle-outline',
   'checkbox-blank-outline',
   'checkbox-marked',

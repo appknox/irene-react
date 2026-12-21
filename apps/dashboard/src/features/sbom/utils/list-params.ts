@@ -28,11 +28,19 @@ type SearchValue = string | number | null | undefined;
   address rather than written back as its default. The names are the Ember
   query parameters, so a link works in either app.
 */
-export interface AppsSearch {
+export interface AppsSearchInput {
   app_limit?: SearchValue;
   app_offset?: SearchValue;
   app_query?: SearchValue;
   app_platform?: SearchValue;
+}
+
+/** The apps list's address as `appsSearch` writes it, which is what a typed route accepts. */
+export interface AppsSearch {
+  app_limit?: number;
+  app_offset?: number;
+  app_query?: string;
+  app_platform?: number;
 }
 
 export interface AppScansSearch {
@@ -97,7 +105,7 @@ export interface AppsParams {
 }
 
 /** The apps list as the address names it: limit 10, offset 0, every platform. */
-export const readAppsParams = (search: AppsSearch): AppsParams => ({
+export const readAppsParams = (search: AppsSearchInput): AppsParams => ({
   limit: readNumber(search.app_limit, 10),
   offset: readNumber(search.app_offset, 0),
   query: readText(search.app_query),
@@ -105,13 +113,12 @@ export const readAppsParams = (search: AppsSearch): AppsParams => ({
 });
 
 /** The address of an apps list; a cleared search and "every platform" are left out. */
-export const appsSearch = (params: Partial<AppsParams>): AppsSearch =>
-  withoutBlanks({
-    app_limit: params.limit,
-    app_offset: params.offset,
-    app_query: params.query,
-    app_platform: params.platform !== undefined && params.platform >= 0 ? params.platform : null,
-  });
+export const appsSearch = (params: Partial<AppsParams>): AppsSearch => ({
+  ...(params.limit !== undefined && { app_limit: params.limit }),
+  ...(params.offset !== undefined && { app_offset: params.offset }),
+  ...(params.query && { app_query: params.query }),
+  ...(params.platform !== undefined && params.platform >= 0 && { app_platform: params.platform }),
+});
 
 /** What the apps request is sent as. */
 export const appsListParams = (params: AppsParams): SbomProjectListParams => ({

@@ -37,6 +37,10 @@ describe('formatDateTime', () => {
       expect(formatDateTime(APRIL_THIRD, 'ordinalDate')).toBe('3rd Apr 2026');
     });
 
+    it('writes the day with two digits and the shortened month', () => {
+      expect(formatDateTime(APRIL_THIRD, 'dayMonthYear')).toBe('03 Apr 2026');
+    });
+
     it('takes a format token in place of a named style', () => {
       expect(formatDateTime(APRIL_THIRD, DateTimeFormat.LL)).toBe('April 3, 2026');
     });
