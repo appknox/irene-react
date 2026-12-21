@@ -868,3 +868,26 @@ describe('a copy’s row actions', () => {
     expect(router.state.location.search).not.toHaveProperty('offset');
   });
 });
+
+describe('the fake-app list placeholder', () => {
+  it('holds the page while the app is being fetched', async () => {
+    signInToStoreknox({ is_owner: true });
+    mockStoreknoxOrganization({ sk_features: { fake_app_detection: true } });
+
+    const app = buildSkInventoryApp();
+
+    server.use(
+      http.get(buildAPITestURL(StoreknoxEndpoints.appDetail(app.id)), () => delay('infinite'))
+    );
+
+    const { container } = await renderAtRoute(listOf(app.id), { settle: false });
+
+    await waitFor(
+      () =>
+        expect(
+          container.querySelector('[data-test-sk-fake-app-list-skeleton]')
+        ).toBeInTheDocument(),
+      { timeout: 3000 }
+    );
+  });
+});

@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { StoreknoxEndpoints, type ApiSkThirdPartyApp } from '@irene/api/services/storeknox';
@@ -556,5 +556,25 @@ describe('a third-party app’s risk assessment details', () => {
     await screen.findByText(akMT('storeknox.riskAssessmentErrorTitle'));
 
     expect(screen.queryByText(akMT('storeknox.technicalDetails'))).not.toBeInTheDocument();
+  });
+});
+
+describe('the risk assessment placeholder', () => {
+  it('holds the page while the third-party configuration is being fetched', async () => {
+    const app = buildSkThirdPartyApp();
+
+    setUp(app);
+
+    server.use(
+      http.get(buildAPITestURL(StoreknoxEndpoints.thirdPartyConfig()), () => delay('infinite'))
+    );
+
+    const { container } = await renderAtRoute(detailsOf(app), { settle: false });
+
+    await waitFor(() =>
+      expect(
+        container.querySelector('[data-test-sk-third-party-details-skeleton]')
+      ).toBeInTheDocument()
+    );
   });
 });

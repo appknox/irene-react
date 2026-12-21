@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { Fragment } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -627,5 +627,25 @@ describe('closing the licence drawer', () => {
     await userEvent.click(await screen.findByRole('button', { name: akMT('close') }));
 
     await waitFor(() => expect(toggle).not.toBeChecked());
+  });
+});
+
+describe('the inventory details placeholder', () => {
+  it('holds the page while the app is being fetched', async () => {
+    signInToStoreknox({ is_owner: true });
+    mockStoreknoxOrganization();
+    mockSkSubscription();
+
+    const app = buildSkInventoryApp();
+
+    server.use(
+      http.get(buildAPITestURL(StoreknoxEndpoints.appDetail(app.id)), () => delay('infinite'))
+    );
+
+    const { container } = await renderAtRoute(detailsOf(app.id), { settle: false });
+
+    await waitFor(() =>
+      expect(container.querySelector('[data-test-sk-details-skeleton]')).toBeInTheDocument()
+    );
   });
 });
