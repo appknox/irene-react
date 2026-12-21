@@ -20,6 +20,8 @@ import type {
   WebsocketUnreadCount,
 } from '@irene/websocket/types';
 
+import { buildApiSbomComponentExport } from '@tests/factories/sbom-component-export';
+
 import { createWebsocketDispatch, type WebsocketDispatchOptions } from './dispatch';
 
 let cache: {
@@ -178,6 +180,16 @@ describe('a count the server keeps', () => {
     expect(onSignal).toHaveBeenCalledOnce();
   });
 
+  it('raises SbomReportCounter when the server counts an SbomReport', () => {
+    const onSignal = vi.fn();
+
+    subscribeToWebsocketSignal('SbomReportCounter', onSignal);
+
+    handlers[WEBSOCKET_EVENTS.counter]({ type: 'SbomReport' });
+
+    expect(onSignal).toHaveBeenCalledOnce();
+  });
+
   it('raises nothing for a count this client does not know', () => {
     const onSignal = vi.fn();
 
@@ -302,6 +314,23 @@ describe('a record the server named rather than sent', () => {
     vi.advanceTimersByTime(DEBOUNCE_MS);
 
     expect(cache.readQueriesHolding).toHaveBeenCalledWith('file', 1);
+  });
+
+  it('refreshes a cached sbom-component-export when the server names it in an object event', () => {
+    const exported = buildApiSbomComponentExport();
+
+    handlers[WEBSOCKET_EVENTS.object]({ id: exported.id, type: 'sbom-component-exports' });
+    vi.advanceTimersByTime(DEBOUNCE_MS);
+
+    expect(cache.readQueriesHolding).toHaveBeenCalledWith('sbom-component-export', exported.id);
+  });
+
+  it('writes a sbom-component-export the server sends, in the server shape', () => {
+    const record = buildApiSbomComponentExport();
+
+    handlers[WEBSOCKET_EVENTS.modelUpdated]({ model_name: 'sbom-component-export', data: record });
+
+    expect(cache.write).toHaveBeenCalledWith('sbom-component-export', record);
   });
 
   it('is read once for a record named several times in one burst', () => {

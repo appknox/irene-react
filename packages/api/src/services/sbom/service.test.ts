@@ -551,7 +551,7 @@ describe('SbomService inventory', () => {
     expect(result).toEqual({
       id: 31,
       status: 1,
-      downloadUrl: null,
+      download_url: null,
       [API_RECORD_TYPE_FIELD]: 'sbom-component-export',
     });
   });

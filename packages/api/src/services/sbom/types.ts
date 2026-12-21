@@ -456,12 +456,6 @@ export interface SbomInventoryComponent {
   status: SbomStatus;
 }
 
-export interface SbomComponentExport {
-  id: ApiSbomId;
-  status: number;
-  downloadUrl: string | null;
-}
-
 export interface SbomReportDownloadUrl {
   url: string;
 }

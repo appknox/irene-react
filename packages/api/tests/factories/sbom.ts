@@ -1,11 +1,13 @@
 import { faker } from '@faker-js/faker';
 
 import {
+  SBOM_COMPONENT_EXPORT_STATUS,
   SBOM_REPORT_STATUS,
   SBOM_SCAN_STATUS,
   SBOM_VULNERABILITY_SEVERITY,
   type ApiSbomAiSummary,
   type ApiSbomComponent,
+  type ApiSbomComponentExport,
   type ApiSbomFile,
   type ApiSbomInventoryComponent,
   type ApiSbomProject,
@@ -195,5 +197,14 @@ export const buildApiSbomInventoryComponent = (
   bom_ref: `maven::${faker.internet.domainWord()}:${faker.lorem.slug()}`,
   latest_version: faker.system.semver(),
   status: faker.helpers.arrayElement(['VULNERABLE', 'SECURE'] as const),
+  ...overrides,
+});
+
+export const buildApiSbomComponentExport = (
+  overrides: Partial<ApiSbomComponentExport> = {}
+): ApiSbomComponentExport => ({
+  id: id(),
+  status: faker.helpers.arrayElement(Object.values(SBOM_COMPONENT_EXPORT_STATUS)),
+  download_url: faker.internet.url(),
   ...overrides,
 });

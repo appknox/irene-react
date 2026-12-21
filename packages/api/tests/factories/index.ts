@@ -28,6 +28,7 @@ export {
   buildApiSbomAiComponent,
   buildApiSbomAiSummary,
   buildApiSbomComponent,
+  buildApiSbomComponentExport,
   buildApiSbomFile,
   buildApiSbomInventoryComponent,
   buildApiSbomProject,

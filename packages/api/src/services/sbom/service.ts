@@ -6,7 +6,6 @@ import { SbomEndpoints } from './endpoints';
 import {
   transformSbomAiSummary,
   transformSbomComponent,
-  transformSbomComponentExport,
   transformSbomFile,
   transformSbomInventoryComponent,
   transformSbomList,
@@ -241,17 +240,16 @@ export default class SbomService {
 
   /**
    * Starts an export of one inventory component's apps. The answer is tagged
-   * so the websocket's progress updates land on it in the cache.
+   * in the server's own shape, because the websocket's progress updates arrive
+   * in it, and a record in the cache has to read the same whichever sent it.
    */
   public static readonly exportInventoryComponent = async (componentId: Id, signal?: AbortSignal) =>
     tagRecordForCaching(
       'sbom-component-export',
-      transformSbomComponentExport(
-        await apiRequest.post<ApiSbomComponentExport>(
-          SbomEndpoints.inventoryExport(componentId),
-          undefined,
-          { signal: signalOf(signal) }
-        )
+      await apiRequest.post<ApiSbomComponentExport>(
+        SbomEndpoints.inventoryExport(componentId),
+        undefined,
+        { signal: signalOf(signal) }
       )
     );
 

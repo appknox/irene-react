@@ -4,7 +4,6 @@ import type { ApiPage, ApiPageEnvelope } from '@irene/api/utils/pagination';
 import type {
   ApiSbomAiSummary,
   ApiSbomComponent,
-  ApiSbomComponentExport,
   ApiSbomFile,
   ApiSbomInventoryComponent,
   ApiSbomProject,
@@ -13,7 +12,6 @@ import type {
   ApiSbomVulnerabilityAudit,
   SbomAiSummary,
   SbomComponent,
-  SbomComponentExport,
   SbomFile,
   SbomInventoryComponent,
   SbomProject,
@@ -226,12 +224,4 @@ export const transformSbomInventoryComponent = (
   bomRef: component.bom_ref,
   latestVersion: component.latest_version,
   status: component.status,
-});
-
-export const transformSbomComponentExport = (
-  response: ApiSbomComponentExport
-): SbomComponentExport => ({
-  id: response.id,
-  status: response.status,
-  downloadUrl: response.download_url ?? null,
 });

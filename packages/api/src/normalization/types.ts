@@ -1,3 +1,4 @@
+import type { ApiSbomComponentExport } from '@irene/api/services/sbom';
 import type { ApiSubmission } from '@irene/api/services/submission';
 
 /*
@@ -54,6 +55,7 @@ export type ApiRecordType = (typeof API_RECORD_TYPES)[number];
  */
 export interface ApiRecordShapes {
   submission: ApiSubmission;
+  'sbom-component-export': ApiSbomComponentExport;
 }
 
 /** The shape a record of this type has. */
