@@ -1,0 +1,114 @@
+import { Fragment, type ComponentProps, type ReactNode } from 'react';
+
+import { akMT } from '@irene/translations/intl';
+import { AkSpinner } from '@irene/ui/ak-spinner';
+import { AkTypography } from '@irene/ui/ak-typography';
+import EmptyLoadingList from '@irene/ui/svgs/empty-loading-list.svg?react';
+
+import { TableSkeleton } from '@/components/table-skeleton';
+
+/** Props for the `SbomListState` component. */
+interface SbomListStateProps {
+  isEmpty: boolean;
+  isPending: boolean;
+  emptyTitle: string;
+  emptyDescription?: string;
+  /** The illustration drawn above an empty list's title. */
+  illustration: ReactNode;
+  /** The columns of the list being waited on; a skeleton of them is drawn while it loads. */
+  skeletonColumns?: ComponentProps<typeof TableSkeleton>['columns'];
+  /** A CSS height for the state's box; 500px by default. */
+  height?: string;
+  /** The loading illustration's CSS height; 40% of the box by default, as irene's. */
+  loadingIllustrationHeight?: string;
+  /** Replaces the loading illustration, as irene's `loadingSvg` block does. */
+  loadingIllustration?: ReactNode;
+  children?: ReactNode;
+}
+
+/**
+ * Stands in for a list that is loading or has nothing to show, and is the list
+ * itself otherwise.
+ *
+ * Loading draws a skeleton of the table's columns when it is given them, else
+ * an illustration with a spinner. Empty draws the illustration and the title.
+ *
+ * @param props.isEmpty - The list has no rows, once it has loaded.
+ * @param props.isPending - The list is loading.
+ * @param props.emptyTitle - What an empty list says.
+ * @param props.emptyDescription - A second line under the title.
+ * @param props.illustration - Drawn above an empty list's title.
+ * @param props.skeletonColumns - The columns to draw skeleton rows for.
+ * @param props.height - A CSS height for the box.
+ * @param props.loadingIllustrationHeight - A CSS height for the loading illustration.
+ * @param props.loadingIllustration - Drawn in place of the loading illustration.
+ */
+export function SbomListState({
+  isEmpty,
+  isPending,
+  emptyTitle,
+  emptyDescription,
+  illustration,
+  skeletonColumns,
+  height = '500px',
+  loadingIllustrationHeight = '40%',
+  loadingIllustration,
+  children,
+}: Readonly<SbomListStateProps>) {
+  if (!isEmpty && !isPending) {
+    return children;
+  }
+
+  const hasSkeleton = isPending && skeletonColumns !== undefined;
+
+  return (
+    <div
+      className="
+        box-border flex w-full flex-col gap-4.38 rounded-xs border border-border bg-background
+        data-[skeleton=false]:items-center data-[skeleton=false]:justify-center
+      "
+      style={{ height }}
+      aria-busy={isPending}
+      data-skeleton={hasSkeleton}
+      data-test-sbom-list-state
+    >
+      {hasSkeleton && (
+        <TableSkeleton columns={skeletonColumns} rows={8} caption={akMT('loading')} />
+      )}
+
+      {isPending && !hasSkeleton && (
+        <Fragment>
+          {loadingIllustration ?? (
+            <EmptyLoadingList
+              className="w-auto"
+              style={{ height: loadingIllustrationHeight }}
+              data-test-sbom-list-state-loading-svg
+            />
+          )}
+
+          <div className="flex items-center justify-center gap-2.63">
+            <AkSpinner />
+
+            <AkTypography data-test-sbom-list-state-loading-text>{akMT('loading')}...</AkTypography>
+          </div>
+        </Fragment>
+      )}
+
+      {!isPending && (
+        <div className="flex w-full flex-col items-center justify-center">
+          {illustration}
+
+          <AkTypography variant="h5" data-test-sbom-list-state-empty-title>
+            {emptyTitle}
+          </AkTypography>
+
+          {emptyDescription && (
+            <AkTypography color="textSecondary" data-test-sbom-list-state-empty-description>
+              {emptyDescription}
+            </AkTypography>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
