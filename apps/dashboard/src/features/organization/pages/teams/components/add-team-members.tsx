@@ -1,20 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import {
-  OrganizationService,
-  type ApiOrganizationTeam,
-  type ApiOrganizationUser,
-} from '@irene/api/services/organization';
-
+import { OrganizationService, type ApiOrganizationTeam } from '@irene/api/services/organization';
 import { getApiErrorMessage, unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
-import { AkCheckbox } from '@irene/ui/ak-checkbox';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkInput } from '@irene/ui/ak-input';
 import { AkPagination } from '@irene/ui/ak-pagination';
 import { AkTable } from '@irene/ui/ak-table';
-import { createAkTableColumns } from '@irene/ui/ak-table/helpers';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { akNotify } from '@irene/ui/notify';
 import OrgUsersEmpty from '@irene/ui/svgs/org-users-empty.svg?react';
@@ -23,7 +16,9 @@ import { TableSkeleton } from '@/components/table-skeleton';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useOrganization } from '@/hooks/use-organization';
 import { organizationKeys, organizationUsersOptions } from '@/queries/organization';
+import { resolveAllApiRequests } from '@/utils/api-requests';
 
+import { buildAddMemberColumns } from './add-member-columns';
 import { TeamActionFooter } from './team-action-footer';
 
 /* The page sizes irene offers when picking people to add. */
@@ -35,13 +30,11 @@ interface AddTeamMembersProps {
   onDone: () => void;
 }
 
-const userColumn = createAkTableColumns<ApiOrganizationUser>();
-
 /**
  * Picks people out of the organization and puts them in a team.
  *
- * Only those not already in it are listed, and they are added one at a time as
- * irene adds them, so one refusal does not take the rest down with it.
+ * Only those not already in it are listed, and each is added by a request of its
+ * own, so a person the team cannot be given does not hold the rest back.
  *
  * @param props.team - The team to add them to.
  * @param props.onDone - Called to leave the pane.
@@ -72,13 +65,9 @@ export function AddTeamMembers({ team, onDone }: Readonly<AddTeamMembersProps>) 
 
   const add = useMutation({
     mutationFn: async (userIds: number[]) => {
-      for (const userId of userIds) {
-        await OrganizationService.addOrganizationTeamMember(
-          organization.selectedId(),
-          team.id,
-          userId
-        );
-      }
+      await resolveAllApiRequests(userIds, (userId) =>
+        OrganizationService.addOrganizationTeamMember(organization.selectedId(), team.id, userId)
+      );
     },
 
     onSuccess: async () => {
@@ -120,32 +109,7 @@ export function AddTeamMembers({ team, onDone }: Readonly<AddTeamMembersProps>) 
       isPicked ? [...current, userId] : current.filter((id) => id !== userId)
     );
 
-  const columns = userColumn.columns([
-    userColumn.accessor('username', {
-      header: () => akMT('name'),
-      meta: { width: '75%' },
-      cell: ({ getValue }) => (
-        <AkTypography tag="span" noWrap title={getValue()} data-test-add-member-name>
-          {getValue()}
-        </AkTypography>
-      ),
-    }),
-
-    userColumn.display({
-      id: 'action',
-      header: () => akMT('action'),
-      meta: { width: '25%', align: 'center' },
-      cell: ({ row }) => (
-        <AkCheckbox
-          checked={picked.includes(row.original.id)}
-          disabled={add.isPending}
-          onCheckedChange={(checked) => togglePicked(row.original.id, checked === true)}
-          aria-label={`${akMT('addUser')} ${row.original.username}`}
-          data-test-add-member-pick
-        />
-      ),
-    }),
-  ]);
+  const columns = buildAddMemberColumns({ picked, isAdding: add.isPending, onPick: togglePicked });
 
   return (
     /*

@@ -35,6 +35,37 @@ interface MemberTeamListProps {
 const teamColumn = createAkTableColumns<ApiOrganizationTeam>();
 
 /**
+ * Builds the list's columns: the team's name, and what acts on it where the
+ * account may act.
+ *
+ * @param action - What acts on a team in a row, left out for an account that may not.
+ * @returns The columns, ready for `AkTable`.
+ */
+const buildTeamColumns = (action?: (team: ApiOrganizationTeam) => ReactNode) =>
+  teamColumn.columns([
+    teamColumn.accessor('name', {
+      header: () => akMT('teamName'),
+      meta: { width: '75%' },
+      cell: ({ getValue }) => (
+        <AkTypography tag="span" noWrap title={getValue()} data-test-member-team-name>
+          {getValue()}
+        </AkTypography>
+      ),
+    }),
+
+    ...(action
+      ? [
+          teamColumn.display({
+            id: 'action',
+            header: () => akMT('action'),
+            meta: { width: '25%', align: 'right' as const },
+            cell: ({ row }) => action(row.original),
+          }),
+        ]
+      : []),
+  ]);
+
+/**
  * The teams beside one member, searchable and a page at a time.
  *
  * The same list serves both of the drawer's views: the teams the member is in,
@@ -80,28 +111,7 @@ export function MemberTeamList({
   const totalItems = teams.data?.count ?? 0;
   const isLoading = teams.isPending || teams.isPlaceholderData;
 
-  const columns = teamColumn.columns([
-    teamColumn.accessor('name', {
-      header: () => akMT('teamName'),
-      meta: { width: '75%' },
-      cell: ({ getValue }) => (
-        <AkTypography tag="span" noWrap title={getValue()} data-test-member-team-name>
-          {getValue()}
-        </AkTypography>
-      ),
-    }),
-
-    ...(action
-      ? [
-          teamColumn.display({
-            id: 'action',
-            header: () => akMT('action'),
-            meta: { width: '25%', align: 'right' as const },
-            cell: ({ row }) => action(row.original),
-          }),
-        ]
-      : []),
-  ]);
+  const columns = buildTeamColumns(action);
 
   return (
     <div className="flex w-full flex-col" data-test-member-team-list>

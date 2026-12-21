@@ -1,21 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import {
-  OrganizationService,
-  type ApiOrganizationProject,
-  type ApiOrganizationTeam,
-} from '@irene/api/services/organization';
-
+import { OrganizationService, type ApiOrganizationTeam } from '@irene/api/services/organization';
 import { getApiErrorMessage, unlessRateLimited } from '@irene/api/utils/errors';
-import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
-import { AkCheckbox } from '@irene/ui/ak-checkbox';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkInput } from '@irene/ui/ak-input';
 import { AkPagination } from '@irene/ui/ak-pagination';
 import { AkTable } from '@irene/ui/ak-table';
-import { createAkTableColumns } from '@irene/ui/ak-table/helpers';
 import { AkTypography } from '@irene/ui/ak-typography';
 import { akNotify } from '@irene/ui/notify';
 import OrgNamespaceEmpty from '@irene/ui/svgs/org-namespace-empty.svg?react';
@@ -24,7 +16,9 @@ import { TableSkeleton } from '@/components/table-skeleton';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useOrganization } from '@/hooks/use-organization';
 import { organizationKeys, organizationProjectsOptions } from '@/queries/organization';
+import { resolveAllApiRequests } from '@/utils/api-requests';
 
+import { buildAddProjectColumns } from './add-project-columns';
 import { TeamActionFooter } from './team-action-footer';
 
 /* The page sizes irene offers when picking projects to add. */
@@ -36,13 +30,11 @@ interface AddTeamProjectsProps {
   onDone: () => void;
 }
 
-const projectColumn = createAkTableColumns<ApiOrganizationProject>();
-
 /**
  * Picks projects out of the organization and puts them in a team.
  *
- * Only those not already in it are listed, and they are added one at a time as
- * irene adds them, so one refusal does not take the rest down with it.
+ * Only those not already in it are listed, and each is added by a request of its
+ * own, so a project the team cannot be given does not hold the rest back.
  *
  * @param props.team - The team to add them to.
  * @param props.onDone - Called to leave the pane.
@@ -73,13 +65,13 @@ export function AddTeamProjects({ team, onDone }: Readonly<AddTeamProjectsProps>
 
   const add = useMutation({
     mutationFn: async (projectIds: number[]) => {
-      for (const projectId of projectIds) {
-        await OrganizationService.addOrganizationTeamProject(
+      await resolveAllApiRequests(projectIds, (projectId) =>
+        OrganizationService.addOrganizationTeamProject(
           organization.selectedId(),
           team.id,
           projectId
-        );
-      }
+        )
+      );
     },
 
     onSuccess: async () => {
@@ -121,51 +113,7 @@ export function AddTeamProjects({ team, onDone }: Readonly<AddTeamProjectsProps>
       isPicked ? [...current, projectId] : current.filter((id) => id !== projectId)
     );
 
-  const columns = projectColumn.columns([
-    projectColumn.accessor('package_name', {
-      header: () => akMT('name'),
-      meta: { width: '75%' },
-      cell: ({ row, getValue }) => (
-        <div className="flex min-w-0 items-center gap-3.5">
-          <AkIcon
-            name={
-              row.original.platform === ENUMS.PLATFORM.IOS
-                ? 'fa-brands:apple'
-                : 'material-symbols:android'
-            }
-            size="1.2rem"
-            className={row.original.platform === ENUMS.PLATFORM.IOS ? 'text-ios' : 'text-android'}
-            aria-hidden
-          />
-
-          <AkTypography
-            tag="span"
-            noWrap
-            title={getValue()}
-            className="min-w-0"
-            data-test-add-project-name
-          >
-            {getValue()}
-          </AkTypography>
-        </div>
-      ),
-    }),
-
-    projectColumn.display({
-      id: 'action',
-      header: () => akMT('action'),
-      meta: { width: '25%', align: 'center' },
-      cell: ({ row }) => (
-        <AkCheckbox
-          checked={picked.includes(row.original.id)}
-          disabled={add.isPending}
-          onCheckedChange={(checked) => togglePicked(row.original.id, checked === true)}
-          aria-label={`${akMT('addProject')} ${row.original.package_name}`}
-          data-test-add-project-pick
-        />
-      ),
-    }),
-  ]);
+  const columns = buildAddProjectColumns({ picked, isAdding: add.isPending, onPick: togglePicked });
 
   return (
     /*

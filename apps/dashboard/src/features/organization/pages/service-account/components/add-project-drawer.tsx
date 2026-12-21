@@ -26,6 +26,47 @@ const PAGE_SIZES = [10, 25, 50];
 
 const column = createAkTableColumns<ApiOrganizationProject>();
 
+/** What the ticking column needs to draw and answer. */
+interface ProjectColumnsOptions {
+  isTicked: (project: ApiOrganizationProject) => boolean;
+  isChosen: (project: ApiOrganizationProject) => boolean;
+  onTick: (project: ApiOrganizationProject, isTicked: boolean) => void;
+}
+
+/**
+ * Builds the picker's columns: the project, and the box that ticks it.
+ *
+ * @param options.isTicked - Whether a project is ticked, chosen already included.
+ * @param options.isChosen - Whether a project was chosen before this panel opened, which closes its box.
+ * @param options.onTick - Called with a project and whether it is now ticked.
+ * @returns The columns, ready for `AkTable`.
+ */
+const buildProjectColumns = ({ isTicked, isChosen, onTick }: ProjectColumnsOptions) =>
+  column.columns([
+    column.display({
+      id: 'project',
+      header: () => akMT('project'),
+      cell: ({ row }) => (
+        <ProjectName packageName={row.original.package_name} platform={row.original.platform} />
+      ),
+    }),
+
+    column.display({
+      id: 'action',
+      header: () => akMT('action'),
+      meta: { width: '15%', align: 'center' },
+      cell: ({ row }) => (
+        <AkCheckbox
+          checked={isTicked(row.original)}
+          disabled={isChosen(row.original)}
+          onCheckedChange={(checked) => onTick(row.original, checked === true)}
+          aria-label={row.original.package_name}
+          data-test-add-project-checkbox={row.original.id}
+        />
+      ),
+    }),
+  ]);
+
 interface AddProjectDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -80,30 +121,11 @@ export function AddProjectDrawer({
     onClose();
   };
 
-  const columns = column.columns([
-    column.display({
-      id: 'project',
-      header: () => akMT('project'),
-      cell: ({ row }) => (
-        <ProjectName packageName={row.original.package_name} platform={row.original.platform} />
-      ),
-    }),
-
-    column.display({
-      id: 'action',
-      header: () => akMT('action'),
-      meta: { width: '15%', align: 'center' },
-      cell: ({ row }) => (
-        <AkCheckbox
-          checked={isTicked(row.original)}
-          disabled={chosen.some((picked) => picked.id === row.original.id)}
-          onCheckedChange={(checked) => tick(row.original, checked === true)}
-          aria-label={row.original.package_name}
-          data-test-add-project-checkbox={row.original.id}
-        />
-      ),
-    }),
-  ]);
+  const columns = buildProjectColumns({
+    isTicked,
+    isChosen: (project) => chosen.some((picked) => picked.id === project.id),
+    onTick: tick,
+  });
 
   return (
     <AkDrawer open={isOpen} onOpenChange={(open) => !open && close()}>
