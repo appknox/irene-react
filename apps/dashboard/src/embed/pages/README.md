@@ -2,10 +2,10 @@
 
 Two files, and both of them exist only because irene still serves the addresses:
 
-| File                        | What it does                                                                        |
-| --------------------------- | ----------------------------------------------------------------------------------- |
-| `organization.tsx`          | Declares the organization screen — its base path, its three panes, the opening pane |
-| `organization-settings.tsx` | Declares the settings screen — its tabs, ServiceNow, and the two account pages      |
+| File                     | What it does                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `organization.tsx`       | Declares the organization screen — its base path, its three panes, the opening pane |
+| `organization-settings/` | Declares the settings screen — its tabs, ServiceNow, and the two account pages      |
 
 The pages they render live in `features/organization/`. Nothing in that folder
 imports these two, and the same pages are already declared as file routes under
@@ -83,9 +83,9 @@ error.
 
 ### 4. Delete the two files
 
-`organization.tsx`, `organization-settings.tsx` and their tests. The route trees,
-`hostRouteOf`, `drawsAddress` and `openingPage` go with them; the file routes
-under `routes/_authenticated/dashboard/` already declare the same pages.
+`organization.tsx`, `organization-settings/` and their tests. The screen
+declarations and their `hostRouteOf` go with them; the file routes under
+`routes/_authenticated/dashboard/` already declare the same pages.
 
 ### 5. Unwind what the embed forced on the feature
 

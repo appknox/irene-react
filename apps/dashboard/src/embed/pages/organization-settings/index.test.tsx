@@ -19,10 +19,10 @@ import { buildSession } from '@tests/factories';
 import { mockOrganizationFeatures, mockOrganizationMe } from '@tests/organization';
 import { server } from '@tests/server';
 
-import { EmbedProviders } from '../providers';
-import { ScreenContext } from '../screen-context';
-import { setHostDrawsTheWait } from '../screen-wait';
-import { OrganizationSettings } from './organization-settings';
+import { OrganizationSettings } from '.';
+import { EmbedProviders } from '../../providers';
+import { ScreenContext } from '../../screen-context';
+import { setHostDrawsTheWait } from '../../screen-wait';
 
 const ACCOUNT_ID = 9;
 
@@ -113,7 +113,7 @@ beforeEach(() => {
 
 afterEach(() => {
   setHostDrawsTheWait(false);
-  setHostNavigation(undefined);
+  setHostNavigation();
   vi.restoreAllMocks();
 });
 
