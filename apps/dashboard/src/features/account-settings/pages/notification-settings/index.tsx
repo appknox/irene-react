@@ -21,7 +21,7 @@ import {
 
 import { SettingsItem } from './components/settings-item';
 
-/** Every preference off: what irene shows until the account's arrive, and if they never do. */
+/** Every preference off: what the tab shows until the account's arrive, and if they never do. */
 const NO_PREFERENCES: ApiVaNotificationPreference = {
   all_va_completed: false,
   static_scan_completed: false,
@@ -44,7 +44,7 @@ interface GroupDefinition {
   settings: SettingDefinition[];
 }
 
-/* The VA notification, then the three it overrides, as irene groups them. */
+/* The VA notification, then the three it overrides. */
 const GROUPS: GroupDefinition[] = [
   {
     id: 'va_notification',
@@ -89,7 +89,7 @@ const GROUPS: GroupDefinition[] = [
  * the account is emailed a summary of.
  *
  * Each toggle takes effect as it is flipped. It moves at once and moves back
- * if the server refuses, as irene's does, and the server's answer replaces all
+ * if the server refuses, and the server's answer replaces all
  * four, since turning the VA notification on turns the other three off.
  */
 export function NotificationSettingsPage() {
@@ -125,11 +125,11 @@ export function NotificationSettingsPage() {
     },
   });
 
-  /* irene holds a toggle while its own request runs; the pending key says which one. */
+  /* A toggle is held while its own request runs; the pending key says which one. */
   const pendingKey = updatePreference.isPending ? updatePreference.variables.key : null;
 
   return (
-    <section className="flex w-full flex-col gap-5.25 p-5.25 pb-7" data-test-notification-settings>
+    <section className="flex w-full flex-col gap-5.25 p-5.25" data-test-notification-settings>
       <AkTypography variant="h5">{akMT('accountNotifSettings.emailSummaryTitle')}</AkTypography>
 
       {GROUPS.map((group) => (

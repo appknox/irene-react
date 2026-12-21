@@ -1,3 +1,15 @@
+/* PageWrapper's own background and height, which the embedded screen draws itself. */
+.root {
+  min-height: calc(100vh - 56px);
+  background-color: var(--background-light);
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
 .tabs-root {
   height: 40px;
   border: 1px solid var(--account-settings-tabs-border-color);
@@ -8,6 +20,7 @@
   padding: 0 1.143em;
 }
 
+/* The 21px every tab's content sits in, and the room the general tab leaves below it. */
 .panel {
-  padding: 1em 1em 3em 1em;
+  padding: 1.5em 1.5em 3em 1.5em;
 }

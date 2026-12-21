@@ -45,13 +45,16 @@ export function AccountSettingsLayout() {
   ].filter((tab): tab is AccountSettingsTab => Boolean(tab));
 
   /*
-    irene leaves the CYOD route reachable when its tab is hidden, so the panel
+    The CYOD route stays reachable when its tab is hidden, so the panel
     falls back to the URL and still renders a page that has no tab.
   */
   const activeTab = tabs.find((tab) => matchRoute({ to: tab.to }))?.to ?? pathname;
 
   return (
-    <div className="w-full px-5.25 pt-3.5 pb-5.25" data-test-account-settings>
+    <div
+      className="min-h-[calc(100vh-56px)] w-full bg-background-subtle px-5.25 pt-3.5 pb-5.25"
+      data-test-account-settings
+    >
       <div className="mx-auto w-full max-w-300">
         <AkTypography tag="h1" variant="body1" fontWeight="medium" className="mt-1.75 mb-5.25">
           {akMT('accountSettings')}

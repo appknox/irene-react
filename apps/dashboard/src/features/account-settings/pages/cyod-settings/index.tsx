@@ -16,8 +16,8 @@ import { RegisterDeviceDrawer } from './components/register-device-drawer';
  * The CYOD settings tab of account settings: the device this account can scan
  * on, and how to register one with Mercer.
  *
- * Nothing renders unless the organization has CYOD. irene gates the tab on the
- * same feature but leaves this route reachable by URL, so the page checks
+ * Nothing renders unless the organization has CYOD. The tab is gated on the
+ * same feature, but the route stays reachable by URL, so the page checks
  * again. Where CYOD is on but the owner has turned registration off, the page
  * says so, and tells an owner where to turn it on.
  */

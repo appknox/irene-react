@@ -12,7 +12,10 @@ const TAB_LABEL_WIDTHS = ['3.5rem', '3.9rem', '8.6rem', '11.3rem'];
  */
 export function AccountSettingsSkeleton() {
   return (
-    <div className="w-full px-5.25 pt-3.5 pb-5.25" data-test-account-settings-skeleton>
+    <div
+      className="min-h-[calc(100vh-56px)] w-full bg-background-subtle px-5.25 pt-3.5 pb-5.25"
+      data-test-account-settings-skeleton
+    >
       <div className="mx-auto w-full max-w-300">
         <AkSkeleton width="7.5rem" height="1rem" className="mt-1.75 mb-5.25" />
 
@@ -28,7 +31,7 @@ export function AccountSettingsSkeleton() {
         {/* The general tab: a heading, a line about it, and the language control. */}
         <div
           className="
-            flex flex-col gap-3.5 border border-t-0 border-border bg-background p-3.5 pb-10.5
+            flex flex-col gap-3.5 border border-t-0 border-border bg-background p-5.25 pb-10.5
           "
         >
           <AkSkeleton width="5rem" height="1.15rem" />

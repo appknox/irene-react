@@ -28,7 +28,7 @@ const LOCALE_NAMES: Record<Locale, () => string> = {
  *
  * The choice is the account's, saved on the server, unlike the signed-out
  * pages' switcher, which only this browser remembers. The page switches at
- * once, then reloads when the server has it, as irene does, so every
+ * once, then reloads when the server has it, so every
  * server-translated text (vulnerability descriptions among them) is fetched
  * again in the new language.
  *
@@ -62,7 +62,7 @@ export function SelectLanguage() {
   };
 
   return (
-    <div className="flex flex-col gap-3.5 p-3.5" data-test-select-language>
+    <div className="flex flex-col gap-3.5" data-test-select-language>
       <AkTypography variant="h5">{akMT('language')}</AkTypography>
 
       <AkTypography color="textSecondary">{akMT('selectLanguage')}</AkTypography>
