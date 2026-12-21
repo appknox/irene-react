@@ -23,3 +23,15 @@ export { buildUser, buildUserResponse } from '@tests/factories/user';
 export { buildVulnerability, buildVulnerabilityListResponse } from '@tests/factories/vulnerability';
 
 export { buildFile } from '@tests/factories/file';
+
+export {
+  buildApiSbomAiComponent,
+  buildApiSbomAiSummary,
+  buildApiSbomComponent,
+  buildApiSbomFile,
+  buildApiSbomInventoryComponent,
+  buildApiSbomProject,
+  buildApiSbomReport,
+  buildApiSbomScanSummary,
+  buildApiSbomVulnerabilityAudit,
+} from '@tests/factories/sbom';
