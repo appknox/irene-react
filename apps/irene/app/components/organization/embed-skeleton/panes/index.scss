@@ -12,12 +12,15 @@
 }
 
 .header-row {
+  width: 100%;
   background-color: var(--background-light);
   border: 1px solid var(--border-color-1);
   box-sizing: border-box;
 }
 
 .row {
+  width: 100%;
+  background-color: var(--background-main);
   border-bottom: 1px solid var(--border-color-1);
   box-sizing: border-box;
 }
