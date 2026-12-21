@@ -25,11 +25,15 @@ describe('useDebouncedValue', () => {
 
     rerender({ value: 'ab' });
 
-    act(() => void vi.advanceTimersByTime(499));
+    act(() => {
+      vi.advanceTimersByTime(499);
+    });
 
     expect(result.current).toBe('a');
 
-    act(() => void vi.advanceTimersByTime(1));
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
 
     expect(result.current).toBe('ab');
   });
@@ -41,15 +45,21 @@ describe('useDebouncedValue', () => {
 
     rerender({ value: 'ab' });
 
-    act(() => void vi.advanceTimersByTime(400));
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
 
     rerender({ value: 'abc' });
 
-    act(() => void vi.advanceTimersByTime(400));
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
 
     expect(result.current).toBe('a');
 
-    act(() => void vi.advanceTimersByTime(100));
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
 
     expect(result.current).toBe('abc');
   });

@@ -204,7 +204,8 @@ describe('which sections the organization settings tab draws', () => {
     await openSettings();
 
     await waitForSection('org-archive');
-    await waitForSection('org-file-cleanup');
+
+    expect(sectionFor('org-file-cleanup')).not.toBeNull();
   });
 
   /* Every section but the last is followed by a rule, which is how irene sets them apart. */

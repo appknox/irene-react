@@ -46,9 +46,6 @@ export function OrganizationNameHeader({
   const isLoading = selected === null;
   const isOwner = Boolean(me?.is_owner);
 
-  /* irene names the standing in the refusal, so it says what this account is. */
-  const standing = isOwner ? 'owner' : me?.is_admin ? 'admin' : 'member';
-
   return (
     <div
       className="
@@ -64,44 +61,13 @@ export function OrganizationNameHeader({
 
           <AkSkeleton width="12rem" height="1.5rem" />
         </div>
-      ) : name === '' ? (
-        <AkTooltip
-          title={String(akMT('organizationNameAddNotPermitted', { type: standing }))}
-          arrow
-          side="bottom"
-          align="start"
-          disabled={isOwner}
-          className="max-w-80 p-1.75 whitespace-normal"
-        >
-          <span className="inline-flex">
-            {/* irene marks it as a space to fill: dashed, tinted, and flat rather than raised. */}
-            <AkButton
-              variant="outlined"
-              disabled={!isOwner}
-              onClick={() => setIsNaming(true)}
-              className="
-                border-dashed bg-primary/20 shadow-none
-                disabled:border-foreground-disabled disabled:bg-neutral-100
-                disabled:text-foreground-disabled
-              "
-              data-test-org-name-add
-            >
-              <AkIcon name="material-symbols:add" />
-
-              {akMT('addOrgName')}
-            </AkButton>
-          </span>
-        </AkTooltip>
       ) : (
-        <div className="flex flex-col gap-1">
-          <AkTypography tag="span" color="textSecondary" data-test-org-name-label>
-            {akMT('organizationName')}
-          </AkTypography>
-
-          <AkTypography variant="subtitle1" data-test-org-name>
-            {name}
-          </AkTypography>
-        </div>
+        <OrganizationName
+          name={name}
+          isOwner={isOwner}
+          isAdmin={Boolean(me?.is_admin)}
+          onAdd={() => setIsNaming(true)}
+        />
       )}
 
       {/* irene offers the rename to an owner of an organization that already has a name. */}
@@ -125,5 +91,70 @@ export function OrganizationNameHeader({
         onClose={() => setIsNaming(false)}
       />
     </div>
+  );
+}
+
+/** What the name's place holds once the organization is there. */
+interface OrganizationNameProps {
+  name: string;
+  isOwner: boolean;
+  isAdmin: boolean;
+  onAdd: () => void;
+}
+
+/**
+ * The organization's name, or the control that gives it one.
+ *
+ * @param props.name - The name, empty where it has none.
+ * @param props.isOwner - Whether the account owns the organization, which is who may name it.
+ * @param props.isAdmin - Whether the account administers it, which the refusal names.
+ * @param props.onAdd - Opens the modal that names it.
+ */
+function OrganizationName({ name, isOwner, isAdmin, onAdd }: Readonly<OrganizationNameProps>) {
+  if (name !== '') {
+    return (
+      <div className="flex flex-col gap-1">
+        <AkTypography tag="span" color="textSecondary" data-test-org-name-label>
+          {akMT('organizationName')}
+        </AkTypography>
+
+        <AkTypography variant="subtitle1" data-test-org-name>
+          {name}
+        </AkTypography>
+      </div>
+    );
+  }
+
+  /* The refusal names the standing, so it says what this account is. */
+  const adminOrMember = isAdmin ? 'admin' : 'member';
+  const standing = isOwner ? 'owner' : adminOrMember;
+
+  return (
+    <AkTooltip
+      title={akMT('organizationNameAddNotPermitted', { type: standing })}
+      arrow
+      side="bottom"
+      align="start"
+      disabled={isOwner}
+      className="max-w-80 p-1.75 whitespace-normal"
+    >
+      <span className="inline-flex">
+        <AkButton
+          variant="outlined"
+          disabled={!isOwner}
+          onClick={onAdd}
+          className="
+            border-dashed bg-primary/20 shadow-none
+            disabled:border-foreground-disabled disabled:bg-neutral-100
+            disabled:text-foreground-disabled
+          "
+          data-test-org-name-add
+        >
+          <AkIcon name="material-symbols:add" />
+
+          {akMT('addOrgName')}
+        </AkButton>
+      </span>
+    </AkTooltip>
   );
 }

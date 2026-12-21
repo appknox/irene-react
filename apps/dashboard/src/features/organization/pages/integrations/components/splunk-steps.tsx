@@ -101,13 +101,13 @@ function SplunkCredentialField({
       labelAction={
         <AkTooltip arrow side="right" title={help}>
           {/*
-            The trigger is the span, not the icon: the trigger passes its handlers
+            The trigger is the button, not the icon: the trigger passes its handlers
             and its ref to the one element it is given, and the icon forwards
             neither, so a tooltip on it alone never opens.
           */}
-          <span className="inline-flex" tabIndex={0} aria-label={help}>
+          <button type="button" className="inline-flex" aria-label={help}>
             <AkIcon name="material-symbols:info" className="size-4 text-secondary" />
-          </span>
+          </button>
         </AkTooltip>
       }
     >

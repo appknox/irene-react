@@ -108,7 +108,7 @@ describe('useUrlState', () => {
 
     await waitFor(() => expect(router.state.location.search).toMatchObject({ page_offset: 20 }));
 
-    expect(router.history.length).toBe(entries);
+    expect(router.history).toHaveLength(entries);
   });
 
   it('follows the address when it changes under the screen', async () => {
