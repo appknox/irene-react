@@ -410,3 +410,17 @@ The list at `/dashboard/sbom/apps`. No `?mock=` scenarios exist for it; the rows
 | Shared link         | Open `/dashboard/sbom/apps?app_platform=1&app_query=foo&app_limit=25` | The platform, search box, page size and rows match the address                                           |
 | Empty               | Open the list on an account with no SBOM apps                         | "No SCA Applications" with its description, and no pagination bar                                        |
 | Refused             | Make the list request fail                                            | An error notification with the server's reason, and the empty state                                      |
+
+## SBOM apps embed
+
+The apps list drawn inside irene's own `/dashboard/sbom/apps` route, checked on `pnpm startprod` with an account that has the SBOM feature and apps with scans.
+
+| Scenario    | How to get there                                                | Expected                                                                                       |
+| ----------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Open        | Open `/dashboard/sbom/apps`                                     | The Ember placeholder, then the React list with no second loader; the tab reads "Apps \| SBOM" |
+| Filter      | Choose a platform, type a search, go to page 2                  | The address carries `app_platform`, `app_query`, `app_offset`; no history entries are added    |
+| Open a scan | Click a row with a latest scan                                  | Ember's scan details page                                                                      |
+| Back        | Press Back from the scan                                        | The list with the same filters and page                                                        |
+| Row menu    | Choose "Past SCA Analyses", then Back; press "Component Search" | Ember's pages open; Back returns to the list                                                   |
+| Reload      | Hard-reload `/dashboard/sbom/apps?app_platform=1&app_offset=10` | The same filtered page opens, styled                                                           |
+| Root crumb  | Open a scan, then use the trail's "SCA" crumb                   | The list opens                                                                                 |

@@ -1,0 +1,87 @@
+{{!
+  The frame an SBOM list sits in, while the React bundle is on its way.
+
+  Drawn the moment the route is entered, so the wait has a picture from the first paint.
+  It stands at the same measurements as the apps list it stands for — the heading card
+  and its controls, then the table at its own column widths — so nothing moves when the
+  React screen takes over. The pagination bar is left out: that screen draws none until
+  it knows how many rows there are.
+}}
+<div local-class='container' data-test-sbom-embed-skeleton-list>
+  <div local-class='card'>
+    <AkStack
+      @width='full'
+      @alignItems='center'
+      @justifyContent='space-between'
+      @spacing='2'
+      local-class='heading'
+    >
+      <AkStack @direction='column' @spacing='0.5'>
+        <AkSkeleton @width='150px' @height='14px' />
+
+        <AkSkeleton @width='320px' @height='14px' />
+      </AkStack>
+
+      <AkSkeleton @variant='rectangular' @width='160px' @height='32px' />
+    </AkStack>
+
+    <AkDivider @color='dark' />
+
+    <AkStack
+      @alignItems='center'
+      @justifyContent='space-between'
+      @width='full'
+      local-class='filters'
+    >
+      <AkSkeleton @variant='rectangular' @width='132px' @height='32px' />
+
+      <AkSkeleton @variant='rectangular' @width='200px' @height='32px' />
+    </AkStack>
+  </div>
+
+  <table local-class='table'>
+    <thead>
+      <tr>
+        <th local-class='platform centered'>{{t 'platform'}}</th>
+        <th local-class='application'>{{t 'sbomModule.applicationName'}}</th>
+        <th local-class='centered'>{{t 'sbomModule.lastSbomAnalysisOn'}}</th>
+        <th local-class='centered'>{{t 'status'}}</th>
+        <th local-class='action centered'>{{t 'action'}}</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {{#each this.rows as |row|}}
+        <tr data-test-sbom-embed-skeleton-row={{row}}>
+          <td local-class='centered'>
+            <AkSkeleton @variant='circular' @width='21px' @height='21px' />
+          </td>
+
+          <td>
+            <AkStack @alignItems='center' @spacing='1.5'>
+              <AkSkeleton @variant='rounded' @width='40px' @height='40px' />
+
+              <AkStack @direction='column' @spacing='0.5'>
+                <AkSkeleton @width='128px' @height='14px' />
+
+                <AkSkeleton @width='96px' @height='14px' />
+              </AkStack>
+            </AkStack>
+          </td>
+
+          <td local-class='centered'>
+            <AkSkeleton @width='88px' @height='14px' />
+          </td>
+
+          <td local-class='centered'>
+            <AkSkeleton @variant='rectangular' @width='88px' @height='22px' />
+          </td>
+
+          <td local-class='centered'>
+            <AkSkeleton @variant='circular' @width='31px' @height='31px' />
+          </td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>

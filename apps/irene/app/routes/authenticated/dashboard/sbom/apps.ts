@@ -9,30 +9,9 @@ export interface SbomAppQueryParam {
 
 export default class AuthenticatedDashboardSbomAppsRoute extends AkBreadcrumbsRoute {
   queryParams = {
-    app_limit: {
-      refreshModel: true,
-    },
-    app_offset: {
-      refreshModel: true,
-    },
-    app_query: {
-      refreshModel: true,
-    },
-    app_platform: {
-      refreshModel: true,
-    },
+    app_limit: {},
+    app_offset: {},
+    app_query: {},
+    app_platform: {},
   };
-
-  model(params: Partial<SbomAppQueryParam>) {
-    const {
-      app_limit = '10',
-      app_offset = '0',
-      app_query = '',
-      app_platform = -1,
-    } = params;
-
-    return {
-      queryParams: { app_limit, app_offset, app_query, app_platform },
-    };
-  }
 }

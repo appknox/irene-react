@@ -5,6 +5,9 @@ import type { RouteBreadcrumb } from '@irene/ui/ak-route-breadcrumbs';
 /** The part of the product the SBOM pages belong to. A trail does not carry across from another. */
 const ROUTE_GROUP = 'sbom';
 
+/** The browser tab's name for the apps list, which carries the whole title. */
+export const sbomAppsTitle = () => `${akMT('apps').trim()} | ${akMT('SBOM')}`;
+
 /**
  * The list of apps, which is the top of the SBOM pages: landing on it starts
  * the trail again.

@@ -1,3 +1,6 @@
-{{page-title 'Apps'}}
-
-<Sbom::AppList @queryParams={{@model.queryParams}} />
+{{! The apps list is one React screen, which draws the page itself and names the browser tab.
+    It reads the filters and the page off the address and writes them back, and reports the
+    address when a row opens a page still on Ember, so this app keeps the route. }}
+<ReactComponent @name='Sbom'>
+  <Sbom::EmbedSkeleton::List />
+</ReactComponent>

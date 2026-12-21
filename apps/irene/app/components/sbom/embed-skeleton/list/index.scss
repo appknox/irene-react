@@ -1,0 +1,75 @@
+/* The padding the Ember list holds itself to, so the swap moves nothing. */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  width: 100%;
+  padding: 0.714em 0 0;
+  box-sizing: border-box;
+}
+
+.card {
+  background-color: var(--sbom-app-list-header-background-color);
+  border: 1px solid var(--sbom-app-list-header-border-color);
+  border-radius: var(--sbom-app-list-header-border-radius);
+  box-sizing: border-box;
+}
+
+.heading {
+  padding: 1em 1.285em;
+  box-sizing: border-box;
+}
+
+.filters {
+  padding: 0.785em 1.285em;
+  box-sizing: border-box;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--sbom-app-list-background-color);
+  table-layout: fixed;
+
+  thead tr {
+    border: 1px solid var(--sbom-app-list-header-border-color);
+  }
+
+  th {
+    padding: 0.7143em 1.2143em;
+    font-weight: 600;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  td {
+    padding: 1em 1.2143em;
+    border-bottom: 1px solid var(--sbom-app-list-header-border-color);
+    vertical-align: middle;
+  }
+
+  th.centered,
+  td.centered {
+    text-align: center;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.platform,
+.action {
+  width: 70px;
+}
+
+.application {
+  width: 240px;
+}
+
+.centered {
+  > * {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
