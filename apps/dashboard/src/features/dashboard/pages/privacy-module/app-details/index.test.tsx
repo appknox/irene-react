@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
@@ -216,7 +217,7 @@ describe('PrivacyAppDetailsPage', () => {
 
           hostUrls: [
             {
-              ip: '1.1.1.1',
+              ip: faker.internet.ipv4(),
               cidr: '0.0.0.0/0',
               domain: 'api.example.in',
               source: 'BINARY',
@@ -491,7 +492,7 @@ describe('PrivacyAppDetailsPage', () => {
           country_name: 'India',
           hostUrls: [
             {
-              ip: '1.2.3.4',
+              ip: faker.internet.ipv4(),
               cidr: '0.0.0.0/0',
               domain: 'api.example.com',
               source: 'BINARY',
@@ -536,7 +537,7 @@ describe('PrivacyAppDetailsPage', () => {
           country_name: 'India',
           hostUrls: [
             {
-              ip: '1.2.3.4',
+              ip: faker.internet.ipv4(),
               cidr: '0.0.0.0/0',
               domain: 'api.example.com',
               source: 'BINARY',
@@ -582,7 +583,7 @@ describe('PrivacyAppDetailsPage', () => {
           country_name: 'India',
           hostUrls: [
             {
-              ip: '1.2.3.4',
+              ip: faker.internet.ipv4(),
               cidr: '0.0.0.0/0',
               domain: 'api.example.com',
               source: 'BINARY',

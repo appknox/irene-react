@@ -40,6 +40,7 @@ export const buildPrivacyRowProject = (overrides: Partial<ApiProject> = {}): Api
   id: faker.number.int({ min: 1, max: 9999 }),
   uuid: faker.string.uuid(),
   organization: faker.number.int({ min: 1, max: 9999 }),
+  name: faker.commerce.productName(),
   package_name: faker.internet.domainName(),
   platform: ENUMS.PLATFORM.ANDROID,
   file_count: faker.number.int({ min: 1, max: 50 }),
@@ -50,6 +51,7 @@ export const buildPrivacyRowProject = (overrides: Partial<ApiProject> = {}): Api
   created_on: faker.date.past().toISOString(),
   updated_on: faker.date.recent().toISOString(),
   last_file_created_on: faker.date.recent().toISOString(),
+  last_file: null,
   ...overrides,
 });
 

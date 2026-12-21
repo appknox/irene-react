@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 
 import { buildGeoLocation } from '@tests/factories';
@@ -25,7 +26,7 @@ describe('toGeoCountry', () => {
     const location = buildGeoLocation({
       hostUrls: [
         {
-          ip: '1.2.3.4',
+          ip: faker.internet.ipv4(),
           cidr: '0.0.0.0/0',
           domain: 'api.example.com',
           source: 'BINARY',

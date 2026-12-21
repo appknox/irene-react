@@ -119,7 +119,7 @@ export function GeoMap({ countries, onSelect }: Readonly<GeoMapProps>) {
 
       {hovered && (
         <div
-          className="absolute z-10 w-43 overflow-hidden rounded-sm bg-background shadow-19"
+          className="absolute z-10 w-43 overflow-hidden rounded-sm bg-background shadow-20"
           style={{ left: hovered.x, top: hovered.y }}
           onMouseEnter={() => clearTimeout(dismissTimer.current)}
           onMouseLeave={dismiss}
