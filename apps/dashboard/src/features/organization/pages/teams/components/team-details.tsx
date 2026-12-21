@@ -58,7 +58,7 @@ export function TeamDetails({ team: openedTeam, isAdmin, onClose }: Readonly<Tea
 
   const team = readTeam ?? openedTeam;
 
-  const action = openPane?.teamId === teamId ? openPane.action : null;
+  const action = openPane !== null && openPane.teamId === teamId ? openPane.action : null;
 
   const openAction = (next: TeamAction) =>
     setOpenPane(teamId === null ? null : { teamId, action: next });

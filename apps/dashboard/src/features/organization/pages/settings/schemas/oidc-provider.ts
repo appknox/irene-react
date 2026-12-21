@@ -20,7 +20,7 @@ export const buildOidcProviderSchema = () =>
       .string()
       .trim()
       .min(1, { message: akMT('pleaseEnterAllDetails') })
-      .url({ message: akMT('enterValidURL') }),
+      .pipe(z.url({ message: akMT('enterValidURL') })),
   });
 
 export type OidcProviderFormSchema = z.infer<ReturnType<typeof buildOidcProviderSchema>>;

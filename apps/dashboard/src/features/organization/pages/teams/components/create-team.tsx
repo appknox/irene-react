@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Fragment, useState, type FormEvent } from 'react';
+import { Fragment, useState, type SubmitEvent } from 'react';
 
 import { OrganizationService } from '@irene/api/services/organization';
 import { getApiErrorMessage, unlessRateLimited } from '@irene/api/utils/errors';
@@ -44,7 +44,7 @@ export function CreateTeam() {
   });
 
   /* irene refuses an empty name before asking the server. */
-  const submit = (event: FormEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (name.trim() === '') {

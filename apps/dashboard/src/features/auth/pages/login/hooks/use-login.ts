@@ -10,7 +10,7 @@ import {
 import { akNotify } from '@irene/ui/notify';
 
 import { startSession } from '@/features/auth/actions/session';
-import { getLoginFailure } from '@/features/auth/utils/login-error';
+import { getLoginFailure, LoginFailureKind } from '@/features/auth/utils/login-error';
 
 const loginRoute = getRouteApi('/_unauthenticated/login');
 
@@ -50,8 +50,8 @@ export function useLogin({ onMfaRequired }: UseLoginOptions = {}) {
     // MFA failures are handled by the caller.
     onError: (error) => {
       const failure = getLoginFailure(error);
-      const isMfa = failure?.kind === 'mfa';
-      const failureShouldBeNotified = failure?.kind === 'notify';
+      const isMfa = failure?.kind === LoginFailureKind.MFA;
+      const failureShouldBeNotified = failure?.kind === LoginFailureKind.NOTIFY;
 
       if (isMfa) {
         onMfaRequired?.(failure.mfaRequirement);

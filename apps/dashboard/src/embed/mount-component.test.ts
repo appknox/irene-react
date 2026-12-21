@@ -23,7 +23,7 @@ describe('mountIreneComponent', () => {
   it('refuses a name nothing is registered under, rather than leaving an empty box', () => {
     const element = document.createElement('div');
 
-    expect(() => mountIreneComponent(element, { name: 'NoSuchComponent' })).toThrowError(
+    expect(() => mountIreneComponent(element, { name: 'NoSuchComponent' })).toThrow(
       /No embeddable page named "NoSuchComponent"/
     );
   });
@@ -31,7 +31,7 @@ describe('mountIreneComponent', () => {
   it('says what is available, so a typo in a host template is obvious', () => {
     const element = document.createElement('div');
 
-    expect(() => mountIreneComponent(element, { name: 'Nope' })).toThrowError(
+    expect(() => mountIreneComponent(element, { name: 'Nope' })).toThrow(
       /None are registered yet|Known pages:/
     );
   });
