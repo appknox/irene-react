@@ -41,6 +41,7 @@ function AkTooltip({
   className,
   sideOffset = 6,
   arrowPadding = 8,
+  onClick,
   ...props
 }: AkTooltipProps) {
   if (disabled) {
@@ -50,7 +51,11 @@ function AkTooltip({
   return (
     <TooltipPrimitive.Provider delayDuration={delayDuration}>
       <TooltipPrimitive.Root>
-        <TooltipPrimitive.Trigger asChild data-slot="tooltip-trigger">
+        <TooltipPrimitive.Trigger
+          asChild
+          data-slot="tooltip-trigger"
+          onClick={(event) => event.stopPropagation()}
+        >
           {children}
         </TooltipPrimitive.Trigger>
 
@@ -60,6 +65,10 @@ function AkTooltip({
             sideOffset={sideOffset}
             arrowPadding={arrowPadding}
             className={cn(akTooltipVariants({ color }), className)}
+            onClick={(event) => {
+              onClick?.(event);
+              event.stopPropagation();
+            }}
             {...props}
           >
             {title}

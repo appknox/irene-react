@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
@@ -95,5 +95,71 @@ describe('AkTooltip', () => {
     await userEvent.hover(screen.getByRole('button', { name: 'Open' }));
 
     expect(await screen.findByRole('tooltip')).toHaveClass('bg-background');
+  });
+
+  it('keeps a click on it from reaching what it is drawn over', async () => {
+    const onRowClick = vi.fn();
+
+    render(
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
+      <div onClick={onRowClick}>
+        <AkTooltip title="All projects">
+          <button type="button">Open</button>
+        </AkTooltip>
+      </div>
+    );
+
+    await userEvent.hover(screen.getByRole('button', { name: 'Open' }));
+    await userEvent.click(await screen.findByRole('tooltip'));
+
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it('keeps a press on its trigger from reaching what the trigger sits in', async () => {
+    const onRowClick = vi.fn();
+
+    render(
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
+      <div onClick={onRowClick}>
+        <AkTooltip title="All projects">
+          <button type="button">Open</button>
+        </AkTooltip>
+      </div>
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("still runs the trigger's own handler", async () => {
+    const onTriggerClick = vi.fn();
+
+    render(
+      <AkTooltip title="All projects">
+        <button type="button" onClick={onTriggerClick}>
+          Open
+        </button>
+      </AkTooltip>
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+
+    expect(onTriggerClick).toHaveBeenCalled();
+  });
+
+  it('still calls a handler the caller put on it', async () => {
+    const onClick = vi.fn();
+
+    render(
+      <AkTooltip title="All projects" onClick={onClick}>
+        <button type="button">Open</button>
+      </AkTooltip>
+    );
+
+    await userEvent.hover(screen.getByRole('button', { name: 'Open' }));
+    await userEvent.click(await screen.findByRole('tooltip'));
+
+    expect(onClick).toHaveBeenCalled();
   });
 });
