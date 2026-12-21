@@ -210,7 +210,7 @@ describe('a search result’s action', () => {
     expect(body).toEqual({ doc_ulid: result.doc_ulid, app_discovery_query: String(search.id) });
 
     expect(
-      screen.getByRole('img', { name: akMT('storeknox.appAlreadyExists') })
+      screen.getByRole('button', { name: akMT('storeknox.appAlreadyExists') })
     ).toBeInTheDocument();
   });
 
@@ -242,7 +242,7 @@ describe('a search result’s action', () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole('img', { name: akMT('storeknox.appAlreadyRequested') })
+      screen.getByRole('button', { name: akMT('storeknox.appAlreadyRequested') })
     ).toBeInTheDocument();
   });
 
@@ -321,11 +321,11 @@ describe('a search result’s action', () => {
     );
 
     expect(
-      await screen.findByRole('img', { name: akMT('storeknox.appAlreadyExists') })
+      await screen.findByRole('button', { name: akMT('storeknox.appAlreadyExists') })
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole('img', { name: akMT('storeknox.appAlreadyRequested') })
+      screen.getByRole('button', { name: akMT('storeknox.appAlreadyRequested') })
     ).toBeInTheDocument();
 
     expect(
@@ -375,7 +375,7 @@ describe('a search result’s action', () => {
     );
 
     expect(
-      await screen.findByRole('img', { name: akMT('storeknox.actionHeaderInfo') })
+      await screen.findByRole('button', { name: akMT('storeknox.actionHeaderInfo') })
     ).toBeInTheDocument();
   });
 });
@@ -466,7 +466,7 @@ describe('a search that goes wrong', () => {
       await screen.findByRole('button', { name: akMT('storeknox.addToInventory') })
     );
 
-    const mark = await screen.findByRole('img', { name: akMT('storeknox.appAlreadyExists') });
+    const mark = await screen.findByRole('button', { name: akMT('storeknox.appAlreadyExists') });
 
     await userEvent.unhover(mark);
     await userEvent.hover(mark);

@@ -32,9 +32,9 @@ export function ResultActionHeader() {
           </AkTypography>
         }
       >
-        <span role="img" aria-label={info} tabIndex={0} className="inline-flex">
+        <button type="button" aria-label={info} className="inline-flex">
           <AkIcon name="material-symbols:info" className="size-4 text-foreground-muted" />
-        </span>
+        </button>
       </AkTooltip>
     </span>
   );

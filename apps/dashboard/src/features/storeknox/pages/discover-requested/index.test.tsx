@@ -51,7 +51,7 @@ describe('the requested apps', () => {
     expect(approvedRow.getByText(`${akMT('by')} ${approved.approved_by}`)).toBeInTheDocument();
 
     expect(
-      approvedRow.getByRole('img', {
+      approvedRow.getByRole('button', {
         name: formatDateTime(approved.approved_on, 'longDateTime'),
       })
     ).toBeInTheDocument();

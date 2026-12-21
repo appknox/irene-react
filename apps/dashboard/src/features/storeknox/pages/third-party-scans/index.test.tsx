@@ -539,7 +539,7 @@ describe('the third-party scans list', () => {
 
     expect(box).toHaveValue('');
     expect(router.state.location.search).toMatchObject({ tp_offset: 10 });
-    expect(router.history.length).toBe(entries);
+    expect(router.history).toHaveLength(entries);
     expect(received.filter((params) => params.has('filter'))).toHaveLength(0);
   });
 
@@ -567,7 +567,7 @@ describe('the third-party scans list', () => {
 
     await pastDebounce();
 
-    expect(router.history.length).toBe(entries + 1);
+    expect(router.history).toHaveLength(entries + 1);
     expect(received.filter((params) => params.has('filter'))).toHaveLength(1);
   });
 });

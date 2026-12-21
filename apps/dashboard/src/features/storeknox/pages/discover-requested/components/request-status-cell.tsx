@@ -75,9 +75,9 @@ export function RequestStatusCell({ request }: Readonly<{ request?: ApiSkRequest
             </span>
           }
         >
-          <span role="img" aria-label={decidedOn} tabIndex={0} className="inline-flex">
+          <button type="button" aria-label={decidedOn} className="inline-flex">
             <AkIcon name="material-symbols:info" className="size-3 text-neutral-300" />
-          </span>
+          </button>
         </AkTooltip>
       </div>
     </div>

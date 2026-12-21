@@ -35,7 +35,7 @@ export function FakeAppActionCell({ skAppId, fakeApp }: Readonly<FakeAppActionCe
 
   return (
     /* The menu and drawer render in portals, whose clicks still bubble through React to the row. */
-    <span className="inline-flex" onClick={(event) => event.stopPropagation()}>
+    <span role="presentation" className="inline-flex" onClick={(event) => event.stopPropagation()}>
       <AkMenu>
         <AkMenuTrigger asChild>
           <AkIconButton aria-label={akMT('actions')} data-test-sk-fake-app-action={fakeApp.id}>

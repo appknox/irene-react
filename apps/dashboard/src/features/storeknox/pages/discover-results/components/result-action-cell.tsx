@@ -87,7 +87,7 @@ export function ResultActionCell({ result, searchId }: Readonly<ResultActionCell
     return <AkSkeleton width="30px" height="30px" className="mx-auto" />;
   }
 
-  /* A listing without a ulid cannot be checked or added; irene renders nothing, and the disabled check would otherwise stay pending. */
+  /* A listing without a ulid cannot be checked or added, and the disabled check would otherwise stay pending. */
   if (!docUlid) {
     return null;
   }
@@ -97,45 +97,12 @@ export function ResultActionCell({ result, searchId }: Readonly<ResultActionCell
   }
 
   if (check.data) {
-    const isApproved = check.data.approval_status === ENUMS.SK_APPROVAL_STATUS.APPROVED;
-
-    const label = isApproved
-      ? akMT('storeknox.appAlreadyExists')
-      : akMT('storeknox.appAlreadyRequested');
-
     return (
-      <div className="flex justify-center">
-        <AkTooltip
-          side="bottom"
-          color="light"
-          arrow
-          delayDuration={justAdded ? JUST_ADDED_TOOLTIP_DELAY_MS : 0}
-          title={
-            <AkTypography color="inherit" className="w-45 p-1.5 whitespace-normal">
-              {label}
-            </AkTypography>
-          }
-        >
-          <span
-            role="img"
-            aria-label={label}
-            tabIndex={0}
-            onPointerLeave={() => setJustAdded(false)}
-            className={cn(
-              'inline-flex rounded-sm p-1.5',
-              isApproved
-                ? 'bg-success-surface text-success'
-                : 'bg-warning-surface text-warning-strong'
-            )}
-            data-test-sk-discovery-result-state={isApproved ? 'added' : 'requested'}
-          >
-            <AkIcon
-              name={isApproved ? 'material-symbols:inventory-2' : 'material-symbols:schedule-send'}
-              className="size-4"
-            />
-          </span>
-        </AkTooltip>
-      </div>
+      <ResultState
+        isApproved={check.data.approval_status === ENUMS.SK_APPROVAL_STATUS.APPROVED}
+        justAdded={justAdded}
+        onPointerLeave={() => setJustAdded(false)}
+      />
     );
   }
 
@@ -151,6 +118,59 @@ export function ResultActionCell({ result, searchId }: Readonly<ResultActionCell
       >
         <AkIcon name={isOwner() ? 'material-symbols:add-box' : 'material-symbols:send'} />
       </AkIconButton>
+    </div>
+  );
+}
+
+interface ResultStateProps {
+  isApproved: boolean;
+  justAdded: boolean;
+  onPointerLeave: () => void;
+}
+
+/**
+ * Marks a listing the inventory already holds, or that has been asked for.
+ *
+ * @param props.isApproved - Whether the listing is in the inventory rather than awaiting approval.
+ * @param props.justAdded - Whether this row added it, which holds the tooltip back.
+ * @param props.onPointerLeave - Clears that hold once the pointer moves off.
+ */
+function ResultState({ isApproved, justAdded, onPointerLeave }: Readonly<ResultStateProps>) {
+  const label = isApproved
+    ? akMT('storeknox.appAlreadyExists')
+    : akMT('storeknox.appAlreadyRequested');
+
+  return (
+    <div className="flex justify-center">
+      <AkTooltip
+        side="bottom"
+        color="light"
+        arrow
+        delayDuration={justAdded ? JUST_ADDED_TOOLTIP_DELAY_MS : 0}
+        title={
+          <AkTypography color="inherit" className="w-45 p-1.5 whitespace-normal">
+            {label}
+          </AkTypography>
+        }
+      >
+        <button
+          type="button"
+          aria-label={label}
+          onPointerLeave={onPointerLeave}
+          className={cn(
+            'inline-flex rounded-sm p-1.5',
+            isApproved
+              ? 'bg-success-surface text-success'
+              : 'bg-warning-surface text-warning-strong'
+          )}
+          data-test-sk-discovery-result-state={isApproved ? 'added' : 'requested'}
+        >
+          <AkIcon
+            name={isApproved ? 'material-symbols:inventory-2' : 'material-symbols:schedule-send'}
+            className="size-4"
+          />
+        </button>
+      </AkTooltip>
     </div>
   );
 }

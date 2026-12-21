@@ -59,9 +59,9 @@ export function RequestedByCell({ app }: Readonly<{ app?: ApiSkApp }>) {
           </div>
         }
       >
-        <span className="inline-flex" aria-label={akMT('requestedOn')} tabIndex={0}>
+        <button type="button" className="inline-flex" aria-label={akMT('requestedOn')}>
           <AkIcon name="material-symbols:info" className="size-4 text-foreground-muted" />
-        </span>
+        </button>
       </AkTooltip>
     </div>
   );
