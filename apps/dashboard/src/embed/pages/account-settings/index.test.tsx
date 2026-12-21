@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AccountSettings } from './account-settings';
+import { AccountSettings } from '.';
 
 /*
   The panes are whole screens of their own; this covers the router around them,

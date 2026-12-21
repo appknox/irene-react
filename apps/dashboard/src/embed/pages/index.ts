@@ -1,5 +1,4 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { AccountSettingsSkeleton } from '@/features/account-settings';
 
 /** What a page rendered inside a host may be handed. */
 export type EmbeddablePage = LazyExoticComponent<ComponentType<Record<string, unknown>>>;
@@ -37,11 +36,7 @@ export type EmbeddablePageName = keyof typeof EMBEDDABLE_PAGES;
   frame, so the chrome is not withheld until the chunk lands. Anything left out
   here falls back to the generic panel placeholder.
 */
-const PAGE_SKELETONS: Partial<Record<EmbeddablePageName, ComponentType>> = {
-  AccountSettings: AccountSettingsSkeleton,
-};
-
-const skeletonsByName = new Map<string, ComponentType>(Object.entries(PAGE_SKELETONS));
+const PAGE_SKELETONS: Partial<Record<EmbeddablePageName, ComponentType>> = {};
 
 /**
  * Finds the placeholder registered for a page.
@@ -50,7 +45,9 @@ const skeletonsByName = new Map<string, ComponentType>(Object.entries(PAGE_SKELE
  * @returns The page's own placeholder, or nothing where it has none.
  */
 export function findPageSkeleton(name: string): ComponentType | undefined {
-  return skeletonsByName.get(name);
+  return Object.hasOwn(PAGE_SKELETONS, name)
+    ? PAGE_SKELETONS[name as EmbeddablePageName]
+    : undefined;
 }
 
 /*
