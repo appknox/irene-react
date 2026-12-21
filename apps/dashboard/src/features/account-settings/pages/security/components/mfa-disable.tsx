@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 import { MfaService } from '@irene/api/services/mfa';
 import { ENUMS } from '@irene/enums';
@@ -12,6 +12,7 @@ import { AkTypography } from '@irene/ui/ak-typography';
 import { akNotify } from '@irene/ui/notify';
 
 import {
+  getEnabledMfaMethod,
   isOtpRefusal,
   notifyOtpStepFailed,
   sendOtpIfTyped,
@@ -37,13 +38,12 @@ interface MfaDisableProps {
  * For email, a first step says where the code will go, and Continue asks the
  * server to send it: it emails one and refuses the request with an `otp`
  * error, which is the expected answer, not a failure. For the app there is
- * nothing to send, so the modal opens on the code. irene opens both on the
- * email notice, which tells an app user to expect an email that never comes.
+ * nothing to send, so the modal opens on the code rather than on the email
+ * notice, which would tell an app user to expect an email that never comes.
  *
- * One of irene's quirks is kept so the screens match: the code step repeats
- * the notice that MFA cannot be disabled. The notice is irene's fallback for
- * an account that may not disable MFA, which never reaches this modal, and
- * irene's own tests assert it on the code step.
+ * The code step repeats the notice that MFA cannot be disabled. That notice is
+ * the fallback for an account that may not disable MFA, which never reaches
+ * this modal; it is kept on the code step so both screens read the same.
  *
  * @param props.email - The account's address, which the email confirmation step names.
  * @param props.isEmailMfaEnabled - Whether email is the active factor.
@@ -65,12 +65,7 @@ export function MfaDisable({
   const [isCodeStep, setIsCodeStep] = useState(!isEmailMfaEnabled);
   const [otp, setOtp] = useState('');
 
-  /* irene checks email first, so an account somehow on both disables email. */
-  const enabledMethod = isEmailMfaEnabled
-    ? ENUMS.MFA_METHOD.HOTP
-    : isAppMfaEnabled
-      ? ENUMS.MFA_METHOD.TOTP
-      : ENUMS.MFA_METHOD.NONE;
+  const enabledMethod = getEnabledMfaMethod(isEmailMfaEnabled, isAppMfaEnabled);
 
   const sendCode = useMutation({
     mutationFn: async () => {
@@ -103,7 +98,7 @@ export function MfaDisable({
     onError: notifyOtpStepFailed,
   });
 
-  const submitCode = (event: FormEvent<HTMLFormElement>) => {
+  const submitCode = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     sendOtpIfTyped(otp, () => verifyCode.mutate());
   };

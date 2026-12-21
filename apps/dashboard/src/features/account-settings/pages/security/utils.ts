@@ -1,4 +1,5 @@
 import { getApiFieldErrors, unlessRateLimited } from '@irene/api/utils/errors';
+import { ENUMS } from '@irene/enums';
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 
@@ -21,8 +22,8 @@ export const notifyOtpStepFailed = unlessRateLimited((error: unknown) => {
 });
 
 /**
- * Sends a code once one is typed, and says a code is needed when none is, as
- * irene does before every step that carries one.
+ * Sends a code once one is typed, and says a code is needed when none is.
+ * Used before every step that carries a code.
  *
  * @param otp - The code typed so far.
  * @param send - Sends it.
@@ -33,4 +34,24 @@ export function sendOtpIfTyped(otp: string, send: () => void) {
   } else {
     akNotify.error(akMT('enterOTP'));
   }
+}
+
+/**
+ * Which MFA method an account has on. Email takes precedence, so an account
+ * somehow on both is reported as being on email.
+ *
+ * @param isEmailMfaEnabled - Whether a code is sent to the account's address.
+ * @param isAppMfaEnabled - Whether an authenticator app is set up.
+ * @returns The method in use, or `NONE` where neither is on.
+ */
+export function getEnabledMfaMethod(isEmailMfaEnabled: boolean, isAppMfaEnabled: boolean) {
+  if (isEmailMfaEnabled) {
+    return ENUMS.MFA_METHOD.HOTP;
+  }
+
+  if (isAppMfaEnabled) {
+    return ENUMS.MFA_METHOD.TOTP;
+  }
+
+  return ENUMS.MFA_METHOD.NONE;
 }
