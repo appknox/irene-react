@@ -21,3 +21,5 @@ export { buildUploadedApp, buildPresignedUpload } from '@tests/factories/upload-
 export { buildUser, buildUserResponse } from '@tests/factories/user';
 
 export { buildVulnerability, buildVulnerabilityListResponse } from '@tests/factories/vulnerability';
+
+export { buildFile } from '@tests/factories/file';

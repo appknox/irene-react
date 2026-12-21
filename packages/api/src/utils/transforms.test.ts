@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  transformFile,
   transformPaginatedResponse,
   transformUserResponse,
   transformVulnerabilityListResponse,
 } from '@irene/api/utils/transforms';
 
 import {
+  buildFile,
   buildUser,
   buildUserResponse,
   buildVulnerability,
@@ -115,5 +117,17 @@ describe('transformVulnerabilityListResponse', () => {
 
   it('returns an empty list for a response with no entries', () => {
     expect(transformVulnerabilityListResponse({ data: [] })).toEqual([]);
+  });
+});
+
+describe('transformFile', () => {
+  it("keeps the file's id as a string with its version and version code", () => {
+    const file = buildFile();
+
+    expect(transformFile(file)).toEqual({
+      id: String(file.id),
+      version: file.version,
+      versionCode: file.version_code,
+    });
   });
 });

@@ -1,3 +1,4 @@
+import type { ApiFile, FileSummary } from '@irene/api/services/file';
 import type { ApiUser, ApiUserResponse } from '@irene/api/services/user';
 import type { ApiPage, ApiPageEnvelope } from '@irene/api/utils/pagination';
 
@@ -76,3 +77,15 @@ export function transformVulnerabilityListResponse(
     is_active: attributes['is-active'],
   }));
 }
+
+/**
+ * Keeps the part of a file a screen shows: its id and which build it is.
+ *
+ * @param file - The file exactly as the server sent it.
+ * @returns The file's summary.
+ */
+export const transformFile = (file: ApiFile): FileSummary => ({
+  id: String(file.id),
+  version: file.version,
+  versionCode: file.version_code,
+});
