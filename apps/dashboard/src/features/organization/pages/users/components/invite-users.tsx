@@ -22,6 +22,7 @@ import { akNotify } from '@irene/ui/notify';
 
 import { useOrganization } from '@/hooks/use-organization';
 import { organizationKeys } from '@/queries/organization';
+import { resolveAllApiRequests } from '@/utils/api-requests';
 
 /** The addresses typed, as irene reads them: separated by commas, blanks dropped. */
 const readEmails = (text: string) =>
@@ -31,7 +32,7 @@ const readEmails = (text: string) =>
     .filter(Boolean);
 
 /* An address the server will accept: something, an at sign, a dotted domain. */
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 /** The addresses that are worth sending, as irene sends only the valid ones. */
 const sendableEmails = (text: string) =>
@@ -40,8 +41,8 @@ const sendableEmails = (text: string) =>
 /**
  * Invites people into the organization.
  *
- * Several addresses at once, sent one at a time as irene sends them, so one
- * refusal does not take the rest down with it.
+ * Several addresses at once, one request each, and every one is sent even when
+ * another is refused, so a bad address does not hold the rest back.
  */
 export function InviteUsers() {
   const queryClient = useQueryClient();
@@ -55,9 +56,9 @@ export function InviteUsers() {
 
   const invite = useMutation({
     mutationFn: async (addresses: string[]) => {
-      for (const email of addresses) {
-        await OrganizationService.inviteToOrganization(Number(selected?.id), email);
-      }
+      await resolveAllApiRequests(addresses, (email) =>
+        OrganizationService.inviteToOrganization(Number(selected?.id), email)
+      );
     },
 
     onSuccess: async () => {

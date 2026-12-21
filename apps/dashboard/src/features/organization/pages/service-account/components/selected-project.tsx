@@ -121,17 +121,14 @@ export function SelectedProjectSection({
         });
       }
 
-      const refused: ApiOrganizationProject[] = [];
+      const settled = await Promise.allSettled(
+        staged.map((project) =>
+          ServiceAccountService.addServiceAccountProject(serviceAccount.id, project.id)
+        )
+      );
 
-      for (const project of staged) {
-        try {
-          await ServiceAccountService.addServiceAccountProject(serviceAccount.id, project.id);
-        } catch {
-          refused.push(project);
-        }
-      }
-
-      return refused;
+      /* A project the account cannot be given stays staged, so it can be sent again. */
+      return staged.filter((_, index) => settled[index]?.status === 'rejected');
     },
 
     onSuccess: async (refused) => {

@@ -11,6 +11,7 @@ import { akNotify } from '@irene/ui/notify';
 
 import { useOrganization } from '@/hooks/use-organization';
 import { organizationKeys } from '@/queries/organization';
+import { resolveAllApiRequests } from '@/utils/api-requests';
 
 import { TeamActionFooter } from './team-action-footer';
 
@@ -22,7 +23,7 @@ const readEmails = (text: string) =>
     .filter(Boolean);
 
 /* An address the server will accept: something, an at sign, a dotted domain. */
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 /** The addresses that are worth sending, as irene sends only the valid ones. */
 const sendableEmails = (text: string) =>
@@ -36,9 +37,9 @@ interface InviteTeamMembersProps {
 /**
  * Invites people into a team.
  *
- * Several addresses at once, sent one at a time as irene sends them, so one
- * refusal does not take the rest down with it. Whoever accepts joins the
- * organization and this team together.
+ * Several addresses at once, one request each, and every one is sent even when
+ * another is refused. Whoever accepts joins the organization and this team
+ * together.
  *
  * @param props.team - The team to invite them into.
  * @param props.onDone - Called to leave the pane.
@@ -54,13 +55,9 @@ export function InviteTeamMembers({ team, onDone }: Readonly<InviteTeamMembersPr
 
   const invite = useMutation({
     mutationFn: async (addresses: string[]) => {
-      for (const email of addresses) {
-        await OrganizationService.inviteToOrganizationTeam(
-          organization.selectedId(),
-          team.id,
-          email
-        );
-      }
+      await resolveAllApiRequests(addresses, (email) =>
+        OrganizationService.inviteToOrganizationTeam(organization.selectedId(), team.id, email)
+      );
     },
 
     onSuccess: async () => {
@@ -70,11 +67,9 @@ export function InviteTeamMembers({ team, onDone }: Readonly<InviteTeamMembersPr
       onDone();
 
       /* An invitation changes only what this team is waiting on. */
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: organizationKeys.teamRecords(organization.selected?.id, team.id, 'invitations'),
-        }),
-      ]);
+      await queryClient.invalidateQueries({
+        queryKey: organizationKeys.teamRecords(organization.selected?.id, team.id, 'invitations'),
+      });
     },
 
     onError: unlessRateLimited((error) => {

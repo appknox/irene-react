@@ -24,6 +24,7 @@ import { hostDrawsTheWait, useHoldScreenWhile } from '@/embed/screen-wait';
 import { ORGANIZATION_SETTINGS_TABS } from '@/features/organization/layout/settings-tabs';
 import { useUrlState } from '@/hooks/use-url-state';
 import { serviceAccountOptions } from '@/queries/service-account';
+import { resolveAllApiRequests } from '@/utils/api-requests';
 
 import { AccessTokenSection } from './components/access-token';
 import { AccountOverviewSection } from './components/account-overview';
@@ -104,9 +105,9 @@ export function OrganizationServiceAccountCreatePage() {
 
       /* The projects can only be given once the account they are given to exists. */
       if (!allProjects) {
-        for (const project of projects) {
-          await ServiceAccountService.addServiceAccountProject(account.id, project.id);
-        }
+        await resolveAllApiRequests(projects, (project) =>
+          ServiceAccountService.addServiceAccountProject(account.id, project.id)
+        );
       }
 
       return account;
