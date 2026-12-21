@@ -1,3 +1,4 @@
+import type { ApiFileRisk } from '@irene/api/services/file';
 import type { ApiSubmission } from '@irene/api/services/submission';
 
 /*
@@ -53,6 +54,7 @@ export type ApiRecordType = (typeof API_RECORD_TYPES)[number];
  * read as the plain fields it arrived with.
  */
 export interface ApiRecordShapes {
+  'file-risk': ApiFileRisk;
   submission: ApiSubmission;
 }
 
