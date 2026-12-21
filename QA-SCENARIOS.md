@@ -187,6 +187,49 @@ Reached at `/dashboard/status`, outside both guards, so no session is needed.
 | Old address       | `/status`                                          | Replaced by `/dashboard/status`, no entry in the back stack             |
 | Language          | Any of the above, switch below the card            | Systems, statuses and the heading follow                                |
 
+## Project listing
+
+React draws the screen inside irene's own `/dashboard/projects` route, so the
+address stays Ember's and the chrome around it is irene's. Run `pnpm build:embed`
+and then `pnpm start-both`, and open `http://localhost:4200/dashboard/projects`.
+A hard reload picks up a rebuilt stylesheet.
+
+The listing holds no state in the URL, so a filter or a page is reached by
+working the controls rather than by opening an address.
+
+| Scenario                           | How to get there                                                      | Expected                                                                               |
+| ---------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| First paint                        | Open the page                                                         | irene's own placeholder, then the listing in its place, never two placeholders at once |
+| No projects at all                 | An organization whose project count is zero                           | The empty state alone: no search, no filters, no view toggle                           |
+| Card view                          | Press the cards toggle                                                | A card per project, each with its findings ring, the three scan rows, and the tags     |
+| Table view                         | Press the list toggle                                                 | The default columns, the file id column pinned to the left                             |
+| View survives a reload             | Switch view, reload                                                   | The same view, read back from `irene:project-view-type`                                |
+| Search                             | Type three characters of a package name                               | One request after the typing stops; two characters leave the listing as it was         |
+| Clear the search                   | Press the clear mark in the field                                     | The field empties and the whole listing comes back                                     |
+| Platform filter                    | Pick Android, then All                                                | Narrowed, then widened; the results line follows                                       |
+| Team filter                        | Open Team, pick one                                                   | Narrowed to that team; All appears only once a team exists to narrow to                |
+| Team search                        | Type in the team panel, then clear it                                 | The panel narrows, then widens, and clearing puts the filter back to All               |
+| Scan type                          | Pick each of static, dynamic and API                                  | Narrowed to each; Manual is offered only where the organization has it                 |
+| Sort                               | Pick each of the six orders                                           | The listing reorders; the trigger reads the order chosen                               |
+| Clear the filters                  | Set two filters, press the clear control                              | All of them reset, one request, and the results line goes                              |
+| Pagination                         | Page forward, then change the page size                               | The rows change, the count follows, and the previous page is still cached              |
+| A project with no upload           | An organization holding a project nothing was uploaded to             | The row draws with no name, no icon and no scan marks, and the menu is withheld        |
+| A file that is no longer active    | A project whose last upload was deactivated                           | The mark beside the file id, and its tooltip                                           |
+| Findings a reviewer passed by hand | A file with an overridden passed count                                | The mark on the passed row of the card's ring, and its tooltip                         |
+| Live recount                       | Leave the page open while a scan finishes                             | The counts change in place, with no reload and no new request for the listing          |
+| A new upload                       | Upload an app in another tab                                          | The listing reads itself again once the upload reaches analysis                        |
+| Columns, hidden and shown          | Open Manage Columns, turn one off, apply                              | The column goes; the three fixed ones cannot be turned off                             |
+| Columns, reordered                 | Drag a row in the manager, apply                                      | The table draws them in the new order; the file id column stays leftmost               |
+| Columns, reset                     | Change several, press Reset, apply                                    | Back to the default set and order                                                      |
+| Columns survive a reload           | Apply a set, reload                                                   | The same set, read back from `irene:project-list-columns`                              |
+| A stale stored set                 | Put a blob of the wrong shape in `irene:project-list-columns`, reload | The default columns, with nothing thrown                                               |
+| A wide table                       | Narrow the window until the table scrolls                             | An edge fades in at either side while there is more table beyond it                    |
+| Open a project                     | Press a row, then a card                                              | irene's own file page, reached through the host, with the address Ember's              |
+| Open in a tab of its own           | Hold the platform modifier and press a row                            | A new tab; the host is not asked to navigate                                           |
+| Keyboard                           | Reach a row by Tab and press Enter                                    | The same page as pressing it                                                           |
+| The request is refused             | An organization the account cannot see                                | The failure state, not an empty listing                                                |
+| Language                           | Switch to Japanese below the listing                                  | Headings, filter labels and the results line follow                                    |
+
 ## Mock scenarios
 
 Every scenario below runs from the dev server with no backend. Name one in the
