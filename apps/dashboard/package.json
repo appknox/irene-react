@@ -24,6 +24,7 @@
     "@irene/enums": "workspace:*",
     "@irene/translations": "workspace:*",
     "@irene/ui": "workspace:*",
+    "@irene/utils": "workspace:*",
     "@irene/websocket": "workspace:*",
     "@normy/react-query": "^0.21.0",
     "@tanem/react-nprogress": "^7.1.3",
