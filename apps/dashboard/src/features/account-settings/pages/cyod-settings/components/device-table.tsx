@@ -88,8 +88,8 @@ interface DeviceTableProps {
  *
  * Only connected devices are listed: the account view is about the device
  * this account can scan on now, and an offline one is nothing to act on.
- * irene shares this table with the organization's settings, which list every
- * device; that page is not built yet, so this one stays here until it is.
+ * The organization's settings list every device and will share this table;
+ * that page is not built yet, so it stays here until it is.
  *
  * @param props.heading - What the table holds.
  * @param props.subheading - The line under the heading.

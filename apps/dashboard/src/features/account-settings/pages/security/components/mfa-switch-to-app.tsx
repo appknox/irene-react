@@ -37,7 +37,7 @@ interface MfaSwitchToAppProps {
  * app makes the server email a code and refuse with an `otp` error, which is
  * the cue to take that code. The code buys the new secret, and the first code
  * the app shows completes the switch. A request that is not refused leaves the
- * modal where it is, as irene's does; the server always refuses it for an
+ * modal where it is; the server always refuses it for an
  * account on email MFA.
  *
  * @param props.email - The account's address, where the code goes.

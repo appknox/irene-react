@@ -28,7 +28,7 @@ interface MfaAppEnableProps {
  *
  * The secret is asked for as the modal opens, and the QR code is drawn from it.
  * It is a query that is never cached, so each opening gets a secret of its own,
- * as irene's request in the constructor does, and never stale while open, so
+ * and never stale while open, so
  * refocusing the window mid-scan does not swap the code for a new one. A
  * failure closes the modal.
  *

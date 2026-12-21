@@ -27,7 +27,7 @@ import { personalTokenKeys } from '@/features/account-settings/queries/personal-
  * brought back and anything calling the API with it stops working.
  *
  * The modal stays open while the request runs and closes once the list has
- * reloaded, as irene's confirm box does.
+ * reloaded.
  *
  * @param props.token - The token to revoke.
  */

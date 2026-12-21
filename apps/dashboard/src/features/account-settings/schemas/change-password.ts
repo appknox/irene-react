@@ -4,8 +4,8 @@ import { akMT } from '@irene/translations/intl';
 import { createAkFormField } from '@irene/ui/ak-form/helpers';
 
 /**
- * The current password, then the new one twice. irene checks only that each is
- * present and that the two new ones match; the server judges the rest, and its
+ * The current password, then the new one twice. Only presence and a match
+ * between the two new ones are checked here; the server judges the rest, and its
  * complaints land on the field they name. Built per render, so its messages
  * follow the active locale.
  *

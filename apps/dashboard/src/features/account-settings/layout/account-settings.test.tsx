@@ -87,7 +87,7 @@ describe('AccountSettingsLayout', () => {
     expect(tab(akMT('security'))).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('still renders the CYOD page by URL while its tab is hidden, as irene does', async () => {
+  it('still renders the CYOD page by URL while its tab is hidden', async () => {
     await renderAtRoute('/dashboard/settings/cyod-settings');
 
     await screen.findByRole('tablist');

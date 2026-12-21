@@ -13,8 +13,8 @@ interface MfaOtpInputProps {
 /**
  * The field a one-time code is typed into.
  *
- * irene checks nothing about the code but that it is there, and says so in a
- * notification rather than under the field, so this is a plain controlled
+ * Nothing about the code is checked but that it is there, and that is said in
+ * a notification rather than under the field, so this is a plain controlled
  * input rather than a form field with its own validation.
  *
  * @param props.value - The code typed so far.

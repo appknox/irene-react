@@ -14,7 +14,7 @@ import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
 import { CYODSetupStep } from './cyod-setup-step';
 
-/** The Mercer build for each desktop, as irene offers them, with the note under each. */
+/** The Mercer build for each desktop, with the note under each. */
 const MERCER_DOWNLOADS: {
   id: string;
   icon: IconName;

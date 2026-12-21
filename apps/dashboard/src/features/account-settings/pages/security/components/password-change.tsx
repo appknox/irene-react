@@ -26,9 +26,9 @@ import { setFormFieldErrors, toFormFieldErrors } from '@/utils/form-field-errors
  *
  * The server deletes every token the account holds once the password changes,
  * so this session is over too: it is ended here and the user signs in again
- * with the new password. irene sends them to the login page and lets the next
- * refused request end the session; ending it directly lands in the same place
- * without the "session expired" detour.
+ * with the new password. Ending the session here, rather than waiting for the
+ * next refused request to end it, lands in the same place without the
+ * "session expired" detour.
  */
 export function PasswordChange() {
   const queryClient = useQueryClient();

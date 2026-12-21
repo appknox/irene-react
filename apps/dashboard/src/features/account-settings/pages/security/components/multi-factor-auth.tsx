@@ -23,10 +23,10 @@ import { MfaEmailEnable } from './mfa-email-enable';
 import { MfaSwitchToApp } from './mfa-switch-to-app';
 import { MfaSwitchToEmail } from './mfa-switch-to-email';
 
-/** The modal open over the list, if any: one per flow irene offers. */
+/** The modal open over the list, if any: one per MFA flow. */
 type MfaModalName = 'disable' | 'email-enable' | 'app-enable' | 'switch-to-app' | 'switch-to-email';
 
-/** The authenticator apps irene suggests, with the platforms each runs on. */
+/** The authenticator apps suggested to the user, with the platforms each runs on. */
 const AUTHENTICATOR_APPS = [
   {
     platforms: () => akMT('mfaAppAndroidIosBlackberry'),

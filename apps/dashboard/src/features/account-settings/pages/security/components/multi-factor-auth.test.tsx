@@ -501,7 +501,7 @@ describe('MultiFactorAuth', () => {
       expect(bodies).toEqual([{ method: APP, otp: code }]);
     });
 
-    it('repeats irene’s mandated-MFA notice above the code, as irene does', async () => {
+    it('repeats the mandated-MFA notice above the code', async () => {
       mockSignedInUser();
       mockMfaMethods(APP);
 

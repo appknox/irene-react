@@ -77,7 +77,7 @@ function CloseOnUnmount({ isOpen, onUnmount }: Readonly<CloseOnUnmountProps>) {
 }
 
 /**
- * The row of controls under a step, aligned to the right as irene's are.
+ * The row of controls under a step, aligned to the right.
  *
  * @param props.children - The step's buttons, the one that moves on first.
  */

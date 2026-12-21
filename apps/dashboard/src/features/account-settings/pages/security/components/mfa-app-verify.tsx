@@ -1,5 +1,5 @@
 import { QRCodeSVG } from 'qrcode.react';
-import { type FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
@@ -21,9 +21,9 @@ interface MfaAppVerifyProps {
 /**
  * Sets an authenticator app up: the code to scan, then the first code it shows.
  *
- * The QR code carries the standard `otpauth://` URI irene builds, with the
- * address unescaped as irene leaves it, so an app set up from either reads the
- * same account name.
+ * The QR code carries the standard `otpauth://` URI with the address left
+ * unescaped, so the account name the authenticator app shows matches the
+ * address itself.
  *
  * @param props.secret - The TOTP secret the server generated.
  * @param props.email - The account's address, which names the entry in the app.
@@ -42,7 +42,7 @@ export function MfaAppVerify({
   onCancel,
   isVerifying,
 }: Readonly<MfaAppVerifyProps>) {
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     onContinue();
   };
