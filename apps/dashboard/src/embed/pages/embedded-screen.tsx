@@ -10,9 +10,7 @@ import {
 import { useEffect, useState } from 'react';
 
 import { holdScreen } from '@/embed/screen-wait';
-
-/* What sits between the open page and the page the host named, as this app's own tabs read. */
-const TITLE_SEPARATOR = ' | ';
+import { joinDocumentTitle } from '@/utils/document-title';
 
 /** Sends an address none of a screen's routes matches to its first page. */
 function RedirectToDefault({ to }: Readonly<{ to: string }>) {
@@ -164,25 +162,14 @@ export function EmbeddedScreen({
     The browser tab names the open page, ahead of what the host named it.
 
     The host does not transition as these pages change, so its title would
-    otherwise stay on whichever page the screen opened at. Where a page carries
-    irene's whole title, that is the whole name; otherwise what the host set is
-    kept as the rest of it, so the tab still reads out to the product.
+    otherwise stay on whichever page the screen opened at. What the host set is
+    kept as the rest of the name, so the tab still reads out to the product.
   */
   useEffect(() => {
     const hostTitle = document.title;
 
     const namePageInBrowserTab = () => {
-      const page = openPageTitle(router);
-
-      if (page === '') {
-        document.title = hostTitle;
-
-        return;
-      }
-
-      document.title = page.includes(TITLE_SEPARATOR)
-        ? page
-        : `${page}${TITLE_SEPARATOR}${hostTitle}`;
+      document.title = joinDocumentTitle(openPageTitle(router), hostTitle);
     };
 
     namePageInBrowserTab();

@@ -41,6 +41,7 @@ export const API_RECORD_TYPES = [
   'knoxiq-scan',
   'sbom-component-export',
   'store-release-readiness-scan',
+  'privacy-report',
 ] as const;
 
 /** A record's type. */

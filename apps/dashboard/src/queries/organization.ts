@@ -8,6 +8,9 @@ export const organizationKeys = {
   storeknox: () => [...organizationKeys.all(), 'storeknox'] as const,
   me: (orgId: number | string) => [...organizationKeys.all(), 'me', orgId] as const,
 
+  aiFeatures: (orgId: number | string) =>
+    [...organizationKeys.all(), 'ai-features', orgId] as const,
+
   membership: (orgId: number | string, userId: number | string) =>
     [...organizationKeys.all(), 'membership', orgId, userId] as const,
 
@@ -87,4 +90,20 @@ export const organizationNamespaceOptions = (orgId: number | undefined, namespac
     queryFn: () => OrganizationService.getOrganizationNamespace(Number(orgId), namespaceId),
     enabled: orgId !== undefined,
     retry: false,
+  });
+
+/**
+ * Builds the query for which AI features the organization has switched on.
+ *
+ * Separate from the entitlement on the organization itself: a screen offers an
+ * AI feature only where it was both bought and turned on.
+ *
+ * @param orgId - The organization to ask about.
+ * @returns Query options resolving to which AI features are on.
+ */
+export const organizationAiFeaturesOptions = (orgId: number | string) =>
+  queryOptions({
+    queryKey: organizationKeys.aiFeatures(orgId),
+    queryFn: () => OrganizationService.getOrganizationAiFeatures(orgId),
+    staleTime: Infinity,
   });

@@ -29,6 +29,7 @@ const SHADOW_SCALE = [
   '17',
   '18',
   '19',
+  '20',
 ];
 
 const twMerge = extendTailwindMerge({
