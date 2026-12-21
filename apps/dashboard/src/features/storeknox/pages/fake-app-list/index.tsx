@@ -122,7 +122,7 @@ export function FakeAppListLayout() {
   ] as const;
 
   return (
-    <div className="flex w-full flex-col" data-test-sk-fake-app-list>
+    <div className="flex w-full flex-col gap-6" data-test-sk-fake-app-list>
       {/* Banner and header stick as one block so the header always sits under the banner. */}
       <div className="sticky top-0 z-10 flex flex-col bg-background-subtle">
         <DetailsBanner app={app} />
@@ -177,6 +177,7 @@ export function FakeAppTabPage({ tab }: Readonly<{ tab: FakeAppTab }>) {
   const page = readFakeAppTabPage(search);
   const apps = useQuery(skFakeAppsOptions(skApp, { ...page, ...fakeAppTabQuery(tab) }));
   const { data: app } = useQuery(skInventoryAppOptions(skApp));
+  const { isReadOnly } = useSkApp(app);
   const copy = _tabCopy(tab);
 
   useErrorToast(apps.error);
@@ -241,6 +242,7 @@ export function FakeAppTabPage({ tab }: Readonly<{ tab: FakeAppTab }>) {
         apps={apps.data?.items}
         busy={apps.isPlaceholderData}
         loadingRowCount={loadingRowCount}
+        readOnly={isReadOnly}
         renderAction={
           tab === 'ignored'
             ? undefined

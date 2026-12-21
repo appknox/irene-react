@@ -33,7 +33,7 @@ export function FakeAppListHeader({ app }: Readonly<{ app: ApiSkInventoryApp }>)
   const { isAndroid: android } = useSkApp(app);
 
   return (
-    <div className="w-full pb-6" data-test-sk-fake-app-list-header>
+    <div className="w-full" data-test-sk-fake-app-list-header>
       <AkRouteBreadcrumbs className="pb-6" />
 
       <div className="flex w-full justify-between gap-2 border border-border bg-background p-6">
@@ -66,16 +66,16 @@ export function FakeAppListHeader({ app }: Readonly<{ app: ApiSkInventoryApp }>)
 
         <div className="flex items-center justify-end gap-3 self-end">
           <AkTooltip arrow title={akMT('storeknox.lastFakeAppDetectionDate')}>
-            <span
+            <button
+              type="button"
               className="inline-flex items-center gap-1 bg-neutral-100 px-1.5 py-0.75"
-              tabIndex={0}
             >
               <AkIcon name="material-symbols:event" className="size-4" />
 
               <AkTypography>
                 {formatDateTime(app.last_fake_detection_on, 'mediumDate')}
               </AkTypography>
-            </span>
+            </button>
           </AkTooltip>
 
           <AkMenu>

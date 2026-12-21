@@ -27,6 +27,8 @@ interface FakeAppTabTableProps {
   loadingRowCount?: number;
   /** The action cell of a row; no action column is drawn without it. */
   renderAction?: (app: ApiSkFakeApp) => ReactNode;
+  /** Whether the app is archived or decommissioned, which adds a banner above the list. */
+  readOnly?: boolean;
 }
 
 /** A table row: a copy, or a loading placeholder when it has none. */
@@ -60,6 +62,7 @@ export function FakeAppTabTable({
   busy = false,
   loadingRowCount = DEFAULT_LOADING_ROWS,
   renderAction,
+  readOnly = false,
 }: Readonly<FakeAppTabTableProps>) {
   const navigate = useNavigate();
   const isLoading = apps === undefined;
@@ -213,6 +216,11 @@ export function FakeAppTabTable({
       : []),
   ]);
 
+  /*
+    The rows scroll inside the page rather than lengthening it, so the header above them and the
+    pagination below stay in view. The cap is the viewport less everything around the rows, and
+    20px more of that where a read-only app adds its banner.
+  */
   return (
     <AkTable
       columns={columns}
@@ -222,7 +230,13 @@ export function FakeAppTabTable({
           : Array.from({ length: loadingRowCount }, (): FakeAppRow => ({}))
       }
       aria-busy={busy}
-      wrapperClassName={cn(busy && 'opacity-60')}
+      scrollIndicators="all"
+      stickyHeader
+      wrapperClassName={cn(
+        'overflow-y-auto',
+        readOnly ? 'max-h-[calc(100vh-540px)]' : 'max-h-[calc(100vh-520px)]',
+        busy && 'opacity-60'
+      )}
       hoverable={!isLoading}
       caption={akMT('storeknox.fakeAppsTitle')}
       onRowClick={isLoading ? undefined : (row) => row.app && openDetails(row.app)}
