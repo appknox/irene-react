@@ -158,6 +158,9 @@ importers:
       '@irene/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@irene/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
       '@irene/websocket':
         specifier: workspace:*
         version: link:../../packages/websocket
