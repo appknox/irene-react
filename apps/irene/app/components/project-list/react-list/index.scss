@@ -1,0 +1,17 @@
+.react-list-skeleton {
+  padding: 0.714em 0em;
+}
+
+.react-list-skeleton-header {
+  background-color: var(--project-list-header-background-color);
+  border: 1px solid var(--project-list-header-border-color);
+  border-radius: var(--project-list-header-border-radius);
+}
+
+.react-list-skeleton-header-title {
+  padding: 1em 1.285em;
+}
+
+.react-list-skeleton-filters {
+  padding: 0.785em 1.285em;
+}
