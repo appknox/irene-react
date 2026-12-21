@@ -1,6 +1,10 @@
 /* The gutters and width the React screen holds itself to, so the swap moves nothing. */
 .page {
   width: 100%;
+
+  /* The floor PageWrapper gives a dashboard page, which the React screen fills in turn. */
+  min-height: calc(100vh - 56px);
+  background-color: var(--page-wrapper-background-color);
   padding: 1em 1.5em 1.5em 1.5em;
   box-sizing: border-box;
 }
@@ -35,14 +39,28 @@
   box-sizing: border-box;
 }
 
+/* The block the React screen draws the table on, which is white behind every row. */
+.table-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: var(--background-main);
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
   background-color: var(--background-main);
   table-layout: fixed;
 
+  /* The rows paint over the table, so each carries the colour the React table gives it. */
   thead tr {
+    background-color: var(--neutral-grey-100);
     border: 1px solid var(--border-color-1);
+  }
+
+  tbody tr {
+    background-color: var(--background-main);
   }
 
   th {

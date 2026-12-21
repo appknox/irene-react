@@ -1,6 +1,10 @@
 /* The gutters and width the React screen holds itself to, so the swap moves nothing. */
 .page {
   width: 100%;
+
+  /* The floor PageWrapper gives a dashboard page, which the React screen fills in turn. */
+  min-height: calc(100vh - 56px);
+  background-color: var(--page-wrapper-background-color);
   padding: 1em 1.5em 1.5em 1.5em;
   box-sizing: border-box;
 }

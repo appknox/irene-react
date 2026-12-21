@@ -38,54 +38,56 @@
       </AkStack>
     </div>
 
-    <table local-class='table'>
-      <thead>
-        <tr>
-          <th local-class='platform centered'>{{t 'platform'}}</th>
-          <th local-class='application'>{{t 'application'}}</th>
-          <th local-class='scanned'>{{t 'privacyModule.lastScannedOn'}}</th>
-          <th local-class='status centered'>{{t 'status'}}</th>
-          <th local-class='action centered'>{{t 'action'}}</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {{#each this.rows as |row|}}
-          <tr data-test-privacy-embed-skeleton-row={{row}}>
-            <td local-class='centered'>
-              <AkSkeleton @variant='circular' @width='21px' @height='21px' />
-            </td>
-
-            <td>
-              <AkStack @alignItems='center' @spacing='1.5'>
-                <AkSkeleton @variant='rounded' @width='40px' @height='40px' />
-
-                <AkStack @direction='column' @spacing='0.5'>
-                  <AkSkeleton @width='128px' @height='14px' />
-
-                  <AkSkeleton @width='96px' @height='14px' />
-                </AkStack>
-              </AkStack>
-            </td>
-
-            <td>
-              <AkStack @alignItems='center' local-class='scanned-cell'>
-                <AkSkeleton @variant='circular' @width='10px' @height='10px' />
-
-                <AkSkeleton @width='88px' @height='14px' />
-              </AkStack>
-            </td>
-
-            <td local-class='centered'>
-              <AkSkeleton @variant='rectangular' @width='88px' @height='22px' />
-            </td>
-
-            <td local-class='centered'>
-              <AkSkeleton @variant='circular' @width='31px' @height='31px' />
-            </td>
+    <div local-class='table-card'>
+      <table local-class='table'>
+        <thead>
+          <tr>
+            <th local-class='platform centered'>{{t 'platform'}}</th>
+            <th local-class='application'>{{t 'application'}}</th>
+            <th local-class='scanned'>{{t 'privacyModule.lastScannedOn'}}</th>
+            <th local-class='status centered'>{{t 'status'}}</th>
+            <th local-class='action centered'>{{t 'action'}}</th>
           </tr>
-        {{/each}}
-      </tbody>
-    </table>
+        </thead>
+
+        <tbody>
+          {{#each this.rows as |row|}}
+            <tr data-test-privacy-embed-skeleton-row={{row}}>
+              <td local-class='centered'>
+                <AkSkeleton @variant='circular' @width='21px' @height='21px' />
+              </td>
+
+              <td>
+                <AkStack @alignItems='center' @spacing='1.5'>
+                  <AkSkeleton @variant='rounded' @width='40px' @height='40px' />
+
+                  <AkStack @direction='column' @spacing='0.5'>
+                    <AkSkeleton @width='128px' @height='14px' />
+
+                    <AkSkeleton @width='96px' @height='14px' />
+                  </AkStack>
+                </AkStack>
+              </td>
+
+              <td>
+                <AkStack @alignItems='center' local-class='scanned-cell'>
+                  <AkSkeleton @variant='circular' @width='10px' @height='10px' />
+
+                  <AkSkeleton @width='88px' @height='14px' />
+                </AkStack>
+              </td>
+
+              <td local-class='centered'>
+                <AkSkeleton @variant='rectangular' @width='88px' @height='22px' />
+              </td>
+
+              <td local-class='centered'>
+                <AkSkeleton @variant='circular' @width='31px' @height='31px' />
+              </td>
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
