@@ -65,11 +65,45 @@ describe('DeveloperSettingsPage', () => {
   });
 
   describe('the list of tokens', () => {
-    it('shows no table until the account has a token', async () => {
+    it('says there is no token yet, and where the control that makes one is', async () => {
       await renderAtRoute(DEVELOPER_SETTINGS);
 
       expect(await nameInput()).toBeInTheDocument();
+      expect(screen.getByText(akMT('personalAccessTokenEmptyTitle'))).toBeInTheDocument();
+
+      expect(
+        screen.getByText(akMT('personalAccessTokenCreate'), { selector: 'strong' })
+      ).toBeInTheDocument();
+
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    });
+
+    it("holds the table's own shape while the tokens are read", async () => {
+      let release = () => {};
+
+      /* One promise for every call, so a retry cannot leave a request hanging past this test. */
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+      server.use(
+        http.get(LIST_URL, async () => {
+          await held;
+
+          return HttpResponse.json({ data: [] });
+        })
+      );
+
+      const { container } = await renderAtRoute(DEVELOPER_SETTINGS);
+      const skeleton = () => container.querySelector('[data-test-personal-token-table-skeleton]');
+
+      await waitFor(() => expect(skeleton()).toBeInTheDocument());
+      expect(screen.queryByText(akMT('personalAccessTokenEmptyTitle'))).not.toBeInTheDocument();
+
+      release();
+
+      expect(await screen.findByText(akMT('personalAccessTokenEmptyTitle'))).toBeInTheDocument();
+      expect(skeleton()).not.toBeInTheDocument();
     });
 
     it('lists each token with its name and key', async () => {

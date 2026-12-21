@@ -1743,6 +1743,8 @@
   "permissionChanged": "権限が変更されました",
   "personalAccessTokenCreate": "トークンの生成",
   "personalAccessTokenDesc": "Tokens you have generated that can be used to access the API",
+  "personalAccessTokenEmptyDescription": "Click on <strong>Generate token</strong> to add a new token",
+  "personalAccessTokenEmptyTitle": "No Token Generated",
   "personalAccessTokens": "作成されました ->　作成日",
   "personalTokenNameDuplicate": "Duplicate token name, please choose a different name",
   "personalTokenGenerated": "パーソナルアクセストークンが生成されました",

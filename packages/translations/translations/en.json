@@ -1743,6 +1743,8 @@
   "permissionChanged": "Permission changed successfully!",
   "personalAccessTokenCreate": "Generate token",
   "personalAccessTokenDesc": "Tokens you have generated that can be used to access the API",
+  "personalAccessTokenEmptyDescription": "Click on <strong>Generate token</strong> to add a new token",
+  "personalAccessTokenEmptyTitle": "No Token Generated",
   "personalAccessTokens": "Personal access tokens",
   "personalTokenNameDuplicate": "Duplicate token name, please choose a different name",
   "personalTokenGenerated": "Personal access token generated successfully.",
