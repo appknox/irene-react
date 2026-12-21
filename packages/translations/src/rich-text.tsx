@@ -11,5 +11,6 @@ export const RICH_TEXT_TAGS = {
   em: (chunks: ReactNode[]) => <em>{chunks}</em>,
   code: (chunks: ReactNode[]) => <code>{chunks}</code>,
   span: (chunks: ReactNode[]) => <span>{chunks}</span>,
+  kbd: (chunks: ReactNode[]) => <kbd>{chunks}</kbd>,
   br: () => <br />,
 } satisfies Record<RichTextTagName, (chunks: ReactNode[]) => ReactNode>;

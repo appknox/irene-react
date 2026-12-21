@@ -66,7 +66,7 @@ describe('findUnsupportedTags', () => {
   it('accepts every tag that has a renderer', () => {
     expect(
       findUnsupportedTags({
-        en: { a: '<b>b</b><strong>s</strong><em>e</em><code>c</code><span>x</span>a<br></br>b' },
+        en: { a: '<b>b</b><strong>s</strong><em>e</em><code>c</code><span>x</span><kbd>k</kbd>a<br></br>b' },
       })
     ).toEqual([]);
   });
@@ -75,7 +75,7 @@ describe('findUnsupportedTags', () => {
     const [problem] = findUnsupportedTags({ en: { link: 'Read <a>the docs</a>' } });
 
     expect(problem).toContain('en: "link" uses <a>, which has no renderer.');
-    expect(problem).toContain('Use one of <b>, <strong>, <em>, <code>, <span>, <br>');
+    expect(problem).toContain('Use one of <b>, <strong>, <em>, <code>, <span>, <kbd>, <br>');
     expect(problem).toContain('add "a" to RICH_TEXT_TAG_NAMES');
     expect(problem).toContain('RICH_TEXT_TAGS in packages/translations/src/rich-text.tsx');
   });

@@ -234,7 +234,9 @@
     "outdated": "OUTDATED",
     "vulnerable": "VULNERABLE",
     "secure": "SECURE",
-    "unknown": "UNKNOWN"
+    "unknown": "UNKNOWN",
+    "skipped": "SKIPPED",
+    "timedOut": "TIMED OUT"
   },
   "circleCIPipeline": "Circle CI Pipeline",
   "clear": "Clear",
@@ -2309,22 +2311,22 @@
     "fixedVersions": "Fixed Versions",
     "generatedDate": "Generated Date",
     "versionCode": "Version Code",
-    "lastSbomAnalysisOn": "Last SBOM Analysis On",
+    "lastSbomAnalysisOn": "Last SCA Analysis On",
     "latestVersion": "Latest Version",
     "parentComponentNotFound": "Parent component not found",
-    "pastSbomAnalyses": "Past SBOM Analyses",
-    "pastSbomAnalysesDescription": "Here you see all SBOM reports related to the {projectName} project.",
+    "pastSbomAnalyses": "Past SCA Analyses",
+    "pastSbomAnalysesDescription": "Here you can see all SCA reports related to the {projectName} project.",
     "appScanEmptyText": {
-      "title": "No SBOM Analyses",
-      "description": "No SBOM analyses has been done for this application (Project). Kindly upload the app to initiate an SBOM analysis"
+      "title": "No SCA Analyses",
+      "description": "No SCA analyses has been done for this application (Project). Kindly upload the app to initiate an SCA analysis"
     },
     "sbomScanStatusError": {
-      "title": "SBOM Analysis Error",
-      "description": "SBOM analysis for this application could not be completed due to some issues. Kindly reupload and check again. If this issue persists, please reach out to the support team."
+      "title": "SCA Analysis Error",
+      "description": "SCA analysis for this application could not be completed due to some issues. Kindly reupload and check again. If this issue persists, please reach out to the support team."
     },
     "sbomScanStatusProgress": {
-      "title": "SBOM Analysis in Progress",
-      "description": "SBOM Analysis for this application is currently in progress. Please wait for a few moments for it to be completed."
+      "title": "SCA Analysis in Progress",
+      "description": "SCA Analysis for this application is currently in progress. Please wait for a few moments for it to be completed."
     },
     "sbomReport": "SBOM Report",
     "sbomSummary": "SBOM Summary",
@@ -2336,7 +2338,7 @@
       "uncoverVulnerabilities": "Quickly uncover vulnerable and outdated components to take corrective action.",
       "componentInsights": "Get valuable insights related to the components, such as the Author, License, and the Version used."
     },
-    "sbomContactMessage": "Thanks for showing interest in SBOM. Our team will get back to you.",
+    "sbomContactMessage": "Thanks for showing interest in SCA. Our team will get back to you.",
     "totalComponents": "Total Components",
     "mlModel": "ML Model",
     "machineLearningModel": "Machine Learning Model",
@@ -2358,7 +2360,8 @@
       "noAppsFound": "No apps found for this component.",
       "componentNotFoundInApp": "Could not find this component in the selected app.",
       "downloadXlsx": "Download .xlsx",
-      "exportFailed": "Couldn't generate the export. Please try again."
+      "exportFailed": "エクスポートを生成できませんでした。もう一度お試しください。",
+      "showHistory": "スキャン履歴を含める"
     },
     "allComponentsAndVulnerabilities": "All Components and Vulnerabilities",
     "components": "Components",
@@ -2379,27 +2382,206 @@
     "vulnerabilityId": "Vulnerability ID",
     "cvssV3Score": "CVSS V3 Score",
     "severity": "Severity",
-    "sbomAppTitle": "Software Bill of Materials (SBOM)",
+    "sbomAppTitle": "Software Composition Analysis (SCA)",
     "sbomAppDescription": "Identify the components used in your mobile application and any vulnerabilities associated with it.",
     "sbomAppEmptyText": {
-      "title": "No SBOM Applications",
+      "title": "No SCA Applications",
       "description": "Uh, Oh!. Looks like you have not been granted access to any application (Project) or there have been no applications uploaded yet. Please contact the 'Owner' in your organization for more details."
     },
-    "sbomGeneratedOn": "SBOM Generated On",
-    "sbomDownloadReportDescription": "Here you able to download different types of SBOM scan reports.",
-    "sbomDownloadPdfPrimaryText": "Detailed Report (pdf)",
+    "sbomGeneratedOn": "SCA Generated On",
+    "sbomDownloadReportDescription": "You can generate & download the SCA reports below",
+    "sbomDownloadPdfPrimaryText": "SBOM - Detailed Report (pdf)",
     "sbomDownloadJsonPrimaryText": "Cyclone DX (json)",
     "sbomDownloadJsonSecondaryText": "No Password Required",
     "viewReport": "View Report",
-    "scanReports": "Scan Reports",
+    "scanReports": "SCA Reports",
     "neverInitiated": "Never Initiated",
-    "noScanAlertDescription": "Upload the app to initiate SBOM analysis.",
-    "generateReportDescription": "Report is not available yet. Please click on the Generate button to access the SBOM report.",
+    "noScanAlertDescription": "Upload the app to initiate SCA analysis.",
+    "generateReportDescription": "Report is not available yet. Please click on the Generate button to access the SCA report.",
     "scanReportEmptyText": {
-      "title": "No SBOM Report Found",
-      "description": "We could not locate any report associated with this SBOM analysis."
+      "title": "No SCA Report Found",
+      "description": "We could not locate any report associated with this SCA analysis."
     },
-    "noComponentsFoundFilter": "No components found for the selected filter. Please try a different filter."
+    "noComponentsFoundFilter": "No components found for the selected filter. Please try a different filter.",
+    "aiAssociatedModel": "関連モデル",
+    "aiBomComponents": "AI BoM Components",
+    "aiBomFeatures": {
+      "discoverAiComponents": "Discover ML models, AI SDKs, and cloud AI endpoints embedded in your app.",
+      "providerModelInsights": "Get provider, model, and version insights for every AI component in use.",
+      "uncoverAiSecrets": "Uncover exposed AI secrets and risky AI configurations to take corrective action.",
+      "unifiedVisibility": "Get complete visibility into AI usage, right alongside your existing SBOM."
+    },
+    "aiBomFeaturesTitle": "AI-BOM",
+    "aiBomNewFeatureEmptyText": {
+      "description": "To get the AI BoM Components, please re-upload the application.",
+      "title": "New Feature Available. Upload your app again."
+    },
+    "aiFamilyColumn": "ファミリー",
+    "aiPurposeColumn": "用途",
+    "aiPurposeFallback": {
+      "cloudEndpoint": "Remote Inference",
+      "config": "Model Configuration",
+      "library": "On-Device Inference Runtime",
+      "model": "General AI Model",
+      "platformManagedAi": "On-Device AI Capability",
+      "runtimeModelReference": "Runtime Model Reference",
+      "supporting": "Supporting Artifact",
+      "tokenizer": "Text Tokenization"
+    },
+    "aiTypeLabel": {
+      "cloudEndpoint": "クラウドエンドポイント",
+      "library": "AI SDK",
+      "model": "MLモデル",
+      "platformManagedAi": "プラットフォーム管理AI",
+      "runtimeModelReference": "Runtime Model Reference"
+    },
+    "componentInsights": {
+      "hideComponentDetails": "Hide component details",
+      "latest": "Latest",
+      "loadError": "Could not load the vulnerabilities of this component.",
+      "noKnownVulnerabilities": "No known vulnerabilities.",
+      "openAdvisory": "Open the advisory",
+      "openGithubAdvisory": "Open the GitHub Security Advisory",
+      "outdated": "This component is outdated: {current} → {latest}.",
+      "reachabilityOverview": "Reachability Overview",
+      "showComponentDetails": "Show component details",
+      "title": "Reachability Insights"
+    },
+    "dependencyType": "依存関係タイプ",
+    "foundInLocations": "検出場所",
+    "introducingSCA": "Introducing Software Composition Analysis (SCA)",
+    "modelIdentificationMethod": "識別方法",
+    "modelIdentifiedHeuristic": "ファイル内のテンソル/演算子名の一致から推定されました(不正確な場合があります)",
+    "modelIdentifiedVerified": "モデル自体に埋め込まれたメタデータから識別されました",
+    "noComponentsMatch": "No components match \"{query}\"",
+    "purpose": "Purpose",
+    "reachability": {
+      "alsoAffectedNotCalled": "Also affected, not called ({count})",
+      "analysisDetail": "Analysis detail",
+      "callStatusUnknown": "Vulnerable functions, call status unknown ({count})",
+      "checkHere": "Check here",
+      "detailsTitle": "Reachability Details",
+      "entersComponent": "Enters {component}",
+      "entersThirdPartyCode": "Enters third-party code",
+      "entryPoint": "Entry point",
+      "fixHere": "Fix here",
+      "fullSignatures": "Full signatures",
+      "howItWorks": "We scan the app binary for a call path from the app's own code to the vulnerable function. A Reachable result means such a path was found.",
+      "howYourAppReachesIt": "How your app reaches it",
+      "inconclusive": "Inconclusive",
+      "noPathFound": "Not reachable",
+      "pathFound": "Reachable",
+      "platformCode": "Platform code",
+      "potential": "Potentially reachable",
+      "reasoning": "Reasoning",
+      "shortNames": "Short names",
+      "title": "Reachability",
+      "unsupported": "Not supported",
+      "viewInsight": "View reachability insight",
+      "vulnerableFunction": "Vulnerable function",
+      "whyInconclusive": "Why this is inconclusive",
+      "yourCode": "Your code",
+      "explanation": {
+        "reachable": "A call path from the app's code to the vulnerable function was found.",
+        "potential": "A path likely exists, but it depends on runtime behavior or an ambiguous code match that cannot be confirmed statically.",
+        "noPathFound": "The vulnerable code is in the app, but no entry point calls it in this build.",
+        "inconclusive": "Analysis could not determine whether the vulnerable function is called.",
+        "unsupported": "This vulnerability type or app framework is not covered by reachability analysis yet."
+      },
+      "blockerCategories": {
+        "noTargetData": "No target data",
+        "notInBinary": "Not found in app binary",
+        "ambiguousSymbol": "Multiple iOS function matches",
+        "iosEntryPoint": "iOS entry point not identified",
+        "iosIndirectCalls": "Indirect iOS calls not traced",
+        "obfuscation": "Obfuscated code",
+        "dynamicCode": "Dynamic code loading",
+        "nativeBoundary": "Native (C/C++) code",
+        "framework": "Flutter / React Native boundary",
+        "limitedEvidence": "Limited evidence",
+        "artifact": "Package not fully analyzed",
+        "resourceLimit": "Analysis limit reached",
+        "other": "Analysis limitation"
+      }
+    },
+    "reachabilityInsights": {
+      "completeTab": "Complete analysis",
+      "emptyDescription": "Reachability analysis ran on this scan, but no vulnerable component has a reachable, potentially reachable or inconclusive result.",
+      "emptyTitle": "No reachability findings",
+      "inProgressDescription": "Findings will appear here once the analysis completes. You can view the complete analysis in the meantime.",
+      "inProgressTitle": "Reachability analysis in progress",
+      "tab": "Reachability insights",
+      "viewComplete": "View complete analysis"
+    },
+    "referenceLink": "Reference Link",
+    "remediation": {
+      "action": "Upgrade {component} {current}",
+      "actionNoCurrent": "Upgrade {component} to",
+      "cocoapods": {
+        "caution": "If another pod needs a different version, update that pod instead."
+      },
+      "coverage": {
+        "all": "Fixes all {count} vulnerabilities in this component.",
+        "partial": "Fixes {fixed} of {total} vulnerabilities in this component.",
+        "single": "Fixes this vulnerability."
+      },
+      "find": {
+        "cocoapods": "It is listed in your Podfile.",
+        "maven": "It is listed in the dependencies block of app/build.gradle (or build.gradle.kts), or in gradle/libs.versions.toml if you use a version catalog.",
+        "npm": "It is listed in package.json.",
+        "other": "Look for {component} in your package manifest.",
+        "transitive": "You won't find {component} in your build file. It comes in through {parent}."
+      },
+      "maven": {
+        "buildFileBody": "In Android Studio, open <strong>Gradle Scripts</strong> → <code>build.gradle</code> or <code>build.gradle.kts</code> <strong>(Module :app)</strong>. Press <kbd>Ctrl+F</kbd> (Mac: <kbd>⌘F</kbd>) and search for <code>{target}</code>. You should find:",
+        "buildFileTitle": "Find <code>{target}</code> in your app module's build file",
+        "catalogBody": "Newer projects keep versions in <code>gradle/libs.versions.toml</code>. Search it for <code>{target}</code>. The version sits under <code>[versions]</code>, and the build file refers to it as something like <code>{alias}</code>. Older projects may set it in the root <code>build.gradle</code> as an <code>ext</code> variable.",
+        "catalogTitle": "Not there? Check the version catalog",
+        "confirmBody": "Open <strong>View → Tool Windows → Terminal</strong> in Android Studio. It opens in the project root. Run:",
+        "confirmTitle": "Confirm what Gradle actually resolves",
+        "usagesBody": "Press <kbd>Ctrl+Shift+F</kbd> (Mac: <kbd>⌘⇧F</kbd>) (Find in Files) and search for <code>import {pkg}</code>.",
+        "usagesTitle": "Find where your code uses it",
+        "windowsNote": "On Windows, use <code>gradlew.bat</code> and put the command on one line."
+      },
+      "npm": {
+        "managerNote": "Use whichever block matches your package manager."
+      },
+      "openOnMavenCentral": "Open {component} {version} on Maven Central",
+      "ownFix": "This vulnerability is fixed in {version}.",
+      "patchRelease": "Small patch update in the same {line} line.",
+      "retestIntro": "After upgrading, try these parts of the app:",
+      "steps": {
+        "find": "Find it",
+        "retest": "Retest",
+        "upgrade": "Upgrade"
+      },
+      "title": "Remediation",
+      "transitiveUpgrade": "Because {parent} brings it in, pin the version instead of editing {parent}.",
+      "upgradeBody": "Change {component} to {version}.",
+      "usedBy": "Used by {advisory}"
+    },
+    "sbomComponents": "SBOM Components",
+    "sbomFeaturesTitle": "SBOM",
+    "scaBreadcrumbTitle": "Software Composition Analysis (SCA)",
+    "scaOverview": "SBOMs provide visibility into the software supply chain, helping your organization identify potential vulnerabilities and security risks. AI-BOM extends that same visibility to the AI inside your apps — model files, AI SDKs, cloud AI endpoints, and the secrets that connect to them.",
+    "scanStages": {
+      "composition": "Composition",
+      "vulnerabilityScan": "Vulnerability Scan"
+    },
+    "searchComponents": "Search components",
+    "staleFileTooltip": "このスキャンの1つ以上のコンポーネントでデータが古い可能性があります。再スキャンを推奨します。",
+    "staleVersionDataTooltip": "スキャン時に記録されたものより<br/>新しいアップストリームバージョンが利用可能です。",
+    "staleVulnDataTooltip": "脆弱性情報が古い可能性があります。再スキャンを推奨します。",
+    "supportingArtifact": "Supporting Artifact",
+    "componentsLoadFailed": "Failed to load SBOM components. Please try again later.",
+    "stale": "古いデータ",
+    "cloudEndpoint": "Cloud Endpoint",
+    "secret": "Secret",
+    "config": "Config",
+    "platformManagedAI": "Platform Managed AI",
+    "aiRuntime": "AI Runtime",
+    "aiBomDownloadPdfPrimaryText": "AI BoM - Detailed Report (pdf)",
+    "aiComponents": "AIコンポーネント"
   },
   "scan": "診断",
   "scanned": "scanned",
@@ -3329,7 +3511,6 @@
     "purgeApiAnalyses": "Purge API Analyses"
   },
   "partnerDashboard": "Partner Dashboard",
-  "paginationRange": "{start}-{end} of {total} {label}",
   "windows": "Windows",
   "integrations": "Integrations",
   "jiraSecurity": {

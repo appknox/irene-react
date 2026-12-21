@@ -12,7 +12,7 @@ describe('RICH_TEXT_TAGS', () => {
     );
   });
 
-  it.each(['b', 'strong', 'em', 'code', 'span'] as const)(
+  it.each(['b', 'strong', 'em', 'code', 'span', 'kbd'] as const)(
     'renders <%s> around its content',
     (name) => {
       const { container } = render(<Fragment>{RICH_TEXT_TAGS[name](['content'])}</Fragment>);
