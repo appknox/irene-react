@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { MfaService, type ApiMfaSetupToken } from '@irene/api/services/mfa';
 import { unlessRateLimited } from '@irene/api/utils/errors';
@@ -88,7 +88,7 @@ export function MfaSwitchToApp({ email, onClose }: Readonly<MfaSwitchToAppProps>
   return (
     <MfaModal title={akMT('mfaSwitchToAppTitle')} {...modalProps}>
       {!appSetup && step === 'confirm' && (
-        <>
+        <Fragment>
           <AkModalBody>
             <AkTypography data-test-switch-to-app-desc>
               {akMT('mfaSwitchToAppDescription')}
@@ -108,7 +108,7 @@ export function MfaSwitchToApp({ email, onClose }: Readonly<MfaSwitchToAppProps>
               {akMT('cancel')}
             </AkButton>
           </MfaModalFooter>
-        </>
+        </Fragment>
       )}
 
       {!appSetup && step === 'email' && (

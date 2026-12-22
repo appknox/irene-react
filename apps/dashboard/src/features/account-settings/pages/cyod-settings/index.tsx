@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkDivider } from '@irene/ui/ak-divider';
@@ -31,7 +33,7 @@ export function CyodSettingsPage() {
       <AkTypography variant="h5">{akMT('cyod.registration.title')}</AkTypography>
 
       {selected?.cyod_registration_enabled ? (
-        <>
+        <Fragment>
           <div className="flex w-full items-start justify-between gap-3.5">
             <div className="flex flex-col gap-1.75">
               <AkTypography variant="subtitle1">
@@ -59,7 +61,7 @@ export function CyodSettingsPage() {
             subheading={akMT('cyod.settings.connectedDeviceDesc')}
             emptyHint={akMT('cyod.settings.emptyHint')}
           />
-        </>
+        </Fragment>
       ) : (
         <div
           className="

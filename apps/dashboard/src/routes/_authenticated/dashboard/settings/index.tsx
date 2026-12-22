@@ -1,8 +1,7 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
+import { redirectToPage } from '@/actions/redirect-to-page';
 
 /* Account settings has no landing page: it opens on the general tab, as irene's route does. */
 export const Route = createFileRoute('/_authenticated/dashboard/settings/')({
-  beforeLoad: () => {
-    throw redirect({ to: '/dashboard/settings/general', replace: true });
-  },
+  beforeLoad: () => redirectToPage('/dashboard/settings/general'),
 });

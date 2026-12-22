@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { Fragment, useState, type SubmitEvent } from 'react';
 
 import { MfaService } from '@irene/api/services/mfa';
 import { ENUMS } from '@irene/enums';
@@ -68,7 +68,7 @@ export function MfaSwitchToEmail({ email, onClose }: Readonly<MfaSwitchToEmailPr
   });
 
   /** Keeps the form from navigating, and sends the code once one is typed. */
-  const submitOtp = (event: FormEvent<HTMLFormElement>, otp: string, send: () => void) => {
+  const submitOtp = (event: SubmitEvent<HTMLFormElement>, otp: string, send: () => void) => {
     event.preventDefault();
     sendOtpIfTyped(otp, send);
   };
@@ -76,7 +76,7 @@ export function MfaSwitchToEmail({ email, onClose }: Readonly<MfaSwitchToEmailPr
   return (
     <MfaModal title={akMT('mfaSwitchToEmailTitle')} {...modalProps}>
       {!emailToken && step === 'confirm' && (
-        <>
+        <Fragment>
           <AkModalBody>
             <AkTypography data-test-switch-to-email-desc>
               {akMT('mfaSwitchToEmailDescription')}
@@ -92,7 +92,7 @@ export function MfaSwitchToEmail({ email, onClose }: Readonly<MfaSwitchToEmailPr
               {akMT('cancel')}
             </AkButton>
           </MfaModalFooter>
-        </>
+        </Fragment>
       )}
 
       {!emailToken && step === 'app' && (

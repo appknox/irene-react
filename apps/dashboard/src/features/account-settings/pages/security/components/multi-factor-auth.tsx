@@ -93,13 +93,13 @@ export function MultiFactorAuth() {
             {akMT('disableMFADenied')}
 
             {me?.is_owner && (
-              <>
+              <Fragment>
                 <span>{akMT('disableThisIn')}</span>
 
                 <AkLink asChild color="inherit" className="font-semibold">
                   <Link to="/dashboard/organization/settings">{akMT('organizationSettings')}</Link>
                 </AkLink>
-              </>
+              </Fragment>
             )}
           </AkAlertDescription>
         </AkAlert>

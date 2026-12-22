@@ -63,7 +63,7 @@ function GuideCommand({ code }: Readonly<{ code: string }>) {
 }
 
 /** A link that leaves the guide, in a new tab so the steps stay open. */
-function _GuideLink({ href, children }: Readonly<{ href: string; children: ReactNode }>) {
+function GuideLink({ href, children }: Readonly<{ href: string; children: ReactNode }>) {
   return (
     <AkLink href={href} target="_blank" rel="noopener noreferrer" className="font-medium">
       {children}
@@ -72,7 +72,7 @@ function _GuideLink({ href, children }: Readonly<{ href: string; children: React
 }
 
 /** A name, variable or file the guide refers to, set apart from the prose. */
-function _Code({ children }: Readonly<{ children: ReactNode }>) {
+function Code({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <code className="rounded-xs bg-background-subtle px-1 py-0.5 font-mono text-sm">
       {children}
@@ -81,7 +81,7 @@ function _Code({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 /** One numbered step. */
-function _Step({ children }: Readonly<{ children: ReactNode }>) {
+function Step({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <li className="pl-1">
       <AkTypography tag="div" variant="body2" className="flex flex-col gap-1">
@@ -92,12 +92,12 @@ function _Step({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 /** A screenshot of the tool's own screen, at the width of the step. */
-function _Screenshot({ src, alt }: Readonly<{ src: string; alt: string }>) {
+function Screenshot({ src, alt }: Readonly<{ src: string; alt: string }>) {
   return <img src={src} alt={alt} className="mt-1.75 w-full rounded-sm border border-border" />;
 }
 
 /** A note under a command, in smaller type. */
-function _Note({ children }: Readonly<{ children: ReactNode }>) {
+function Note({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <AkTypography variant="body2" color="textSecondary">
       {children}
@@ -110,9 +110,9 @@ function _Note({ children }: Readonly<{ children: ReactNode }>) {
  * Settings is a router `Link`, so the path is checked against the route tree,
  * and opens in a new tab like the guide's other links.
  */
-function _GenerateTokenStep({ suffix }: Readonly<{ suffix?: string }>) {
+function GenerateTokenStep({ suffix }: Readonly<{ suffix?: string }>) {
   return (
-    <_Step>
+    <Step>
       <span>
         Generate a personal access token from{' '}
         <AkLink asChild className="font-medium">
@@ -126,38 +126,38 @@ function _GenerateTokenStep({ suffix }: Readonly<{ suffix?: string }>) {
         </AkLink>
         {suffix}
       </span>
-    </_Step>
+    </Step>
   );
 }
 
 /** Any pipeline that runs a shell: CircleCI, Bitbucket and GitLab. */
-function _CliGuide() {
+function CliGuide() {
   return (
     <div className="flex flex-col gap-3.5">
       <ul className="flex list-disc flex-col gap-3.5 pl-5.25">
-        <_GenerateTokenStep />
+        <GenerateTokenStep />
 
-        <_Step>
+        <Step>
           <span>
-            Set environment variable <_Code>APPKNOX_ACCESS_TOKEN</_Code> with the personal token:
+            Set environment variable <Code>APPKNOX_ACCESS_TOKEN</Code> with the personal token:
           </span>
 
           <GuideCommand code="export APPKNOX_ACCESS_TOKEN=<personal access token>" />
-        </_Step>
+        </Step>
 
-        <_Step>
+        <Step>
           <span>Download the appknox binary:</span>
 
           <GuideCommand code={DOWNLOAD_BINARY} />
-        </_Step>
+        </Step>
 
-        <_Step>
+        <Step>
           <span>Upload the app file to Appknox platform for scanning:</span>
 
           <GuideCommand code="appknox upload <path to apk/ipa file>" />
-        </_Step>
+        </Step>
 
-        <_Step>
+        <Step>
           <span>
             Check if the automated scanner detected any vulnerability above (or equal to) the
             specified risk level, and optionally enforce a minimum health score:
@@ -165,13 +165,13 @@ function _CliGuide() {
 
           <GuideCommand code="appknox cicheck <file-id> --risk-threshold <low|medium|high|critical> --health-score-threshold <0-100>" />
 
-          <_Note>
-            <_Code>--health-score-threshold</_Code> (optional) — fails the check if the app&apos;s
+          <Note>
+            <Code>--health-score-threshold</Code> (optional) — fails the check if the app&apos;s
             health score falls below the specified value (0–100).
-          </_Note>
-        </_Step>
+          </Note>
+        </Step>
 
-        <_Step>
+        <Step>
           <span>
             Tip: You can combine the upload and cicheck command as below which will list down all
             the vulnerabilities equal to or above the specified risk threshold and will exit with an
@@ -179,89 +179,88 @@ function _CliGuide() {
           </span>
 
           <GuideCommand code="appknox upload <path to apk/ipa file> | xargs appknox cicheck --risk-threshold <low|medium|high|critical> --health-score-threshold <0-100>" />
-        </_Step>
+        </Step>
       </ul>
 
       <AkTypography variant="body2">
         For more configuration options:{' '}
-        <_GuideLink href="https://github.com/appknox/appknox-go">github.com/appknox-go</_GuideLink>
+        <GuideLink href="https://github.com/appknox/appknox-go">github.com/appknox-go</GuideLink>
       </AkTypography>
     </div>
   );
 }
 
 /** Microsoft App Center, through a post-build script. */
-function _AppCenterGuide() {
+function AppCenterGuide() {
   return (
     <ol className="flex list-decimal flex-col gap-3.5 pl-5.25">
-      <_GenerateTokenStep />
+      <GenerateTokenStep />
 
-      <_Step>
+      <Step>
         <span>
-          Create a file <_Code>appcenter-post-build.sh</_Code> in your source code repository as per
+          Create a file <Code>appcenter-post-build.sh</Code> in your source code repository as per
           the{' '}
-          <_GuideLink href="https://docs.microsoft.com/en-us/appcenter/build/custom/scripts/#post-build">
+          <GuideLink href="https://docs.microsoft.com/en-us/appcenter/build/custom/scripts/#post-build">
             build docs
-          </_GuideLink>{' '}
+          </GuideLink>{' '}
           and add the content given below:
         </span>
 
         <GuideCommand code={APP_CENTER_POST_BUILD} />
 
-        <_Note>
-          <_Code>binary_file_name</_Code> is the app bundle file (.apk for Android, .ipa for iOS)
-        </_Note>
-      </_Step>
+        <Note>
+          <Code>binary_file_name</Code> is the app bundle file (.apk for Android, .ipa for iOS)
+        </Note>
+      </Step>
 
-      <_Step>
+      <Step>
         <span>
           Once the file has been added to repo, in App Center goto{' '}
           <strong>Build Configuration &gt; Build &gt; Build scripts</strong> and verify{' '}
           <strong>Post-build</strong> is marked.
         </span>
 
-        <_Screenshot src={appCenterBuildScript} alt="appcenter build config" />
-      </_Step>
+        <Screenshot src={appCenterBuildScript} alt="appcenter build config" />
+      </Step>
 
-      <_Step>
+      <Step>
         <span>
           Go to <strong>Build Configuration &gt; Environment variables</strong> and add{' '}
-          <_Code>APPKNOX_ACCESS_TOKEN</_Code> environment variable with the value generated in step
-          1.
+          <Code>APPKNOX_ACCESS_TOKEN</Code> environment variable with the value generated in step 1.
         </span>
 
-        <_Screenshot src={appCenterEnvironment} alt="appcenter environment config" />
-      </_Step>
+        <Screenshot src={appCenterEnvironment} alt="appcenter environment config" />
+      </Step>
     </ol>
   );
 }
 
 /** Bitrise, through a script step in the workflow. */
-function _BitriseGuide() {
+function BitriseGuide() {
   return (
     <div className="flex flex-col gap-3.5">
       <ol className="flex list-decimal flex-col gap-3.5 pl-5.25">
-        <_GenerateTokenStep />
+        <GenerateTokenStep />
 
-        <_Step>
+        <Step>
           <span>
             In your project&apos;s Bitrise Workflow Editor, add secret environment variable{' '}
-            <_Code>APPKNOX_ACCESS_TOKEN</_Code> with the value generated in step 1.
+            <Code>APPKNOX_ACCESS_TOKEN</Code> with the value generated in step 1.
           </span>
 
-          <_Screenshot src={bitriseSecret} alt="bitrise workflow editor: appknox secret" />
-        </_Step>
+          <Screenshot src={bitriseSecret} alt="bitrise workflow editor: appknox secret" />
+        </Step>
 
-        <_Step>
+        <Step>
           <span>
             Add a <strong>script step</strong> as follows (either{' '}
-            <_GuideLink href="https://devcenter.bitrise.io/tips-and-tricks/install-additional-tools/#adding-a-script-step-to-a-workflow">
+            <GuideLink href="https://devcenter.bitrise.io/tips-and-tricks/install-additional-tools/#adding-a-script-step-to-a-workflow">
               from UI
-            </_GuideLink>{' '}
+            </GuideLink>{' '}
             or by editing{' '}
-            <_GuideLink href="https://devcenter.bitrise.io/tips-and-tricks/install-additional-tools/#advanced-option-use-deps-in-bitriseyml">
-              <_Code>bitrise.yml</_Code>
-            </_GuideLink>{' '}
+            <GuideLink href="https://devcenter.bitrise.io/tips-and-tricks/install-additional-tools/#advanced-option-use-deps-in-bitriseyml">
+              <Code>bitrise.yml</Code>
+            </GuideLink>{' '}
             file).{' '}
             <em>Make sure this is included after the app binary build step in the workflow.</em>{' '}
             This would upload your APK/IPA file to appknox dashboard and initiate the static scan.
@@ -269,12 +268,12 @@ function _BitriseGuide() {
 
           <GuideCommand code={BITRISE_SCRIPT_STEP} />
 
-          <_Note>
-            use <_Code>$BITRISE_APK_PATH</_Code> for Android
-          </_Note>
+          <Note>
+            use <Code>$BITRISE_APK_PATH</Code> for Android
+          </Note>
 
-          <_Screenshot src={bitriseScriptStep} alt="bitrise workflow editor: script step" />
-        </_Step>
+          <Screenshot src={bitriseScriptStep} alt="bitrise workflow editor: script step" />
+        </Step>
       </ol>
 
       <div className="flex flex-col gap-1 border-t border-divider pt-3.5">
@@ -291,20 +290,20 @@ function _BitriseGuide() {
 }
 
 /** ArmorCode, which pulls findings with a token rather than running in a pipeline. */
-function _ArmorCodeGuide() {
+function ArmorCodeGuide() {
   return (
     <div className="flex flex-col gap-3.5">
       <ol className="flex list-decimal flex-col gap-3.5 pl-5.25">
-        <_GenerateTokenStep suffix=" in the Appknox Dashboard." />
+        <GenerateTokenStep suffix=" in the Appknox Dashboard." />
 
-        <_Step>
+        <Step>
           <span>
             Log in to your ArmorCode dashboard and navigate to{' '}
             <strong>Manage &gt; Security Tools &gt; Appknox</strong>.
           </span>
-        </_Step>
+        </Step>
 
-        <_Step>
+        <Step>
           <span>
             Click <strong>Add Configuration</strong> and enter the following details:
           </span>
@@ -318,9 +317,9 @@ function _ArmorCodeGuide() {
               <strong>API Token:</strong> Paste the token generated in Step 1.
             </li>
           </ul>
-        </_Step>
+        </Step>
 
-        <_Step>
+        <Step>
           <span>
             After saving the configuration, the system will prompt you to map your projects. Select:
           </span>
@@ -343,22 +342,22 @@ function _ArmorCodeGuide() {
           <span>
             Click <strong>Add Mapping</strong> to create multiple mappings if needed.
           </span>
-        </_Step>
+        </Step>
 
-        <_Step>
+        <Step>
           <span>
             Click <strong>Save</strong> to finalize your integration. Once a scan is complete in
             Appknox, findings will automatically sync and can be accessed by clicking the{' '}
             <strong>Scan ID</strong> or <strong>Result Details</strong> in ArmorCode.
           </span>
-        </_Step>
+        </Step>
       </ol>
 
       <AkTypography variant="body2" className="border-t border-divider pt-3.5">
         <em>Optional:</em> You can also configure alerting and sync settings. For more, see{' '}
-        <_GuideLink href="https://support.armorcode.com/hc/en-us/articles/28507109043475-Configuring-Notifications-and-Settings-for-Security-Tools">
+        <GuideLink href="https://support.armorcode.com/hc/en-us/articles/28507109043475-Configuring-Notifications-and-Settings-for-Security-Tools">
           ArmorCode Notification Settings
-        </_GuideLink>
+        </GuideLink>
         .
       </AkTypography>
     </div>
@@ -366,10 +365,10 @@ function _ArmorCodeGuide() {
 }
 
 const GUIDES: Record<SetupGuideId, () => ReactNode> = {
-  cli: _CliGuide,
-  'app-center': _AppCenterGuide,
-  bitrise: _BitriseGuide,
-  armorcode: _ArmorCodeGuide,
+  cli: CliGuide,
+  'app-center': AppCenterGuide,
+  bitrise: BitriseGuide,
+  armorcode: ArmorCodeGuide,
 };
 
 /**

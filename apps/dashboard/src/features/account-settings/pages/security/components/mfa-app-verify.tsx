@@ -1,5 +1,5 @@
 import { QRCodeSVG } from 'qrcode.react';
-import { type FormEvent } from 'react';
+import { type SubmitEvent } from 'react';
 
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
@@ -42,7 +42,7 @@ export function MfaAppVerify({
   onCancel,
   isVerifying,
 }: Readonly<MfaAppVerifyProps>) {
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     onContinue();
   };

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { MfaService } from '@irene/api/services/mfa';
 import { unlessRateLimited } from '@irene/api/utils/errors';
@@ -69,7 +69,7 @@ export function MfaEmailEnable({ email, onClose }: Readonly<MfaEmailEnableProps>
   return (
     <MfaModal title={akMT('modalCard.mfaTitle.enable')} {...modalProps}>
       {setupToken === null ? (
-        <>
+        <Fragment>
           <AkModalBody>
             <AkTypography data-test-mfa-email-enable-send-confirm>
               {akMT('modalCard.enableMFAEmail.sendMailMsg', { email })}
@@ -85,7 +85,7 @@ export function MfaEmailEnable({ email, onClose }: Readonly<MfaEmailEnableProps>
               {akMT('cancel')}
             </AkButton>
           </MfaModalFooter>
-        </>
+        </Fragment>
       ) : (
         <form
           noValidate

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 import { MfaService } from '@irene/api/services/mfa';
 import { ENUMS } from '@irene/enums';
@@ -101,7 +101,7 @@ export function MfaDisable({
     onError: notifyOtpStepFailed,
   });
 
-  const submitCode = (event: FormEvent<HTMLFormElement>) => {
+  const submitCode = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     sendOtpIfTyped(otp, () => verifyCode.mutate());
   };
