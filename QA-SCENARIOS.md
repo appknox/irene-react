@@ -434,6 +434,8 @@ On a deployment with the marketplace (`IRENE_ENABLE_MARKETPLACE`, or a hosted de
 | Scenario                | How to get there                           | Expected                                                                                                 |
 | ----------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | Marketplace             | `/dashboard/marketplace`                   | Plugins (nine CI/CD tools) and Integrations (six tools), each a card with its logo, name and description |
+| Placeholder handover    | Reload `/dashboard/marketplace`            | The Ember skeleton draws at once and is replaced by the React page without a second loader               |
+| Address kept            | Open a guide, then reload                  | The address stays `/dashboard/marketplace`, and the page opens on the marketplace                        |
 | Marketplace off         | The URL on a deployment without it         | Sent home                                                                                                |
 | Published plugin        | Azure, Jenkins, GitHub Action or Codemagic | The tool's own page opens in a new tab                                                                   |
 | CLI steps               | CircleCI, Bitbucket or GitLab              | A drawer, "Integrate To CI/CD Pipeline", with the token, download, upload and cicheck steps              |
@@ -442,5 +444,5 @@ On a deployment with the marketplace (`IRENE_ENABLE_MARKETPLACE`, or a hosted de
 | ArmorCode steps         | ArmorCode, under Integrations              | A drawer, "Integration Steps", with ArmorCode's configuration steps                                      |
 | Copy a command          | Copy beside any command in the steps       | "Copied to clipboard!"; the command pastes without a `$` prompt                                          |
 | Developer Settings link | The first step of any guide                | Developer Settings opens in a new tab                                                                    |
-| Integration as an admin | GitHub, Jira, ServiceNow, Splunk or Slack  | The organization's integration settings (a route shell until that screen is migrated)                    |
+| Integration as an admin | GitHub, Jira, ServiceNow, Splunk or Slack  | The organization's integration settings, which the host transitions to itself                            |
 | Integration as a member | The same cards, as a non-admin             | "You dont have permission to add integrations…", and the page stays put                                  |

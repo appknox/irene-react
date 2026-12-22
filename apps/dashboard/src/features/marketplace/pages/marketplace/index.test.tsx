@@ -178,12 +178,10 @@ describe('MarketplacePage', () => {
     const connected = () =>
       getMarketplaceIntegrations().filter((item) => item.kind === 'integration');
 
-    it("takes an admin to the organization's integration settings", async () => {
+    it("points an admin at the organization's integration settings", async () => {
       mockOrganizationMe({ is_admin: true });
 
-      const user = userEvent.setup();
-      const { router } = await openMarketplace();
-      const [first] = connected();
+      await openMarketplace();
 
       for (const item of connected()) {
         expect(card(item.id)).toHaveAttribute(
@@ -191,12 +189,6 @@ describe('MarketplacePage', () => {
           '/dashboard/organization/settings/integrations'
         );
       }
-
-      await user.click(card(first.id));
-
-      await waitFor(() =>
-        expect(router.state.location.pathname).toBe('/dashboard/organization/settings/integrations')
-      );
     });
 
     it('tells anyone else they may not add integrations', async () => {

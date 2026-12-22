@@ -1,0 +1,45 @@
+{{!
+  The marketplace while the React bundle is on its way: the heading card, and
+  the two groups of tools with a card for each, at the size they will take.
+
+  Drawn the moment the route is entered, so the wait has a picture from the
+  first paint rather than after a bundle has been fetched and parsed. The React
+  screen takes the whole thing down once it has content.
+}}
+<div local-class='page' data-test-marketplace-embed-skeleton>
+  <div local-class='container'>
+    <div local-class='header-card'>
+      <AkSkeleton @width='9rem' @height='20px' />
+
+      <AkSkeleton @width='30rem' @height='14px' />
+    </div>
+
+    {{#each this.sections}}
+      <div local-class='section'>
+        <div local-class='section-heading'>
+          <AkSkeleton @width='7rem' @height='20px' />
+
+          <AkSkeleton @width='24rem' @height='14px' />
+        </div>
+
+        <div local-class='card-grid'>
+          {{#each this.cards}}
+            <div local-class='card'>
+              <div local-class='card-top'>
+                <AkSkeleton @width='44px' @height='44px' />
+
+                <AkSkeleton @width='18px' @height='18px' />
+              </div>
+
+              <div local-class='card-text'>
+                <AkSkeleton @width='8rem' @height='16px' />
+
+                <AkSkeleton @height='14px' />
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    {{/each}}
+  </div>
+</div>

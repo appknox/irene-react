@@ -1249,6 +1249,7 @@
   "markItAs": "Mark it as",
   "marketplace": "Marketplace",
   "marketplaceIntegrationDesc": "Connect your development workflow tools to get notified with the vulnerability updates",
+  "marketplacePageSubtitle": "Here you can connect your pipelines and workflow tools to the dashboard",
   "marketplacePluginDesc": "Plug in your CI/CD pipeline to test for security issues on each build",
   "masvs": "OWASP MASVS (v2)",
   "masvsExpansion": "OWASP Mobile Application Security Verification Standard",
