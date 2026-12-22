@@ -26,7 +26,7 @@ describe('applyEmbedConfig', () => {
 
   it('leaves an earlier one untouched when the host passes nothing', () => {
     applyEmbedConfig({ IRENE_API_HOST: 'https://api.example.com' });
-    applyEmbedConfig(undefined);
+    applyEmbedConfig();
 
     expect(globalThis.__IRENE_EMBED_CONFIG__).toStrictEqual({
       IRENE_API_HOST: 'https://api.example.com',

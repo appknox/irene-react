@@ -1,0 +1,51 @@
+{{!
+  The organization's own panes — the namespaces, the members and the teams — while the
+  React bundle is on its way: three tabs, and under them the list of namespaces the first
+  pane opens on, drawn row for row.
+}}
+<Organization::EmbedSkeleton
+  @tabIcons={{true}}
+  @tabs={{array
+    (hash width='105px' badge='34px')
+    (hash width='55px')
+    (hash width='55px' badge='22px')
+  }}
+>
+  <AkStack @direction='column' @width='full' class='mt-2'>
+    <AkStack
+      @alignItems='center'
+      local-class='header-row'
+      class='px-3 py-2'
+      data-test-organization-embed-skeleton-table-header
+    >
+      {{#each (array '120px' '90px' '100px') as |width index|}}
+        <div local-class='cell cell-{{index}}'>
+          <AkSkeleton @width={{width}} @height='14px' />
+        </div>
+      {{/each}}
+    </AkStack>
+
+    {{#each (array 0 1 2 3 4 5 6 7)}}
+      <AkStack
+        @alignItems='center'
+        local-class='row'
+        class='px-3 py-3'
+        data-test-organization-embed-skeleton-row
+      >
+        <AkStack @alignItems='center' @spacing='1.5' local-class='cell cell-0'>
+          <AkSkeleton @variant='circular' @width='21px' @height='21px' />
+
+          <AkSkeleton @width='220px' @height='16px' />
+        </AkStack>
+
+        <div local-class='cell cell-1'>
+          <AkSkeleton @width='200px' @height='16px' />
+        </div>
+
+        <div local-class='cell cell-2'>
+          <AkSkeleton @width='110px' @height='16px' />
+        </div>
+      </AkStack>
+    {{/each}}
+  </AkStack>
+</Organization::EmbedSkeleton>

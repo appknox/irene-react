@@ -14,7 +14,7 @@ import { cn } from '@irene/ui/cn';
  * reached while it is open. It is composed rather than configured: the header,
  * the body and the footer are written where they belong.
  */
-function AkModal({ ...props }: ComponentProps<typeof DialogPrimitive.Root>) {
+function AkModal({ ...props }: Readonly<ComponentProps<typeof DialogPrimitive.Root>>) {
   return <DialogPrimitive.Root data-slot="modal" {...props} />;
 }
 

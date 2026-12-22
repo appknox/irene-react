@@ -19,7 +19,7 @@ const click = (over: Partial<Parameters<ReturnType<typeof openThroughHost>>[0]> 
 });
 
 afterEach(() => {
-  setHostNavigation(undefined);
+  setHostNavigation();
 });
 
 describe('asking the host to open an address', () => {
@@ -41,7 +41,7 @@ describe('asking the host to open an address', () => {
     const onNavigate = vi.fn();
 
     setHostNavigation(onNavigate);
-    setHostNavigation(undefined);
+    setHostNavigation();
 
     expect(requestHostNavigation('/dashboard/projects')).toBe(false);
     expect(onNavigate).not.toHaveBeenCalled();

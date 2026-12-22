@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { useRequiredField } from '@/features/auth/hooks/use-required-field';
 
-function Probe({ initial = '' }: { initial?: string }) {
+function Probe({ initial = '' }: Readonly<{ initial?: string }>) {
   const form = useForm({ defaultValues: { code: initial } });
   const isEmpty = useRequiredField('code', form);
 

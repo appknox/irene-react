@@ -1,7 +1,10 @@
 {{page-title (t 'organizationSettings')}}
 
+{{! The settings and everything under them are one React screen, which draws whichever of
+    its pages this app's address names. Its tabs are the screen's own; crossing into one of
+    this app's other routes is handed back, so this app transitions there itself. }}
 <PageWrapper>
-  <Organization::SettingsWrapper @organization={{@model.organization}}>
-    {{outlet}}
-  </Organization::SettingsWrapper>
+  <ReactComponent @name='OrganizationSettings'>
+    <Organization::EmbedSkeleton::Settings />
+  </ReactComponent>
 </PageWrapper>
