@@ -43,6 +43,10 @@ export function SelectLanguage() {
   const saveLanguage = useMutation({
     mutationKey: userKeys.language(),
     mutationFn: UserService.setLanguage,
+
+    /* The reload fetches every server-translated text again in the new language. */
+    onSuccess: () => window.location.reload(),
+
     onError: unlessRateLimited((error) => {
       akNotify.error(getApiErrorMessage(error) ?? akMT('somethingWentWrong'));
     }),

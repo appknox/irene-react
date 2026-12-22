@@ -16,7 +16,7 @@ describe('useCopyToClipboard', () => {
     /* Installs the clipboard jsdom does not have. */
     userEvent.setup();
 
-    vi.spyOn(akNotify, 'success').mockReturnValue('');
+    vi.spyOn(akNotify, 'info').mockReturnValue('');
     vi.spyOn(akNotify, 'error').mockReturnValue('');
   });
 
@@ -30,7 +30,7 @@ describe('useCopyToClipboard', () => {
     await act(() => result.current.copy('https://api.appknox.com'));
 
     await expect(navigator.clipboard.readText()).resolves.toBe('https://api.appknox.com');
-    expect(akNotify.success).toHaveBeenCalledWith(akMT('copiedToClipboard'));
+    expect(akNotify.info).toHaveBeenCalledWith(akMT('copiedToClipboard'));
   });
 
   it('reports a copy as done, then forgets it', async () => {
@@ -83,7 +83,7 @@ describe('useCopyToClipboard', () => {
 
     await act(() => result.current.copy('token'));
 
-    expect(akNotify.success).toHaveBeenCalledWith('Token copied');
+    expect(akNotify.info).toHaveBeenCalledWith('Token copied');
 
     refuseClipboard();
 
@@ -99,7 +99,7 @@ describe('useCopyToClipboard', () => {
 
     await act(() => result.current.copy('quiet'));
 
-    expect(akNotify.success).not.toHaveBeenCalled();
+    expect(akNotify.info).not.toHaveBeenCalled();
 
     refuseClipboard();
 
