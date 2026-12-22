@@ -21,8 +21,7 @@ export function SbomAppPlatform({
   return (
     <div
       className="
-        box-border flex size-10 items-center justify-center rounded-xs border border-transparent
-        p-0.88
+        box-border flex size-10 items-center justify-center rounded-xs border border-transparent p-1
         data-[bordered=true]:border-border
       "
       data-bordered={bordered}

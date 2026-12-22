@@ -107,7 +107,7 @@ export function SbomReportItem({
     >
       <Icon className="mr-1.75 shrink-0" data-test-sbom-report-icon />
 
-      <div className="flex w-full flex-col gap-0.88 pl-1.75">
+      <div className="flex w-full flex-col gap-1 pl-1.75">
         <AkTypography variant="subtitle1" data-test-sbom-report-primary-text>
           {primaryText}
         </AkTypography>
@@ -117,7 +117,7 @@ export function SbomReportItem({
             {akMT('generating')}...
           </AkTypography>
         ) : (
-          <div className="flex items-center gap-0.88">
+          <div className="flex items-center gap-1">
             <AkTypography data-test-sbom-report-secondary-text>{secondaryText}</AkTypography>
 
             {copyText && (

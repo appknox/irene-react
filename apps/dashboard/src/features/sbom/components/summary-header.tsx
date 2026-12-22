@@ -29,10 +29,10 @@ export function SbomSummaryHeader({
 
   return (
     <div className="box-border rounded-xs border border-border bg-background">
-      <div className="flex items-center justify-between gap-2.63 px-3.5 py-2.63">
+      <div className="flex items-center justify-between gap-2.75 px-3.5 py-2.75">
         <div className="w-full">{summary}</div>
 
-        <div className="flex items-center gap-2.63">
+        <div className="flex items-center gap-2.75">
           {actions && <div>{actions}</div>}
 
           {hasCollapsible && (
@@ -54,7 +54,7 @@ export function SbomSummaryHeader({
 
       {hasCollapsible && isOpen && (
         <div
-          className="border-t border-border px-3.5 py-2.63"
+          className="border-t border-border px-3.5 py-2.75"
           data-test-sbom-summary-header-collapsible
         >
           {collapsible}

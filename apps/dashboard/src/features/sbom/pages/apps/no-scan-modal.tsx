@@ -24,7 +24,7 @@ export function SbomNoScanModal({ onClose }: Readonly<{ onClose: () => void }>) 
 
           <AkDivider className="my-3.5" />
 
-          <div className="flex flex-col gap-0.88 px-3.5 pb-3.5">
+          <div className="flex flex-col gap-1 px-3.5 pb-3.5">
             <AkTypography color="textSecondary" data-test-sbom-apps-no-scan-description>
               {akMT('sbomModule.noScanAlertDescription')}
             </AkTypography>

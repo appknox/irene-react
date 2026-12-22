@@ -78,7 +78,7 @@ export function SbomSummaryBar({ items }: Readonly<{ items: SbomSummaryBarItem[]
               <button
                 type="button"
                 aria-label={akMT('sbomModule.newFeature')}
-                className="ml-1 inline-flex rounded-xs bg-new-feature-surface p-0.7"
+                className="ml-1 inline-flex rounded-xs bg-new-feature-surface p-0.75"
                 data-test-sbom-summary-bar-new-feature
               >
                 <AkIcon name="mdi:wand" className="size-4 text-new-feature" />

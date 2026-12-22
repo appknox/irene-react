@@ -64,7 +64,7 @@ export function SbomAppsHeader({
       data-test-sbom-apps-header
     >
       <div className="flex w-full items-center justify-between px-4.5 py-3.5">
-        <div className="flex flex-col gap-0.88">
+        <div className="flex flex-col gap-1">
           <AkTypography variant="h5" tag="h1" data-test-sbom-apps-title>
             {akMT('sbomModule.sbomAppTitle')}
           </AkTypography>
@@ -93,7 +93,7 @@ export function SbomAppsHeader({
             <AkSelectTrigger
               aria-label={akMT('platform')}
               className="
-                h-8 w-auto gap-0.88 rounded-xs border-border px-2 py-0
+                h-8 w-auto gap-1 rounded-xs border-border px-2 py-0
                 hover:border-border-strong
                 [&>svg:last-child]:hidden
               "

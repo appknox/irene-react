@@ -69,7 +69,7 @@ export function SbomComponentStatus({
             type="button"
             aria-label={akMT('sbomModule.staleVulnDataTooltip')}
             className="
-              inline-flex shrink-0 items-center justify-center rounded-full bg-info-surface p-0.7
+              inline-flex shrink-0 items-center justify-center rounded-full bg-info-surface p-0.75
             "
             data-test-sbom-component-stale-vuln-icon
           >
@@ -89,7 +89,7 @@ export function SbomComponentStatus({
             type="button"
             aria-label={STALE_VERSION_LABEL()}
             className="
-              inline-flex shrink-0 items-center justify-center rounded-full bg-info-surface p-0.7
+              inline-flex shrink-0 items-center justify-center rounded-full bg-info-surface p-0.75
             "
             data-test-sbom-component-stale-version-icon
           >

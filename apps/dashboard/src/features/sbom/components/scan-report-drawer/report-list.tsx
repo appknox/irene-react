@@ -56,7 +56,7 @@ export function SbomReportList({ fileId }: Readonly<{ fileId: string }>) {
   // The count is the server's total, so a drawer opened on an empty scan shows the empty state.
   if ((reports.data?.count ?? 0) === 0) {
     return (
-      <div className="flex h-100 flex-col items-center justify-center gap-4.38 px-8.75">
+      <div className="flex h-100 flex-col items-center justify-center gap-4.5 px-8.75">
         <NoResult data-test-sbom-report-list-empty-svg />
 
         <div className="mt-3.5 flex flex-col items-center gap-1.75">

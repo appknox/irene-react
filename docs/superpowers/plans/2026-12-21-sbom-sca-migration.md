@@ -29,7 +29,7 @@ The process rules are `.claude/skills/review-react-migration/SKILL.md`, `.claude
 - **Styling:**
   - Classes go inline. Use `cn()` only to merge.
   - Use tokens from `packages/ui/styles/theme.css`, never raw values.
-  - Spacing takes two decimals at most. The root is 14px and the scale counts 4px.
+  - Spacing takes quarter steps only (`.25`, `.5`, `.75` or whole): `gap-2.63` and `gap-0.88` generate no CSS. Round 0.88 to 1, 2.63 to 2.75, 4.38 to 4.5. The root is 14px and the scale counts 4px.
   - Portaled content (drawers, popovers, menus) carries `font-sans text-foreground`.
 - **TypeScript:**
   - No `any`, `never`, `!`, `@ts-ignore`, `@ts-expect-error` or `as unknown as`.
@@ -52,41 +52,41 @@ The process rules are `.claude/skills/review-react-migration/SKILL.md`, `.claude
   - `component_limit`, `component_offset`, `component_query`, `component_type`, `view_type`, `is_dependency`, `is_ai_component`, `ai_artifact_class`, `ai_confidence`, `ordering`
 - **Defaults** (from the Ember routes and controllers; the port must use exactly these):
 
-| Page | Default page size | Other defaults |
-|---|---|---|
-| Apps | 10 | `app_platform` -1 |
-| Past analyses | 10 | |
-| Scan details | 25 | `view_type` `tree`, `component_type` -1 |
-| Component inventory | 50 | |
-| Vulnerabilities | 10 | local state, not in the URL |
-| Inventory drawer apps | 10 | local state, not in the URL |
+| Page                  | Default page size | Other defaults                          |
+| --------------------- | ----------------- | --------------------------------------- |
+| Apps                  | 10                | `app_platform` -1                       |
+| Past analyses         | 10                |                                         |
+| Scan details          | 25                | `view_type` `tree`, `component_type` -1 |
+| Component inventory   | 50                |                                         |
+| Vulnerabilities       | 10                | local state, not in the URL             |
+| Inventory drawer apps | 10                | local state, not in the URL             |
 
-  - The tree loads 25 roots per "view more" and 15 children per load.
-  - Every list offers page sizes `[10, 25, 50]`.
-  - Search debounces by 500 ms. Inventory search starts at 3 characters.
+- The tree loads 25 roots per "view more" and 15 children per load.
+- Every list offers page sizes `[10, 25, 50]`.
+- Search debounces by 500 ms. Inventory search starts at 3 characters.
 - **Validated search:** keys are optional rather than defaulted, as on the privacy branch, so a cleared filter is not written back into the address. Each page fills in the defaults as it reads them.
 
 ## Decisions taken in this plan
 
-| Decision | Why |
-|---|---|
-| Embed (Case B), one screen for the whole module, plus standalone routes | Memory rule for multi-page modules: one screen with its own router. A remount on every move between list and details costs the user the wait each time. |
-| Feature at `features/sbom/{pages,components,queries,hooks,utils,contexts}` | Required by review-react-migration §2. The privacy branch's `features/dashboard/pages/…` placement is not copied. |
-| The component tree is built in the feature, not as a new `ak-tree` | No other React screen needs a lazy, paged tree. The "view more", "go to parent" and highlight logic is SBOM-specific. Lift it if a second user appears. |
-| `semver` is added to `apps/dashboard` | The "outdated" chip and the latest-version "-" rule use `semver.compare` and `semver.lt`. The library matches irene exactly. |
-| Dead Ember code is not ported | `app-list/stale`, `app-scan/list/stale`, `scan-details/component-list/stale` and `component-list/version` are referenced nowhere. |
-| `file/report-drawer/sbom-reports` stays out of scope | It belongs to the file page. Its `ReportList` is built reusable (Task 7) so the file-page migration can mount it. |
+| Decision                                                                   | Why                                                                                                                                                     |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Embed (Case B), one screen for the whole module, plus standalone routes    | Memory rule for multi-page modules: one screen with its own router. A remount on every move between list and details costs the user the wait each time. |
+| Feature at `features/sbom/{pages,components,queries,hooks,utils,contexts}` | Required by review-react-migration §2. The privacy branch's `features/dashboard/pages/…` placement is not copied.                                       |
+| The component tree is built in the feature, not as a new `ak-tree`         | No other React screen needs a lazy, paged tree. The "view more", "go to parent" and highlight logic is SBOM-specific. Lift it if a second user appears. |
+| `semver` is added to `apps/dashboard`                                      | The "outdated" chip and the latest-version "-" rule use `semver.compare` and `semver.lt`. The library matches irene exactly.                            |
+| Dead Ember code is not ported                                              | `app-list/stale`, `app-scan/list/stale`, `scan-details/component-list/stale` and `component-list/version` are referenced nowhere.                       |
+| `file/report-drawer/sbom-reports` stays out of scope                       | It belongs to the file page. Its `ReportList` is built reusable (Task 7) so the file-page migration can mount it.                                       |
 
 ## Ember → React map
 
-| Ember route | URL | React page component |
-|---|---|---|
-| `sbom.apps` | `/dashboard/sbom/apps` | `SbomAppsPage` |
-| `sbom.component-inventory` | `/dashboard/sbom/component-inventory` | `SbomComponentInventoryPage` |
-| `sbom.app-scans` | `/dashboard/sbom/apps/:p/scans` | `SbomAppScansPage` |
-| `sbom.scan-details` | `/dashboard/sbom/apps/:p/scans/:f` | `SbomScanDetailsPage` |
+| Ember route                                         | URL                                                                                 | React page component                  |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------- |
+| `sbom.apps`                                         | `/dashboard/sbom/apps`                                                              | `SbomAppsPage`                        |
+| `sbom.component-inventory`                          | `/dashboard/sbom/component-inventory`                                               | `SbomComponentInventoryPage`          |
+| `sbom.app-scans`                                    | `/dashboard/sbom/apps/:p/scans`                                                     | `SbomAppScansPage`                    |
+| `sbom.scan-details`                                 | `/dashboard/sbom/apps/:p/scans/:f`                                                  | `SbomScanDetailsPage`                 |
 | `sbom.component-details.{overview,vulnerabilities}` | `/dashboard/sbom/apps/:p/scans/:f/components/:c/:parent/{overview,vulnerabilities}` | `SbomComponentDetailsPage` with `tab` |
-| `sbom` (feature off) | any of the above | `SbomUpsellingPage` |
+| `sbom` (feature off)                                | any of the above                                                                    | `SbomUpsellingPage`                   |
 
 ## File structure
 
@@ -121,32 +121,33 @@ apps/irene/app/components/sbom/embed-skeleton/list/                (placeholder 
    - No tab bar, forced list view, and an "Overview" heading.
    - The tree toolbar is hidden, and `view_type=tree` in the URL is ignored.
    - On the component page, no dependency tree is shown.
-   - *Test in Task 9 and Task 12.*
+   - _Test in Task 9 and Task 12._
 2. **A scan still pending, in progress or failed:**
    - The status panel replaces the body: in-progress art for pending and in progress, no-result art for failed.
    - The header has no "view report" button. On the apps list the row action menu hides "view report".
-   - *Test in Task 6 and Task 9.*
+   - _Test in Task 6 and Task 9._
 3. **A bad `:parent` in a component URL:**
    - The page shows a `parentComponentNotFound` error toast.
    - It then replaces the address with parent `0` instead of drawing a tree for the wrong parent.
-   - *Test in Task 12.*
+   - _Test in Task 12._
 4. **Filters that collide:**
    - Switching tab resets search, AI class, confidence, type, dependency, ordering and offset.
    - Choosing tree view clears the list filters.
    - Every filter change sends the offset back to 0.
    - A filtered empty list shows "no components found" under the table head, not the empty-state illustration.
-   - *Test in Task 9 and Task 11.*
+   - _Test in Task 9 and Task 11._
 5. **A report or export that is still generating:**
    - The report row shows "generating…" until a websocket `SbomReportCounter` arrives, then shows download and copy.
    - The XLSX export waits on the `sbom-component-export` record and opens the URL once it reaches completed.
    - Failed shows `exportFailed`.
-   - *Test in Task 7 and Task 13.*
+   - _Test in Task 7 and Task 13._
 
 ---
 
 ### Task 0: Base the branch and bring in what other branches already built
 
 **Files:**
+
 - Copy (newest version per `git log -1 --format=%cs <branch> -- <path>`):
   - `apps/dashboard/src/hooks/use-debounced-value.ts` (+ test), from `origin/PD-2701-build-organization-settings-page`
   - `apps/dashboard/src/utils/document-title.ts` (+ test), from `origin/migration/privacy-module`
@@ -164,6 +165,7 @@ apps/irene/app/components/sbom/embed-skeleton/list/                (placeholder 
 ### Task 1: The `sbom` API service
 
 **Files:**
+
 - Create: `packages/api/src/services/sbom/{endpoints,types,service,index}.ts`, `service.test.ts`
 - Create: `packages/api/tests/factories/sbom.ts`, exported from `packages/api/tests/factories/index.ts`
 
@@ -184,14 +186,14 @@ SbomEndpoints = {
   componentParents: (id) => `api/v2/sb_file_component/${id}/parents`,
   vulnerabilityAudits: (id) => `api/v2/sb_file_component/${id}/sb_vulnerability_audits`,
   fileReports: (fileId) => `api/v2/sb_files/${fileId}/sb_reports`,
-  report: (id) => `api/v2/sb_reports/${id}`,                         // 'sample' is an id
+  report: (id) => `api/v2/sb_reports/${id}`, // 'sample' is an id
   reportGenerate: (id, type) => `api/v2/sb_reports/${id}/${type}/generate`,
   reportDownloadUrl: (id, type) => `api/v2/sb_reports/${id}/${type}/download_url`,
   inventory: () => 'api/v2/sb_components',
   inventoryExport: (componentId) => `api/v2/sb_components/${componentId}/export`,
   inventoryProjects: (componentId) => `api/v2/sb_components/${componentId}/sb_projects`,
   featureRequest: () => 'api/v2/feature_request/sbom',
-}
+};
 ```
 
 - `types.ts` declares three things:
@@ -239,6 +241,7 @@ SbomEndpoints = {
 **Files:** `packages/websocket/src/events*` (the `WebsocketCounter` union), `packages/websocket/src/cache/dispatch.ts`, their tests
 
 **Interfaces — Produces:**
+
 - The `useWebsocketSignal('SbomReportCounter', cb)` signal.
 - `useWebsocketRecord('sbom-component-export', id)` resolves once the server reports the record.
 
@@ -276,6 +279,7 @@ SbomEndpoints = {
 ### Task 4: Feature foundation — queries, model utils, navigation, test fixtures
 
 **Files:**
+
 - Create: `apps/dashboard/src/features/sbom/queries/sbom.ts` (+ test)
 - Create: `apps/dashboard/src/features/sbom/utils/{component.ts,version-range.ts,purl.ts,status.ts,list-params.ts}` (+ tests)
 - Create: `apps/dashboard/src/features/sbom/contexts/navigation-context.ts`
@@ -355,6 +359,7 @@ SbomNavigationProvider, useSbomNavigation()
 ### Task 5: Shared SBOM components
 
 **Files:** `apps/dashboard/src/features/sbom/components/`:
+
 - `scan-status.tsx`
 - `component-status.tsx`
 - `app-logo.tsx`, `app-platform.tsx` (use `ak-app-icon` and `ak-platform-icon`)
@@ -364,6 +369,7 @@ SbomNavigationProvider, useSbomNavigation()
 - `index.test.tsx`
 
 **Interfaces — Produces:**
+
 - `<SbomScanStatus file?>`
 - `<SbomComponentStatus component>`: accepts a file component or an inventory component.
 - `<SbomAppLogo project lastFile?>`
@@ -389,6 +395,7 @@ SbomNavigationProvider, useSbomNavigation()
 **Files:** `features/sbom/pages/apps/{index.tsx,apps-header.tsx,apps-table.tsx,row-actions.tsx,no-scan-modal.tsx,index.test.tsx}`; route `routes/_authenticated/dashboard/sbom/apps.tsx`; `features/sbom/route-screens.tsx`
 
 **Interfaces:**
+
 - Consumes `sbomProjectsQuery`, `readAppsParams`, `useSbomNavigation`, Task 5 components, and `SbomScanReportDrawer` (Task 7). Build Task 7 first, or stub the drawer behind its props until then.
 - Produces `SbomAppsPage({ params: SbomAppsParams; onParamsChange(next: SbomAppsParams): void })`.
 
@@ -422,6 +429,7 @@ SbomNavigationProvider, useSbomNavigation()
 **Files:** `features/sbom/components/scan-report-drawer/{index.tsx,app-details.tsx,report-list.tsx,report-item.tsx,index.test.tsx}`
 
 **Interfaces — Produces:**
+
 - `<SbomScanReportDrawer file: SbomFile | null; project?: SbomProject; showAppDetails?: boolean; onClose(): void>`
 - `<SbomReportList fileId: string>`, reusable by the file page's report drawer later.
 
@@ -463,6 +471,7 @@ SbomNavigationProvider, useSbomNavigation()
 ### Task 9: Scan details — frame, status, tabs, overview and list view
 
 **Files:** `features/sbom/pages/scan-details/`:
+
 - `index.tsx`
 - `scan-header.tsx` (summary header, stale icon, past analyses link, view report, file scan summary)
 - `scan-status-panel.tsx`
@@ -503,11 +512,13 @@ Update route `apps_.$sbomProjectId.scans.$sbomFileId.tsx`.
 **Files:** `features/sbom/pages/scan-details/component-tree/{index.tsx,tree-node.tsx,use-component-tree.ts,index.test.tsx}`
 
 **Interfaces — Produces:**
+
 - `<SbomComponentTree fileId; projectId; packageName; focus?: { componentId; parentId }; multipleParents?: ReactNode; onCollapseAllChange?(canCollapse: boolean) >`
 - An imperative `collapseAll` through a `ref`.
 - When `focus` is set, the tree shows the component's own branch (the component-details mode).
 
 `use-component-tree` holds the expanded keys, the nodes per parent key and each node's page offset:
+
 - Roots come from `listFileComponents(fileId, { type: 1, limit: 25, offset })`.
 - Children come from `listComponentDependencies(componentId, { limit: 15, offset })`.
 - A node's key is `parentKey:childId`.
@@ -548,6 +559,7 @@ Update route `apps_.$sbomProjectId.scans.$sbomFileId.tsx`.
 ### Task 12: Component details — overview and vulnerabilities
 
 **Files:**
+
 - `features/sbom/pages/component-details/{index.tsx,component-summary.tsx,overview-tab.tsx,vulnerabilities-tab.tsx,vulnerability-row.tsx,index.test.tsx}`
 - Routes: `apps_.$sbomProjectId.scans.$sbomFileId.components.$sbomComponentId.$sbomComponentParentId.{index,overview,vulnerabilities}.tsx`
   - `index` redirects to `overview` with `replace: true`, through `redirectToPage`.
@@ -575,6 +587,7 @@ Update route `apps_.$sbomProjectId.scans.$sbomFileId.tsx`.
 ### Task 13: Component inventory
 
 **Files:**
+
 - `features/sbom/pages/component-inventory/{index.tsx,type-filter.tsx,details-drawer.tsx,use-open-component-in-app.ts,index.test.tsx}`
 - Route: update `component-inventory.tsx` with optional `component_limit`, `component_offset`, `component_query`, `component_type`.
 
@@ -613,6 +626,7 @@ Update route `apps_.$sbomProjectId.scans.$sbomFileId.tsx`.
 ### Task 15: Embed the screen in irene
 
 **Files:**
+
 - Create: `apps/dashboard/src/embed/pages/sbom/{index.tsx,pages.tsx,README.md,index.test.tsx}`
 - Modify: `apps/dashboard/src/embed/pages/index.ts`. Add `Sbom` and `SbomUpselling`, both lazy.
 - Modify, in `apps/irene/app/`:
@@ -624,6 +638,7 @@ Update route `apps_.$sbomProjectId.scans.$sbomFileId.tsx`.
   - Create `components/sbom/embed-skeleton/list/`.
 
 **Interfaces:**
+
 - Consumes every page from Tasks 6–14 and `SbomNavigationProvider`.
 - Produces `Sbom = createEmbeddedScreen({...})`:
   - `basePath: '/dashboard/sbom'`

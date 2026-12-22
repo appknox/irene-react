@@ -20,16 +20,16 @@ export function SbomScanReportAppDetails({ project }: Readonly<{ project?: SbomP
 
   return (
     <div
-      className="flex flex-col gap-2.63 px-5.25 pt-1.75 pb-5.25 shadow-3"
+      className="flex flex-col gap-2.75 px-5.25 pt-1.75 pb-5.25 shadow-3"
       data-test-sbom-report-drawer-app-details
     >
-      <div className="flex gap-2.63">
+      <div className="flex gap-2.75">
         <SbomAppLogo project={project} lastFile={app?.last_file} />
 
         <SbomAppPlatform platform={project?.platform ?? app?.platform} bordered />
       </div>
 
-      <div className="flex flex-col gap-0.88">
+      <div className="flex flex-col gap-1">
         <AkTypography variant="h5" data-test-sbom-report-drawer-app-name>
           {app?.last_file?.name}
         </AkTypography>

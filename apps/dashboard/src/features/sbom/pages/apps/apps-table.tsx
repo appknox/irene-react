@@ -41,11 +41,11 @@ function ApplicationCell({ project }: Readonly<{ project: SbomProject }>) {
   const name = project.latestFileName ?? app?.last_file?.name;
 
   return (
-    <div className="flex items-center gap-2.63">
+    <div className="flex items-center gap-2.75">
       <SbomAppLogo project={project} lastFile={app?.last_file} />
 
-      <div className="flex max-w-[calc(100%-40px)] flex-col gap-0.88">
-        <div className="flex items-center gap-0.88">
+      <div className="flex max-w-[calc(100%-51px)] flex-col gap-1">
+        <div className="flex items-center gap-1">
           <AkTypography
             noWrap
             title={packageName}

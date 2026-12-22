@@ -64,7 +64,7 @@ export function SbomListState({
   return (
     <div
       className="
-        box-border flex w-full flex-col gap-4.38 rounded-xs border border-border bg-background
+        box-border flex w-full flex-col gap-4.5 rounded-xs border border-border bg-background
         data-[skeleton=false]:items-center data-[skeleton=false]:justify-center
       "
       style={{ height }}
@@ -86,7 +86,7 @@ export function SbomListState({
             />
           )}
 
-          <div className="flex items-center justify-center gap-2.63">
+          <div className="flex items-center justify-center gap-2.75">
             <AkSpinner />
 
             <AkTypography data-test-sbom-list-state-loading-text>{akMT('loading')}...</AkTypography>
