@@ -1,8 +1,6 @@
-{{page-title 'App Scans'}}
-
-<AkBreadcrumbs::AutoTrail class='pt-2 pb-3' />
-
-<Sbom::AppScan
-  @sbomProject={{@model.sbomProject}}
-  @queryParams={{@model.queryParams}}
-/>
+{{! The past analyses of an app are one page of the React SBOM screen, which draws the page
+    itself, names the browser tab and reads the page off the address. This route is kept for
+    the trail: its controller names the page's step, and it is what Back and a reload land on. }}
+<ReactComponent @name='Sbom'>
+  <Sbom::EmbedSkeleton::List />
+</ReactComponent>

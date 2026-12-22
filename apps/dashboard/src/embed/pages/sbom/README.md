@@ -8,19 +8,18 @@ Three files, and all of them exist only because irene still owns the address:
 | `pages.tsx`      | Reads the filters off the screen's own router and supplies the embedded navigation |
 | `index.test.tsx` | Mounts the screen the way the host does and asserts it draws                       |
 
-Only the apps list is here so far. The other SBOM pages join this screen in Task 15,
-once the pages they draw are built; until then they stay Ember's.
+The apps list and an app's past analyses are here so far. The other SBOM pages join
+this screen in Task 15, once the pages they draw are built; until then they stay Ember's.
 
-The page it renders, `SbomAppsPage`, lives in `features/sbom/pages/apps/` and takes
-plain props. Nothing in that folder imports this one.
+The pages it renders, `SbomAppsPage` and `SbomAppScansPage`, live in
+`features/sbom/pages/` and take plain props. Nothing in those folders imports this one.
 
 ## How a row reaches a page this screen does not hold
 
 `SbomNavigationProvider` is given an embedded implementation in `pages.tsx`. Opening
-the apps list moves the screen's own router. Every other target (past analyses, scan
-details, component pages, inventory, a file) goes to `requestHostNavigation`, which
+the apps list moves the screen's own router. Every other target (past analyses, scan details, component pages, inventory, a file) goes to `requestHostNavigation`, which
 asks irene to `transitionTo` the address. Ember then renders its own page for it,
-and Back returns to the apps list. The links stay real anchors, so a modifier-click
+and Back returns to the page it was opened from. The links stay real anchors, so a modifier-click
 opens a tab.
 
 For how the mounting works, read [`../../README.md`](../../README.md). This file is
@@ -36,8 +35,8 @@ Step 1 first, so nothing is loading the bundle while the rest is deleted.
 Delete, in `apps/irene/app/`:
 
 - `components/sbom/embed-skeleton/` — the placeholders the host keeps up
-- `<ReactComponent @name='Sbom'>` from `templates/authenticated/dashboard/sbom/apps.hbs`,
-  then the module's Ember routes, controllers and templates under
+- `<ReactComponent @name='Sbom'>` from `templates/authenticated/dashboard/sbom/apps.hbs`
+  and `app-scans.hbs`, then the module's Ember routes, controllers and templates under
   `routes|controllers|templates/authenticated/dashboard/sbom/`
 
 An embedded screen is deliberately **not** in `REACT_OWNED_PATHS`, because the address
@@ -54,6 +53,12 @@ In `../index.ts`, drop the `Sbom` entry from `EMBEDDABLE_PAGES`.
 ### 3. Delete this folder
 
 All three files. Nothing else in `apps/dashboard/src` imports them.
+
+### What Task 15 changes
+
+Past analyses is handed to the host for now, so irene's router records its own trail
+for scan details. Once scan details is React, `appScans` moves the screen's own router
+(a push) like the apps list, and irene's app-scans route, its model and controller go.
 
 ### 4. Unwind what the embed forced on the feature
 

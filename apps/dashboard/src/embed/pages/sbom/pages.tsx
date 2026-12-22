@@ -1,5 +1,6 @@
-import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
+import { useNavigate, useParams, useRouter, useSearch } from '@tanstack/react-router';
 import { useMemo } from 'react';
+import { z } from 'zod';
 
 import { requestHostNavigation } from '@irene/ember-bridge/host-navigation';
 
@@ -8,19 +9,32 @@ import {
   type SbomNavigation,
 } from '@/features/sbom/contexts/navigation-context';
 
+import {
+  appsSearch,
+  readAppScansParams,
+  readAppsParams,
+  type AppScansParams,
+  type AppsParams,
+} from '@/features/sbom/utils/list-params';
+
+import { SbomAppScansPage } from '@/features/sbom/pages/app-scans';
 import { SbomAppsPage } from '@/features/sbom/pages/apps';
+import { appScansSearchSchema } from '@/features/sbom/utils/app-scans-search-schema';
 import { appsSearchSchema } from '@/features/sbom/utils/apps-search-schema';
-import { appsSearch, readAppsParams, type AppsParams } from '@/features/sbom/utils/list-params';
 import { sbomPath } from '@/features/sbom/utils/paths';
+
+/* The path segment the past analyses route is declared with; its page is only rendered under it. */
+const appScansParamsSchema = z.object({ sbomProjectId: z.string() });
 
 /**
  * How the embedded screen links to and opens SBOM pages.
  *
- * The apps list is the only page this screen holds so far, so opening it moves
- * the screen's own router. Every other page is still irene's: it is handed to
- * the host, which transitions to its own route for it and so keeps Back
- * returning to the list. Where no host handed in a way to ask, the document
- * moves to the address itself.
+ * Opening the apps list moves the screen's own router. Every other page,
+ * past analyses included, is handed to the host, which transitions to its own
+ * route for it: irene's router and trail stay right while scan details is
+ * Ember, and Back returns to the page it was opened from. The past analyses
+ * route mounts this same screen. Where no host handed in a way to ask, the
+ * document moves to the address itself.
  *
  * @returns The navigation `SbomNavigationProvider` takes.
  */
@@ -68,6 +82,36 @@ export function SbomApps() {
     <SbomNavigationProvider value={navigation}>
       <SbomAppsPage
         params={readAppsParams(appsSearchSchema.parse(search))}
+        onParamsChange={changeParams}
+      />
+    </SbomNavigationProvider>
+  );
+}
+
+/**
+ * An app's past analyses, routed by the screen's own router.
+ *
+ * The page is read from the search params and written back to them. Paging
+ * keeps the pathname, so the address is replaced rather than pushed.
+ */
+export function SbomAppScans() {
+  const navigation = useEmbeddedSbomNavigation();
+  const navigate = useNavigate();
+  const { sbomProjectId: projectId } = appScansParamsSchema.parse(useParams({ strict: false }));
+  const search = useSearch({ strict: false });
+
+  const changeParams = ({ limit, offset }: Pick<AppScansParams, 'limit' | 'offset'>) =>
+    void navigate({
+      to: sbomPath({ page: 'appScans', projectId }),
+      replace: true,
+      search: { scan_limit: limit, scan_offset: offset },
+    });
+
+  return (
+    <SbomNavigationProvider value={navigation}>
+      <SbomAppScansPage
+        projectId={projectId}
+        params={readAppScansParams(appScansSearchSchema.parse(search))}
         onParamsChange={changeParams}
       />
     </SbomNavigationProvider>
