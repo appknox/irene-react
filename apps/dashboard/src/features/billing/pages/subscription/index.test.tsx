@@ -62,6 +62,17 @@ describe('SubscriptionPage', () => {
     });
   });
 
+  it('heads the page with what the subscription is, and a line about it', async () => {
+    asSubscriptionOwner();
+    mockSubscriptionInfo(buildSubscriptionInfo());
+
+    await renderAtRoute(SUBSCRIPTION);
+
+    expect(await screen.findByRole('heading', { name: akMT('subscription') })).toBeInTheDocument();
+
+    expect(screen.getByText(akMT('subscriptionDetailsSubtitle'))).toBeInTheDocument();
+  });
+
   it('shows the term and the license counts', async () => {
     const info = buildSubscriptionInfo({ original_licenses: 40, licenses_remaining: 10 });
 
@@ -70,7 +81,7 @@ describe('SubscriptionPage', () => {
 
     await renderAtRoute(SUBSCRIPTION);
 
-    expect(await screen.findByText(akMT('subscriptionDetails'))).toBeInTheDocument();
+    await screen.findByText(akMT('subscriptionDetailsSubtitle'));
 
     expect(figure('start')).toHaveTextContent(
       getIntl().formatDate(new Date(info.start_date ?? ''), { format: 'mediumDate' })
@@ -97,7 +108,7 @@ describe('SubscriptionPage', () => {
     );
 
     await renderAtRoute(SUBSCRIPTION);
-    await screen.findByText(akMT('subscriptionDetails'));
+    await screen.findByText(akMT('subscriptionDetailsSubtitle'));
 
     for (const id of ['start', 'end', 'procured', 'remaining']) {
       expect(figure(id)).toHaveTextContent('-');
@@ -167,7 +178,7 @@ describe('SubscriptionPage', () => {
       );
 
       await renderAtRoute(SUBSCRIPTION);
-      await screen.findByText(akMT('subscriptionDetails'));
+      await screen.findByText(akMT('subscriptionDetailsSubtitle'));
 
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
@@ -185,6 +196,6 @@ describe('SubscriptionPage', () => {
     await renderAtRoute(SUBSCRIPTION);
 
     expect(await screen.findByText(akMT('subscriptionNotAvailable'))).toBeInTheDocument();
-    expect(screen.queryByText(akMT('subscriptionDetails'))).not.toBeInTheDocument();
+    expect(document.querySelector('[data-test-subscription-figure]')).toBeNull();
   });
 });

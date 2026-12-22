@@ -32,22 +32,33 @@ export function BillingPage() {
   const isLoadingLicense = showsLicense && license.isPending;
 
   return (
-    <div
-      className="mx-auto flex w-full max-w-300 flex-col gap-5.25 px-6 pt-4 pb-6"
-      data-test-billing
-    >
-      <AkTypography tag="h1" variant="h4" className="mt-1.75 text-xl">
-        {akMT('billing')}
-      </AkTypography>
+    <div className="min-h-[calc(100vh-56px)] bg-background-subtle px-6 pt-4 pb-6" data-test-billing>
+      <div className="mx-auto flex w-full max-w-300 flex-col gap-5.25">
+        <header
+          className="
+            flex flex-col justify-center gap-1 rounded-sm border border-border bg-background px-5
+            py-3.5 shadow-3
+          "
+          data-test-billing-page-header
+        >
+          <AkTypography tag="h1" variant="h5">
+            {akMT('billing')}
+          </AkTypography>
 
-      {isLoadingLicense && <AkSkeleton height="240px" data-test-license-loading />}
+          <AkTypography variant="body2" color="textSecondary">
+            {akMT('billingPageSubtitle')}
+          </AkTypography>
+        </header>
 
-      {!isLoadingLicense &&
-        (showsBilling && license.data ? (
-          <LicenseDetail license={license.data} />
-        ) : (
-          <OrganizationBilling organizationId={organizationId} />
-        ))}
+        {isLoadingLicense && <AkSkeleton height="240px" data-test-license-loading />}
+
+        {!isLoadingLicense &&
+          (showsBilling && license.data ? (
+            <LicenseDetail license={license.data} />
+          ) : (
+            <OrganizationBilling organizationId={organizationId} />
+          ))}
+      </div>
     </div>
   );
 }

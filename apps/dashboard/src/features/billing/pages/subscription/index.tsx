@@ -7,7 +7,6 @@ import { AkSkeleton } from '@irene/ui/ak-skeleton';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiSubscriptionInfo } from '@irene/api/services/billing';
 
-import { BillingSection } from '@/features/billing/components/billing-section';
 import { subscriptionInfoOptions } from '@/features/billing/queries/billing';
 import { formatBillingDate, hasPassed, isEndingSoon } from '@/features/billing/utils';
 import { useOrganization } from '@/hooks/use-organization';
@@ -81,6 +80,32 @@ function SubscriptionWarnings({ info }: Readonly<{ info: ApiSubscriptionInfo }>)
 }
 
 /**
+ * The four figures while the term is being read.
+ *
+ * The same grid of the same tiles the figures land in, so the card keeps its
+ * height and nothing moves when they arrive.
+ */
+function SubscriptionDetailsSkeleton() {
+  return (
+    <div className="p-5.25" data-test-subscription-info-loading>
+      <dl className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        {['start', 'end', 'procured', 'remaining'].map((figure) => (
+          <div
+            key={figure}
+            className="flex flex-col gap-1 rounded-sm bg-background-subtle p-4"
+            data-test-subscription-figure-skeleton
+          >
+            <AkSkeleton width="7rem" height="1rem" />
+
+            <AkSkeleton width="5rem" height="1.5rem" />
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/**
  * The subscription term and license counts, as four labelled figures.
  *
  * @param props.info - The term and counts.
@@ -133,39 +158,50 @@ export function SubscriptionPage() {
 
   return (
     <div
-      className="mx-auto flex w-full max-w-300 flex-col gap-5.25 px-6 pt-4 pb-6"
+      className="min-h-[calc(100vh-56px)] bg-background-subtle px-6 pt-4 pb-6"
       data-test-subscription-page
     >
-      <AkTypography tag="h1" variant="h4" className="mt-1.75 text-xl">
-        {akMT('subscription')}
-      </AkTypography>
-
-      {info.isPending && <AkSkeleton height="200px" data-test-subscription-info-loading />}
-
-      {info.isSuccess && info.data && (
-        <BillingSection
-          title={akMT('subscriptionDetails')}
-          description={akMT('subscriptionDetailsSubtitle')}
+      {/* One block: the heading band sits on the figures rather than above a card of its own. */}
+      <div
+        className="
+          mx-auto flex w-full max-w-300 flex-col rounded-sm border border-border bg-background
+          shadow-3
+        "
+      >
+        <header
+          className="flex flex-col justify-center gap-1 border-b border-border px-5 py-3.5"
+          data-test-subscription-page-header
         >
-          <SubscriptionWarnings info={info.data} />
+          <AkTypography tag="h1" variant="h5">
+            {akMT('subscription')}
+          </AkTypography>
 
-          <SubscriptionDetails info={info.data} />
-        </BillingSection>
-      )}
+          <AkTypography variant="body2" color="textSecondary">
+            {akMT('subscriptionDetailsSubtitle')}
+          </AkTypography>
+        </header>
 
-      {info.isSuccess && !info.data && (
-        <div
-          className="
-            flex flex-col items-center gap-2.5 rounded-sm border border-border bg-background px-5.25
-            py-9.75
-          "
-          data-test-subscription-not-available
-        >
-          <AkIcon name="material-symbols:info" className="size-6 text-foreground-muted" />
+        {info.isPending && <SubscriptionDetailsSkeleton />}
 
-          <AkTypography variant="subtitle1">{akMT('subscriptionNotAvailable')}</AkTypography>
-        </div>
-      )}
+        {info.isSuccess && info.data && (
+          <div className="flex flex-col gap-5.25 p-5.25">
+            <SubscriptionWarnings info={info.data} />
+
+            <SubscriptionDetails info={info.data} />
+          </div>
+        )}
+
+        {info.isSuccess && !info.data && (
+          <div
+            className="flex flex-col items-center gap-2.5 px-5.25 py-9.75"
+            data-test-subscription-not-available
+          >
+            <AkIcon name="material-symbols:info" className="size-6 text-foreground-muted" />
+
+            <AkTypography variant="subtitle1">{akMT('subscriptionNotAvailable')}</AkTypography>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

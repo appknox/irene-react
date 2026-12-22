@@ -684,6 +684,14 @@ describe('BillingPage', () => {
     });
   });
 
+  it('heads the page with what it holds, and a line about it', async () => {
+    await renderAtRoute(BILLING);
+
+    expect(await screen.findByRole('heading', { name: akMT('billing') })).toBeInTheDocument();
+
+    expect(screen.getByText(akMT('billingPageSubtitle'))).toBeInTheDocument();
+  });
+
   it('asks for no license on a deployment that does not show one', async () => {
     let licenseWasAsked = false;
 
