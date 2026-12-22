@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
 
 import { SBOM_SCAN_STATUS, type SbomProject } from '@irene/api/services/sbom';
 import { projectOptions } from '@/queries/project';
@@ -21,10 +21,7 @@ export const isSbomScanCompleted = (project: Pick<SbomProject, 'latestSbFile'>) 
  * itself has to be read for it: its platform, package name, file name or icon.
  */
 export const sbomProjectNeedsApp = (
-  project: Pick<
-    SbomProject,
-    'platform' | 'latestFileName' | 'iconUrl' | 'latestFileIconUrl'
-  >
+  project: Pick<SbomProject, 'platform' | 'latestFileName' | 'iconUrl' | 'latestFileIconUrl'>
 ) =>
   project.platform === null ||
   project.latestFileName === null ||
@@ -48,4 +45,21 @@ export function useSbomProject(
   });
 
   return { project, app: app.data, ...relationState([app]) };
+}
+
+/**
+ * The name of the app's last file, for the places that need it before a
+ * component renders, such as a route's trail. Reads the app through the query
+ * `useSbomProject` uses, so what a page then renders is already cached.
+ *
+ * A request that fails rejects, as irene's route `model()` did. An app with no
+ * uploaded file has no name, which irene's trail prints as `undefined`.
+ *
+ * @param queryClient - The cache to read and fill.
+ * @param project - The SBOM project.
+ */
+export async function ensureSbomAppName(queryClient: QueryClient, project: SbomProject) {
+  const app = await queryClient.ensureQueryData(projectOptions(project.projectId));
+
+  return app.last_file?.name;
 }

@@ -1,9 +1,19 @@
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
+
+import {
+  appsSearch,
+  readAppScansParams,
+  readAppsParams,
+  type AppScansParams,
+  type AppsParams,
+} from '@/features/sbom/utils/list-params';
 
 import { SbomNavigationProvider } from '@/features/sbom/contexts/navigation-context';
 import { useRouterSbomNavigation } from '@/features/sbom/hooks/use-router-sbom-navigation';
+import { SbomAppScansPage } from '@/features/sbom/pages/app-scans';
 import { SbomAppsPage } from '@/features/sbom/pages/apps';
-import { appsSearch, readAppsParams, type AppsParams } from '@/features/sbom/utils/list-params';
+
+const APP_SCANS_ROUTE = '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans';
 
 /**
  * The apps list as this app's own route draws it.
@@ -24,6 +34,37 @@ export function SbomAppsRouteScreen() {
   return (
     <SbomNavigationProvider value={navigation}>
       <SbomAppsPage params={readAppsParams(search)} onParamsChange={changeParams} />
+    </SbomNavigationProvider>
+  );
+}
+
+/**
+ * An app's past analyses as this app's own route draws them.
+ *
+ * The page is in the address, so a reload or a shared link opens the same
+ * page. A page change replaces the entry rather than adding one.
+ */
+export function SbomAppScansRouteScreen() {
+  const navigation = useRouterSbomNavigation();
+  const navigate = useNavigate();
+  const { sbomProjectId } = useParams({ from: APP_SCANS_ROUTE });
+  const search = useSearch({ from: APP_SCANS_ROUTE });
+
+  const changeParams = ({ limit, offset }: Pick<AppScansParams, 'limit' | 'offset'>) =>
+    void navigate({
+      to: '/dashboard/sbom/apps/$sbomProjectId/scans',
+      params: { sbomProjectId },
+      replace: true,
+      search: { scan_limit: limit, scan_offset: offset },
+    });
+
+  return (
+    <SbomNavigationProvider value={navigation}>
+      <SbomAppScansPage
+        projectId={sbomProjectId}
+        params={readAppScansParams(search)}
+        onParamsChange={changeParams}
+      />
     </SbomNavigationProvider>
   );
 }

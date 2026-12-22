@@ -1,8 +1,13 @@
+import { useQuery } from '@tanstack/react-query';
+
 import {
   SBOM_REACHABILITY_SCAN_STATUS,
   SBOM_SCAN_STATUS,
   type SbomFile,
 } from '@irene/api/services/sbom';
+
+import { fileOptions } from '@/queries/file';
+import { relationState } from '@/relations/relation-state';
 
 type ScanStatusChip =
   | { labelKey: 'chipStatus.neverInitiated'; color: 'default' }
@@ -40,6 +45,10 @@ export function scanStatusChip(file?: { status: number }): ScanStatusChip {
   }
 }
 
+/** Whether the scan has completed, which is when its report can be opened. */
+export const isSbomFileCompleted = (file: Pick<SbomFile, 'status'>) =>
+  file.status === SBOM_SCAN_STATUS.COMPLETED;
+
 type Reachable = Pick<SbomFile, 'reachabilityStatus'>;
 
 /** Whether the reachability analysis is still queued or running. */
@@ -65,3 +74,20 @@ export const hasReachability = (file: Reachable) =>
 /** Whether the reachability analysis finished with a result. */
 export const isReachabilityCompleted = (file: Reachable) =>
   hasReachability(file) && file.reachabilityStatus === SBOM_REACHABILITY_SCAN_STATUS.COMPLETED;
+
+/**
+ * An SBOM scan with the related records a screen asks for.
+ *
+ * @param file - The SBOM scan, or nothing while it loads.
+ * @param relations.build - Reads the uploaded file the scan ran against, for its version and version code.
+ */
+export function useSbomFile(file: SbomFile | undefined, relations: { build?: boolean } = {}) {
+  const fetchBuild = relations.build === true && file !== undefined;
+
+  const build = useQuery({
+    ...fileOptions(file?.fileId ?? ''),
+    enabled: fetchBuild,
+  });
+
+  return { file, build: build.data, ...relationState([build]) };
+}

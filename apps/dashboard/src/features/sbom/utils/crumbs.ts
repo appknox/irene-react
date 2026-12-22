@@ -1,6 +1,7 @@
 import { akMT } from '@irene/translations/intl';
 import { registerCrumbs } from '@irene/ui/ak-route-breadcrumbs/helpers';
-import type { RouteBreadcrumb } from '@irene/ui/ak-route-breadcrumbs';
+import { sbomPath } from '@/features/sbom/utils/paths';
+import type { RouteBreadcrumb, RouteCrumbContext } from '@irene/ui/ak-route-breadcrumbs';
 
 /** The part of the product the SBOM pages belong to. A trail does not carry across from another. */
 const ROUTE_GROUP = 'sbom';
@@ -21,6 +22,39 @@ export const sbomAppsCrumb = (): RouteBreadcrumb => ({
   routeGroup: ROUTE_GROUP,
   isRootCrumb: true,
 });
+
+/** The browser tab's name for an app's past analyses. */
+export const sbomAppScansTitle = () => `${akMT('sbomModule.appScansPageTitle')} | ${akMT('SBOM')}`;
+
+/**
+ * An app's past analyses, named by the app's last file, under the list of apps.
+ *
+ * @param projectId - The SBOM project the page is of.
+ * @param appName - The name of the app's last file. Without one the title reads `(undefined)`, as irene's does.
+ * @returns The step the page stands for.
+ */
+export const sbomAppScansCrumb = (projectId: string, appName?: string): RouteBreadcrumb => ({
+  title: `${akMT('sbomModule.pastSbomAnalyses')} (${appName})`,
+
+  route: 'authenticated.dashboard.sbom.app-scans',
+  to: sbomPath({ page: 'appScans', projectId }),
+  models: [projectId],
+  routeGroup: ROUTE_GROUP,
+  parentCrumb: sbomAppsCrumb(),
+});
+
+/** The name a route's `beforeLoad` put in its context, if it did. */
+const appNameOf = (context: unknown) =>
+  typeof context === 'object' &&
+  context !== null &&
+  'appName' in context &&
+  typeof context.appName === 'string'
+    ? context.appName
+    : undefined;
+
+/** The past analyses route's own step, from the project in its path and the name its `beforeLoad` loaded. */
+export const sbomAppScansRouteCrumb = ({ params, context }: RouteCrumbContext) =>
+  sbomAppScansCrumb(params.sbomProjectId, appNameOf(context));
 
 /* Registered so a step the host recorded under this route name reads back as this page. */
 registerCrumbs(() => [sbomAppsCrumb()]);

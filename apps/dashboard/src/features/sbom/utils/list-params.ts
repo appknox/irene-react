@@ -46,7 +46,6 @@ export interface AppsSearch {
 export interface AppScansSearch {
   scan_limit?: SearchValue;
   scan_offset?: SearchValue;
-  scan_query?: SearchValue;
 }
 
 export interface InventorySearch {
@@ -131,21 +130,18 @@ export const appsListParams = (params: AppsParams): SbomProjectListParams => ({
 export interface AppScansParams {
   limit: number;
   offset: number;
-  query: string;
 }
 
 /** The past analyses of an app as the address names them: limit 10, offset 0. */
 export const readAppScansParams = (search: AppScansSearch): AppScansParams => ({
   limit: readNumber(search.scan_limit, 10),
   offset: readNumber(search.scan_offset, 0),
-  query: readText(search.scan_query),
 });
 
 export const appScansSearch = (params: Partial<AppScansParams>): AppScansSearch =>
   withoutBlanks({
     scan_limit: params.limit,
     scan_offset: params.offset,
-    scan_query: params.query,
   });
 
 export interface InventoryParams {

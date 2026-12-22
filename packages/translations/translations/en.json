@@ -2316,6 +2316,7 @@
     "parentComponentNotFound": "Parent component not found",
     "pastSbomAnalyses": "Past SCA Analyses",
     "pastSbomAnalysesDescription": "Here you can see all SCA reports related to the {projectName} project.",
+    "appScansPageTitle": "App Scans",
     "appScanEmptyText": {
       "title": "No SCA Analyses",
       "description": "No SCA analyses has been done for this application (Project). Kindly upload the app to initiate an SCA analysis"

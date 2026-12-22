@@ -14,6 +14,7 @@ import {
   isReachabilityCompleted,
   isReachabilityNotRun,
   isReachabilityRunning,
+  isSbomFileCompleted,
   scanStatusChip,
 } from './file';
 
@@ -85,5 +86,12 @@ describe('reachability of a scan', () => {
     expect(isReachabilityCompleted(file(COMPLETED))).toBe(true);
     expect(isReachabilityCompleted(file(FAILED))).toBe(false);
     expect(isReachabilityCompleted(file(null))).toBe(false);
+  });
+});
+
+describe('isSbomFileCompleted', () => {
+  it('is true only for a scan that has completed', () => {
+    expect(isSbomFileCompleted(buildSbomFile({ status: SBOM_SCAN_STATUS.COMPLETED }))).toBe(true);
+    expect(isSbomFileCompleted(buildSbomFile({ status: SBOM_SCAN_STATUS.FAILED }))).toBe(false);
   });
 });

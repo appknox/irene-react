@@ -157,10 +157,7 @@ describe('SBOM apps list', () => {
   });
 
   it('reads the file name and platform off the app when the SBOM project has none', async () => {
-    const project = appWithScan(
-      {},
-      { latest_file_name: null, platform: null, project: 4242 }
-    );
+    const project = appWithScan({}, { latest_file_name: null, platform: null, project: 4242 });
 
     const app = buildProject({
       id: 4242,
@@ -271,8 +268,13 @@ describe('SBOM apps list', () => {
   it("opens the app's past analyses from the menu", async () => {
     const user = userEvent.setup();
     const project = appWithScan();
+    const app = buildProject({ id: Number(project.project), last_file: buildProjectLastFile() });
 
-    mockSbomModule({ projects: [project] });
+    mockSbomModule({ projects: [project], project });
+
+    server.use(
+      http.get(buildAPITestURL(ProjectEndpoints.detail('*')), () => HttpResponse.json(app))
+    );
 
     const { router } = await renderAtRoute(APPS);
 
@@ -286,6 +288,12 @@ describe('SBOM apps list', () => {
     await user.click(link);
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`${APPS}/${project.id}/scans`));
+
+    await waitFor(() =>
+      expect(element('sbom-app-scans-description')).toHaveTextContent(
+        akMT('sbomModule.pastSbomAnalysesDescription', { projectName: app.last_file?.name ?? '' })
+      )
+    );
   });
 
   it('leaves a modified click on the past analyses link to the browser', async () => {

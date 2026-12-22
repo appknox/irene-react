@@ -50,10 +50,10 @@ describe('apps list', () => {
 });
 
 describe('past analyses', () => {
-  it('fills limit 10 and offset 0, and drops a cleared query from the search', () => {
-    expect(readAppScansParams({})).toEqual({ limit: 10, offset: 0, query: '' });
+  it('fills limit 10 and offset 0 and writes both to the search', () => {
+    expect(readAppScansParams({})).toEqual({ limit: 10, offset: 0 });
 
-    expect(appScansSearch({ limit: 25, offset: 0, query: '' })).toEqual({
+    expect(appScansSearch({ limit: 25, offset: 0 })).toEqual({
       scan_limit: 25,
       scan_offset: 0,
     });
