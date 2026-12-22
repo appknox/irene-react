@@ -105,41 +105,46 @@ export function SbomAppsTable({
   onViewReport,
   onOpenProject,
 }: Readonly<SbomAppsTableProps>) {
+  /*
+    irene's widths, with the 100px its table gives a column that sets none. They
+    add up to less than the table, which shares the rest out in proportion, so
+    every column needs one: a column without would take all of it.
+  */
   const columns = useMemo(
     () =>
       column.columns([
         column.display({
           id: 'platform',
           header: () => akMT('platform'),
-          meta: { width: '70px' },
+          meta: { width: '40px' },
           cell: ({ row }) => <PlatformCell project={row.original} />,
         }),
 
         column.display({
           id: 'application',
           header: () => akMT('sbomModule.applicationName'),
-          meta: { width: '240px' },
+          meta: { width: '200px' },
           cell: ({ row }) => <ApplicationCell project={row.original} />,
         }),
 
         column.display({
           id: 'last-analysed-on',
           header: () => akMT('sbomModule.lastSbomAnalysisOn'),
-          meta: { align: 'center' },
+          meta: { width: '100px', align: 'center' },
           cell: ({ row }) => <LastAnalysedCell project={row.original} />,
         }),
 
         column.display({
           id: 'status',
           header: () => akMT('status'),
-          meta: { align: 'center' },
+          meta: { width: '100px', align: 'center' },
           cell: ({ row }) => <SbomScanStatus file={row.original.latestSbFile} />,
         }),
 
         column.display({
           id: 'action',
           header: () => akMT('action'),
-          meta: { width: '70px', align: 'center' },
+          meta: { width: '40px', align: 'center' },
           cell: ({ row }) => (
             <SbomAppsRowActions project={row.original} onViewReport={onViewReport} />
           ),

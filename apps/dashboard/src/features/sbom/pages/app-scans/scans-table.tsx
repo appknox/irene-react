@@ -59,6 +59,11 @@ export function SbomAppScansTable({
   onViewReport,
   onOpenScan,
 }: Readonly<SbomAppScansTableProps>) {
+  /*
+    irene's widths, with the 100px its table gives a column that sets none. They
+    add up to less than the table, which shares the rest out in proportion, so
+    every column needs one: a column without would take all of it.
+  */
   const columns = useMemo(
     () =>
       column.columns([
@@ -79,21 +84,21 @@ export function SbomAppScansTable({
         column.display({
           id: 'generated-on',
           header: () => akMT('sbomModule.sbomGeneratedOn'),
-          meta: { align: 'center' },
+          meta: { width: '100px', align: 'center' },
           cell: ({ row }) => <GeneratedOnCell file={row.original} />,
         }),
 
         column.display({
           id: 'status',
           header: () => akMT('status'),
-          meta: { align: 'center' },
+          meta: { width: '100px', align: 'center' },
           cell: ({ row }) => <SbomScanStatus file={row.original} />,
         }),
 
         column.display({
           id: 'view-report',
           header: () => akMT('sbomModule.viewReport'),
-          meta: { width: '130px', align: 'center' },
+          meta: { width: '70px', align: 'center' },
           cell: ({ row }) => (
             <AkIconButton
               aria-label={akMT('sbomModule.viewReport')}
