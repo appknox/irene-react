@@ -27,8 +27,8 @@ export function SbomSummaryBar({ items }: Readonly<{ items: SbomSummaryBarItem[]
   return (
     <div
       className="
-        box-border flex w-full flex-wrap items-center rounded-xs border border-border
-        bg-background-subtle px-3.5 py-1.75
+        box-border flex w-full flex-wrap items-center rounded-xs border border-border bg-background
+        px-3.5 py-1.75
       "
       data-test-sbom-summary-bar
     >
