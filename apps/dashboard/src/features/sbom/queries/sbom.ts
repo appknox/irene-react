@@ -147,8 +147,8 @@ export const sbomAiSummaryQuery = (fileId: Id) =>
   });
 
 /**
- * One component. It does not go stale: the details route reads it on each
- * opening, and leaving the page drops it.
+ * One component. It does not go stale: the details and insights routes read it on
+ * each opening, and leaving the page drops it.
  */
 export const sbomComponentQuery = (componentId: Id) =>
   queryOptions({
@@ -170,6 +170,47 @@ export const sbomParentsQuery = (componentId: Id) =>
   queryOptions({
     queryKey: sbomKeys.parents(componentId),
     queryFn: ({ signal }) => SbomService.listComponentParents(componentId, signal),
+  });
+
+/** How many of a component's vulnerabilities are read first, and how many at most. */
+const FIRST_VULNERABILITIES = 100;
+const MAX_VULNERABILITIES = 500;
+
+/**
+ * The vulnerabilities found on one component as one list: the first hundred,
+ * then, when there are more, the rest in one request, up to five hundred.
+ *
+ * It is read each time a page that shows it is opened, and not again behind the
+ * user's back while the page stays open.
+ */
+export const sbomAllVulnerabilitiesQuery = (componentId: Id) =>
+  queryOptions({
+    queryKey: sbomKeys.allVulnerabilities(componentId),
+    queryFn: async ({ signal }) => {
+      const { count, items } = await SbomService.listVulnerabilityAudits(
+        componentId,
+        { limit: FIRST_VULNERABILITIES, offset: 0 },
+        signal
+      );
+
+      const missing = Math.min(count, MAX_VULNERABILITIES) - items.length;
+
+      if (missing <= 0) {
+        return items;
+      }
+
+      const rest = await SbomService.listVulnerabilityAudits(
+        componentId,
+        { limit: missing, offset: items.length },
+        signal
+      );
+
+      return [...items, ...rest.items];
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
   });
 
 /** A page of the vulnerabilities found on one component. */

@@ -1,12 +1,12 @@
 import { faker } from '@faker-js/faker';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { delay, http, HttpResponse } from 'msw';
+import { describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 
 import { queryClient } from '@irene/api/query-client';
-import { SbomEndpoints } from '@irene/api/services/sbom';
+import { SbomEndpoints, SbomService } from '@irene/api/services/sbom';
 import { HTTP_STATUS_CODES } from '@irene/constants';
 
 import {
@@ -26,6 +26,7 @@ import { buildAPITestURL, server } from '@tests/server';
 
 import {
   sbomAiSummaryQuery,
+  sbomAllVulnerabilitiesQuery,
   sbomComponentQuery,
   sbomDependenciesQuery,
   sbomFileComponentsQuery,
@@ -67,6 +68,7 @@ describe('sbomKeys', () => {
       sbomKeys.dependencies(1, page),
       sbomKeys.parents(1),
       sbomKeys.vulnerabilities(1, page),
+      sbomKeys.allVulnerabilities(1),
       sbomKeys.fileReports(1),
       sbomKeys.sampleReport(),
       sbomKeys.inventory({ ...page, q: 'abc' }),
@@ -201,6 +203,38 @@ describe('queries', () => {
     expect(query('ab')).toBe(false);
     expect(query('  ab  ')).toBe(false);
     expect(query('abc')).toBe(true);
+  });
+
+  it('abandons both requests for every vulnerability with the query', async () => {
+    const list = vi.spyOn(SbomService, 'listVulnerabilityAudits');
+    const query = sbomAllVulnerabilitiesQuery(1);
+
+    /* The rest never arrives, so the query is still reading when it is cancelled. */
+    server.use(
+      http.get(buildAPITestURL(SbomEndpoints.vulnerabilityAudits(1)), ({ request }) =>
+        new URL(request.url).searchParams.get('offset') === '0'
+          ? HttpResponse.json({
+              count: 2,
+              next: null,
+              previous: null,
+              results: [buildApiSbomVulnerabilityAudit()],
+            })
+          : delay('infinite')
+      )
+    );
+
+    const reading = queryClient.fetchQuery(query);
+
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+
+    const signals = list.mock.calls.map(([, , signal]) => signal);
+
+    expect(signals.map((signal) => signal?.aborted)).toEqual([false, false]);
+    void queryClient.cancelQueries({ queryKey: query.queryKey });
+
+    await expect(reading).rejects.toThrow();
+    expect(signals.map((signal) => signal?.aborted)).toEqual([true, true]);
+    list.mockRestore();
   });
 
   it('answers the AI summary when the request succeeds', async () => {

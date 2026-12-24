@@ -35,6 +35,9 @@ export const sbomKeys = {
   parents: (componentId: Id) => [...sbomKeys.all(), 'parents', String(componentId)] as const,
   vulnerabilities: (componentId: Id, params: SbomPageParams) =>
     [...sbomKeys.all(), 'vulnerabilities', String(componentId), params] as const,
+  /* Every vulnerability at once, so it is not one of the pages above. */
+  allVulnerabilities: (componentId: Id) =>
+    [...sbomKeys.all(), 'all-vulnerabilities', String(componentId)] as const,
   fileReports: (fileId: Id) => [...sbomKeys.all(), 'file-reports', String(fileId)] as const,
   sampleReport: () => [...sbomKeys.all(), 'sample-report'] as const,
   inventory: (params: SbomInventoryListParams) => [...sbomKeys.all(), 'inventory', params] as const,

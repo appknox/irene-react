@@ -2,10 +2,10 @@ import { akMT } from '@irene/translations/intl';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { SbomComponent, SbomFile } from '@irene/api/services/sbom';
 
+import { SbomComponentSummary } from '@/features/sbom/components/component-summary';
 import { SbomTreeSkeleton } from '@/features/sbom/components/component-tree/tree-skeleton';
 import { isMLModel } from '@/relations/sbom';
 
-import { SbomComponentSummary } from './component-summary';
 import { SbomFocusedTree } from './focused-tree';
 import { SbomMultipleParents } from './multiple-parents';
 import { useParentCheck } from './parent-check';

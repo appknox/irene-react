@@ -20,7 +20,7 @@ const DEX_TYPE = /(\[*)(?:L([^;]*);?|([^[]|$))/y;
 const dotted = (name: string) => name.replaceAll('/', '.').replaceAll('$', '.');
 
 /** The parts of a DEX signature, or `null` for a signature of another kind. */
-export function parseDexSignature(signature: string) {
+function parseDexSignature(signature: string) {
   const match = DEX_SIGNATURE.exec(signature);
 
   if (!match) {
@@ -70,4 +70,27 @@ export function formatDexSignature(signature: string): string {
   const params = dex.params ? `(${parameterTypes(dex.params).join(', ')})` : '';
 
   return `${owner}.${method}${params}`;
+}
+
+/**
+ * A method as `Class.method()`, with its package apart.
+ *
+ * A DEX signature is read raw, so the `$` of a nested class stays. A symbol
+ * without a dot, such as a mangled Swift one, is shown whole.
+ *
+ * @param signature - The method as the engine names it.
+ */
+export function shortSignature(signature: string) {
+  const dex = parseDexSignature(signature);
+  const segments = dex ? dex.owner.split('/') : (signature.split('(', 1)[0] ?? '').split('.');
+
+  if (!dex && segments.length < 2) {
+    return { packageName: null, display: signature };
+  }
+
+  const name = dex ? dex.name : segments.pop();
+  const className = segments.pop() ?? '';
+  const method = name === '<init>' && dex ? className : name;
+
+  return { packageName: segments.join('.') || null, display: `${className}.${method}()` };
 }

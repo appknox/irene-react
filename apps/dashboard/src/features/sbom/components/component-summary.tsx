@@ -160,11 +160,11 @@ function generalRows(component: SbomComponent): SummaryRow[] {
   ];
 }
 
-/** Its reachability, author, licences and, for an AI component, locations. */
-function provenanceRows(component: SbomComponent): SummaryRow[] {
+/** Its reachability, unless that is left out, author, licences and, for an AI component, locations. */
+function provenanceRows(component: SbomComponent, hideReachability: boolean): SummaryRow[] {
   const rows: SummaryRow[] = [];
 
-  if (hasReachabilitySummary(component)) {
+  if (!hideReachability && hasReachabilitySummary(component)) {
     rows.push({
       key: 'reachability',
       label: akMT('sbomModule.reachability.title'),
@@ -237,13 +237,27 @@ function aiRows(component: SbomComponent): SummaryRow[] {
   return rows;
 }
 
+/** Props for the `SbomComponentSummary` component. */
+interface SbomComponentSummaryProps {
+  component: SbomComponent;
+  hideReachability?: boolean;
+}
+
 /**
  * A component's facts, one a line, leaving out what it has nothing for.
  *
  * @param props.component - The component.
+ * @param props.hideReachability - Leaves the reachability counts out, for a page that shows them itself.
  */
-export function SbomComponentSummary({ component }: Readonly<{ component: SbomComponent }>) {
-  const rows = [...generalRows(component), ...provenanceRows(component), ...aiRows(component)];
+export function SbomComponentSummary({
+  component,
+  hideReachability = false,
+}: Readonly<SbomComponentSummaryProps>) {
+  const rows = [
+    ...generalRows(component),
+    ...provenanceRows(component, hideReachability),
+    ...aiRows(component),
+  ];
 
   return (
     <div className="w-full">

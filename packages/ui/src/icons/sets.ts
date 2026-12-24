@@ -214,6 +214,7 @@ export const materialSymbols = [
 
 /** https://icon-sets.iconify.design/mdi/ */
 export const mdi = [
+  'arrow-up-circle-outline',
   'calendar-month-outline',
   'clock-alert-outline',
   'close-circle-outline',
@@ -225,12 +226,15 @@ export const mdi = [
   'fire',
   'frame',
   'insert-drive-file',
+  'license',
+  'link-variant',
   'microsoft-excel',
   'minus-box',
   'progress-clock',
   'radio-button-checked',
   'radio-button-unchecked',
   'report-problem',
+  'tag-outline',
   'wand',
 ] as const;
 

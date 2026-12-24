@@ -23,6 +23,7 @@ import {
   isComponentVulnerable,
   isMLModel,
   isPlatformManagedAi,
+  isQuietReachabilityVerdict,
   latestVersionDisplay,
   primaryEvidenceLocation,
   primaryLink,
@@ -239,6 +240,19 @@ describe('flags', () => {
     expect(inventoryDisplayName({ ...row, componentName: '' })).toBe(row.bomRef);
     expect(inventoryDisplayName({ ...row, componentName: '', bomRef: '' })).toBe(row.name);
     expect(inventoryDisplayName({ ...row, componentName: '', bomRef: '', name: '' })).toBe('-');
+  });
+});
+
+describe('isQuietReachabilityVerdict', () => {
+  it.each([
+    ['UNKNOWN', true],
+    ['UNSUPPORTED', true],
+    [null, true],
+    ['', true],
+    ['NO_PATH_FOUND', false],
+    ['A_NEW_VERDICT', false],
+  ])('answers for %s', (verdict, quiet) => {
+    expect(isQuietReachabilityVerdict(verdict)).toBe(quiet);
   });
 });
 

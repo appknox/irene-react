@@ -8,6 +8,8 @@ import {
   sbomAppScansCrumb,
   sbomAppScansRouteCrumb,
   sbomAppsCrumb,
+  sbomComponentInsightsRouteCrumb,
+  sbomComponentInsightsTitle,
   sbomScanDetailsRouteCrumb,
   sbomScanDetailsTitle,
 } from './crumbs';
@@ -110,5 +112,60 @@ describe('the scan details step', () => {
     });
 
     expect(sbomScanDetailsTitle()).toBe(`${akMT('scanDetails')} | ${akMT('SBOM')}`);
+  });
+});
+
+describe('the component insights step', () => {
+  const route = 'authenticated.dashboard.sbom.component-insights';
+
+  const params = {
+    sbomProjectId: '7',
+    sbomFileId: '9',
+    sbomComponentId: '11',
+    sbomComponentParentId: '13',
+  };
+
+  const contextOf = (loaderData?: unknown) => ({
+    params,
+    search: { vuln: 'CVE-2024-1234' },
+    context: {},
+    loaderData,
+    pathname: '/dashboard/sbom/apps/7/scans/9/components/11/13/insights',
+  });
+
+  it('names the four records, keeps the vulnerability out and sits under the Complete view', () => {
+    const appName = faker.commerce.productName();
+
+    expect(sbomComponentInsightsRouteCrumb(contextOf({ appName }))).toMatchObject({
+      title: akMT('sbomModule.componentInsights.title'),
+      route,
+      to: '/dashboard/sbom/apps/7/scans/9/components/11/13/insights',
+      models: ['7', '9', '11', '13'],
+      parentCrumb: {
+        title: `${akMT('sbomModule.allComponentsAndVulnerabilities')} (${appName})`,
+        to: '/dashboard/sbom/apps/7/scans/9?tab=complete',
+        parentCrumb: sbomAppsCrumb(),
+      },
+    });
+
+    expect(sbomComponentInsightsTitle()).toBe(
+      `${akMT('sbomModule.componentInsights.title')} | ${akMT('SBOM')}`
+    );
+  });
+
+  it('takes the project and scan of the component’s own records over those in the path', () => {
+    const loaded = { recordProjectId: '70', recordFileId: '90' };
+
+    expect(sbomComponentInsightsRouteCrumb(contextOf(loaded)).models).toEqual([
+      '70',
+      '90',
+      '11',
+      '13',
+    ]);
+  });
+
+  it('is declared only for a recorded step that names the parent too', () => {
+    expect(declaredCrumb(route, ['7', '9', '11', '13'])?.to).toBe(contextOf().pathname);
+    expect(declaredCrumb(route, ['7', '9', '11'])).toBeUndefined();
   });
 });

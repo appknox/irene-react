@@ -1,11 +1,7 @@
+import { isQuietReachabilityVerdict } from '@/relations/sbom/component';
 import type { SbomReachabilityFinding } from '@irene/api/services/sbom';
 
-import {
-  findingDisplayVerdict,
-  isQuietReachabilityVerdict,
-  reachabilityTone,
-} from './reachability';
-
+import { findingDisplayVerdict, reachabilityTone } from './reachability';
 import { witnessPathItems } from './witness-path';
 
 type Finding = SbomReachabilityFinding | null | undefined;

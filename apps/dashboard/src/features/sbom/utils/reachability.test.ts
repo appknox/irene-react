@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   findingDisplayVerdict,
   isConfirmedFinding,
-  isQuietReachabilityVerdict,
   isReachableOrPotentialFinding,
   reachabilityTone,
   SBOM_FINDING_EXPOSURE,
@@ -39,19 +38,6 @@ describe('verdictForExposure', () => {
     [undefined, null],
   ])('reads %s as %s', (exposure, verdict) => {
     expect(verdictForExposure(exposure)).toBe(verdict);
-  });
-});
-
-describe('isQuietReachabilityVerdict', () => {
-  it.each([
-    ['UNKNOWN', true],
-    ['UNSUPPORTED', true],
-    [null, true],
-    ['', true],
-    ['NO_PATH_FOUND', false],
-    ['A_NEW_VERDICT', false],
-  ])('answers for %s', (verdict, quiet) => {
-    expect(isQuietReachabilityVerdict(verdict)).toBe(quiet);
   });
 });
 

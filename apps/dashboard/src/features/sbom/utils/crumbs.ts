@@ -67,6 +67,13 @@ export const sbomScanDetailsCrumb = (
   parentCrumb: sbomAppsCrumb(),
 });
 
+/** The scan's step above one of its components, which returns to the Complete view. */
+const completeViewCrumb = (projectId: string, fileId: string, appName?: string) => {
+  const scan = sbomScanDetailsCrumb(projectId, fileId, appName);
+
+  return { ...scan, to: `${scan.to}?tab=complete` };
+};
+
 /** The browser tab's name for a component's details. */
 export const sbomComponentDetailsTitle = () =>
   `${akMT('sbomModule.componentDetails')} | ${akMT('SBOM')}`;
@@ -87,8 +94,6 @@ export const sbomComponentDetailsCrumb = (
   componentId: string,
   appName?: string
 ): RouteBreadcrumb => {
-  const scan = sbomScanDetailsCrumb(projectId, fileId, appName);
-
   return {
     title: akMT('sbomModule.componentDetails'),
     route: 'authenticated.dashboard.sbom.component-details.overview',
@@ -102,9 +107,43 @@ export const sbomComponentDetailsCrumb = (
     }),
     models: [projectId, fileId, componentId],
     routeGroup: ROUTE_GROUP,
-    parentCrumb: { ...scan, to: `${scan.to}?tab=complete` },
+    parentCrumb: completeViewCrumb(projectId, fileId, appName),
   };
 };
+
+/** The browser tab's name for a component's insights. */
+export const sbomComponentInsightsTitle = () =>
+  `${akMT('sbomModule.componentInsights.title')} | ${akMT('SBOM')}`;
+
+/** Where a component's insights are, for the step they stand for. */
+interface ComponentInsightsAddress {
+  projectId: string;
+  fileId: string;
+  componentId: string;
+  /** The parent the component was opened under, `'0'` for none. */
+  parentId: string;
+}
+
+/**
+ * A component's insights, under the scan's components and vulnerabilities,
+ * which it returns to with the Complete view. The step names no vulnerability,
+ * so it returns to the first.
+ *
+ * @param address - The SBOM project, the scan, the component and its parent.
+ * @param appName - The name of the app's last file.
+ * @returns The step the page stands for.
+ */
+export const sbomComponentInsightsCrumb = (
+  { projectId, fileId, componentId, parentId }: ComponentInsightsAddress,
+  appName?: string
+): RouteBreadcrumb => ({
+  title: akMT('sbomModule.componentInsights.title'),
+  route: 'authenticated.dashboard.sbom.component-insights',
+  to: sbomPath({ page: 'componentInsights', projectId, fileId, componentId, parentId }),
+  models: [projectId, fileId, componentId, parentId],
+  routeGroup: ROUTE_GROUP,
+  parentCrumb: completeViewCrumb(projectId, fileId, appName),
+});
 
 /** A text a route's `beforeLoad` or loader put under a key, if it did. */
 const contextValue = (context: unknown, key: string) => {
@@ -123,6 +162,18 @@ export const sbomComponentDetailsRouteCrumb = ({ params, loaderData }: RouteCrum
     contextValue(loaderData, 'appName')
   );
 
+/** The component insights route's own step, from the records its loader read. */
+export const sbomComponentInsightsRouteCrumb = ({ params, loaderData }: RouteCrumbContext) =>
+  sbomComponentInsightsCrumb(
+    {
+      projectId: contextValue(loaderData, 'recordProjectId') ?? params.sbomProjectId,
+      fileId: contextValue(loaderData, 'recordFileId') ?? params.sbomFileId,
+      componentId: params.sbomComponentId,
+      parentId: params.sbomComponentParentId,
+    },
+    contextValue(loaderData, 'appName')
+  );
+
 /** The past analyses route's own step, from the project in its path and the name its `beforeLoad` loaded. */
 export const sbomAppScansRouteCrumb = ({ params, context }: RouteCrumbContext) =>
   sbomAppScansCrumb(params.sbomProjectId, contextValue(context, 'appName'));
@@ -135,11 +186,14 @@ export const sbomScanDetailsRouteCrumb = ({ params, context }: RouteCrumbContext
   Registered so a step the host recorded under one of these route names reads back as
   this page. A record's page is declared only for a step that names its record.
 */
-registerCrumbs(([projectId, fileId, componentId]) => [
+registerCrumbs(([projectId, fileId, componentId, parentId]) => [
   sbomAppsCrumb(),
   ...(projectId ? [sbomAppScansCrumb(projectId)] : []),
   ...(projectId && fileId ? [sbomScanDetailsCrumb(projectId, fileId)] : []),
   ...(projectId && fileId && componentId
     ? [sbomComponentDetailsCrumb(projectId, fileId, componentId)]
+    : []),
+  ...(projectId && fileId && componentId && parentId
+    ? [sbomComponentInsightsCrumb({ projectId, fileId, componentId, parentId })]
     : []),
 ]);

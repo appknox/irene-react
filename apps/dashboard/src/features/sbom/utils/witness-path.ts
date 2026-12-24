@@ -1,5 +1,5 @@
 import type { SbomReachabilityFinding } from '@irene/api/services/sbom';
-import { formatDexSignature, parseDexSignature } from './dex-signature';
+import { formatDexSignature, shortSignature } from './dex-signature';
 
 type WitnessNode = NonNullable<SbomReachabilityFinding['witness_nodes']>[number];
 type WitnessEdge = NonNullable<SbomReachabilityFinding['witness_path']>[number];
@@ -30,29 +30,6 @@ export interface WitnessGroup<Item extends WitnessItem = WitnessItem> {
   kind: string | null;
   label: string | null;
   items: Item[];
-}
-
-/**
- * A method as `Class.method()`, with its package apart.
- *
- * A DEX signature is read raw, so the `$` of a nested class stays. A symbol
- * without a dot, such as a mangled Swift one, is shown whole.
- *
- * @param signature - The method as the engine names it.
- */
-export function shortSignature(signature: string) {
-  const dex = parseDexSignature(signature);
-  const segments = dex ? dex.owner.split('/') : (signature.split('(', 1)[0] ?? '').split('.');
-
-  if (!dex && segments.length < 2) {
-    return { packageName: null, display: signature };
-  }
-
-  const name = dex ? dex.name : segments.pop();
-  const className = segments.pop() ?? '';
-  const method = name === '<init>' && dex ? className : name;
-
-  return { packageName: segments.join('.') || null, display: `${className}.${method}()` };
 }
 
 /** The frames of a path sent as edges: the first caller, then every callee. */

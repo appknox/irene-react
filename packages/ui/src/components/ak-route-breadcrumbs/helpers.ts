@@ -16,6 +16,7 @@
     which is what a row of tabs does;
   - a page reached from the end of the trail is added to it, and one already in the trail
     cuts it back to where it is;
+  - the same page of another record starts from its own declaration;
   - anything else is worked out again from the page's own declaration of what sits above
     it, up to the page that says the trail stops there.
 */
@@ -100,6 +101,13 @@ const isSameRoute = (one?: string, other?: string) =>
 /** Whether two steps are of the same record, which tells one account's page from another's. */
 const isSameRecord = (one: TrailCrumb, other: TrailCrumb) =>
   (one.models ?? []).join(',') === (other.models ?? []).join(',');
+
+/**
+ * Whether two steps name different records. A step that names none, as one the
+ * host recorded without models does, is not known to differ.
+ */
+const namesAnotherRecord = (one: TrailCrumb, other: TrailCrumb) =>
+  Boolean(one.models?.length) && Boolean(other.models?.length) && !isSameRecord(one, other);
 
 /** Whether either page counts the other as beside it. */
 function areSiblings(crumb: TrailCrumb, cameFrom: string) {
@@ -210,10 +218,16 @@ export function trailFor(crumb: TrailCrumb): TrailCrumb[] {
   /*
     The host works the trail out whenever it transitions, so where it has already done so
     for this very page — which is every page it opened — that is the trail, and this app
-    draws that one.
+    draws that one. The same page of another record, which a typed address opens, was not
+    reached through that trail, so it is worked out again.
   */
   if (isSameRoute(recorded.route, crumb.route)) {
-    return recorded.items;
+    const last = recorded.items.at(-1);
+
+    const isOfAnotherRecord =
+      last !== undefined && isSameRoute(last.route, crumb.route) && namesAnotherRecord(last, crumb);
+
+    return isOfAnotherRecord ? trailFromDeclaration(crumb) : recorded.items;
   }
 
   return trailContinuing(crumb, recorded) ?? trailFromDeclaration(crumb);

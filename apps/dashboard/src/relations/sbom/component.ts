@@ -18,7 +18,7 @@ type AiClassed = Pick<SbomComponent, 'aiArtifactClass'>;
 const ML_MODEL_TYPE =
   ENUMS_DISPLAY.SBOM_COMPONENT_TYPE_NAMES[ENUMS.SBOM_COMPONENT_TYPE.MACHINE_LEARNING_MODEL];
 
-/** The reachability verdicts that say nothing about the component. */
+/** The reachability verdicts that say nothing, of a component or of one vulnerability. */
 const QUIET_REACHABILITY_VERDICTS = new Set(['UNKNOWN', 'UNSUPPORTED']);
 
 /*
@@ -132,12 +132,13 @@ export const isReachabilityNotApplicable = (
   !isComponentVulnerable(component) ||
   (file.reachabilityStatus === SBOM_REACHABILITY_SCAN_STATUS.COMPLETED && !component.reachability);
 
-/** Whether the component has a reachability verdict worth a summary. */
-export const hasReachabilitySummary = (component: Pick<SbomComponent, 'reachability'>) => {
-  const verdict = component.reachability?.verdict;
+/** Whether a verdict decides nothing, which a missing one does not either; one the client does not know is not quiet. */
+export const isQuietReachabilityVerdict = (verdict?: string | null) =>
+  !verdict || QUIET_REACHABILITY_VERDICTS.has(verdict);
 
-  return !!verdict && !QUIET_REACHABILITY_VERDICTS.has(verdict);
-};
+/** Whether the component has a reachability verdict worth a summary. */
+export const hasReachabilitySummary = (component: Pick<SbomComponent, 'reachability'>) =>
+  !isQuietReachabilityVerdict(component.reachability?.verdict);
 
 /**
  * The message id for the AI type of a component, `null` when it has no AI

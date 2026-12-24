@@ -147,6 +147,30 @@ describe('the trail above a page', () => {
     expect(titlesOf(trailFor(SERVICE_ACCOUNT))).toEqual(['Organization', 'Service Account']);
   });
 
+  /* A typed address opens the same page of another record, which the record knows nothing of. */
+  it('works itself out again where the same page was recorded for another record', () => {
+    recorded(TEAM.route, [ORGANIZATION_ABOVE, SERVICE_ACCOUNT, TEAM]);
+
+    expect(titlesOf(trailFor(ANOTHER_TEAM))).toEqual(['Organization', 'Settings', 'Security']);
+  });
+
+  it('is what was recorded where that was for the same page of the same record', () => {
+    recorded(TEAM.route, [ORGANIZATION_ABOVE, SERVICE_ACCOUNT, TEAM]);
+
+    expect(titlesOf(trailFor(TEAM))).toEqual(['Organization', 'Service Account', 'Platform']);
+  });
+
+  /* The host leaves the models out, or empty, for a page it does not name by a record. */
+  it.each([
+    ['the recorded step names no record', { ...TEAM, models: undefined }, ANOTHER_TEAM],
+    ['the recorded step names an empty record', { ...TEAM, models: [] }, ANOTHER_TEAM],
+    ['the open page names no record', TEAM, { ...ANOTHER_TEAM, models: undefined }],
+  ])('is what was recorded where %s', (_, step, open) => {
+    recorded(TEAM.route, [ORGANIZATION_ABOVE, SERVICE_ACCOUNT, step]);
+
+    expect(titlesOf(trailFor(open))).toEqual(['Organization', 'Service Account', 'Platform']);
+  });
+
   it('follows the page it was reached from', () => {
     recorded(SETTINGS.route, [ORGANIZATION_ABOVE, SETTINGS]);
 

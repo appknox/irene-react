@@ -1,3 +1,6 @@
+import type { SbomComponent } from '@irene/api/services/sbom';
+import { cleanVersion } from '@/relations/sbom/component';
+
 /** The package managers the screens have instructions for; `other` gets a general one. */
 export type SbomEcosystem = 'maven' | 'npm' | 'cocoapods' | 'other';
 
@@ -16,6 +19,43 @@ export function coordinateOf(bomRef?: string | null): string {
   const separator = reference.indexOf('::');
 
   return separator === -1 ? reference : reference.slice(separator + 2);
+}
+
+/**
+ * The reference as a heading, its last part set apart: `maven::group : artifact`.
+ *
+ * The reference is `ecosystem::group:artifact`, sometimes with the version at
+ * the end, which is left out. A component without a reference reads as its name.
+ *
+ * @param component - The component.
+ */
+export function displayCoordinate({
+  bomRef,
+  name,
+  version,
+}: Pick<SbomComponent, 'bomRef' | 'name' | 'version'>): string {
+  if (!bomRef) {
+    return name;
+  }
+
+  const shownVersion = cleanVersion(version);
+  const lastColon = bomRef.lastIndexOf(':');
+  const endsInVersion = shownVersion !== '' && bomRef.slice(lastColon + 1) === shownVersion;
+  const reference = endsInVersion ? bomRef.slice(0, Math.max(lastColon, 0)) : bomRef;
+  const split = reference.lastIndexOf(':');
+
+  if (split === -1) {
+    return reference;
+  }
+
+  let end = split;
+
+  /* An empty group leaves the ecosystem's colons with nothing after them. */
+  while (end > 0 && reference[end - 1] === ':') {
+    end--;
+  }
+
+  return `${reference.slice(0, end)} : ${reference.slice(split + 1)}`;
 }
 
 /** The parent as its ecosystem writes it: the server sends `group/name`, and Maven uses a colon. */

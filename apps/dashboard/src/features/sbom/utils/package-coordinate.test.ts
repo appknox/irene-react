@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   catalogAlias,
   coordinateOf,
+  displayCoordinate,
   ecosystemOf,
   mavenCentralUrl,
   mavenGroup,
@@ -34,6 +35,34 @@ describe('coordinateOf', () => {
     [null, ''],
   ])('reads %s as %s', (bomRef, coordinate) => {
     expect(coordinateOf(bomRef)).toBe(coordinate);
+  });
+});
+
+describe('displayCoordinate', () => {
+  const component = { name: 'jackson-databind', version: '"2.9.1"' };
+
+  it.each([
+    ['the name without a reference', '', 'jackson-databind'],
+    [
+      'the group and the artifact without the version it ends in',
+      'maven::com.fasterxml:jackson-databind:2.9.1',
+      'maven::com.fasterxml : jackson-databind',
+    ],
+    [
+      'another version it ends in as part of the reference',
+      'maven::com.fasterxml:jackson-databind:2.9',
+      'maven::com.fasterxml:jackson-databind : 2.9',
+    ],
+    ['a reference without a colon as it is', 'jackson-databind', 'jackson-databind'],
+    ['no dangling colons for an empty group', 'cocoapods::CocoaMQTT', 'cocoapods : CocoaMQTT'],
+  ])('reads %s', (_, bomRef, coordinate) => {
+    expect(displayCoordinate({ ...component, bomRef })).toBe(coordinate);
+  });
+
+  it('keeps the last part when the component has no version', () => {
+    expect(displayCoordinate({ ...component, version: '', bomRef: 'maven::a:b:' })).toBe(
+      'maven::a:b : '
+    );
   });
 });
 

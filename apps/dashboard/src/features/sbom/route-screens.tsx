@@ -14,6 +14,7 @@ import { useRouterSbomNavigation } from '@/features/sbom/hooks/use-router-sbom-n
 import { SbomAppScansPage } from '@/features/sbom/pages/app-scans';
 import { SbomAppsPage } from '@/features/sbom/pages/apps';
 import { SbomComponentDetailsPage } from '@/features/sbom/pages/component-details';
+import { SbomComponentInsightsPage } from '@/features/sbom/pages/component-insights';
 import { SbomScanDetailsPage } from '@/features/sbom/pages/scan-details';
 import { scanDetailsSearchSchema } from '@/features/sbom/utils/scan-details-search-schema';
 
@@ -22,6 +23,9 @@ const SCAN_ROUTE = '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans_/$
 
 const COMPONENT_ROUTE =
   '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans_/$sbomFileId_/components/$sbomComponentId/$sbomComponentParentId';
+
+const INSIGHTS_ROUTE =
+  '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans_/$sbomFileId_/components/$sbomComponentId/$sbomComponentParentId_/insights';
 
 /**
  * The apps list as this app's own route draws it.
@@ -135,6 +139,44 @@ export function SbomComponentDetailsRouteScreen() {
         componentId={sbomComponentId}
         parentId={sbomComponentParentId}
         tab={isVulnerabilities ? 'vulnerabilities' : 'overview'}
+      />
+    </SbomNavigationProvider>
+  );
+}
+
+/**
+ * A component's insights as this app's own route draws them.
+ *
+ * The open vulnerability is in the address, so a reload or a shared link opens
+ * the same one. A change replaces the entry rather than adding one.
+ */
+export function SbomComponentInsightsRouteScreen() {
+  const navigation = useRouterSbomNavigation();
+  const { vuln } = useSearch({ from: INSIGHTS_ROUTE });
+
+  const { sbomProjectId, sbomFileId, sbomComponentId, sbomComponentParentId } = useParams({
+    from: INSIGHTS_ROUTE,
+  });
+
+  const address = {
+    projectId: sbomProjectId,
+    fileId: sbomFileId,
+    componentId: sbomComponentId,
+    parentId: sbomComponentParentId,
+  };
+
+  return (
+    <SbomNavigationProvider value={navigation}>
+      <SbomComponentInsightsPage
+        key={`${sbomComponentId}:${sbomComponentParentId}`}
+        {...address}
+        vulnerabilityId={vuln}
+        onVulnerabilityChange={(vulnerabilityId) =>
+          navigation.open(
+            { page: 'componentInsights', ...address, vulnerabilityId },
+            { replace: true }
+          )
+        }
       />
     </SbomNavigationProvider>
   );

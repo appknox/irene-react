@@ -1,22 +1,15 @@
-import { useQuery } from '@tanstack/react-query';
-
 import { akMT } from '@irene/translations/intl';
 import { AkRouteBreadcrumbs } from '@irene/ui/ak-route-breadcrumbs';
 import { AkTabs, AkTabsContent, AkTabsList, AkTabsTrigger } from '@irene/ui/ak-tabs';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { SbomComponent } from '@irene/api/services/sbom';
 
-import {
-  sbomComponentQuery,
-  sbomFileQuery,
-  sbomKeys,
-  sbomProjectQuery,
-} from '@/features/sbom/queries/sbom';
-
 import { SbomAnchor } from '@/features/sbom/components/sbom-anchor';
 import { useSbomNavigation, type SbomTarget } from '@/features/sbom/contexts/navigation-context';
+import { useSbomComponentRecords } from '@/features/sbom/hooks/use-component-records';
 import { useDropOnLeave } from '@/features/sbom/hooks/use-drop-on-leave';
-import { isMLModel, useSbomFile, useSbomProject } from '@/relations/sbom';
+import { sbomKeys } from '@/features/sbom/queries/keys';
+import { isMLModel } from '@/relations/sbom';
 
 import { SbomComponentOverview } from './overview-tab';
 import { SbomComponentPageSkeleton } from './page-skeleton';
@@ -36,28 +29,6 @@ interface SbomComponentDetailsPageProps {
   componentId: string;
   parentId: string;
   tab: ComponentTab;
-}
-
-/** The records the page is drawn from; each waits on the one before it. */
-function useComponentRecords(componentId: string) {
-  const component = useQuery(sbomComponentQuery(componentId));
-
-  const file = useQuery({
-    ...sbomFileQuery(component.data?.fileId ?? ''),
-    enabled: component.data !== undefined,
-  });
-
-  const project = useQuery({
-    ...sbomProjectQuery(file.data?.projectId ?? ''),
-    enabled: file.data !== undefined,
-  });
-
-  const { app } = useSbomProject(project.data, { app: true });
-
-  /* A pushed scan is read again, so one that has become outdated loses its tree at once. */
-  useSbomFile(file.data, { updates: true });
-
-  return { component: component.data, file: file.data, project: project.data, app };
 }
 
 /** The tabs, each a link that keeps the parent; an ML model has no vulnerabilities tab. */
@@ -108,7 +79,7 @@ export function SbomComponentDetailsPage({
   ...address
 }: Readonly<SbomComponentDetailsPageProps>) {
   const { componentId, projectId, fileId, parentId } = address;
-  const { component, file, project, app } = useComponentRecords(componentId);
+  const { component, file, project, app } = useSbomComponentRecords(componentId);
 
   useDropOnLeave(sbomKeys.component(componentId), sbomKeys.parents(componentId));
 
