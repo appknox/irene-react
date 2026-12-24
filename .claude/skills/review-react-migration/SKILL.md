@@ -156,8 +156,11 @@ useWebsocketRecord('file-risk', () =>
 
 ## 12. Embed
 
-- [ ] A screen a host renders is registered in `EMBEDDABLE_PAGES`, loaded lazily, with a placeholder shaped like its own frame where it draws one.
-- [ ] The Ember route's own data loading for the replaced screen is stripped, and its `{{page-title}}` left alone unless the React screen switches panes itself.
+- [ ] The screen is built by `createEmbeddedScreen`, in its own `embed/pages/<screen>/` folder — `index.tsx` for the declaration, `pages.tsx` where a page reads the router, `index.test.tsx`, `README.md`. A hand-rolled `createRouter`, `createMemoryHistory` or `replaceState` beside it is the old pattern.
+- [ ] `git diff develop --stat -- apps/dashboard/src/embed/` names only that folder and `pages/index.ts`. The setup — `mount-component.ts`, `create-screen.tsx`, `embedded-screen.tsx`, `screen-wait.ts` and their tests — is `develop`'s, and a branch that edits one changes every other screen.
+- [ ] Registered in `EMBEDDABLE_PAGES`, loaded lazily, and **nothing added to `PAGE_SKELETONS`**. The Ember block is the placeholder and the host holds it until the screen reports content; a second one beside it is two loaders on screen.
+- [ ] `hostRouteOf` matches how irene serves the screen: left out for tabs under one route, `(pathname) => pathname` where each page is a route of its own. Wrong here and the tabs either fill the history or Back skips a page.
+- [ ] The Ember route's own data loading for the replaced screen is stripped, and its `{{page-title}}` left alone unless a page carries `staticData.pageTitle`.
 - [ ] `pnpm build:embed` has been run and the staged stylesheet checked with a hard reload.
 - [ ] Nothing in the pane assumes it owns the document — no `body` styling, no fixed overlay sized to the viewport that the host already positions.
 

@@ -13,7 +13,7 @@ import { cn } from '@irene/ui/cn';
 
 import { AK_TABLE_FEATURES, type AkTableColumn } from './helpers';
 import { useScrollIndicators } from './use-scroll-indicators';
-import { akTableVariants } from './variants';
+import { akTableCellVariants, akTableVariants } from './variants';
 
 type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'children'> &
   VariantProps<typeof akTableVariants> & {
@@ -121,10 +121,7 @@ function AkTable<TData extends RowData>({
                 <th
                   key={header.id}
                   scope="col"
-                  className={cn(
-                    header.column.columnDef.meta?.align === 'center' && 'text-center',
-                    header.column.columnDef.meta?.align === 'right' && 'text-right'
-                  )}
+                  className={akTableCellVariants({ align: header.column.columnDef.meta?.align })}
                 >
                   {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                 </th>
@@ -156,10 +153,7 @@ function AkTable<TData extends RowData>({
               {row.getAllCells().map((cell) => (
                 <td
                   key={cell.id}
-                  className={cn(
-                    cell.column.columnDef.meta?.align === 'center' && 'text-center',
-                    cell.column.columnDef.meta?.align === 'right' && 'text-right'
-                  )}
+                  className={akTableCellVariants({ align: cell.column.columnDef.meta?.align })}
                 >
                   <table.FlexRender cell={cell} />
                 </td>
