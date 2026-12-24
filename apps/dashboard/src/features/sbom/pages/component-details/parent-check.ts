@@ -43,7 +43,7 @@ export function useParentCheck({ component, parentId, projectId, fileId }: Paren
   });
 
   const isSettled = parents.isFetchedAfterMount;
-  const list = parents.isError ? [] : (parents.data?.items ?? []);
+  const list = parents.isError ? [] : (parents.data ?? []);
 
   /* The route has both ids, so the first test is never false; irene guards it. */
   const isVerified =

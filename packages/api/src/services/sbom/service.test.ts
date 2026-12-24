@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 import { HTTP_STATUS_CODES } from '@irene/constants';
 
-import { API_RECORD_TYPE_FIELD } from '@irene/api/normalization';
 import {
   SBOM_REPORT_STATUS,
   SBOM_SCAN_STATUS,
@@ -11,7 +10,7 @@ import {
   SbomEndpoints,
   SbomService,
 } from '@irene/api/services/sbom';
-import { getApiErrorStatus } from '@irene/api/utils/errors';
+
 import {
   buildApiSbomAiComponent,
   buildApiSbomAiSummary,
@@ -23,6 +22,9 @@ import {
   buildApiSbomScanSummary,
   buildApiSbomVulnerabilityAudit,
 } from '@tests/factories';
+
+import { API_RECORD_TYPE_FIELD } from '@irene/api/normalization';
+import { getApiErrorStatus } from '@irene/api/utils/errors';
 import { buildAPITestURL, server } from '@tests/server';
 import { recordRequestConfigs } from '@tests/utils';
 
@@ -282,7 +284,11 @@ describe('SbomService with fields an older backend leaves out', () => {
 describe('SbomService components', () => {
   it('sends the list filters only in list view and only type=1 in tree view', async () => {
     const fileId = 7;
-    const calls = serveGet(SbomEndpoints.fileComponents(fileId), envelope([buildApiSbomComponent()]));
+
+    const calls = serveGet(
+      SbomEndpoints.fileComponents(fileId),
+      envelope([buildApiSbomComponent()])
+    );
 
     await SbomService.listFileComponents(fileId, { type: 1, limit: 25, offset: 0 });
 
@@ -362,25 +368,25 @@ describe('SbomService components', () => {
     });
   });
 
-  it('lists dependencies with only the page and parents with nothing', async () => {
+  it('lists dependencies and parents with only the page', async () => {
     const child = buildApiSbomComponent();
     const dependencies = serveGet(SbomEndpoints.componentDependencies(5), envelope([child], 40));
     const parents = serveGet(SbomEndpoints.componentParents(5), [child]);
 
     const page = await SbomService.listComponentDependencies(5, { limit: 15, offset: 15 });
-    const parentPage = await SbomService.listComponentParents(5);
+    const parentPage = await SbomService.listComponentParents(5, { limit: 100, offset: 0 });
 
     expect([...(dependencies[0]?.searchParams.keys() ?? [])].sort()).toEqual(['limit', 'offset']);
     expect(page.count).toBe(40);
     expect(page.items[0]?.id).toBe(String(child.id));
-    expect([...(parents[0]?.searchParams.keys() ?? [])]).toEqual([]);
+    expect([...(parents[0]?.searchParams.keys() ?? [])].sort()).toEqual(['limit', 'offset']);
     expect(parentPage.items).toHaveLength(1);
   });
 
   it('reads the parents of a component when the server pages them', async () => {
     serveGet(SbomEndpoints.componentParents(5), envelope([buildApiSbomComponent()], 9));
 
-    const page = await SbomService.listComponentParents(5);
+    const page = await SbomService.listComponentParents(5, { limit: 100, offset: 0 });
 
     expect(page.count).toBe(9);
   });
@@ -475,7 +481,9 @@ describe('SbomService reports', () => {
   });
 
   it('asks for the download URL of a report by type', async () => {
-    const calls = serveGet('api/v2/sb_reports/12/pdf/download_url', { url: 'https://x.test/r.pdf' });
+    const calls = serveGet('api/v2/sb_reports/12/pdf/download_url', {
+      url: 'https://x.test/r.pdf',
+    });
 
     await expect(SbomService.getReportDownloadUrl(12, 'pdf')).resolves.toEqual({
       url: 'https://x.test/r.pdf',

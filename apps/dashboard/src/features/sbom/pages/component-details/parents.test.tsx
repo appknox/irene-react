@@ -50,6 +50,22 @@ describe('the parent of a component', () => {
     );
   });
 
+  it('accepts a parent the server lists after its first page, and lists the rest', async () => {
+    const said = vi.spyOn(akNotify, 'error');
+    const parents = Array.from({ length: 12 }, parent);
+    const last = parents[parents.length - 1];
+    const page = buildComponentPage({ component: { is_dependency: true }, parents });
+    const path = `${page.base}/${last.id}/overview`;
+    const { router } = await openComponent(page, path);
+
+    await element('sbom-tree');
+
+    expect(router.state.location.pathname).toBe(path);
+    expect(labels()[0]).toBe(purlOf(last));
+    expect(said).not.toHaveBeenCalled();
+    expect(parentLinks()).toHaveLength(parents.length - 1);
+  });
+
   it('says so once under StrictMode', async () => {
     const said = vi.spyOn(akNotify, 'error');
     const page = buildComponentPage({ parents: [parent()] });

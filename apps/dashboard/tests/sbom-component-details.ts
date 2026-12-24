@@ -50,11 +50,14 @@ export type ComponentPage = ReturnType<typeof buildComponentPage>;
 const endpointOf = (path: (id: string) => string) =>
   buildAPITestURL(path('COMPONENT')).replace('COMPONENT', ':id');
 
+/** How many parents the server answers with when the request does not say. */
+const DEFAULT_PARENT_PAGE = 10;
+
 const refusal = () => new HttpResponse(null, { status: HTTP_STATUS_CODES.NOT_FOUND });
 
 /**
  * Answers every request the page makes. Each component is answered by its own
- * id; `parents` of `null` refuses the parents request.
+ * id, its parents a page at a time; `parents` of `null` refuses the parents request.
  *
  * @param page - The page's records.
  * @param others - Further components, the parents among them, and whose parents are theirs.
@@ -81,7 +84,7 @@ export function mockComponentPage(
 
       return found ? HttpResponse.json(found) : refusal();
     }),
-    http.get(endpointOf(SbomEndpoints.componentParents), ({ params }) => {
+    http.get(endpointOf(SbomEndpoints.componentParents), ({ params, request }) => {
       parentsSpy(String(params.id));
 
       if (parents === null) {
@@ -90,7 +93,16 @@ export function mockComponentPage(
 
       const own = others.parentsById?.get(String(params.id)) ?? parents;
 
-      return HttpResponse.json({ count: own.length, next: null, previous: null, results: own });
+      const asked = new URL(request.url).searchParams;
+      const offset = Number(asked.get('offset') ?? 0);
+      const limit = Number(asked.get('limit') ?? DEFAULT_PARENT_PAGE);
+
+      return HttpResponse.json({
+        count: own.length,
+        next: null,
+        previous: null,
+        results: own.slice(offset, offset + limit),
+      });
     })
   );
 

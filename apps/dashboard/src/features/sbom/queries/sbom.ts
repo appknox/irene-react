@@ -8,6 +8,7 @@ import {
 
 import {
   SbomService,
+  type SbomComponent,
   type SbomComponentListQuery,
   type SbomInventoryListParams,
   type SbomInventoryProjectsParams,
@@ -165,11 +166,34 @@ export const sbomDependenciesQuery = (componentId: Id, params: SbomPageParams) =
     placeholderData: keepPreviousData,
   });
 
-/** The components that depend on one component. */
+/** How many parents of a component are asked for at a time. */
+const PARENT_PAGE_SIZE = 100;
+
+/**
+ * Every component that depends on one component. The server pages them, and the
+ * parent in an address can be on any page, so they are read to the last.
+ */
 export const sbomParentsQuery = (componentId: Id) =>
   queryOptions({
     queryKey: sbomKeys.parents(componentId),
-    queryFn: ({ signal }) => SbomService.listComponentParents(componentId, signal),
+    queryFn: async ({ signal }) => {
+      const parents: SbomComponent[] = [];
+      let hasMore = true;
+
+      while (hasMore) {
+        const { count, items } = await SbomService.listComponentParents(
+          componentId,
+          { limit: PARENT_PAGE_SIZE, offset: parents.length },
+          signal
+        );
+
+        parents.push(...items);
+        /* An empty page ends the reading, as a count that is never reached would not. */
+        hasMore = items.length > 0 && parents.length < count;
+      }
+
+      return parents;
+    },
   });
 
 /** How many of a component's vulnerabilities are read first, and how many at most. */

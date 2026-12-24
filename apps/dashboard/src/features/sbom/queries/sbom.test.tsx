@@ -152,7 +152,7 @@ describe('queries', () => {
         .count
     ).toBe(1);
 
-    expect((await queryClient.fetchQuery(sbomParentsQuery(component.id))).count).toBe(1);
+    expect(await queryClient.fetchQuery(sbomParentsQuery(component.id))).toHaveLength(1);
 
     const audits = await queryClient.fetchQuery(
       sbomVulnerabilitiesQuery(component.id, { limit: 10, offset: 0 })
@@ -235,6 +235,36 @@ describe('queries', () => {
     await expect(reading).rejects.toThrow();
     expect(signals.map((signal) => signal?.aborted)).toEqual([true, true]);
     list.mockRestore();
+  });
+
+  it.each([
+    ['to the last', 25, 25, ['0', '10', '20']],
+    ['until a page is empty, whatever the count says', 10, 25, ['0', '10']],
+  ])('reads the parents %s', async (_, held, count, offsets) => {
+    const parents = Array.from({ length: held }, () => buildApiSbomComponent());
+    const asked: (string | null)[] = [];
+
+    /* A server that gives ten at a time, however many are asked for. */
+    server.use(
+      http.get(buildAPITestURL(SbomEndpoints.componentParents(1)), ({ request }) => {
+        const offset = new URL(request.url).searchParams.get('offset');
+        const from = Number(offset);
+
+        asked.push(offset);
+
+        return HttpResponse.json({
+          count,
+          next: null,
+          previous: null,
+          results: parents.slice(from, from + 10),
+        });
+      })
+    );
+
+    const read = await queryClient.fetchQuery(sbomParentsQuery(1));
+
+    expect(read.map(({ id }) => id)).toEqual(parents.map(({ id }) => String(id)));
+    expect(asked).toEqual(offsets);
   });
 
   it('answers the AI summary when the request succeeds', async () => {

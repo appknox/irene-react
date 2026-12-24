@@ -2,7 +2,6 @@ import { tagRecordForCaching } from '@irene/api/normalization';
 import { apiRequest, REQUEST_ABORT_TIMEOUT_MS } from '@irene/api/request';
 import type { ApiPageEnvelope } from '@irene/api/utils/pagination';
 
-import { SbomEndpoints } from './endpoints';
 import {
   transformSbomAiSummary,
   transformSbomComponent,
@@ -14,6 +13,9 @@ import {
   transformSbomScanSummary,
   transformSbomVulnerabilityAudit,
 } from './transforms';
+
+import { SbomEndpoints } from './endpoints';
+
 import type {
   ApiSbomAiSummary,
   ApiSbomComponent,
@@ -99,11 +101,7 @@ export default class SbomService {
     );
 
   /** Fetches the component counts of one scan. */
-  public static readonly getScanSummary = async (
-    projectId: Id,
-    fileId: Id,
-    signal?: AbortSignal
-  ) =>
+  public static readonly getScanSummary = async (projectId: Id, fileId: Id, signal?: AbortSignal) =>
     transformSbomScanSummary(
       await apiRequest.get<ApiSbomScanSummary>(SbomEndpoints.scanSummary(projectId, fileId), {
         signal: signalOf(signal),
@@ -122,10 +120,13 @@ export default class SbomService {
     signal?: AbortSignal
   ) =>
     transformSbomList(
-      await apiRequest.get<ApiPageEnvelope<ApiSbomComponent>>(SbomEndpoints.fileComponents(fileId), {
-        params: withoutBlanks(query),
-        signal: signalOf(signal),
-      }),
+      await apiRequest.get<ApiPageEnvelope<ApiSbomComponent>>(
+        SbomEndpoints.fileComponents(fileId),
+        {
+          params: withoutBlanks(query),
+          signal: signalOf(signal),
+        }
+      ),
       transformSbomComponent
     );
 
@@ -144,15 +145,18 @@ export default class SbomService {
     );
 
   /**
-   * Fetches the components that depend on one component. Ember sends no page
-   * for this call, so none is sent; a server that answers with a bare list is
-   * read as one page.
+   * Fetches a page of the components that depend on one component. A server
+   * that answers with a bare list is read as one page.
    */
-  public static readonly listComponentParents = async (componentId: Id, signal?: AbortSignal) =>
+  public static readonly listComponentParents = async (
+    componentId: Id,
+    params: SbomPageParams,
+    signal?: AbortSignal
+  ) =>
     transformSbomList(
       await apiRequest.get<ApiPageEnvelope<ApiSbomComponent> | ApiSbomComponent[]>(
         SbomEndpoints.componentParents(componentId),
-        { signal: signalOf(signal) }
+        { params, signal: signalOf(signal) }
       ),
       transformSbomComponent
     );
