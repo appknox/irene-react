@@ -70,8 +70,16 @@ app.get('/healthz', function (req, res) {
   res.json({ status: 'ok', reactOwnedPaths: REACT_OWNED_PATHS.length });
 });
 
+/*
+  Never cached. Both documents read this once at boot, so a CDN copy pins every
+  later deployment to the environment that copy was taken from. An empty body
+  resolves every key to its fallback, which turns off marketplace, product
+  guides and analytics without any visible failure, because IRENE_API_HOST
+  falls back to the production host and the rest of the app still loads.
+*/
 app.get('/runtimeconfig.js', function (req, res) {
   res.type('application/javascript');
+  res.set('Cache-Control', 'no-store');
   res.send(`var runtimeGlobalConfig=${getRuntimeConfig()};`);
 });
 
