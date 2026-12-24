@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { AkIcon } from '@irene/ui/ak-icon';
 import { AkInput } from '@irene/ui/ak-input';
 import { AkLabel } from '@irene/ui/ak-label';
 
@@ -108,6 +109,15 @@ export const Errors: Story = {
       <AkInput errorMessage="Account Locked Out" defaultValue="wrong@appknox" />
     </div>
   ),
+};
+
+/** A search field, its icon drawn inside the leading edge beside the text. */
+export const WithLeftAdornment: Story = {
+  args: {
+    type: 'search',
+    placeholder: 'Search',
+    leftAdornment: <AkIcon name="lucide:search" aria-hidden className="size-4" />,
+  },
 };
 
 export const Default: Story = {};

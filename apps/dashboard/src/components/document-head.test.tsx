@@ -9,6 +9,7 @@ import { akMT } from '@irene/translations/intl';
 import { buildSession } from '@tests/factories';
 import { mockOrganizationFeatures, mockOrganizationMe } from '@tests/organization';
 import { renderAtRoute } from '@tests/render';
+import { mockReporting } from '@tests/reports';
 import { buildAPITestURL, server } from '@tests/server';
 
 const session = buildSession();
@@ -70,6 +71,7 @@ describe('DocumentHead', () => {
 
   it('reads page, then product, then the deployment name', async () => {
     signedIn();
+    mockReporting();
 
     await renderAtRoute('/dashboard/reports');
 

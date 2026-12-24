@@ -9,6 +9,7 @@ import {
   AkDrawerContent,
   AkDrawerFooter,
   AkDrawerHeader,
+  AkDrawerTitle,
   AkDrawerTrigger,
 } from '@irene/ui/ak-drawer';
 
@@ -144,5 +145,30 @@ describe('AkDrawer', () => {
     render(<AboutReport open />);
 
     expect(await screen.findByRole('dialog', { name: 'About this report' })).toBeInTheDocument();
+  });
+
+  it('draws no backdrop and leaves the page usable when it is not modal', async () => {
+    render(
+      <div>
+        <button type="button">Behind</button>
+
+        <AkDrawer open modal={false}>
+          <AkDrawerContent aria-describedby={undefined}>
+            <AkDrawerTitle asChild>
+              <h2>Customize chart</h2>
+            </AkDrawerTitle>
+          </AkDrawerContent>
+        </AkDrawer>
+      </div>
+    );
+
+    expect(await screen.findByRole('dialog', { name: 'Customize chart' })).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="drawer-overlay"]')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Behind' })).toBeVisible();
+
+    expect(screen.getByRole('heading', { name: 'Customize chart' })).toHaveAttribute(
+      'data-slot',
+      'drawer-title'
+    );
   });
 });

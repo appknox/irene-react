@@ -121,9 +121,11 @@ function AkTable<TData extends RowData>({
                 <th
                   key={header.id}
                   scope="col"
+                  aria-sort={header.column.columnDef.meta?.sort}
                   className={cn(
                     header.column.columnDef.meta?.align === 'center' && 'text-center',
-                    header.column.columnDef.meta?.align === 'right' && 'text-right'
+                    header.column.columnDef.meta?.align === 'right' && 'text-right',
+                    header.column.columnDef.meta?.headerClassName
                   )}
                 >
                   {header.isPlaceholder ? null : <table.FlexRender header={header} />}
@@ -158,7 +160,8 @@ function AkTable<TData extends RowData>({
                   key={cell.id}
                   className={cn(
                     cell.column.columnDef.meta?.align === 'center' && 'text-center',
-                    cell.column.columnDef.meta?.align === 'right' && 'text-right'
+                    cell.column.columnDef.meta?.align === 'right' && 'text-right',
+                    cell.column.columnDef.meta?.cellClassName
                   )}
                 >
                   <table.FlexRender cell={cell} />

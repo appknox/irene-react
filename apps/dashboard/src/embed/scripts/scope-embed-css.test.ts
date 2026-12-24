@@ -53,6 +53,12 @@ describe('scopeEmbedCss', () => {
       expect(css).toContain('[data-slot]');
     });
 
+    it('keeps what follows the last rule of a layer, such as a comment, as written', () => {
+      expect(scopeEmbedCss('@layer base{html{font-size:14px}/* end */}')).toBe(
+        ':where([data-react-root]){font-size:14px}/* end */'
+      );
+    });
+
     it('scopes the document selector in a list without touching its neighbours', () => {
       const css = scopeEmbedCss('@layer base{html,button{margin:0}}');
 

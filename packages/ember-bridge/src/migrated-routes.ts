@@ -25,7 +25,7 @@
  * the address stays Ember's and a reader opening one is handed over to it
  * rather than served a second copy without its chrome.
  */
-export const REACT_OWNED_PATHS: readonly string[] = [];
+export const REACT_OWNED_PATHS: readonly string[] = ['/dashboard/reports', '/dashboard/reports/*'];
 
 /**
  * The Ember URL for a React path that Ember spells differently.

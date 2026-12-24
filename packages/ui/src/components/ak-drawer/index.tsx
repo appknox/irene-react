@@ -55,6 +55,9 @@ type AkDrawerContentProps = ComponentProps<typeof DialogPrimitive.Content> &
 /**
  * The panel itself, over a backdrop that dims the page behind it.
  *
+ * A drawer opened with `modal={false}` on `AkDrawer` has no backdrop and leaves
+ * the page usable, for a panel whose changes show on the page as they are made.
+ *
  * @param props.anchor - The edge it slides in from, the right by default.
  */
 function AkDrawerContent({
@@ -94,6 +97,15 @@ function AkDrawerContent({
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );
+}
+
+/**
+ * Names the panel, for a header laid out by its caller rather than by `AkDrawerHeader`.
+ *
+ * @param props.asChild - Makes the child the title, such as the caller's own heading.
+ */
+function AkDrawerTitle({ ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
+  return <DialogPrimitive.Title data-slot="drawer-title" {...props} />;
 }
 
 type AkDrawerHeaderProps = Omit<ComponentProps<'header'>, 'color'> & {
@@ -179,5 +191,6 @@ export {
   AkDrawerContent,
   AkDrawerFooter,
   AkDrawerHeader,
+  AkDrawerTitle,
   AkDrawerTrigger,
 };

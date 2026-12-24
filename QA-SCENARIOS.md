@@ -372,3 +372,84 @@ nothing, so an unported message is visible rather than silent.
 | Account language       | `/login`, sign in with a Japanese account           | Dashboard opens in Japanese                   |
 | Whitelabel branding    | `/login` on a deployment with its own configuration | Its name, logo, favicon and colours           |
 | No branding configured | `/login` on a plain deployment                      | Appknox name and logo                         |
+
+## AI reporting
+
+Every screen talks to Luna; there are no `?mock=` scenarios for reporting. The
+stream states need the stream request
+(`/api/ai_reporting/conversations/<id>/stream`) answered differently, which the
+browser's dev tools can do with a local override, or by going offline. "Basic"
+and "Advanced" are the organization's AI reporting mode: Basic generates,
+previews and downloads; Advanced adds charts and saving.
+
+### Turn on AI reporting
+
+| Scenario                    | How to get there                                                                  | Expected                                                                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Settings still loading      | `/dashboard/reports/generate` on a slow connection                                | Three skeleton blocks, then the chat or the notice below                                                                             |
+| AI reporting off, as owner  | Turn AI reporting off in the organization's AI settings, then open the page above | Illustration, "Turn ON the Report Generation feature from Organization Settings", the explanation, and "Go to Organization Settings" |
+| Go to the settings          | Press "Go to Organization Settings"                                               | `/dashboard/organization/settings/ai-powered-features` opens in a new tab; the reporting tab stays where it was                      |
+| AI reporting off, not owner | The same, as an admin or a member                                                 | The same notice with no button: only an owner can switch it on                                                                       |
+| Settings cannot be read     | The AI settings request fails                                                     | The same notice as AI reporting off                                                                                                  |
+
+### Chat
+
+| Scenario                    | How to get there                                                              | Expected                                                                                                                                                  |
+| --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty chat                  | `/dashboard/reports/generate`                                                 | "What report do you want?", the question box, and template chips with Browse all. Basic promises a table; Advanced a table and a chart                    |
+| Sending                     | Type a question, press Enter                                                  | The box empties, the question shows as a bubble at once with "Working…" under it, and the address moves to the new conversation                           |
+| Working                     | Wait after sending                                                            | The current step as a shimmering title with the seconds counting, finished steps under it; 15 s with no new step adds "This is taking longer than usual." |
+| Queued while working        | Type and press Enter while Luna works                                         | The message waits in Queued messages above the box, with Edit, Remove and Send now                                                                        |
+| Stopping                    | Press Stop, or Escape in the box, while Luna works                            | The title reads "Stopping…" until the turn ends; pressing again does nothing                                                                              |
+| Stop does not reach Luna    | Go offline, then press Stop                                                   | Notification "Couldn't stop it. Check your connection and try again."; the turn goes on and Stop can be pressed again                                     |
+| Stopped                     | Let a Stop land                                                               | "Stopped after N seconds" (or "Stopped") in place of the steps, with Run again                                                                            |
+| Reconnecting                | Go offline while Luna works, or hold the stream so it sends nothing for 20 s  | "Connection lost. Reconnecting…" under the title until Luna is heard from; back online, the stream opens again and the turn carries on                    |
+| Stream unavailable          | Answer the events stream with 404 or 410                                      | No retry: the events are polled every second at once, the steps keep moving and the answer arrives. No error is shown                                     |
+| Stream failing              | Answer the events stream with 500                                             | Opened again after 0.5 s, 1 s and 2 s, then polled every second; the answer arrives                                                                       |
+| Turn failed                 | Ask something Luna fails on                                                   | "Something went wrong" with Luna's reason (or the generic one) and Try again, which asks the question again                                               |
+| Send failed                 | Go offline, then send                                                         | The words go back into the box, and the reason shows beside it with Try again                                                                             |
+| Conversation not found      | `/dashboard/reports/generate/999999`, or another account's conversation       | "This report isn’t available" and "This conversation does not exist, or it belongs to another account."                                                   |
+| Conversation cannot be read | The conversation request answers 500                                          | "Failed to open the conversation" and "Failed, please try again"                                                                                          |
+| Template asked once         | `/dashboard/reports/generate?template=<id>`, or Generate report on a template | The template's question is sent once as the first message, and the address moves to its conversation                                                      |
+
+### Templates
+
+| Scenario                 | How to get there                     | Expected                                                                                                                          |
+| ------------------------ | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Every template           | `/dashboard/reports/templates`       | One table of name, What you get and Generate report, with the count under it                                                      |
+| Search in the address    | Type in the search                   | The table narrows as you type, "Showing N of M reports" under it, and `?search=…` replaces the address; a reload keeps the search |
+| Empty search             | Search for something no template has | "No templates match", "Check the spelling and try again." and Clear search, which brings every template back                      |
+| Generate from a template | Generate report on a row             | A new chat that asks the template's question                                                                                      |
+
+### Saved reports
+
+| Scenario               | How to get there                                                  | Expected                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Loading                | `/dashboard/reports/saved` on a slow connection                   | The heading band, then the card's shape: search, sort, header and four rows                                                         |
+| Empty                  | An account with no saved reports, Advanced                        | "No saved reports yet", how to save one, and New report                                                                             |
+| List cannot be read    | The saved reports request answers 500                             | "Couldn’t load your saved reports" and "Check your connection and try again. Your reports are safe."                                |
+| Not available in Basic | A Basic organization, open `/dashboard/reports/saved`             | Replaced by `/dashboard/reports/generate`; Saved reports is not in the side navigation either                                       |
+| Search in the address  | Type in the search                                                | The list narrows as you type, "Showing N of M reports" under it, and `?search=…` replaces the address; Escape clears it             |
+| No match               | Search for something no report has                                | "No saved reports match", "Check the spelling and try again." and Clear search                                                      |
+| Sort in the address    | Sort → Date created, or Name (A to Z)                             | `?sort=created` or `?sort=name`; Last updated, the default, leaves the address clean; pinned reports stay on top; a reload keeps it |
+| Rename                 | ⋯ → Rename on a row                                               | The name turns into a field in its row; Enter or leaving saves, Escape keeps the old name                                           |
+| Rename refused         | Empty the name, or make it too long, or use another report's name | "Give the report a name.", "Keep the name under N characters." or Luna's reason; the field stays open                               |
+| Delete                 | ⋯ → Delete                                                        | A drawer asking to delete the report by name, with Delete report and Keep it                                                        |
+| Undo a delete          | Delete report, then Undo in the toast                             | "Report deleted" with Undo; Undo brings the report back with "Report restored"                                                      |
+
+### Report preview
+
+| Scenario                    | How to get there                                              | Expected                                                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First load                  | Open report from a chat report card                           | The page skeleton, then the header, the toolbar card and the table                                                                                                                |
+| Pagination in the address   | Next page, or a page size of 25 or 50                         | `?limit=…&offset=…`; the first page leaves the address clean; a reload or a link keeps the page; a hand-edited value opens the first page                                         |
+| Skeleton only on first load | Change the page, the page size or a filter                    | The header and toolbar stay; only the table's rows show as loading                                                                                                                |
+| Not available               | `/dashboard/reports/preview/abc`, or another account's report | "This report isn’t available" and how to go on                                                                                                                                    |
+| Preview fails               | The report request answers 500                                | "Failed to preview report" with Luna's reason                                                                                                                                     |
+| Customise a chart           | Advanced, a report with a chart: Chart, then Customize        | A panel with Data, Series, Display, Axes and Numbers; changes apply at once, a dot on Customize says "Chart customised", Reset to default undoes them; X, Done or Escape close it |
+| Download the report         | Download report, choose a format                              | The file downloads in place in the columns and filters shown, with "Download started"; the button is disabled when there are no rows                                              |
+| Download a chart            | The chart's Download chart → PNG image or SVG image           | The chart downloads as that file                                                                                                                                                  |
+| Save                        | Advanced: Save report, keep or change the name                | "Report saved", and the saved report opens                                                                                                                                        |
+| Empty title                 | The pencil by the title, clear it, press Enter                | "Give the report a name." under the field, which stays open                                                                                                                       |
+| Basic                       | A Basic organization, open a report                           | The table only: no Table and Chart switch, no Save report                                                                                                                         |
+| Leave with unsaved changes  | On a saved report, change the columns, then open another page | "Save your changes?" with Keep editing, Leave without saving and Save changes; changing the table's page asks nothing                                                             |

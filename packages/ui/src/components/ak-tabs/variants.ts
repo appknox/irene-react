@@ -30,9 +30,23 @@ export const akTabsListVariants = cva(
           data-[orientation=horizontal]:h-9
         `,
       },
+
+      /* `small` is for a switch beside other compact controls, such as a card header's icon button. */
+      size: {
+        default: '',
+        small: '',
+      },
     },
 
-    defaultVariants: { variant: 'line' },
+    compoundVariants: [
+      {
+        variant: 'segmented',
+        size: 'small',
+        class: 'p-0.5 data-[orientation=horizontal]:h-7.5 [&_[data-slot=tabs-trigger]]:text-md',
+      },
+    ],
+
+    defaultVariants: { variant: 'line', size: 'default' },
   }
 );
 

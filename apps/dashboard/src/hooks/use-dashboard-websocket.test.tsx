@@ -8,6 +8,7 @@ import { UserEndpoints } from '@irene/api/services/user/endpoints';
 import { storeSession } from '@irene/api/utils/session';
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
+import { WEBSOCKET_PRODUCTS } from '@irene/websocket/events';
 import { WEBSOCKET_EVENTS, WEBSOCKET_NOTIFY_TYPE } from '@irene/websocket/testing';
 
 import { notificationKeys } from '@/features/notifications/queries/notification';
@@ -91,5 +92,29 @@ describe('useDashboardWebsocket', () => {
     });
 
     expect(success).toHaveBeenCalledWith('A scan finished', {});
+  });
+
+  it('keeps an error the server sends on screen until it is dismissed', async () => {
+    const error = vi.spyOn(akNotify, 'error');
+
+    await openSignedInPage('a-room');
+
+    serverSends(WEBSOCKET_EVENTS.message, {
+      message: 'A scan failed',
+      notifyType: WEBSOCKET_NOTIFY_TYPE.error,
+    });
+
+    expect(error).toHaveBeenCalledWith('A scan failed', { duration: Infinity });
+  });
+
+  it('leaves the StoreKnox count alone until its bell has read one', async () => {
+    await openSignedInPage('a-room');
+
+    serverSends(WEBSOCKET_EVENTS.notification, {
+      unread_count: 7,
+      product: WEBSOCKET_PRODUCTS.storeknox,
+    });
+
+    expect(queryClient.getQueryData(notificationKeys.unread('storeknox'))).toBeUndefined();
   });
 });

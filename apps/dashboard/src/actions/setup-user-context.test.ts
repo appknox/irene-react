@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { queryClient } from '@irene/api';
 import { ConfigurationEndpoints } from '@irene/api/services/configuration/endpoints';
@@ -11,11 +11,14 @@ import { organizationStore } from '@irene/api/stores/organization';
 import { vulnerabilityStore } from '@irene/api/stores/vulnerability';
 import { getLocale, setLocale } from '@irene/translations/intl';
 import { getStoredLocale } from '@irene/translations/locale';
+import type { ApiUser } from '@irene/api/services/user';
 
 import {
   buildDashboardConfig,
+  buildFrontendConfiguration,
   buildOrganization,
   buildOrganizationMe,
+  buildUser,
   buildUserResponse,
   buildVulnerability,
   buildVulnerabilityListResponse,
@@ -187,5 +190,78 @@ describe('setupUserAndOrgContext', () => {
     await setupUserAndOrgContext(queryClient, USER_ID);
 
     expect(getLocale()).toBe('ja');
+  });
+});
+
+describe('setupUserAndOrgContext installs the chat and the guides', () => {
+  /** Answers the account with this one. */
+  const accountIs = (overrides: Partial<ApiUser>) => {
+    const user = buildUser({ id: USER_ID, ...overrides });
+
+    server.use(
+      http.get(buildAPITestURL(UserEndpoints.detail(USER_ID)), () =>
+        HttpResponse.json(buildUserResponse(user))
+      )
+    );
+
+    return user;
+  };
+
+  beforeEach(() => {
+    document.getElementById('freshchat-widget')?.remove();
+    document.getElementById('pendo-agent')?.remove();
+    delete window.fcWidget;
+    delete window.fcSettings;
+    delete window.pendo;
+    configurationStore.getState().setFrontendConfiguration(buildFrontendConfiguration());
+  });
+
+  afterEach(() => {
+    delete window.runtimeGlobalConfig;
+  });
+
+  it('introduces an account with no address on record to the chat with an empty one', async () => {
+    const create = vi.fn();
+
+    accountIs({ email: null });
+    await setupUserAndOrgContext(queryClient, USER_ID);
+
+    window.fcWidget = {
+      open: vi.fn(),
+      close: vi.fn(),
+      isOpen: vi.fn(() => false),
+      destroy: vi.fn(),
+      on: vi.fn(),
+      user: { get: (handler) => handler({ status: 404 }), create, setProperties: vi.fn() },
+    };
+
+    (window.fcSettings?.onInit as () => void)();
+
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ email: '' }));
+  });
+
+  it('loads the guides where the install runs them, and names the account to them', async () => {
+    window.runtimeGlobalConfig = { IRENE_ENABLE_PENDO: 'true' };
+
+    const user = accountIs({});
+
+    await setupUserAndOrgContext(queryClient, USER_ID);
+
+    expect(document.getElementById('pendo-agent')).toBeInTheDocument();
+
+    expect(window.pendo?._q).toContainEqual([
+      'initialize',
+      expect.objectContaining({ visitor: { id: USER_ID, email: user.email } }),
+    ]);
+  });
+
+  it('loads the guides unnamed for an account with no address on record', async () => {
+    window.runtimeGlobalConfig = { IRENE_ENABLE_PENDO: 'true' };
+    accountIs({ email: null });
+
+    await setupUserAndOrgContext(queryClient, USER_ID);
+
+    expect(document.getElementById('pendo-agent')).toBeInTheDocument();
+    expect(window.pendo?._q).toEqual([]);
   });
 });

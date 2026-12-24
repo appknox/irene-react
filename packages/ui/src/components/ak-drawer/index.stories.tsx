@@ -7,6 +7,7 @@ import {
   AkDrawerContent,
   AkDrawerFooter,
   AkDrawerHeader,
+  AkDrawerTitle,
   AkDrawerTrigger,
 } from '@irene/ui/ak-drawer';
 
@@ -142,6 +143,32 @@ export const WithFooter: Story = {
             </AkButton>
           </AkDrawerClose>
         </AkDrawerFooter>
+      </AkDrawerContent>
+    </AkDrawer>
+  ),
+};
+
+/** Not modal: no backdrop, and the page behind stays usable while it is open. */
+export const WithoutBackdrop: Story = {
+  name: 'Without a backdrop',
+  render: (args) => (
+    <AkDrawer modal={false}>
+      <AkDrawerTrigger asChild>
+        <AkButton variant="outlined">Customize chart</AkButton>
+      </AkDrawerTrigger>
+
+      <AkDrawerContent {...args} aria-describedby={undefined} className="w-105">
+        <header className="flex h-14 shrink-0 items-center border-b border-border px-4.5">
+          <AkDrawerTitle asChild>
+            <AkTypography variant="h5">Customize chart</AkTypography>
+          </AkDrawerTitle>
+        </header>
+
+        <AkDrawerBody>
+          <AkTypography variant="body2">
+            Settings apply as they change, so the chart beside the panel stays in view.
+          </AkTypography>
+        </AkDrawerBody>
       </AkDrawerContent>
     </AkDrawer>
   ),

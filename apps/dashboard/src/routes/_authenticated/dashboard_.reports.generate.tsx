@@ -1,10 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { z } from 'zod';
 
 import { akMT } from '@irene/translations/intl';
-import { RouteShell } from '@/components/route-shell';
+import { GeneratePage } from '@/features/reports/pages/generate';
 
-/* A shell until this screen is migrated; the reporting navigation links here. */
+/* The chat lives here, so the first message can move the address to its conversation, a child route, without remounting it. */
 export const Route = createFileRoute('/_authenticated/dashboard_/reports/generate')({
   staticData: { pageTitle: () => akMT('reportModule.generateReport') },
-  component: () => <RouteShell name={akMT('reportModule.generateReport')} />,
+  /* A predefined template to ask as the first message, by its id; its question stays in the frontend. */
+  validateSearch: z.object({ template: z.string().optional() }),
+  component: GeneratePage,
 });

@@ -151,6 +151,21 @@ describe('the variant a row is drawn in', () => {
   });
 });
 
+describe('the small segmented switch', () => {
+  it('is a shorter track, for a place beside other compact controls', () => {
+    render(
+      <AkTabs defaultValue="a">
+        <AkTabsList variant="segmented" size="small">
+          <AkTabsTrigger value="a">A</AkTabsTrigger>
+        </AkTabsList>
+      </AkTabs>
+    );
+
+    expect(screen.getByRole('tablist')).toHaveClass('data-[orientation=horizontal]:h-7.5');
+    expect(screen.getByRole('tablist')).toHaveAttribute('data-size', 'small');
+  });
+});
+
 describe('the count beside a tab', () => {
   it('sits inside the tab it counts for', () => {
     renderTabs();

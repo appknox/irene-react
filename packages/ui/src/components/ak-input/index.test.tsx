@@ -110,6 +110,29 @@ describe('errors', () => {
     expect(container.firstChild).toHaveClass('gap-4');
     expect(screen.getByRole('textbox')).toHaveClass('h-12');
   });
+
+  it('applies fieldClassName to the box drawn around the field', () => {
+    const { container } = render(<AkInput fieldClassName="h-8.5" />);
+
+    expect(container.querySelector('[data-slot="input-field"]')).toHaveClass('h-8.5');
+    expect(container.querySelector('[data-slot="input-field"]')).not.toHaveClass('h-9');
+  });
+});
+
+describe('the leading adornment', () => {
+  it('draws the adornment before the text, inside the box', () => {
+    const { container } = render(<AkInput leftAdornment={<svg data-test-search-icon />} />);
+    const adornment = container.querySelector('[data-slot="input-left-adornment"]');
+
+    expect(adornment?.querySelector('[data-test-search-icon]')).toBeInTheDocument();
+    expect(adornment?.nextElementSibling).toBe(screen.getByRole('textbox'));
+  });
+
+  it('draws no adornment slot when none is given', () => {
+    const { container } = render(<AkInput />);
+
+    expect(container.querySelector('[data-slot="input-left-adornment"]')).toBeNull();
+  });
 });
 
 describe('the password reveal control', () => {

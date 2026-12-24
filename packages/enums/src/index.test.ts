@@ -4,12 +4,12 @@ import { ENUMS, ENUMS_DISPLAY, UNKNOWN } from '@irene/enums';
 const groups = Object.entries(ENUMS);
 
 describe('ENUMS', () => {
-  it('carries 81 groups and 342 declared keys', () => {
-    expect(groups).toHaveLength(81);
+  it('carries 82 groups and 346 declared keys', () => {
+    expect(groups).toHaveLength(82);
 
     const declared = groups.reduce((total, [, group]) => total + group.BASE_CHOICES.length, 0);
 
-    expect(declared).toBe(342);
+    expect(declared).toBe(346);
   });
 
   it('adds CHOICES, BASE_CHOICES and VALUES to every group', () => {
