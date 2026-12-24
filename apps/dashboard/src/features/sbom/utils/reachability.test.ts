@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { reachabilityTone, SBOM_FINDING_EXPOSURE, verdictForExposure } from './reachability';
+
+import {
+  findingDisplayVerdict,
+  isConfirmedFinding,
+  isQuietReachabilityVerdict,
+  isReachableOrPotentialFinding,
+  reachabilityTone,
+  SBOM_FINDING_EXPOSURE,
+  verdictForExposure,
+} from './reachability';
 
 describe('reachabilityTone', () => {
   it.each([
@@ -30,5 +39,42 @@ describe('verdictForExposure', () => {
     [undefined, null],
   ])('reads %s as %s', (exposure, verdict) => {
     expect(verdictForExposure(exposure)).toBe(verdict);
+  });
+});
+
+describe('isQuietReachabilityVerdict', () => {
+  it.each([
+    ['UNKNOWN', true],
+    ['UNSUPPORTED', true],
+    [null, true],
+    ['', true],
+    ['NO_PATH_FOUND', false],
+    ['A_NEW_VERDICT', false],
+  ])('answers for %s', (verdict, quiet) => {
+    expect(isQuietReachabilityVerdict(verdict)).toBe(quiet);
+  });
+});
+
+describe('the verdict a finding is judged by', () => {
+  const { CONFIRMED, POTENTIAL, NONE_OBSERVED } = SBOM_FINDING_EXPOSURE;
+
+  it.each([
+    [{ exposure: CONFIRMED }, true, true],
+    [{ exposure: POTENTIAL }, false, true],
+    [{ exposure: POTENTIAL, verdict: 'REACHABLE' }, false, true],
+    [{ exposure: NONE_OBSERVED, verdict: 'REACHABLE' }, false, false],
+    [{ verdict: 'CONFIRMED_REACHABLE' }, true, true],
+    [{ verdict: 'REACHABLE' }, true, true],
+    [{ verdict: 'POTENTIALLY_REACHABLE' }, false, true],
+    [{ verdict: 'NO_PATH_FOUND' }, false, false],
+    [{ verdict: 'UNKNOWN' }, false, false],
+    [null, false, false],
+  ])('is the exposure before the verdict for %j', (finding, confirmed, reachableOrPotential) => {
+    expect(isConfirmedFinding(finding)).toBe(confirmed);
+    expect(isReachableOrPotentialFinding(finding)).toBe(reachableOrPotential);
+  });
+
+  it('is none without a finding', () => {
+    expect(findingDisplayVerdict(null)).toBeNull();
   });
 });
