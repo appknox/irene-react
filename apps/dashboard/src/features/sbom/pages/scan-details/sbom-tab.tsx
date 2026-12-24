@@ -9,9 +9,11 @@ import { hasReachability } from '@/relations/sbom';
 import type { ScanDetailsChange } from '@/features/sbom/utils/scan-details-changes';
 
 import { SbomComponentList } from './component-list';
+import { SbomComponentTree } from './component-tree';
 import { SbomScanToolbar } from './toolbar';
 import { useScanComponents } from './use-scan-components';
 import { SbomViewSwitch } from './view-switch';
+import type { TreeExpansion } from './component-tree/use-tree-expansion';
 
 /** The scan's component counts. */
 function ScanOverview({ summary }: Readonly<{ summary?: SbomScanSummary }>) {
@@ -46,8 +48,12 @@ function ScanOverview({ summary }: Readonly<{ summary?: SbomScanSummary }>) {
 /** Props for the `SbomTab` component. */
 interface SbomTabProps {
   file: SbomFile;
+  /** Heads the dependency tree. */
+  packageName: string;
   summary?: SbomScanSummary;
   params: ScanDetailsParams;
+  /** The tree's open nodes, held above the tabs. */
+  expansion: TreeExpansion;
   onChange: (change: ScanDetailsChange) => void;
 }
 
@@ -56,11 +62,20 @@ interface SbomTabProps {
  * reachability, the search and view toggle, and the tree or the list.
  *
  * @param props.file - The completed scan.
+ * @param props.packageName - The app's package name.
  * @param props.summary - Its component counts.
  * @param props.params - What the address narrows the view to.
+ * @param props.expansion - The tree's open nodes.
  * @param props.onChange - Called with what a control sets.
  */
-export function SbomTab({ file, summary, params, onChange }: Readonly<SbomTabProps>) {
+export function SbomTab({
+  file,
+  packageName,
+  summary,
+  params,
+  expansion,
+  onChange,
+}: Readonly<SbomTabProps>) {
   const list = useScanComponents(file.id, params);
   const reachability = hasReachability(file);
 
@@ -97,12 +112,21 @@ export function SbomTab({ file, summary, params, onChange }: Readonly<SbomTabPro
           isAttached={reachability}
           showSearch={showSearch}
           showToggle={!isInsights}
+          canCollapse={expansion.canCollapse}
+          onCollapseAll={expansion.collapseAll}
           onChange={onChange}
         />
       )}
 
       {params.viewType === 'tree' ? (
-        <div data-test-sbom-scan-tree />
+        <div data-test-sbom-scan-tree>
+          <SbomComponentTree
+            file={file}
+            packageName={packageName}
+            expandedKeys={expansion.expandedKeys}
+            onExpandedChange={expansion.setExpandedKeys}
+          />
+        </div>
       ) : (
         <div className={cn(!showToolbar && 'mt-3.5')}>
           <SbomComponentList

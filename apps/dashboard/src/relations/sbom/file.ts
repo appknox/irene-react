@@ -102,6 +102,11 @@ export function useSbomFile(
       void queryClient.invalidateQueries({
         queryKey: sbomKeys.scanSummary(file.projectId, file.id),
       });
+
+      /* Not read under the user: the tree is read again when next opened or shown. */
+      for (const queryKey of sbomKeys.tree(file.id)) {
+        void queryClient.invalidateQueries({ queryKey, refetchType: 'none' });
+      }
     }
   });
 

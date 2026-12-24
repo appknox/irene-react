@@ -181,7 +181,18 @@ describe('SBOM apps list', () => {
     const user = userEvent.setup();
     const project = appWithScan();
 
-    mockSbomModule({ projects: [project] });
+    /* The scan's page reads the scan and its app once the row opens it. */
+    mockSbomModule({
+      projects: [project],
+      project,
+      file: project.latest_sb_file_detail ?? undefined,
+    });
+
+    server.use(
+      http.get(buildAPITestURL(ProjectEndpoints.detail('*')), () =>
+        HttpResponse.json(buildProject({ last_file: null }))
+      )
+    );
 
     const { router } = await renderAtRoute(APPS);
 

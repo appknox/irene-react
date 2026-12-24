@@ -1,4 +1,10 @@
-import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  infiniteQueryOptions,
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import {
   SbomService,
@@ -64,6 +70,59 @@ export const sbomFileComponentsQuery = (fileId: Id, query: SbomComponentListQuer
     queryKey: sbomKeys.fileComponents(fileId, query),
     queryFn: ({ signal }) => SbomService.listFileComponents(fileId, query, signal),
     placeholderData: keepPreviousData,
+  });
+
+/** How many roots the dependency tree reads at a time. */
+export const SBOM_TREE_ROOT_PAGE_SIZE = 25;
+
+/** How many dependencies of one component the tree reads at a time. */
+export const SBOM_TREE_CHILD_PAGE_SIZE = 15;
+
+/*
+  The tree is read once for each visit to the page: it goes stale only when the
+  scan is pushed, is kept until the page is left, and is not read again behind
+  the user's back when the network returns.
+*/
+const TREE_CACHE = { staleTime: Infinity, gcTime: Infinity, refetchOnReconnect: false } as const;
+
+/** Where the next page starts: after every item read so far, until the count is reached. */
+function nextTreeOffset(last: { count: number; items: unknown[] }, pages: { items: unknown[] }[]) {
+  const loaded = pages.reduce((total, page) => total + page.items.length, 0);
+
+  return last.items.length > 0 && loaded < last.count ? loaded : undefined;
+}
+
+/** The roots of a scan's dependency tree, which `type: 1` asks for. */
+export const sbomTreeRootsQuery = (fileId: Id) =>
+  infiniteQueryOptions({
+    queryKey: sbomKeys.treeRoots(fileId),
+    queryFn: ({ signal, pageParam }) =>
+      SbomService.listFileComponents(
+        fileId,
+        { type: 1, limit: SBOM_TREE_ROOT_PAGE_SIZE, offset: pageParam },
+        signal
+      ),
+    initialPageParam: 0,
+    getNextPageParam: nextTreeOffset,
+    ...TREE_CACHE,
+  });
+
+/**
+ * The dependencies of one component in the tree. A component under several
+ * parents is read once.
+ */
+export const sbomTreeChildrenQuery = (componentId: Id) =>
+  infiniteQueryOptions({
+    queryKey: sbomKeys.treeChildren(componentId),
+    queryFn: ({ signal, pageParam }) =>
+      SbomService.listComponentDependencies(
+        componentId,
+        { limit: SBOM_TREE_CHILD_PAGE_SIZE, offset: pageParam },
+        signal
+      ),
+    initialPageParam: 0,
+    getNextPageParam: nextTreeOffset,
+    ...TREE_CACHE,
   });
 
 /**

@@ -58,11 +58,12 @@ describe('SBOM scan details tabs and overview', () => {
     expect(lastRequest(spies)).not.toHaveProperty('type');
   });
 
-  it('asks for no list under tree view, and sends the list filters in list view', async () => {
+  it('asks for the tree roots alone under tree view, and sends the list filters in list view', async () => {
     const { user, spies } = await openScan(buildScan());
 
-    expect(await element('sbom-scan-tree')).toBeInTheDocument();
-    expect(spies.fileComponents).not.toHaveBeenCalled();
+    expect(await element('sbom-tree-label')).toBeInTheDocument();
+    expect(spies.fileComponents).toHaveBeenCalledTimes(1);
+    expect(lastRequest(spies)).toEqual({ type: '1', limit: '25', offset: '0' });
 
     await user.click(await element('sbom-scan-list-button'));
     await waitFor(() => expect(listRows()).toHaveLength(1));

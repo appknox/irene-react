@@ -73,6 +73,25 @@ globalThis.ResizeObserver ??= class {
 };
 
 /*
+  jsdom implements no IntersectionObserver, which the tree's load-more item
+  watches its sentinel with. Nothing fires under this stub, so anything that
+  loads on scroll never does: such a test needs a stub of its own.
+*/
+globalThis.IntersectionObserver ??= class {
+  readonly root = null;
+  readonly rootMargin = '';
+  readonly scrollMargin = '';
+  readonly thresholds = [];
+
+  observe() {} // NOSONAR
+  unobserve() {} // NOSONAR
+  disconnect() {} // NOSONAR
+  takeRecords() {
+    return [];
+  }
+};
+
+/*
   React Tanstack Query retries keep their real behaviour, but wait no time between attempts. A 500 is
   retried twice, and the backoff between those attempts is seconds of a test run
   spent asleep.

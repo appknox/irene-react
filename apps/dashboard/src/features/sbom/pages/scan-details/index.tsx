@@ -22,6 +22,7 @@ import { SbomScanReportDrawer } from '@/features/sbom/components/scan-report-dra
 import { isSbomFileCompleted, useSbomFile, useSbomProject } from '@/relations/sbom';
 import { type ScanDetailsParams, type ScanDetailsSearch } from '@/features/sbom/utils/list-params';
 
+import { useTreeExpansion } from './component-tree/use-tree-expansion';
 import { SbomScanPageSkeleton } from './page-skeleton';
 import { SbomTab } from './sbom-tab';
 import { SbomScanHeader } from './scan-header';
@@ -46,16 +47,29 @@ interface SbomScanDetailsPageProps {
  */
 function ScanContents({
   file,
+  packageName,
   summary,
   params,
   onChange,
 }: Readonly<{
   file: SbomFile;
+  packageName: string;
   summary?: SbomScanSummary;
   params: ScanDetailsParams;
   onChange: (change: ScanDetailsChange) => void;
 }>) {
-  const sbom = <SbomTab file={file} summary={summary} params={params} onChange={onChange} />;
+  const expansion = useTreeExpansion(file.id);
+
+  const sbom = (
+    <SbomTab
+      file={file}
+      packageName={packageName}
+      summary={summary}
+      params={params}
+      expansion={expansion}
+      onChange={onChange}
+    />
+  );
 
   if (file.isOutdated) {
     return sbom;
@@ -148,7 +162,14 @@ export function SbomScanDetailsPage({
         />
 
         {isSbomFileCompleted(file) ? (
-          <ScanContents file={file} summary={summary.data} params={params} onChange={change} />
+          <ScanContents
+            key={file.id}
+            file={file}
+            packageName={app?.package_name ?? project.data.packageName}
+            summary={summary.data}
+            params={params}
+            onChange={change}
+          />
         ) : (
           <SbomScanStatusPanel file={file} />
         )}

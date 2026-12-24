@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { akMT } from '@irene/translations/intl';
+import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkIconButton } from '@irene/ui/ak-icon-button';
 import { AkInput } from '@irene/ui/ak-input';
@@ -100,16 +101,22 @@ interface SbomScanToolbarProps {
   isAttached: boolean;
   showSearch: boolean;
   showToggle: boolean;
+  /** Whether a node of the tree is open. */
+  canCollapse: boolean;
+  onCollapseAll: () => void;
   onChange: (change: ScanDetailsChange) => void;
 }
 
 /**
- * The row above the components: the search and the tree / list toggle.
+ * The row above the components: the search, the tree / list toggle and, under
+ * the tree, "Collapse All".
  *
  * @param props.params - What the address narrows the view to.
  * @param props.isAttached - Whether the view switch sits above.
  * @param props.showSearch - Whether to draw the search.
  * @param props.showToggle - Whether to draw the toggle.
+ * @param props.canCollapse - Whether a node of the tree is open.
+ * @param props.onCollapseAll - Closes every node.
  * @param props.onChange - Called with what a control sets.
  */
 export function SbomScanToolbar({
@@ -117,8 +124,12 @@ export function SbomScanToolbar({
   isAttached,
   showSearch,
   showToggle,
+  canCollapse,
+  onCollapseAll,
   onChange,
 }: Readonly<SbomScanToolbarProps>) {
+  const isTree = params.viewType === 'tree';
+
   return (
     <div
       className={cn(
@@ -135,7 +146,24 @@ export function SbomScanToolbar({
         />
       )}
 
-      {showToggle && <ViewToggle isTree={params.viewType === 'tree'} onChange={onChange} />}
+      {showToggle && (
+        <div className="flex items-center gap-3.5">
+          {isTree && (
+            <AkButton
+              variant="outlined"
+              color="neutral"
+              disabled={!canCollapse}
+              onClick={onCollapseAll}
+              leftIcon={<AkIcon name="material-symbols:unfold-less" />}
+              data-test-sbom-scan-collapse-all
+            >
+              {akMT('collapseAll')}
+            </AkButton>
+          )}
+
+          <ViewToggle isTree={isTree} onChange={onChange} />
+        </div>
+      )}
     </div>
   );
 }

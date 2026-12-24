@@ -22,6 +22,12 @@ export const sbomKeys = {
     [...sbomKeys.all(), 'scan-summary', String(projectId), String(fileId)] as const,
   fileComponents: (fileId: Id, query: SbomComponentListQuery) =>
     [...sbomKeys.all(), 'file-components', String(fileId), query] as const,
+  /* The tree pages through its own entries, so they are not the list's or the details page's. */
+  treeRoots: (fileId: Id) => [...sbomKeys.all(), 'tree-roots', String(fileId)] as const,
+  treeChildrenAll: () => [...sbomKeys.all(), 'tree-children'] as const,
+  treeChildren: (componentId: Id) => [...sbomKeys.treeChildrenAll(), String(componentId)] as const,
+  /** Everything one scan's tree has read, for marking it stale or dropping it. */
+  tree: (fileId: Id) => [sbomKeys.treeRoots(fileId), sbomKeys.treeChildrenAll()],
   aiSummary: (fileId: Id) => [...sbomKeys.all(), 'ai-summary', String(fileId)] as const,
   component: (componentId: Id) => [...sbomKeys.all(), 'component', String(componentId)] as const,
   dependencies: (componentId: Id, params: SbomPageParams) =>
