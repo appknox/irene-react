@@ -44,18 +44,24 @@ function AkTabs({
  *
  * @param props.variant - How the active tab is marked: a bar under it (`line`), a raised card
  *   (`shadow`), or a raised pill on a tinted track (`segmented`).
+ * @param props.size - `small` makes a segmented switch compact, to sit beside other compact controls.
  */
 function AkTabsList({
   className,
   variant = 'line',
+  size = 'default',
   ...props
-}: ComponentProps<typeof TabsPrimitive.List> & { variant?: AkTabsVariant }) {
+}: ComponentProps<typeof TabsPrimitive.List> & {
+  variant?: AkTabsVariant;
+  size?: 'default' | 'small';
+}) {
   return (
     <AkTabsVariantContext.Provider value={variant}>
       <TabsPrimitive.List
         data-slot="tabs-list"
         data-variant={variant}
-        className={cn(akTabsListVariants({ variant }), className)}
+        data-size={size}
+        className={cn(akTabsListVariants({ variant, size }), className)}
         {...props}
       />
     </AkTabsVariantContext.Provider>

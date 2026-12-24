@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { isAxiosError } from 'axios';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +9,7 @@ import { ENUMS } from '@irene/enums';
 import {
   apiRequest,
   currentProduct,
+  openEventStream,
   request,
   SELF_HANDLING_UNAUTHORIZED_API_ENDPOINTS,
 } from '@irene/api/request';
@@ -413,5 +415,148 @@ describe('the response interceptor', () => {
 
     expect(navigation).not.toHaveBeenCalled();
     expect(rateLimitStore.getState().isThrottled).toBe(false);
+  });
+});
+
+describe('openEventStream', () => {
+  const STREAM_PATH = 'api/stream';
+
+  /** What the stream request carried. */
+  type SentStreamHeaders = {
+    accept: string | null;
+    product: string | null;
+    authorization: string | null;
+    lastEventId: string | null;
+  };
+
+  /** Answers the stream path with an event, recording the headers it was opened with. */
+  function serveStream(event: string) {
+    const sent: SentStreamHeaders = {
+      accept: null,
+      product: null,
+      authorization: null,
+      lastEventId: null,
+    };
+
+    server.use(
+      http.get(buildAPITestURL(STREAM_PATH), ({ request: opened }) => {
+        sent.accept = opened.headers.get('Accept');
+        sent.product = opened.headers.get('X-Product');
+        sent.authorization = opened.headers.get('Authorization');
+        sent.lastEventId = opened.headers.get('Last-Event-ID');
+
+        return new HttpResponse(event, { headers: { 'Content-Type': 'text/event-stream' } });
+      })
+    );
+
+    return sent;
+  }
+
+  /** An event as the server writes it. */
+  const buildEvent = () =>
+    ['id: ', faker.number.int({ min: 1, max: 9999 }), '\ndata: ', faker.lorem.word(), '\n\n'].join(
+      ''
+    );
+
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, 'location', { value: realLocation, configurable: true });
+  });
+
+  it('resolves to the response with its event body still to read', async () => {
+    const event = buildEvent();
+
+    serveStream(event);
+
+    const response = await openEventStream(STREAM_PATH);
+
+    await expect(response.text()).resolves.toBe(event);
+  });
+
+  it('asks for an event stream for the current product, carrying the stored session', async () => {
+    const session = buildSession();
+
+    storeSession(session);
+
+    const sent = serveStream(buildEvent());
+
+    await openEventStream(STREAM_PATH);
+
+    expect(sent).toMatchObject({
+      accept: 'text/event-stream',
+      product: String(currentProduct()),
+      authorization: `Basic ${session.b64token}`,
+    });
+  });
+
+  it('opens the stream with no credential when no session is stored', async () => {
+    const sent = serveStream(buildEvent());
+
+    await openEventStream(STREAM_PATH);
+
+    expect(sent.authorization).toBeNull();
+  });
+
+  it('resumes after the last event the caller has seen', async () => {
+    const lastEventId = faker.number.int({ min: 1, max: 9999 });
+    const sent = serveStream(buildEvent());
+
+    await openEventStream(STREAM_PATH, { lastEventId });
+
+    expect(sent.lastEventId).toBe(String(lastEventId));
+  });
+
+  it('starts from the beginning when the caller has seen no event', async () => {
+    const sent = serveStream(buildEvent());
+
+    await openEventStream(STREAM_PATH, {});
+
+    expect(sent.lastEventId).toBeNull();
+  });
+
+  it('rejects with the status of a stream the server refused, leaving the session alone', async () => {
+    signIn();
+
+    const navigation = watchNavigation();
+
+    refuse(STREAM_PATH, HTTP_STATUS_CODES.FORBIDDEN);
+
+    await expect(openEventStream(STREAM_PATH)).rejects.toMatchObject({
+      status: HTTP_STATUS_CODES.FORBIDDEN,
+    });
+
+    expect(navigation).not.toHaveBeenCalled();
+    expect(getStoredSession()).not.toBeNull();
+  });
+
+  it('ends the session and returns to login when the stream answers 401', async () => {
+    signIn();
+
+    const navigation = watchNavigation();
+
+    refuse(STREAM_PATH, HTTP_STATUS_CODES.UNAUTHORIZED);
+
+    await expect(openEventStream(STREAM_PATH)).rejects.toMatchObject({
+      status: HTTP_STATUS_CODES.UNAUTHORIZED,
+    });
+
+    expect(getStoredSession()).toBeNull();
+    expect(navigation).toHaveBeenCalledWith('/login?sessionExpired=true');
+  });
+
+  it('rejects a success that carries no stream to read', async () => {
+    server.use(
+      http.get(
+        buildAPITestURL(STREAM_PATH),
+        () => new HttpResponse(null, { status: HTTP_STATUS_CODES.NO_CONTENT })
+      )
+    );
+
+    await expect(openEventStream(STREAM_PATH)).rejects.toMatchObject({
+      status: HTTP_STATUS_CODES.NO_CONTENT,
+    });
   });
 });

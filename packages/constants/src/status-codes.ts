@@ -41,6 +41,9 @@ export const HTTP_STATUS_CODES = {
   /** The request asked for a format the endpoint cannot produce. */
   NOT_ACCEPTABLE: 406,
 
+  /** The resource is no longer in the state the request needs, such as a queued message that was already delivered. */
+  CONFLICT: 409,
+
   /** The resource is gone: an endpoint that has been turned off. */
   GONE: 410,
 

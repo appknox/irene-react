@@ -169,3 +169,47 @@ export const apiRequest = {
   delete: <TData>(url: string, options?: RequestOptions) =>
     request<TData>({ ...options, url, method: 'DELETE' }),
 };
+
+/**
+ * Opens a server-sent events stream with `fetch`, which unlike `EventSource` can
+ * carry the Authorization header the API authenticates with.
+ *
+ * The caller reads `response.body`; a response that is not a success rejects
+ * with an error carrying its `status`, and a 401 ends the session as it does for
+ * every other request.
+ *
+ * @param url - The stream's path, relative to the API host.
+ * @param options.signal - Aborts the stream.
+ * @param options.lastEventId - The last event already seen, which the server resumes after.
+ * @returns The response, with its body not yet read.
+ */
+export async function openEventStream(
+  url: string,
+  options: { signal?: AbortSignal; lastEventId?: number } = {}
+) {
+  const authorization = getAuthorizationHeader();
+  const host = getConfigValue('IRENE_API_HOST');
+
+  const response = await fetch(`${host}/${url}`, {
+    signal: options.signal,
+    headers: {
+      Accept: 'text/event-stream',
+      'X-Product': String(currentProduct()),
+      ...(authorization ? { Authorization: authorization } : {}),
+      ...(options.lastEventId ? { 'Last-Event-ID': String(options.lastEventId) } : {}),
+    },
+  });
+
+  if (!response.ok || !response.body) {
+    if (response.status === HTTP_STATUS_CODES.UNAUTHORIZED) {
+      clearStoredSession();
+      window.location.replace('/login?sessionExpired=true');
+    }
+
+    throw Object.assign(new Error(`The event stream answered ${response.status}.`), {
+      status: response.status,
+    });
+  }
+
+  return response;
+}

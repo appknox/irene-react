@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AkTable } from '@irene/ui/ak-table';
 import { createAkTableColumns } from '@irene/ui/ak-table/helpers';
@@ -231,6 +231,42 @@ describe('column alignment', () => {
   });
 });
 
+describe('column sort', () => {
+  it('announces the sort a column asks for on its header', () => {
+    const sorted = column.columns([
+      column.accessor('title', { header: 'Title', meta: { sort: 'descending' } }),
+      column.accessor('severity', { header: 'Severity' }),
+    ]);
+
+    render(<AkTable columns={sorted} data={FINDINGS} />);
+
+    expect(screen.getByRole('columnheader', { name: 'Title' })).toHaveAttribute(
+      'aria-sort',
+      'descending'
+    );
+
+    expect(screen.getByRole('columnheader', { name: 'Severity' })).not.toHaveAttribute('aria-sort');
+  });
+});
+
+describe('column classes', () => {
+  it('adds a column’s own classes to its header and to each of its cells', () => {
+    const pinned = column.columns([
+      column.accessor('title', {
+        header: 'Title',
+        meta: { headerClassName: 'sticky left-0', cellClassName: 'sticky bg-background' },
+      }),
+      column.accessor('severity', { header: 'Severity' }),
+    ]);
+
+    render(<AkTable columns={pinned} data={FINDINGS} />);
+
+    expect(screen.getByRole('columnheader', { name: 'Title' })).toHaveClass('sticky', 'left-0');
+    expect(screen.getAllByRole('cell')[0]).toHaveClass('sticky', 'bg-background');
+    expect(screen.getAllByRole('cell')[1]).not.toHaveClass('sticky');
+  });
+});
+
 describe('grouped columns', () => {
   const GROUPED = column.columns([
     column.group({
@@ -349,5 +385,102 @@ describe('scroll indicators', () => {
     renderTable({ scrollIndicators: true });
 
     expect(leftEdge()?.closest('.overflow-x-auto')).toBeNull();
+  });
+});
+
+describe('scroll indicators as the table moves', () => {
+  /* Frames waiting to be drawn, run on demand, since jsdom never redraws. */
+  let frames: FrameRequestCallback[] = [];
+
+  /* The observer's callback, so a layout pass can be run on demand. */
+  let relayout: (() => void) | undefined;
+
+  const leftEdge = () => document.querySelector('[data-slot="table-scroll-indicator-left"]');
+  const rightEdge = () => document.querySelector('[data-slot="table-scroll-indicator-right"]');
+
+  const drawFrames = () => {
+    const waiting = frames;
+
+    frames = [];
+    waiting.forEach((frame) => frame(0));
+  };
+
+  /** Gives an element the layout jsdom does not compute. */
+  const measure = (element: Element | null, sizes: Record<string, number>) => {
+    for (const [name, value] of Object.entries(sizes)) {
+      Object.defineProperty(element, name, { configurable: true, value });
+    }
+  };
+
+  /** The element that scrolls the table sideways, which wraps the table itself. */
+  const scroller = () => {
+    const element = screen.getByRole('table').parentElement;
+
+    if (element === null) {
+      throw new Error('The table sits in no scroller');
+    }
+
+    return element;
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => frames.push(frame));
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          relayout = callback;
+        }
+        observe() {} //NOSONAR
+        disconnect() {} //NOSONAR
+      }
+    );
+  });
+
+  afterEach(() => {
+    frames = [];
+    relayout = undefined;
+    vi.unstubAllGlobals();
+  });
+
+  it('draws the left edge once the table is scrolled past its start', () => {
+    renderTable({ scrollIndicators: true });
+
+    measure(scroller(), { scrollLeft: 40 });
+    fireEvent.scroll(scroller());
+    drawFrames();
+
+    expect(leftEdge()).toHaveStyle({ opacity: '1' });
+  });
+
+  it('reads the position once a frame however often the table scrolls', () => {
+    renderTable({ scrollIndicators: true });
+
+    fireEvent.scroll(scroller());
+    fireEvent.scroll(scroller());
+
+    expect(frames).toHaveLength(1);
+  });
+
+  it('draws the right edge while there is more of the table to the right', () => {
+    renderTable({ scrollIndicators: true });
+
+    measure(scroller(), { scrollWidth: 600, clientWidth: 200, scrollLeft: 0 });
+    relayout?.();
+    drawFrames();
+
+    expect(rightEdge()).toHaveStyle({ opacity: '1' });
+    expect(leftEdge()).toHaveStyle({ opacity: '0' });
+  });
+
+  it('starts the left edge where the fixed column ends when the table is laid out again', () => {
+    renderTable({ scrollIndicators: true });
+
+    measure(screen.getByRole('columnheader', { name: 'Title' }), { offsetWidth: 180 });
+    relayout?.();
+
+    expect(leftEdge()).toHaveStyle({ left: '180px' });
   });
 });

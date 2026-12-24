@@ -231,6 +231,10 @@ describe('isAbortedRequest', () => {
   it('is false for a value that is not an axios error', () => {
     expect(isAbortedRequest(new Error('boom'))).toBe(false);
   });
+
+  it('is false for an axios error that carries no code', () => {
+    expect(isAbortedRequest(new AxiosError(faker.lorem.sentence()))).toBe(false);
+  });
 });
 
 describe('unlessRateLimited', () => {

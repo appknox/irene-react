@@ -91,6 +91,34 @@ describe('keyboard use', () => {
 
     expect(await screen.findByRole('option', { name: 'Critical' })).toBeInTheDocument();
   });
+
+  it('hands keys pressed in the open list to the caller, but not to what the select sits in', async () => {
+    const onKeyDown = vi.fn();
+    const onToolbarKeyDown = vi.fn();
+
+    render(
+      <div role="toolbar" tabIndex={-1} onKeyDown={onToolbarKeyDown}>
+        <AkSelect>
+          <AkSelectTrigger aria-label="Severity">
+            <AkSelectValue placeholder="Any severity" />
+          </AkSelectTrigger>
+
+          <AkSelectContent onKeyDown={onKeyDown}>
+            <AkSelectItem value="critical">Critical</AkSelectItem>
+
+            <AkSelectItem value="high">High</AkSelectItem>
+          </AkSelectContent>
+        </AkSelect>
+      </div>
+    );
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Severity' }));
+    onToolbarKeyDown.mockClear();
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(onKeyDown).toHaveBeenCalled();
+    expect(onToolbarKeyDown).not.toHaveBeenCalled();
+  });
 });
 
 describe('disabled', () => {

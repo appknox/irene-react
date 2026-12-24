@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
   API_RECORD_TYPE_FIELD,
+  patchPaginationItem,
   prependRecordToPage,
   tagPaginatedRecordsForCaching,
   tagRecordForCaching,
@@ -127,5 +128,38 @@ describe('prependRecordToPage', () => {
     prependRecordToPage(queryClient, ['file', 'list'], 'file', { id: 1 });
 
     expect(queryClient.getQueryData(['file', 'list'])).toBeUndefined();
+  });
+});
+
+describe('patchPaginationItem', () => {
+  it('applies the changes to the row with the id given', () => {
+    const [target, other] = [buildRecord(), buildRecord()];
+    const changes = { name: faker.system.fileName() };
+
+    const patched = patchPaginationItem(buildPage([target, other]), target.id, changes);
+
+    expect(patched?.items).toEqual([{ ...target, ...changes }, other]);
+  });
+
+  it('keeps everything the page said about itself', () => {
+    const record = buildRecord();
+    const page = { ...buildPage([record]), hasNext: true };
+
+    expect(patchPaginationItem(page, record.id, {})).toMatchObject({
+      count: page.count,
+      hasNext: true,
+    });
+  });
+
+  it('leaves the page as it was when it holds no row with the id', () => {
+    const record = buildRecord();
+    const page = buildPage([record]);
+    const absentId = record.id + 1;
+
+    expect(patchPaginationItem(page, absentId, { name: faker.system.fileName() })).toEqual(page);
+  });
+
+  it('writes no page when the cache has not read one', () => {
+    expect(patchPaginationItem<{ id: number }>(undefined, faker.number.int(), {})).toBeUndefined();
   });
 });
