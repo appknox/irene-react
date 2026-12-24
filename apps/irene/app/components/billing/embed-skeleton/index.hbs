@@ -1,0 +1,65 @@
+{{!
+  The billing page while the React bundle is on its way: the heading, the card
+  carrying the subscription and its four figures, and the card carrying the
+  invoice table, each at the size it will take.
+
+  Drawn the moment the route is entered, so the wait has a picture from the
+  first paint rather than after a bundle has been fetched and parsed. The React
+  screen takes the whole thing down once it has content.
+}}
+<div local-class='page' data-test-billing-embed-skeleton>
+  <div local-class='container'>
+    <div local-class='header-card'>
+      <AkSkeleton @width='6rem' @height='20px' />
+
+      <AkSkeleton @width='28rem' @height='14px' />
+    </div>
+
+    {{! The subscription the organization pays on, which carries its status beside the title. }}
+    <div local-class='card'>
+      <div local-class='card-heading'>
+        <AkSkeleton @width='11rem' @height='20px' />
+
+        <AkSkeleton @width='4.5rem' @height='22px' />
+      </div>
+
+      <div local-class='figure-grid'>
+        {{#each this.figures}}
+          <div local-class='figure'>
+            <AkSkeleton @width='7rem' @height='14px' />
+
+            <AkSkeleton @width='9rem' @height='18px' />
+          </div>
+        {{/each}}
+      </div>
+
+      {{! The control that cancels the subscription, which sits at the start of its own row. }}
+      <AkSkeleton @width='10.5rem' @height='36px' />
+    </div>
+
+    {{! The invoices, which every organization is shown. }}
+    <div local-class='card'>
+      <AkSkeleton @width='6rem' @height='20px' />
+
+      <div local-class='table'>
+        <div local-class='table-row table-header'>
+          {{#each this.invoiceColumns}}
+            <div local-class='table-cell'>
+              <AkSkeleton @width='5rem' @height='12px' />
+            </div>
+          {{/each}}
+        </div>
+
+        {{#each this.invoiceRows}}
+          <div local-class='table-row'>
+            {{#each this.invoiceColumns}}
+              <div local-class='table-cell'>
+                <AkSkeleton @height='14px' />
+              </div>
+            {{/each}}
+          </div>
+        {{/each}}
+      </div>
+    </div>
+  </div>
+</div>
