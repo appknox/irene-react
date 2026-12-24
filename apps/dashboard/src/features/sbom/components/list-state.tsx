@@ -3,6 +3,7 @@ import { Fragment, type ComponentProps, type ReactNode } from 'react';
 import { akMT } from '@irene/translations/intl';
 import { AkSpinner } from '@irene/ui/ak-spinner';
 import { AkTypography } from '@irene/ui/ak-typography';
+import { cn } from '@irene/ui/cn';
 import EmptyLoadingList from '@irene/ui/svgs/empty-loading-list.svg?react';
 
 import { TableSkeleton } from '@/components/table-skeleton';
@@ -12,6 +13,10 @@ interface SbomListStateProps {
   isEmpty: boolean;
   isPending: boolean;
   emptyTitle: string;
+  /** The title's type style, `h5` by default. */
+  emptyTitleVariant?: 'h5' | 'h6';
+  /** Classes for the text under the illustration, such as its distance from it. */
+  emptyTextClassName?: string;
   emptyDescription?: string;
   /** Classes for the description, for a list whose text is width-limited or centered. */
   emptyDescriptionClassName?: string;
@@ -40,6 +45,8 @@ interface SbomListStateProps {
  * @param props.isEmpty - The list has no rows, once it has loaded.
  * @param props.isPending - The list is loading.
  * @param props.emptyTitle - What an empty list says.
+ * @param props.emptyTitleVariant - The title's type style.
+ * @param props.emptyTextClassName - Classes for the text block.
  * @param props.emptyDescription - A second line under the title.
  * @param props.emptyDescriptionClassName - Classes for that line.
  * @param props.emptyAction - A control under the description.
@@ -53,6 +60,8 @@ export function SbomListState({
   isEmpty,
   isPending,
   emptyTitle,
+  emptyTitleVariant = 'h5',
+  emptyTextClassName,
   emptyDescription,
   emptyDescriptionClassName,
   emptyAction,
@@ -106,8 +115,8 @@ export function SbomListState({
         <div className="flex w-full flex-col items-center justify-center">
           {illustration}
 
-          <div className="mt-3.5 flex flex-col items-center gap-1.75">
-            <AkTypography variant="h5" data-test-sbom-list-state-empty-title>
+          <div className={cn('mt-3.5 flex flex-col items-center gap-1.75', emptyTextClassName)}>
+            <AkTypography variant={emptyTitleVariant} data-test-sbom-list-state-empty-title>
               {emptyTitle}
             </AkTypography>
 

@@ -1,10 +1,7 @@
-import { useEffect, useState } from 'react';
-
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkIconButton } from '@irene/ui/ak-icon-button';
-import { AkInput } from '@irene/ui/ak-input';
 import { cn } from '@irene/ui/cn';
 
 import {
@@ -13,51 +10,9 @@ import {
   type ScanDetailsChange,
 } from '@/features/sbom/utils/scan-details-changes';
 
-import { SBOM_SEARCH_DEBOUNCE_MS, type ScanDetailsParams } from '@/features/sbom/utils/list-params';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import type { ScanDetailsParams } from '@/features/sbom/utils/list-params';
 
-/** The component search, handed on once the typing has stopped. */
-function ComponentSearch({
-  query,
-  onCommit,
-}: Readonly<{ query: string; onCommit: (query: string) => void }>) {
-  const [typed, setTyped] = useState(query);
-  const [shownQuery, setShownQuery] = useState(query);
-  const settled = useDebouncedValue(typed, SBOM_SEARCH_DEBOUNCE_MS);
-
-  /* The box follows a search the address changes by itself, such as when a tab clears it. */
-  if (shownQuery !== query) {
-    setShownQuery(query);
-    setTyped(query);
-  }
-
-  useEffect(() => {
-    if (settled === typed && typed !== query) {
-      onCommit(typed);
-    }
-  }, [settled, typed, query, onCommit]);
-
-  return (
-    <div className="relative w-62.5">
-      <AkIcon
-        name="material-symbols:search"
-        className="
-          pointer-events-none absolute top-1/2 left-2 size-4.5 -translate-y-1/2
-          text-foreground-muted
-        "
-      />
-
-      <AkInput
-        value={typed}
-        onChange={(event) => setTyped(event.target.value)}
-        placeholder={akMT('sbomModule.searchComponents')}
-        aria-label={akMT('sbomModule.searchComponents')}
-        className="pl-8"
-        data-test-sbom-scan-search
-      />
-    </div>
-  );
-}
+import { ComponentSearch } from './component-search';
 
 /** The two joined buttons that choose between the dependency tree and the list. */
 function ViewToggle({
@@ -142,6 +97,7 @@ export function SbomScanToolbar({
       {showSearch && (
         <ComponentSearch
           query={params.query}
+          placeholder={akMT('sbomModule.searchComponents')}
           onCommit={(query) => onChange({ query, offset: 0 })}
         />
       )}

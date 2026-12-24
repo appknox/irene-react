@@ -10,6 +10,7 @@ import {
   appsSearch,
   inventoryListParams,
   inventorySearch,
+  isAiBomListFiltered,
   readAppScansParams,
   readAppsParams,
   readInventoryParams,
@@ -204,6 +205,25 @@ describe('scan details', () => {
     );
 
     expect(scanDetailsComponentQuery(params)).toEqual({ limit: 10, offset: 0, type: 1 });
+  });
+
+  it('counts only a search or an AI type as a filter of the AI-BOM list', () => {
+    const file = buildSbomFile();
+    const read = (search: Record<string, string>) => readScanDetailsParams(search, file);
+
+    expect(isAiBomListFiltered(read({ component_query: 'abc' }))).toBe(true);
+    expect(isAiBomListFiltered(read({ ai_artifact_class: 'model' }))).toBe(true);
+
+    expect(
+      isAiBomListFiltered(
+        read({
+          component_query: '  ',
+          component_type: '2',
+          is_dependency: 'true',
+          reachability: 'x',
+        })
+      )
+    ).toBe(false);
   });
 
   it('asks a list for the filters that are set and nothing else', () => {

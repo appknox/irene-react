@@ -11,6 +11,7 @@ import {
   setUpScanDetailsSession,
 } from '@tests/sbom-scan-details';
 
+import { SBOM_REACHABILITY_SCAN_STATUS } from '@irene/api/services/sbom';
 import { akMT } from '@irene/translations/intl';
 
 setUpScanDetailsSession();
@@ -33,18 +34,19 @@ describe('SBOM scan details tabs and overview', () => {
     }
   });
 
-  it('shows SBOM and AI-BOM tabs when the file is not outdated, the AI-BOM one empty', async () => {
-    const { user, spies, router } = await openScan(buildScan(), '?view_type=list');
+  it('shows SBOM and AI-BOM tabs when the file is not outdated, the AI-BOM one asking for AI components', async () => {
+    const scan = buildScan({ reachability_status: SBOM_REACHABILITY_SCAN_STATUS.COMPLETED });
+    const { user, spies, router } = await openScan(scan, '?view_type=list');
 
-    await waitFor(() => expect(spies.fileComponents).toHaveBeenCalled());
-
-    const requests = spies.fileComponents.mock.calls.length;
+    await waitFor(() => expect(lastRequest(spies)).toMatchObject({ has_reachability: 'true' }));
 
     await user.click(await element('sbom-scan-tab', 'aibom'));
 
     expect(await element('sbom-scan-ai-bom')).toBeInTheDocument();
     expect(router.state.location.search).toMatchObject({ is_ai_component: true });
-    expect(spies.fileComponents).toHaveBeenCalledTimes(requests);
+
+    await waitFor(() => expect(lastRequest(spies)).toMatchObject({ is_ai_component: 'true' }));
+    expect(lastRequest(spies)).not.toHaveProperty('has_reachability');
   });
 
   it('shows an Overview heading, no toolbar and the list for an outdated file even with view_type=tree', async () => {

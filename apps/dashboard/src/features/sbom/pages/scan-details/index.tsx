@@ -22,6 +22,7 @@ import { SbomScanReportDrawer } from '@/features/sbom/components/scan-report-dra
 import { isSbomFileCompleted, useSbomFile, useSbomProject } from '@/relations/sbom';
 import { type ScanDetailsParams, type ScanDetailsSearch } from '@/features/sbom/utils/list-params';
 
+import { SbomAiBomList } from './ai-bom/ai-bom-list';
 import { useTreeExpansion } from './component-tree/use-tree-expansion';
 import { SbomScanPageSkeleton } from './page-skeleton';
 import { SbomTab } from './sbom-tab';
@@ -97,7 +98,11 @@ function ScanContents({
       </AkTabsList>
 
       <AkTabsContent value={params.tab}>
-        {params.tab === 'sbom' ? sbom : <div data-test-sbom-scan-ai-bom />}
+        {params.tab === 'sbom' ? (
+          sbom
+        ) : (
+          <SbomAiBomList file={file} params={params} onChange={onChange} />
+        )}
       </AkTabsContent>
     </AkTabs>
   );

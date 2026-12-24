@@ -30,6 +30,8 @@ interface SbomColumnFilterProps {
   /** The chosen value; `null` is no filter. */
   selected: string | null;
   onSelect: (value: string | null) => void;
+  /** Classes for the panel of choices, for a filter irene draws wider than the rest. */
+  panelClassName?: string;
 }
 
 /**
@@ -41,6 +43,7 @@ interface SbomColumnFilterProps {
  * @param props.options - The choices, "All" first with an empty value.
  * @param props.selected - The chosen value.
  * @param props.onSelect - Called with the value chosen, `null` for none.
+ * @param props.panelClassName - Classes for the panel.
  */
 export function SbomColumnFilter({
   name,
@@ -48,6 +51,7 @@ export function SbomColumnFilter({
   options,
   selected,
   onSelect,
+  panelClassName,
 }: Readonly<SbomColumnFilterProps>) {
   const [isOpen, setIsOpen] = useState(false);
   const isApplied = selected !== null;
@@ -74,7 +78,7 @@ export function SbomColumnFilter({
         </AkTypography>
       </AkPopoverTrigger>
 
-      <AkFilterDropdownContent className="w-43.75 min-w-43.75">
+      <AkFilterDropdownContent className={cn('w-43.75 min-w-43.75', panelClassName)}>
         <AkFilterDropdownHeading variant="subtitle2" className="text-sm uppercase">
           {title}
         </AkFilterDropdownHeading>

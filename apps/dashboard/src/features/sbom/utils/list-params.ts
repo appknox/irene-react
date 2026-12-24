@@ -314,6 +314,14 @@ export const isScanListFiltered = (params: ScanDetailsParams) =>
   params.reachability !== null;
 
 /**
+ * Whether the search or the AI type narrows the AI-BOM list. The SBOM tab's
+ * filters an address may still carry are sent with the request, as irene sends
+ * them, but do not count.
+ */
+export const isAiBomListFiltered = (params: ScanDetailsParams) =>
+  params.query.trim() !== '' || params.aiArtifactClass !== null;
+
+/**
  * What the scan's component request is sent as. The tree asks for the roots
  * alone; a list sends whichever filters are set and drops the rest.
  */

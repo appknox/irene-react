@@ -29,7 +29,7 @@ import {
 
 import { mockOrganizationFeatures } from '@tests/organization';
 import { renderAtRoute } from '@tests/render';
-import { mockSbomModule } from '@tests/sbom';
+import { mockSbomModule, type SbomFixture } from '@tests/sbom';
 import { buildAPITestURL, server } from '@tests/server';
 
 const { COMPLETED } = SBOM_SCAN_STATUS;
@@ -84,9 +84,18 @@ export function buildScan(
 
 export type Scan = ReturnType<typeof buildScan>;
 
-/** Answers every request the page makes for a scan. */
-export function mockScan({ app, project, build, file, summary, components }: Scan) {
-  const spies = mockSbomModule({ project, file, scanSummary: summary, components });
+/** Answers every request the page makes for a scan; `fixture` adds to or replaces what the module answers. */
+export function mockScan(
+  { app, project, build, file, summary, components }: Scan,
+  fixture: Partial<SbomFixture> = {}
+) {
+  const spies = mockSbomModule({
+    project,
+    file,
+    scanSummary: summary,
+    components,
+    ...fixture,
+  });
 
   server.use(
     http.get(buildAPITestURL(ProjectEndpoints.detail('*')), () => HttpResponse.json(app)),

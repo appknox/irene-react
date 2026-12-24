@@ -62,6 +62,7 @@ export const materialSymbols = [
   'circle-outline',
   'clock-arrow-up',
   'close',
+  'cloud-outline',
   'cloud-upload',
   'compare',
   'compare-arrows',
@@ -191,6 +192,7 @@ export const materialSymbols = [
   'text-snippet-outline',
   'timer',
   'timer-outline',
+  'token-outline',
   'touch-app',
   'touch-long',
   'trending-down',
@@ -251,7 +253,7 @@ export const ph = ['diamonds-four'] as const;
 export const mynaui = ['frame'] as const;
 
 /** https://icon-sets.iconify.design/solar/ */
-export const solar = ['library-linear', 'play-bold'] as const;
+export const solar = ['library-linear', 'link-linear', 'play-bold'] as const;
 
 /** https://icon-sets.iconify.design/iconoir/ */
 export const iconoir = ['screenshot'] as const;
