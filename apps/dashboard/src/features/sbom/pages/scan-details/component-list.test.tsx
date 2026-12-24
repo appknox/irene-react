@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -69,6 +70,32 @@ describe('SBOM component list', () => {
 
     await choose(user, 'dependency-type', '');
     await waitFor(() => expect(router.state.location.search).not.toHaveProperty('is_dependency'));
+  });
+
+  it('applies the search, type and dependency filters together, and keeps the rest when the search is emptied', async () => {
+    const { user, spies } = await openScan(buildScan(), '?view_type=list');
+    const search = faker.string.alpha(6);
+
+    await user.type(await element('sbom-scan-search'), search);
+    await waitFor(() => expect(lastRequest(spies)).toMatchObject({ q: search }));
+
+    await choose(user, 'type', String(ENUMS.SBOM_COMPONENT_TYPE.LIBRARY));
+    await waitFor(() => expect(lastRequest(spies)).toMatchObject({ component_type: 'library' }));
+
+    await choose(user, 'dependency-type', 'false');
+
+    await waitFor(() =>
+      expect(lastRequest(spies)).toMatchObject({
+        q: search,
+        component_type: 'library',
+        is_dependency: 'false',
+      })
+    );
+
+    await user.clear(await element('sbom-scan-search'));
+    await waitFor(() => expect(lastRequest(spies)).not.toHaveProperty('q'));
+
+    expect(lastRequest(spies)).toMatchObject({ component_type: 'library', is_dependency: 'false' });
   });
 
   it('shows "no components found" under the head when a filter empties the list', async () => {

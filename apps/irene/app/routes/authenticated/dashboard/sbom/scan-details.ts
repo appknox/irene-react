@@ -1,8 +1,10 @@
 import { service } from '@ember/service';
 import type Store from 'ember-data/store';
+import type Transition from '@ember/routing/transition';
 
 import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
-import type SbomScanDetailsService from 'irene/services/sbom-scan-details';
+import { scanDetailsViewFromAddress } from 'irene/utils/sbom-scan-details-view';
+import type AuthenticatedDashboardSbomScanDetailsController from 'irene/controllers/authenticated/dashboard/sbom/scan-details';
 
 export interface SbomComponentQueryParam {
   component_limit: number;
@@ -26,8 +28,7 @@ export interface SbomScanDetailParam extends SbomComponentQueryParam {
 
 export default class AuthenticatedDashboardSbomScanDetailsRoute extends AkBreadcrumbsRoute {
   @service declare store: Store;
-  @service('sbom-scan-details')
-  declare sbomScanDetailsService: SbomScanDetailsService;
+  @service('browser/window') declare window: Window;
 
   queryParams = {
     component_limit: {
@@ -71,8 +72,10 @@ export default class AuthenticatedDashboardSbomScanDetailsRoute extends AkBreadc
   async model(params: SbomScanDetailParam) {
     const { sbom_project_id, sbom_file_id } = params;
 
-    // The three records only need the route params: request them together.
-    const [sbomProject, sbomFile, sbomScanSummary] = await Promise.all([
+    // The three records only need the route params: request them together, so a refused one
+    // fails the route. The React screen reads them again for itself; only what the trail
+    // needs is returned.
+    const [sbomProject, sbomFile] = await Promise.all([
       this.store.findRecord('sbom-project', sbom_project_id),
       this.store.findRecord('sbom-file', sbom_file_id),
       this.store.queryRecord('sbom-scan-summary', {
@@ -85,12 +88,30 @@ export default class AuthenticatedDashboardSbomScanDetailsRoute extends AkBreadc
     const projectLastFile = sbomPrj.get('lastFile');
     const projectLastFileName = projectLastFile?.name;
 
-    return {
-      projectLastFileName,
-      sbomProject,
-      sbomFile,
-      sbomScanSummary,
-      queryParams: params,
-    };
+    return { projectLastFileName, sbomProject, sbomFile };
+  }
+
+  /*
+    The React screen changes the address without telling the controller, and component pages
+    link back through the controller's values. While the address is still this scan's (irene
+    writes the next one after leaving) the view in it is copied into the controller. After Back
+    or Forward it is another page's, and the values irene set on entry stand.
+  */
+  resetController(
+    controller: AuthenticatedDashboardSbomScanDetailsController,
+    isExiting: boolean,
+    transition: Transition
+  ) {
+    super.resetController(controller, isExiting, transition);
+
+    const { sbomProject, sbomFile } = controller.model;
+    const { pathname, search } = this.window.location;
+    const isThisScan =
+      pathname.replace(/\/$/, '') ===
+      `/dashboard/sbom/apps/${sbomProject.id}/scans/${sbomFile.id}`;
+
+    if (isThisScan) {
+      controller.setProperties(scanDetailsViewFromAddress(search));
+    }
   }
 }

@@ -1,15 +1,15 @@
 /*
   The trail above the open page, kept the way the host keeps it.
 
-  irene does not read a trail off the open page: it builds one as the reader moves, and
-  records it — where it last was, and the steps it took to get there — so that arriving
-  somewhere from one page shows a different trail than arriving from another. This app
-  keeps that record under the same name and in the same shape, so the two read and write
-  one trail: a page the host transitioned to was already worked out by irene's own
-  service, and a page this app opened by itself — a tab of a screen it draws whole — is
-  added to that record here.
+  The trail is not read off the open page: it is built as the reader moves and
+  recorded — where it last was, and the steps it took to get there — so that arriving
+  somewhere from one page shows a different trail than arriving from another. The host
+  app keeps that record under the same name and in the same shape, so both apps read and
+  write one trail: a page the host transitioned to was already worked out by the host,
+  and a page this app opened by itself — a tab of a screen it draws whole — is added to
+  that record here.
 
-  The rules are irene's, from `app/services/ak-breadcrumbs.ts`:
+  The rules are:
 
   - landing on a root page starts the trail again, with nothing above it;
   - a page beside the one the reader came from takes its place rather than following it,
@@ -20,7 +20,7 @@
     it, up to the page that says the trail stops there.
 */
 
-/** What the host records the trail under. The name is irene's, and both apps read it. */
+/** What the host records the trail under. Both apps read it. */
 const TRAIL_RECORD = 'lastBreadcrumbsState';
 
 /**
@@ -61,17 +61,19 @@ interface TrailRecord {
   sits beside it. These declarations fill that in: a screen's pages register theirs, and
   a step is read back through them.
 */
-let declarations: Array<() => TrailCrumb[]> = [];
+let declarations: Array<(models: string[]) => TrailCrumb[]> = [];
 
 /**
  * Registers what a screen's pages declare about themselves.
  *
  * Read when a trail is drawn rather than kept as values, so what a page is
- * called follows the locale.
+ * called follows the locale. A recorded step names the record it was of, and
+ * that is handed in, so a page that shows one record can say where that
+ * record's page is.
  *
- * @param declaring - The pages' own declarations.
+ * @param declaring - The pages' own declarations, for the record a step was of.
  */
-export function registerCrumbs(declaring: () => TrailCrumb[]) {
+export function registerCrumbs(declaring: (models: string[]) => TrailCrumb[]) {
   declarations = [...declarations, declaring];
 }
 
@@ -79,11 +81,12 @@ export function registerCrumbs(declaring: () => TrailCrumb[]) {
  * What the page under one of the host's route names declares about itself.
  *
  * @param route - The host's name for the page.
+ * @param models - The record the step was of, for a page that shows one.
  * @returns Its declaration, or nothing where this app does not draw it.
  */
-export function declaredCrumb(route: string): TrailCrumb | undefined {
+export function declaredCrumb(route: string, models: string[] = []): TrailCrumb | undefined {
   return declarations
-    .flatMap((declaring) => declaring())
+    .flatMap((declaring) => declaring(models))
     .find((crumb) => isSameRoute(crumb.route, route));
 }
 
@@ -207,7 +210,7 @@ export function trailFor(crumb: TrailCrumb): TrailCrumb[] {
   /*
     The host works the trail out whenever it transitions, so where it has already done so
     for this very page — which is every page it opened — that is the trail, and this app
-    draws what irene itself would draw.
+    draws that one.
   */
   if (isSameRoute(recorded.route, crumb.route)) {
     return recorded.items;

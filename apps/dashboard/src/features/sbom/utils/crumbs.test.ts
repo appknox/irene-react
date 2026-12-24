@@ -70,6 +70,27 @@ describe('sbomAppScansCrumb', () => {
   });
 });
 
+describe('a step the host recorded for one record', () => {
+  const projectId = String(faker.number.int({ min: 1, max: 9999 }));
+  const fileId = String(faker.number.int({ min: 1, max: 9999 }));
+
+  it('goes to that record’s page', () => {
+    expect(declaredCrumb('authenticated.dashboard.sbom.app-scans', [projectId])?.to).toBe(
+      `/dashboard/sbom/apps/${projectId}/scans`
+    );
+
+    expect(
+      declaredCrumb('authenticated.dashboard.sbom.scan-details', [projectId, fileId])?.to
+    ).toBe(`/dashboard/sbom/apps/${projectId}/scans/${fileId}`);
+  });
+
+  it('declares no page for a step that does not name its whole record', () => {
+    expect(declaredCrumb('authenticated.dashboard.sbom.app-scans')).toBeUndefined();
+
+    expect(declaredCrumb('authenticated.dashboard.sbom.scan-details', [projectId])).toBeUndefined();
+  });
+});
+
 describe('the scan details step', () => {
   it('names the scan by the app and sits under the apps list', () => {
     const name = faker.commerce.productName();

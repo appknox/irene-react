@@ -415,15 +415,15 @@ The list at `/dashboard/sbom/apps`. No `?mock=` scenarios exist for it; the rows
 
 The apps list drawn inside irene's own `/dashboard/sbom/apps` route, checked on `pnpm startprod` with an account that has the SBOM feature and apps with scans.
 
-| Scenario    | How to get there                                                | Expected                                                                                       |
-| ----------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Open        | Open `/dashboard/sbom/apps`                                     | The Ember placeholder, then the React list with no second loader; the tab reads "Apps \| SBOM" |
-| Filter      | Choose a platform, type a search, go to page 2                  | The address carries `app_platform`, `app_query`, `app_offset`; no history entries are added    |
-| Open a scan | Click a row with a latest scan                                  | Ember's scan details page                                                                      |
-| Back        | Press Back from the scan                                        | The list with the same filters and page                                                        |
-| Row menu    | Choose "Past SCA Analyses", then Back; press "Component Search" | Ember's pages open; Back returns to the list                                                   |
-| Reload      | Hard-reload `/dashboard/sbom/apps?app_platform=1&app_offset=10` | The same filtered page opens, styled                                                           |
-| Root crumb  | Open a scan, then use the trail's "SCA" crumb                   | The list opens                                                                                 |
+| Scenario    | How to get there                                                | Expected                                                                                      |
+| ----------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Open        | Open `/dashboard/sbom/apps`                                     | The Ember placeholder, then the React list with no second loader; the tab reads "Apps \| SCA" |
+| Filter      | Choose a platform, type a search, go to page 2                  | The address carries `app_platform`, `app_query`, `app_offset`; no history entries are added   |
+| Open a scan | Click a row with a latest scan                                  | The React scan details page, on irene's own route (a history entry is added)                  |
+| Back        | Press Back from the scan                                        | The list with the same filters and page                                                       |
+| Row menu    | Choose "Past SCA Analyses", then Back; press "Component Search" | Past analyses and Ember's inventory open; Back returns to the list                            |
+| Reload      | Hard-reload `/dashboard/sbom/apps?app_platform=1&app_offset=10` | The same filtered page opens, styled                                                          |
+| Root crumb  | Open a scan, then use the trail's "SCA" crumb                   | The list opens                                                                                |
 
 ## SBOM past analyses
 
@@ -436,7 +436,7 @@ An app's scans at `/dashboard/sbom/apps/:id/scans`, standalone and inside irene 
 | Rows           | Open the page                                                                | Version, version code, generated date (or "-") and a status chip per scan, and a "View Report" button                                                                                          |
 | View report    | Press "View Report" on a completed scan; check a scan that has not completed | The scan reports drawer opens and the page stays; the button is disabled for every other status                                                                                                |
 | Paging         | Use "Next" and the "Records per page" select                                 | `scan_offset` and `scan_limit` are in the address and no history entries are added; changing the page size returns to the first page                                                           |
-| Row to scan    | Click a row                                                                  | irene's scan details page for that scan, and its trail reads "SCA / Past SCA Analyses (name) / scan"                                                                                           |
+| Row to scan    | Click a row                                                                  | The scan details page for that scan on irene's route, and its trail reads "SCA / Past SCA Analyses (name) / scan"                                                                              |
 | Back           | Press Back from the scan                                                     | The past analyses page on the same page of the list, and its trail is unchanged                                                                                                                |
 | Trail          | On the page, press "SCA" in the trail                                        | The apps list opens                                                                                                                                                                            |
 | Reload         | Hard-reload `/dashboard/sbom/apps/:id/scans?scan_limit=25&scan_offset=25`    | The same page opens, styled, with the trail                                                                                                                                                    |
@@ -446,7 +446,7 @@ An app's scans at `/dashboard/sbom/apps/:id/scans`, standalone and inside irene 
 
 ## SBOM scan details
 
-A scan at `/dashboard/sbom/apps/:id/scans/:file`, on the standalone app only for now: inside irene the page is still Ember's. It needs an account with the SBOM feature and scans in different states, with and without reachability. No `?mock=` scenarios exist.
+A scan at `/dashboard/sbom/apps/:id/scans/:file`, standalone and inside irene (see "SBOM scan details embed"). It needs an account with the SBOM feature and scans in different states, with and without reachability. No `?mock=` scenarios exist.
 
 | Scenario              | How to get there                                                              | Expected                                                                                                                                                                                       |
 | --------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -467,9 +467,30 @@ A scan at `/dashboard/sbom/apps/:id/scans/:file`, on the standalone app only for
 | Shared link           | Open `?view_type=list&is_dependency=true&component_offset=25`                 | The same view, filter and page                                                                                                                                                                 |
 | Refused               | Make the component list request fail                                          | "Failed to load SBOM components" and an empty list                                                                                                                                             |
 
+## SBOM scan details embed
+
+The scan details drawn inside irene's own `/dashboard/sbom/apps/:id/scans/:file` route, checked on `pnpm startprod` with an account that has the SBOM feature. No `?mock=` scenarios exist. The page's own behaviour is under "SBOM scan details".
+
+| Scenario                      | How to get there                                                                            | Expected                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Open                          | Hard-reload a scan's address                                                                | irene's skeleton, then the React page with no second loader and no second trail; the tab reads "Scan Details \| SCA" |
+| Filter                        | In list view search, filter and page                                                        | The address follows; no history entries are added                                                                    |
+| SCA crumb, then the same scan | Press "SCA", then open the same scan again                                                  | The list opens on irene's route, and the scan opens again                                                            |
+| SCA crumb, then another scan  | Press "SCA", then open a different scan                                                     | That scan, not the one just left                                                                                     |
+| Past analyses crumb           | Open a scan from past analyses, then press "Past SCA Analyses (name)"                       | The step is a link and opens past analyses                                                                           |
+| Past analyses button          | Press "Past SCA Analyses" in the header, then Back                                          | Past analyses, then the scan as it was left                                                                          |
+| Another scan, same route      | With a scan open, open another from a notification; then press Back                         | Each time the page shows the scan the address names                                                                  |
+| Component and back            | Filter the list, open a component, then use its "All Components and Vulnerabilities" crumb  | The component's Ember page; then the list, filtered as the crumb's `tab=complete` and the filters left               |
+| Browser Back to a component   | Open a component, use its crumb back to the scan, then press Back                           | The component page, not the apps list                                                                                |
+| Back from a component         | Filter the list, open a component, press Back                                               | The scan with the same filters                                                                                       |
+| Back, then Forward            | Filter the list, open a component, press Back, then Forward, then use the crumb to the scan | The list as filtered, on the same tab                                                                                |
+| Changed, then left by Back    | Change a filter, press Back, then return through a component crumb                          | The view as it was when the scan was opened, not the later change                                                    |
+| Quoted search                 | Search `1.10`, open a component, use its crumb back to the scan                             | The box still reads `1.10`                                                                                           |
+| Refused                       | Make the scan summary request fail and reload                                               | irene's error page, as before                                                                                        |
+
 ## SBOM AI-BOM tab
 
-The AI-BOM tab of a completed scan that is not outdated, on the standalone app only for now. It needs a scan with AI components of several types, one made before AI detection with none, and a component found in more than four places. No `?mock=` scenarios exist.
+The AI-BOM tab of a completed scan that is not outdated, standalone and inside irene. It needs a scan with AI components of several types, one made before AI detection with none, and a component found in more than four places. No `?mock=` scenarios exist.
 
 | Scenario         | How to get there                                                                     | Expected                                                                                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -488,7 +509,7 @@ The AI-BOM tab of a completed scan that is not outdated, on the standalone app o
 
 ## SBOM dependency tree
 
-The tree view of a completed scan, on the standalone app only for now. It needs a scan whose dependencies go three levels deep, a parent with more than 15, and more than 25 roots. The component details page that narrows the tree to one component is not built yet. No `?mock=` scenarios exist.
+The tree view of a completed scan, standalone and inside irene. It needs a scan whose dependencies go three levels deep, a parent with more than 15, and more than 25 roots. The component details page that narrows the tree to one component is not built yet. No `?mock=` scenarios exist.
 
 | Scenario          | How to get there                                                                     | Expected                                                                                                                                        |
 | ----------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -84,5 +84,12 @@ export const sbomAppScansRouteCrumb = ({ params, context }: RouteCrumbContext) =
 export const sbomScanDetailsRouteCrumb = ({ params, context }: RouteCrumbContext) =>
   sbomScanDetailsCrumb(params.sbomProjectId, params.sbomFileId, appNameOf(context));
 
-/* Registered so a step the host recorded under this route name reads back as this page. */
-registerCrumbs(() => [sbomAppsCrumb()]);
+/*
+  Registered so a step the host recorded under one of these route names reads back as
+  this page. A record's page is declared only for a step that names its record.
+*/
+registerCrumbs(([projectId, fileId]) => [
+  sbomAppsCrumb(),
+  ...(projectId ? [sbomAppScansCrumb(projectId)] : []),
+  ...(projectId && fileId ? [sbomScanDetailsCrumb(projectId, fileId)] : []),
+]);

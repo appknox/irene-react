@@ -1,6 +1,9 @@
 {{! The past analyses of an app are one page of the React SBOM screen, which draws the page
     itself, names the browser tab and reads the page off the address. This route is kept for
-    the trail: its controller names the page's step, and it is what Back and a reload land on. }}
-<ReactComponent @name='Sbom'>
-  <Sbom::EmbedSkeleton::List />
-</ReactComponent>
+    the trail: its controller names the page's step, and it is what Back and a reload land on.
+    Keyed by the app, so the screen is mounted again when the route moves to another one. }}
+{{#each (array @model.sbomProject.id) key='@identity'}}
+  <ReactComponent @name='Sbom'>
+    <Sbom::EmbedSkeleton::List />
+  </ReactComponent>
+{{/each}}

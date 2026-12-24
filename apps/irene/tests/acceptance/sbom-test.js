@@ -1,23 +1,17 @@
 import { module, test } from 'qunit';
-import {
-  visit,
-  currentURL,
-  find,
-  findAll,
-  click,
-  waitFor,
-  fillIn,
-  triggerEvent,
-} from '@ember/test-helpers';
+import { visit, currentURL, find, findAll, click } from '@ember/test-helpers';
 
 import { setupApplicationTest } from 'ember-qunit';
 import { setupRequiredEndpoints } from 'irene/tests/helpers/acceptance-utils';
+import {
+  openFromReact,
+  setupReactEmbedStub,
+} from 'irene/tests/helpers/react-embed-utils';
 import { setupMirage } from 'ember-cli-mirage/test-support';
+import { setupBrowserFakes } from 'ember-browser-services/test-support';
 import { t } from 'ember-intl/test-support';
 import Service from '@ember/service';
 import { faker } from '@faker-js/faker';
-import { selectChoose } from 'ember-power-select/test-support';
-import { clickTrigger } from 'ember-power-select/test-support/helpers';
 
 import { ReachabilityScanStatus, SbomScanStatus } from 'irene/models/sbom-file';
 
@@ -65,12 +59,12 @@ class NotificationsStub extends Service {
 const selectors = {
   scanDetailsCrumb:
     '[data-test-ak-breadcrumbs-auto-trail-item-key="authenticated.dashboard.sbom.scan-details"]',
-  completeTab: '[data-test-sbomScanDetails-completeTab]',
 };
 
 module('Acceptance | sbom', function (hooks) {
   setupApplicationTest(hooks);
   setupMirage(hooks);
+  setupReactEmbedStub(hooks);
 
   hooks.beforeEach(async function () {
     const { organization } = await setupRequiredEndpoints(this.server);
@@ -84,7 +78,7 @@ module('Acceptance | sbom', function (hooks) {
 
     const files = this.server.createList('file', 5);
 
-    const projects = files.map((file, i) =>
+    files.forEach((file, i) =>
       this.server.create('project', {
         last_file: file,
         platform: i === 2 ? 0 : faker.helpers.arrayElement([0, 1]),
@@ -145,8 +139,6 @@ module('Acceptance | sbom', function (hooks) {
     this.server.get(
       '/v2/sb_files/:id/sb_file_components',
       (schema, request) => {
-        this.set('query', request.queryParams.q);
-
         const results = schema.sbomComponents.all().models;
 
         const retdata = results.slice(
@@ -168,70 +160,10 @@ module('Acceptance | sbom', function (hooks) {
     this.owner.register('service:notifications', NotificationsStub);
 
     this.setProperties({
-      projects,
       sbomProjects,
       sbomFiles,
       sbomComponents,
     });
-  });
-
-  test('test sbom app list row click should navigate to scan details', async function (assert) {
-    await visit('/dashboard/sbom/apps');
-
-    const contentRows = findAll('[data-test-sbomApp-row]');
-
-    assert.strictEqual(contentRows.length, this.sbomProjects.length);
-
-    await click(contentRows[1]);
-
-    assert.strictEqual(
-      currentURL(),
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
-    );
-  });
-
-  test('test navigate to past scans & sbom scan list row click', async function (assert) {
-    this.server.get('/v2/sb_projects/:id/sb_files', (schema) => {
-      const results = schema.sbomFiles.all().models;
-
-      return { count: results.length, next: null, previous: null, results };
-    });
-
-    await visit('/dashboard/sbom/apps');
-
-    const sbomAppRows = findAll('[data-test-sbomApp-row]');
-
-    assert.strictEqual(sbomAppRows.length, this.sbomProjects.length);
-
-    const secondRow = sbomAppRows[1].querySelectorAll(
-      '[data-test-sbomApp-cell]'
-    );
-
-    await click(secondRow[4].querySelector('[data-test-sbomApp-actionBtn]'));
-
-    const menuItems = findAll('[data-test-sbomApp-actionMenuItem]');
-
-    assert.strictEqual(menuItems.length, 2);
-
-    assert.dom('a', menuItems[0]).hasText(t('sbomModule.pastSbomAnalyses'));
-
-    await click(menuItems[0].querySelector('a'));
-
-    assert.strictEqual(
-      currentURL(),
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans`
-    );
-
-    const sbomFileRows = findAll('[data-test-sbomScan-row]');
-
-    assert.strictEqual(sbomFileRows.length, this.sbomFiles.length);
-
-    await click(sbomFileRows[1]);
-
-    assert.strictEqual(
-      currentURL(),
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
-    );
   });
 
   test('test sbom scan details', async function (assert) {
@@ -262,31 +194,10 @@ module('Acceptance | sbom', function (hooks) {
       `/dashboard/sbom/apps/${this.sbomProjects[0].id}/scans/${this.sbomFiles[0].id}`
     );
 
-    assert.dom('[data-test-sbomScanDetails-container]').exists();
-
-    assert.dom('[data-test-sbomScanDetails-switch-header]').exists();
-
-    assert.dom('[data-test-sbomScanDetails-switch-listViewButton]').exists();
-
-    assert
-      .dom('[data-test-sbomScanDetails-switch-treeViewButton]')
-      .exists()
-      .hasClass(/active/);
-
-    assert
-      .dom('[data-test-sbomScanDetails-collapseAllButton]')
-      .exists()
-      .isDisabled();
-
-    assert.dom('[data-test-component-tree]').exists();
-
-    const nodes = findAll('[data-test-component-tree-node]');
-
-    assert.strictEqual(nodes.length, this.sbomComponents.length);
-
-    const nodeLabels = findAll('[data-test-component-tree-nodeLabel]');
-
-    await click(nodeLabels[0]);
+    await openFromReact(
+      this.reactScreens,
+      `${currentURL()}/components/${this.sbomComponents[0].id}/0/overview`
+    );
 
     assert.strictEqual(
       currentURL(),
@@ -349,23 +260,10 @@ module('Acceptance | sbom', function (hooks) {
       `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
     );
 
-    assert.dom('[data-test-sbomScanDetails-container]').exists();
-
-    assert.dom('[data-test-sbomScanDetails-switch-header]').doesNotExist();
-
-    assert
-      .dom('[data-test-sbomScanDetails-switch-listViewButton]')
-      .doesNotExist();
-
-    assert
-      .dom('[data-test-sbomScanDetails-switch-treeViewButton]')
-      .doesNotExist();
-
-    assert.dom('[data-test-component-tree]').doesNotExist();
-
-    const contentRows = findAll('[data-test-sbomComponent-row]');
-
-    await click(contentRows[1]);
+    await openFromReact(
+      this.reactScreens,
+      `${currentURL()}/components/${this.sbomComponents[1].id}/0/overview`
+    );
 
     assert.strictEqual(
       currentURL(),
@@ -399,13 +297,9 @@ module('Acceptance | sbom', function (hooks) {
   });
 
   test('test sbom component tree nodes expand collapse', async function (assert) {
-    this.sbomComponents[0].update({ dependency_count: 2, is_outdated: false });
+    const [component] = this.sbomComponents;
 
-    this.server.get('/v2/sb_projects/:id/sb_files', (schema) => {
-      const results = schema.sbomFiles.all().models;
-
-      return { count: results.length, next: null, previous: null, results };
-    });
+    component.update({ dependency_count: 2, is_outdated: false });
 
     this.server.get('/v2/sb_file_component/:id', (schema, req) =>
       schema.sbomComponents.find(`${req.params.id}`)?.toJSON()
@@ -426,43 +320,18 @@ module('Acceptance | sbom', function (hooks) {
     });
 
     await visit(
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
+      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}/components/${component.id}/0/overview`
     );
 
-    assert.dom('[data-test-sbomScanDetails-container]').exists();
-
-    assert.dom('[data-test-sbomScanDetails-switch-header]').exists();
-
-    assert.dom('[data-test-sbomScanDetails-switch-listViewButton]').exists();
-
+    // The component is the root, and opens with its dependencies
     assert
-      .dom('[data-test-sbomScanDetails-switch-treeViewButton]')
-      .exists()
-      .hasClass(/active/);
-
-    assert
-      .dom('[data-test-sbomScanDetails-collapseAllButton]')
-      .exists()
-      .isDisabled();
-
-    assert.dom('[data-test-component-tree]').exists();
-
-    const nodes = findAll('[data-test-component-tree-node]');
-
-    assert.notEqual(nodes.length, this.sbomComponents.length);
-
-    // Click to expand
-    await click('[data-test-component-tree-nodeExpandIcon]');
-
-    assert.strictEqual(nodes.length, this.sbomComponents.length + 2);
-
-    await waitFor('[data-test-component-tree-nodeCollapseIcon]', {
-      timeout: 3000,
-    });
+      .dom('[data-test-component-tree-node]')
+      .exists({ count: dependencies.length + 1 });
 
     // Click to collapse
     await click('[data-test-component-tree-nodeCollapseIcon]');
 
+    assert.dom('[data-test-component-tree-node]').exists({ count: 1 });
     assert.dom('[data-test-component-tree-nodeCollapseIcon]').doesNotExist();
 
     // Click to expand
@@ -470,17 +339,9 @@ module('Acceptance | sbom', function (hooks) {
 
     assert.dom('[data-test-component-tree-nodeCollapseIcon]').exists();
 
-    // Test collapse all button
     assert
-      .dom('[data-test-sbomScanDetails-collapseAllButton]')
-      .exists()
-      .isNotDisabled();
-
-    await click('[data-test-sbomScanDetails-collapseAllButton]');
-
-    assert.notEqual(nodes.length, this.sbomComponents.length);
-
-    assert.dom('[data-test-sbomScanDetails-collapseAllButton]').isDisabled();
+      .dom('[data-test-component-tree-node]')
+      .exists({ count: dependencies.length + 1 });
   });
 
   test('test sbom component tree with parent component loaded from API', async function (assert) {
@@ -669,14 +530,9 @@ module('Acceptance | sbom', function (hooks) {
       name: 'Level 3 Component',
     });
 
-    this.server.get('/v2/sb_files/:id/sb_file_components', () => {
-      return {
-        count: rootComponent.length,
-        next: null,
-        previous: null,
-        results: rootComponent,
-      };
-    });
+    this.server.get('/v2/sb_file_component/:id', (schema, req) =>
+      schema.sbomComponents.find(`${req.params.id}`)?.toJSON()
+    );
 
     this.server.get(
       '/v2/sb_file_component/:comp_id/dependencies',
@@ -702,7 +558,7 @@ module('Acceptance | sbom', function (hooks) {
     );
 
     await visit(
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
+      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}/components/${rootComponent[0].id}/0/overview`
     );
 
     assert.dom('[data-test-component-tree]').exists();
@@ -712,17 +568,14 @@ module('Acceptance | sbom', function (hooks) {
       .exists()
       .containsText('Root Component');
 
-    assert.dom('[data-test-component-tree-nodeExpandIcon]').exists();
-
-    await click('[data-test-component-tree-nodeExpandIcon]');
-
+    // The root opens with its dependencies
     const nodes = findAll('[data-test-component-tree-node]');
 
     assert.strictEqual(nodes.length, 3); // Root + 2 level 2
 
     const expandButtons = findAll('[data-test-component-tree-nodeExpandIcon]');
 
-    await click(expandButtons[1]);
+    await click(expandButtons[0]);
 
     const newNodes = findAll('[data-test-component-tree-node]');
 
@@ -755,14 +608,9 @@ module('Acceptance | sbom', function (hooks) {
 
     const BATCH_SIZE = 15;
 
-    this.server.get('/v2/sb_files/:id/sb_file_components', () => {
-      return {
-        count: rootComponent.length,
-        next: null,
-        previous: null,
-        results: rootComponent,
-      };
-    });
+    this.server.get('/v2/sb_file_component/:id', (schema, req) =>
+      schema.sbomComponents.find(`${req.params.id}`)?.toJSON()
+    );
 
     this.server.get(
       '/v2/sb_file_component/:comp_id/dependencies',
@@ -786,11 +634,10 @@ module('Acceptance | sbom', function (hooks) {
     );
 
     await visit(
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
+      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}/components/${rootComponent[0].id}/0/overview`
     );
 
-    await click('[data-test-component-tree-nodeExpandIcon]');
-
+    // The root opens with its first dependencies
     const nodes = findAll('[data-test-component-tree-node]');
 
     assert.strictEqual(nodes.length, 16); // Root + 15 children
@@ -804,47 +651,9 @@ module('Acceptance | sbom', function (hooks) {
     assert.strictEqual(newNodes.length, 21); // Root + 15 + 5 more
   });
 
-  test('it triggers sbom scan component details route on row click', async function (assert) {
-    this.server.createList('sbom-vulnerability-audit', 3, 'confirmedReachable');
-
-    this.server.get('/v2/sb_file_component/:id', (schema, req) =>
-      schema.sbomComponents.find(`${req.params.id}`)?.toJSON()
-    );
-
-    this.server.get(
-      '/v2/sb_file_component/:comp_id/sb_vulnerability_audits',
-      (schema) => {
-        const results = schema.sbomVulnerabilityAudits.all().models;
-
-        return { count: results.length, next: null, previous: null, results };
-      }
-    );
-
-    await visit(
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
-    );
-
-    assert.dom('[data-test-sbomScanDetails-switch-listViewButton]').exists();
-
-    await click('[data-test-sbomScanDetails-switch-listViewButton]');
-
-    const contentRows = findAll('[data-test-sbomComponent-row]');
-
-    await click(contentRows[1]);
-
-    assert.strictEqual(
-      currentURL(),
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}/components/${this.sbomComponents[1].id}/0/overview`
-    );
-
-    assert
-      .dom('[data-test-sbomComponentDetails-tab="vulnerabilities"]')
-      .exists();
-
-    assert.dom('[data-test-sbomComponentDetails-tab="overview"]').exists();
-  });
-
   module('reachability insights', function (nestedHooks) {
+    setupBrowserFakes(nestedHooks, { window: true });
+
     nestedHooks.beforeEach(function () {
       this.sbomFiles[1].update({
         reachability_status: ReachabilityScanStatus.COMPLETED,
@@ -880,9 +689,7 @@ module('Acceptance | sbom', function (hooks) {
     test('an insights tab row opens the component insights page with a pager', async function (assert) {
       await visit(`${this.scanUrl}?tab=insights`);
 
-      const rows = findAll('[data-test-sbomComponent-row]');
-
-      await click(rows[1]);
+      await openFromReact(this.reactScreens, `${this.componentPath}/insights`);
 
       assert.strictEqual(currentURL(), `${this.componentPath}/insights`);
 
@@ -906,28 +713,24 @@ module('Acceptance | sbom', function (hooks) {
     });
 
     test('the parent crumb of a paged insights page returns to the insights tab', async function (assert) {
-      await visit(`${this.scanUrl}`);
+      await visit(this.scanUrl);
 
-      await click(findAll('[data-test-sbomComponent-row]')[1]);
+      await openFromReact(this.reactScreens, `${this.componentPath}/insights`);
       await click('[data-test-knoxiq-validatedFindings-nav-next]');
 
       await click(find(selectors.scanDetailsCrumb).firstElementChild);
 
       assert.strictEqual(currentURL(), this.scanUrl);
-      assert.dom('[data-test-sbomScanDetails-insightsTab]').exists();
-
-      // Complete shows the tree/list toggle; insights never does.
-      assert
-        .dom('[data-test-sbomScanDetails-switch-treeViewButton]')
-        .doesNotExist();
     });
 
     test('the parent crumb of component details returns to the complete tab', async function (assert) {
       await visit(this.scanUrl);
 
-      await click(find(selectors.completeTab).firstElementChild);
-      await click('[data-test-sbomScanDetails-switch-listViewButton]');
-      await click(findAll('[data-test-sbomComponent-row]')[1]);
+      // React writes the tab and the view into the address without telling irene.
+      this.owner.lookup('service:browser/window').location.href =
+        `${this.scanUrl}?tab=complete&view_type=list`;
+
+      await openFromReact(this.reactScreens, `${this.componentPath}/overview`);
 
       await click(find(selectors.scanDetailsCrumb).firstElementChild);
 
@@ -935,40 +738,19 @@ module('Acceptance | sbom', function (hooks) {
         currentURL(),
         `${this.scanUrl}?tab=complete&view_type=list`
       );
-
-      assert.dom('[data-test-sbomScanDetails-switch-treeViewButton]').exists();
     });
 
     test('reopening an insights row starts on the first vulnerability', async function (assert) {
       await visit(`${this.scanUrl}?tab=insights`);
-
-      await click(findAll('[data-test-sbomComponent-row]')[1]);
+      await openFromReact(this.reactScreens, `${this.componentPath}/insights`);
       await click('[data-test-knoxiq-validatedFindings-nav-next]');
 
       await visit(`${this.scanUrl}?tab=insights`);
-      await click(findAll('[data-test-sbomComponent-row]')[1]);
+      await openFromReact(this.reactScreens, `${this.componentPath}/insights`);
 
       assert
         .dom('[data-test-sbomComponentInsights-vulnerabilities-id]')
         .hasText(this.vulnIds[0]);
-    });
-
-    test('a complete analysis row still opens the existing component details', async function (assert) {
-      await visit(`${this.scanUrl}?tab=complete&view_type=list`);
-
-      await click('[data-test-sbomScanDetails-switch-listViewButton]');
-
-      const rows = findAll('[data-test-sbomComponent-row]');
-
-      await click(rows[1]);
-
-      assert.strictEqual(currentURL(), `${this.componentPath}/overview`);
-
-      assert
-        .dom('[data-test-sbomComponentDetails-tab="vulnerabilities"]')
-        .exists();
-
-      assert.dom('[data-test-sbomComponentInsights-container]').doesNotExist();
     });
 
     test('the insight link on the vulnerabilities tab lands on that vulnerability', async function (assert) {
@@ -1008,506 +790,5 @@ module('Acceptance | sbom', function (hooks) {
     });
   });
 
-  test('test search in sbom app list', async function (assert) {
-    this.server.get('/v2/sb_projects', (schema, req) => {
-      this.set('query', req.queryParams.q);
-
-      const results = this.query
-        ? schema.projects.where((p) =>
-            p.package_name.toLowerCase().includes(this.query)
-          ).models
-        : schema.projects.all().models;
-
-      return { count: results.length, next: null, previous: null, results };
-    });
-
-    await visit(
-      `/dashboard/sbom/apps?app_query=${this.projects[0].package_name}`
-    );
-
-    const projectContainerList = findAll('[data-test-sbomapp-row]');
-
-    assert.strictEqual(
-      projectContainerList.length,
-      1,
-      'Contains correct number of sbom table rows matching search query.'
-    );
-  });
-
-  test('It filters sbom project list when platform value changes', async function (assert) {
-    this.server.get('/v2/sb_projects', (schema, req) => {
-      const platform = req.queryParams.platform;
-
-      this.set('platform', platform);
-
-      const results =
-        platform && parseInt(platform) !== -1
-          ? schema.projects.where((p) => p.platform === parseInt(platform))
-              .models
-          : schema.projects.all().models;
-
-      return { count: results.length, next: null, previous: null, results };
-    });
-
-    await visit(`/dashboard/sbom/apps`);
-
-    let projectContainerList = findAll('[data-test-sbomapp-row]');
-
-    assert.strictEqual(
-      projectContainerList.length,
-      this.projects.length,
-      'Contains correct number of sbom table rows.'
-    );
-
-    await clickTrigger('[data-test-select-platform-container]');
-
-    await selectChoose(
-      '.select-platform-class',
-      '.ember-power-select-option',
-      1
-    );
-
-    assert.strictEqual(this.platform, '0');
-
-    projectContainerList = findAll('[data-test-sbomapp-row]');
-
-    assert.strictEqual(
-      this.projects.filter((p) => p.platform === 0).length,
-      projectContainerList.length,
-      'Sbom list items all have platform values matching "0".'
-    );
-
-    // Selecting a platform value equal to 1 from the plaform filter options
-    await selectChoose(
-      '.select-platform-class',
-      '.ember-power-select-option',
-      2
-    );
-
-    assert.strictEqual(this.platform, '1');
-
-    projectContainerList = findAll('[data-test-sbomapp-row]');
-
-    assert.strictEqual(
-      this.projects.filter((p) => p.platform === 1).length,
-      projectContainerList.length,
-      'Sbom list items all have platform values matching "1".'
-    );
-
-    // Selecting a platform value equal to -1 from the plaform filter options
-    // This should return the entire sbom list
-    await selectChoose(
-      '.select-platform-class',
-      '.ember-power-select-option',
-      0
-    );
-
-    assert.strictEqual(typeof this.platform, 'undefined');
-
-    projectContainerList = findAll('[data-test-sbomapp-row]');
-
-    assert.strictEqual(
-      this.projects.length,
-      projectContainerList.length,
-      'Sbom list defaults to complete list when platform value is "-1".'
-    );
-  });
-
-  test('It clears filter after filter is applied', async function (assert) {
-    this.server.get('/v2/sb_projects', (schema, req) => {
-      const platform = req.queryParams.platform;
-
-      this.set('platform', platform);
-
-      const results =
-        platform && parseInt(platform) !== -1
-          ? schema.projects.where((p) => p.platform === parseInt(platform))
-              .models
-          : schema.projects.all().models;
-
-      return { count: results.length, next: null, previous: null, results };
-    });
-
-    await visit(`/dashboard/sbom/apps`);
-
-    assert.dom('[data-test-sbom-list-header-clear-filter]').doesNotExist();
-
-    await clickTrigger('[data-test-select-platform-container]');
-
-    await selectChoose(
-      '.select-platform-class',
-      '.ember-power-select-option',
-      1
-    );
-
-    assert.dom('[data-test-sbom-list-header-clear-filter]').exists();
-
-    // Clear Filter
-    await click('[data-test-sbom-list-header-clear-filter]');
-
-    assert.dom('[data-test-sbom-list-header-clear-filter]').doesNotExist();
-  });
-
-  test('test sbom scan component list search', async function (assert) {
-    this.server.get(
-      '/v2/sb_files/:scan_id/sb_file_components',
-      (schema, req) => {
-        this.set('query', req.queryParams.q);
-
-        // Apply manual filtering logic for search query
-        let results = schema.sbomComponents.all().models;
-
-        if (this.query) {
-          const query = this.query.toLowerCase();
-
-          results = results.filter(
-            (component) =>
-              component.name.toLowerCase().includes(query) ||
-              component.package_name?.toLowerCase().includes(query) ||
-              component.version?.toLowerCase().includes(query)
-          );
-        }
-
-        return { count: results.length, next: null, previous: null, results };
-      }
-    );
-
-    await visit(
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
-    );
-
-    assert.dom('[data-test-sbomScanDetails-switch-listViewButton]').exists();
-
-    await click('[data-test-sbomScanDetails-switch-listViewButton]');
-
-    // Sanity check: Verify initial state before filtering
-    const initialComponentRows = findAll('[data-test-sbomComponent-row]');
-    const totalComponents = this.sbomComponents.length;
-
-    assert.strictEqual(
-      initialComponentRows.length,
-      totalComponents,
-      'Initial component list shows all components'
-    );
-
-    assert.dom('[data-test-sbomScanDetails-componentSearchInput]').hasNoValue();
-
-    // Apply search filter
-    const searchQuery = 'com';
-
-    await fillIn(
-      '[data-test-sbomScanDetails-componentSearchInput]',
-      searchQuery
-    );
-
-    await triggerEvent(
-      '[data-test-sbomScanDetails-componentSearchInput]',
-      'keyup'
-    );
-
-    assert
-      .dom('[data-test-sbomScanDetails-componentSearchInput]')
-      .isNotDisabled()
-      .hasValue(searchQuery);
-
-    assert.strictEqual(this.query, searchQuery);
-
-    // Sanity check: Verify filtered results are reflected in the table
-    const filteredComponentRows = findAll('[data-test-sbomComponent-row]');
-
-    const expectedFilteredCount = this.sbomComponents.filter(
-      (component) =>
-        component.name.toLowerCase().includes(searchQuery) ||
-        component.package_name?.toLowerCase().includes(searchQuery) ||
-        component.version?.toLowerCase().includes(searchQuery)
-    ).length;
-
-    assert.strictEqual(
-      filteredComponentRows.length,
-      expectedFilteredCount,
-      `Filtered component list shows ${expectedFilteredCount} components matching search query`
-    );
-
-    // Clear search input
-    await fillIn('[data-test-sbomScanDetails-componentSearchInput]', '');
-
-    await triggerEvent(
-      '[data-test-sbomScanDetails-componentSearchInput]',
-      'keyup'
-    );
-
-    assert
-      .dom('[data-test-sbomScanDetails-componentSearchInput]')
-      .isNotDisabled()
-      .hasNoValue();
-
-    // Sanity check: Verify table returns to showing all components
-    const clearedComponentRows = findAll('[data-test-sbomComponent-row]');
-    assert.strictEqual(
-      clearedComponentRows.length,
-      totalComponents,
-      'Component list returns to showing all components after clearing search'
-    );
-  });
-
-  test('test sbom filters in list view', async function (assert) {
-    this.server.get(
-      '/v2/sb_files/:scan_id/sb_file_components',
-      (schema, req) => {
-        this.set('component_type', req.queryParams.component_type);
-        this.set('is_dependency', req.queryParams.is_dependency);
-
-        // Apply manual filtering logic for component type and dependency type
-        let results = schema.sbomComponents.all().models;
-
-        // Filter by component type
-        if (this.component_type) {
-          results = results.filter(
-            (component) => component.component_type === this.component_type
-          );
-        }
-
-        // Filter by dependency type
-        if (this.is_dependency !== undefined) {
-          const isDependency = this.is_dependency === 'true';
-
-          results = results.filter(
-            (component) => component.is_dependency === isDependency
-          );
-        }
-
-        return { count: results.length, next: null, previous: null, results };
-      }
-    );
-
-    await visit(
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
-    );
-
-    assert.dom('[data-test-sbomScanDetails-switch-listViewButton]').exists();
-
-    await click('[data-test-sbomScanDetails-switch-listViewButton]');
-
-    // Sanity check: Verify initial state before filtering
-    const initialComponentRows = findAll('[data-test-sbomComponent-row]');
-    const totalComponents = this.sbomComponents.length;
-
-    assert.strictEqual(
-      initialComponentRows.length,
-      totalComponents,
-      'Initial component list shows all components'
-    );
-
-    assert.dom('[data-test-sbomScanDetails-componentSearchInput]').hasNoValue();
-
-    await click(
-      '[data-test-sbom-scanDetails-filterHeader-icon="dependencyType"]'
-    );
-
-    assert
-      .dom('[data-test-sbom-scanDetails-filterHeader-popover="dependencyType"]')
-      .exists();
-
-    assert
-      .dom(
-        '[data-test-sbom-scanDetails-filterHeader-popover-headerText="dependencyType"]'
-      )
-      .hasText(t('dependencyType'));
-
-    assert
-      .dom('[data-test-sbom-scanDetails-filterHeader-option="dependencyType"]')
-      .exists({ count: 3 });
-
-    await click(
-      `[data-test-sbom-scanDetails-filterHeader-radio="${t('dependencyTypes.direct')}"]`
-    );
-
-    assert.strictEqual(this.is_dependency, 'false');
-
-    // Sanity check: Verify filtered results for direct dependencies
-    const directDependencyRows = findAll('[data-test-sbomComponent-row]');
-
-    const expectedDirectCount = this.sbomComponents.filter(
-      (component) => component.is_dependency === false
-    ).length;
-
-    assert.strictEqual(
-      directDependencyRows.length,
-      expectedDirectCount,
-      `Component list shows ${expectedDirectCount} direct dependencies`
-    );
-
-    await click(
-      '[data-test-sbom-scanDetails-filterHeader-icon="dependencyType"]'
-    );
-
-    // Clear filter of dependency type
-    await click(
-      '[data-test-sbom-scanDetails-filterHeader-clearFilter-text="dependencyType"]'
-    );
-
-    assert.strictEqual(this.is_dependency, undefined);
-
-    // Sanity check: Verify table returns to showing all components
-    const clearedDependencyRows = findAll('[data-test-sbomComponent-row]');
-
-    assert.strictEqual(
-      clearedDependencyRows.length,
-      totalComponents,
-      'Component list returns to showing all components after clearing dependency filter'
-    );
-
-    // Test component type filtering
-    await click('[data-test-sbom-scanDetails-componentTypeHeader-icon]');
-
-    assert
-      .dom('[data-test-sbom-scanDetails-componentTypeHeader-popover]')
-      .exists();
-
-    assert
-      .dom(
-        '[data-test-sbom-scanDetails-componentTypeHeader-popover-headerText]'
-      )
-      .hasText(t('sbomModule.componentType'));
-
-    assert
-      .dom('[data-test-sbom-scanDetails-componentTypeHeader-option]')
-      .exists({ count: 4 });
-
-    await click(
-      `[data-test-sbom-scanDetails-componentTypeHeader-radio="${t('library')}"]`
-    );
-
-    assert.strictEqual(this.component_type, 'library');
-
-    const libraryComponentRows = findAll('[data-test-sbomComponent-row]');
-
-    const expectedLibraryCount = this.sbomComponents.filter(
-      (component) => component.component_type === 'library'
-    ).length;
-
-    assert.strictEqual(
-      libraryComponentRows.length,
-      expectedLibraryCount,
-      `Component list shows ${expectedLibraryCount} library components`
-    );
-
-    await click('[data-test-sbom-scanDetails-componentTypeHeader-icon]');
-
-    // Clear filter of component type
-    await click(
-      '[data-test-sbom-scanDetails-componentTypeHeader-clearFilter-text]'
-    );
-
-    assert.strictEqual(this.component_type, undefined);
-
-    // Sanity check: Verify table returns to showing all components
-    const clearedComponentTypeRows = findAll('[data-test-sbomComponent-row]');
-    assert.strictEqual(
-      clearedComponentTypeRows.length,
-      totalComponents,
-      'Component list returns to showing all components after clearing component type filter'
-    );
-  });
-
   // Test for combined filters
-  test('test sbom combined filters in list view', async function (assert) {
-    this.server.get(
-      '/v2/sb_files/:scan_id/sb_file_components',
-      (schema, req) => {
-        this.set('component_type', req.queryParams.component_type);
-        this.set('is_dependency', req.queryParams.is_dependency);
-        this.set('query', req.queryParams.q);
-
-        // Apply manual filtering logic for all filters combined
-        let results = schema.sbomComponents.all().models;
-
-        // Filter by search query
-        if (this.query) {
-          const query = this.query.toLowerCase();
-
-          results = results.filter(
-            (component) =>
-              component.name.toLowerCase().includes(query) ||
-              component.package_name?.toLowerCase().includes(query) ||
-              component.version?.toLowerCase().includes(query)
-          );
-        }
-
-        // Filter by component type
-        if (this.component_type) {
-          results = results.filter(
-            (component) => component.component_type === this.component_type
-          );
-        }
-
-        // Filter by dependency type
-        if (this.is_dependency !== undefined) {
-          const isDependency = this.is_dependency === 'true';
-
-          results = results.filter(
-            (component) => component.is_dependency === isDependency
-          );
-        }
-
-        return { count: results.length, next: null, previous: null, results };
-      }
-    );
-
-    await visit(
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
-    );
-
-    assert.dom('[data-test-sbomScanDetails-switch-listViewButton]').exists();
-    await click('[data-test-sbomScanDetails-switch-listViewButton]');
-
-    // Sanity check: Initial state
-    const initialRows = findAll('[data-test-sbomComponent-row]');
-    assert.strictEqual(initialRows.length, this.sbomComponents.length);
-
-    // Apply multiple filters
-    const searchQuery = 'test';
-
-    await fillIn(
-      '[data-test-sbomScanDetails-componentSearchInput]',
-      searchQuery
-    );
-
-    await triggerEvent(
-      '[data-test-sbomScanDetails-componentSearchInput]',
-      'keyup'
-    );
-
-    await click('[data-test-sbom-scanDetails-componentTypeHeader-icon]');
-    await click(
-      `[data-test-sbom-scanDetails-componentTypeHeader-radio="${t('library')}"]`
-    );
-
-    await click(
-      '[data-test-sbom-scanDetails-filterHeader-icon="dependencyType"]'
-    );
-    await click(
-      `[data-test-sbom-scanDetails-filterHeader-radio="${t('dependencyTypes.direct')}"]`
-    );
-
-    // Sanity check: Verify combined filters work
-    const combinedFilterRows = findAll('[data-test-sbomComponent-row]');
-    const expectedCombinedCount = this.sbomComponents.filter((component) => {
-      const matchesSearch =
-        component.name.toLowerCase().includes(searchQuery) ||
-        component.package_name?.toLowerCase().includes(searchQuery) ||
-        component.version?.toLowerCase().includes(searchQuery);
-
-      const matchesComponentType = component.component_type === 'library';
-      const matchesDependencyType = component.is_dependency === false;
-
-      return matchesSearch && matchesComponentType && matchesDependencyType;
-    }).length;
-
-    assert.strictEqual(
-      combinedFilterRows.length,
-      expectedCombinedCount,
-      `Combined filters show ${expectedCombinedCount} components matching all criteria`
-    );
-  });
 });

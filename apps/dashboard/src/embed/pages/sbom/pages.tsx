@@ -7,6 +7,7 @@ import { requestHostNavigation } from '@irene/ember-bridge/host-navigation';
 import {
   SbomNavigationProvider,
   type SbomNavigation,
+  type SbomTarget,
 } from '@/features/sbom/contexts/navigation-context';
 
 import {
@@ -15,25 +16,32 @@ import {
   readAppsParams,
   type AppScansParams,
   type AppsParams,
+  type ScanDetailsSearch,
 } from '@/features/sbom/utils/list-params';
 
 import { SbomAppScansPage } from '@/features/sbom/pages/app-scans';
 import { SbomAppsPage } from '@/features/sbom/pages/apps';
+import { SbomScanDetailsPage } from '@/features/sbom/pages/scan-details';
 import { appScansSearchSchema } from '@/features/sbom/utils/app-scans-search-schema';
 import { appsSearchSchema } from '@/features/sbom/utils/apps-search-schema';
 import { sbomPath } from '@/features/sbom/utils/paths';
+import { scanDetailsSearchSchema } from '@/features/sbom/utils/scan-details-search-schema';
 
 /* The path segment the past analyses route is declared with; its page is only rendered under it. */
 const appScansParamsSchema = z.object({ sbomProjectId: z.string() });
 
+/* The two path segments of the scan details route. */
+const scanParamsSchema = z.object({ sbomProjectId: z.string(), sbomFileId: z.string() });
+
+/* The targets this screen has a page for; every other one is drawn by the host. */
+const SCREEN_PAGES: ReadonlySet<SbomTarget['page']> = new Set(['apps', 'appScans', 'scanDetails']);
+
 /**
  * How the embedded screen links to and opens SBOM pages.
  *
- * Opening the apps list moves the screen's own router. Every other page,
- * past analyses included, is handed to the host, which transitions to its own
- * route for it: irene's router and trail stay right while scan details is
- * Ember, and Back returns to the page it was opened from. The past analyses
- * route mounts this same screen. Where no host handed in a way to ask, the
+ * A page this screen holds is opened by its own router, whose `beforeLoad`
+ * hands the crossing to the host where there is one (`handOverCrossing`). Any
+ * other page goes to the host straight away, or, with no host to ask, the
  * document moves to the address itself.
  *
  * @returns The navigation `SbomNavigationProvider` takes.
@@ -48,7 +56,7 @@ function useEmbeddedSbomNavigation(): SbomNavigation {
       open: (target, opts) => {
         const path = sbomPath(target);
 
-        if (target.page === 'apps') {
+        if (SCREEN_PAGES.has(target.page)) {
           void router.navigate({ to: path, replace: opts?.replace });
 
           return;
@@ -113,6 +121,39 @@ export function SbomAppScans() {
         projectId={projectId}
         params={readAppScansParams(appScansSearchSchema.parse(search))}
         onParamsChange={changeParams}
+      />
+    </SbomNavigationProvider>
+  );
+}
+
+/**
+ * A scan's details, routed by the screen's own router.
+ *
+ * The whole view is in the address. A change keeps the pathname, so the address
+ * is replaced rather than pushed.
+ */
+export function SbomScanDetails() {
+  const navigation = useEmbeddedSbomNavigation();
+  const navigate = useNavigate();
+  const { sbomProjectId, sbomFileId } = scanParamsSchema.parse(useParams({ strict: false }));
+  const search = useSearch({ strict: false });
+
+  const changeSearch = (next: ScanDetailsSearch) =>
+    void navigate({
+      to: sbomPath({ page: 'scanDetails', projectId: sbomProjectId, fileId: sbomFileId }),
+      replace: true,
+      /* Read back through the route's schema, which is what a typed address holds. */
+      search: scanDetailsSearchSchema.parse(next),
+    });
+
+  return (
+    <SbomNavigationProvider value={navigation}>
+      <SbomScanDetailsPage
+        key={sbomFileId}
+        projectId={sbomProjectId}
+        fileId={sbomFileId}
+        search={scanDetailsSearchSchema.parse(search)}
+        onSearchChange={changeSearch}
       />
     </SbomNavigationProvider>
   );

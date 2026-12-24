@@ -4,9 +4,8 @@ import type IntlService from 'ember-intl/services/intl';
 
 import type SbomFileModel from 'irene/models/sbom-file';
 import type SbomProjectModel from 'irene/models/sbom-project';
-import type SbomScanSummaryModel from 'irene/models/sbom-scan-summary';
 import type { AkBreadcrumbsItemProps } from 'irene/services/ak-breadcrumbs';
-import type { SbomScanDetailParam } from 'irene/routes/authenticated/dashboard/sbom/scan-details';
+import { SCAN_DETAILS_DEFAULT_VIEW } from 'irene/utils/sbom-scan-details-view';
 
 export default class AuthenticatedDashboardSbomScanDetailsController extends Controller {
   @service declare intl: IntlService;
@@ -15,8 +14,6 @@ export default class AuthenticatedDashboardSbomScanDetailsController extends Con
     projectLastFileName: string;
     sbomProject: SbomProjectModel;
     sbomFile: SbomFileModel;
-    sbomScanSummary: SbomScanSummaryModel;
-    queryParams: SbomScanDetailParam;
   };
 
   queryParams = [
@@ -58,18 +55,18 @@ export default class AuthenticatedDashboardSbomScanDetailsController extends Con
     },
   ];
 
-  component_limit = 25;
-  component_offset = 0;
-  component_query = '';
-  is_dependency = null;
-  component_type = -1;
-  view_type = 'tree';
-  is_ai_component = null;
-  ai_artifact_class = null;
-  ai_confidence = null;
-  ordering = null;
-  reachability = null;
-  tab = null;
+  component_limit = SCAN_DETAILS_DEFAULT_VIEW.component_limit;
+  component_offset = SCAN_DETAILS_DEFAULT_VIEW.component_offset;
+  component_query = SCAN_DETAILS_DEFAULT_VIEW.component_query;
+  is_dependency = SCAN_DETAILS_DEFAULT_VIEW.is_dependency;
+  component_type = SCAN_DETAILS_DEFAULT_VIEW.component_type;
+  view_type = SCAN_DETAILS_DEFAULT_VIEW.view_type;
+  is_ai_component = SCAN_DETAILS_DEFAULT_VIEW.is_ai_component;
+  ai_artifact_class = SCAN_DETAILS_DEFAULT_VIEW.ai_artifact_class;
+  ai_confidence = SCAN_DETAILS_DEFAULT_VIEW.ai_confidence;
+  ordering = SCAN_DETAILS_DEFAULT_VIEW.ordering;
+  reachability = SCAN_DETAILS_DEFAULT_VIEW.reachability;
+  tab = SCAN_DETAILS_DEFAULT_VIEW.tab;
 
   get breadcrumbs(): AkBreadcrumbsItemProps {
     return {

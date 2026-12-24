@@ -1,11 +1,10 @@
-{{page-title (t 'scanDetails')}}
-
-<AkBreadcrumbs::AutoTrail class='pt-2 pb-3' />
-
-<Sbom::ScanDetails
-  @sbomProject={{@model.sbomProject}}
-  @sbomFile={{@model.sbomFile}}
-  @sbomScanSummary={{@model.sbomScanSummary}}
-  @queryParams={{@model.queryParams}}
-  @tab={{this.tab}}
-/>
+{{! One scan's details are one page of the React SBOM screen, which draws the page itself, names
+    the browser tab and reads the view off the address. This route is kept for the trail: its
+    controller names the page's step, and component pages link back through it.
+    Keyed by the scan, so the screen is mounted again when the route moves to another one. The
+    loading template takes it down on most moves; the key covers one with no loading state. }}
+{{#each (array @model.sbomFile.id) key='@identity'}}
+  <ReactComponent @name='Sbom'>
+    <Sbom::ScanDetails::SkeletonLoader />
+  </ReactComponent>
+{{/each}}

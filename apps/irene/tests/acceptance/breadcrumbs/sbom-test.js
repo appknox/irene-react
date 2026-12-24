@@ -8,6 +8,10 @@ import { module, test } from 'qunit';
 
 import { setupRequiredEndpoints } from 'irene/tests/helpers/acceptance-utils';
 import { assertBreadcrumbsUI } from 'irene/tests/helpers/breadcrumbs-utils';
+import {
+  openFromReact,
+  setupReactEmbedStub,
+} from 'irene/tests/helpers/react-embed-utils';
 import { SbomScanStatus } from 'irene/models/sbom-file';
 
 class IntegrationStub extends Service {
@@ -50,9 +54,22 @@ class NotificationsStub extends Service {
   setDefaultAutoClear() {}
 }
 
+/* The trail irene records as it transitions, which the React screens read and draw. */
+const assertRecordedTrail = (assert, expectedTitles) => {
+  const { items } = JSON.parse(
+    window.sessionStorage.getItem('lastBreadcrumbsState')
+  );
+
+  assert.deepEqual(
+    items.map((item) => item.title),
+    expectedTitles
+  );
+};
+
 module('Acceptance | breadcrumbs/sbom', function (hooks) {
   setupApplicationTest(hooks);
   setupMirage(hooks);
+  setupReactEmbedStub(hooks);
 
   hooks.beforeEach(async function () {
     const { organization } = await setupRequiredEndpoints(this.server);
@@ -79,11 +96,11 @@ module('Acceptance | breadcrumbs/sbom', function (hooks) {
       status: SbomScanStatus.COMPLETED,
     });
 
-    sbomFiles.map((sbomFile) =>
+    const sbomProjects = sbomFiles.map((sbomFile) =>
       this.server.create('sbom-project', { latest_sb_file: sbomFile.id })
     );
 
-    sbomFiles.map((sbomFile) =>
+    const sbomComponents = sbomFiles.map((sbomFile) =>
       this.server.create('sbom-component', { sb_file: sbomFile.id })
     );
 
@@ -132,8 +149,6 @@ module('Acceptance | breadcrumbs/sbom', function (hooks) {
     this.server.get(
       '/v2/sb_files/:id/sb_file_components',
       (schema, request) => {
-        this.set('query', request.queryParams.q);
-
         const results = schema.sbomComponents.all().models;
 
         const retdata = results.slice(
@@ -165,137 +180,83 @@ module('Acceptance | breadcrumbs/sbom', function (hooks) {
     this.owner.register('service:integration', IntegrationStub);
     this.owner.register('service:websocket', WebsocketStub);
 
+    const pastAnalysesAddress = `/dashboard/sbom/apps/${sbomProjects[0].id}/scans`;
+    const scanAddress = `${pastAnalysesAddress}/${sbomFiles[0].id}`;
+
     this.setProperties({
-      files,
+      scanAddress,
+      pastAnalysesAddress,
+      componentAddress: `${scanAddress}/components/${sbomComponents[0].id}/0/overview`,
     });
 
     await visit(`/dashboard/sbom/apps`);
+
+    // Read once irene has loaded its translations
+    this.setProperties({
+      scanTitle: `${t('sbomModule.allComponentsAndVulnerabilities')} (${files[0].name})`,
+      pastAnalysesTitle: `${t('sbomModule.pastSbomAnalyses')} (${files[0].name})`,
+    });
   });
 
   test('it checks sbom page with tree nodes breadcrumbs', async function (assert) {
-    assert.expect(11);
+    assert.expect(9);
 
-    const tableRow = findAll('[data-test-sbomApp-row]');
+    await openFromReact(this.reactScreens, this.scanAddress);
 
-    await click(tableRow[0]);
+    assertRecordedTrail(assert, [
+      t('sbomModule.scaBreadcrumbTitle'),
+      this.scanTitle,
+    ]);
 
-    assertBreadcrumbsUI(
-      [
-        t('SBOM'),
-        `${t('sbomModule.allComponentsAndVulnerabilities')} (${this.files[0].name})`,
-      ],
-      assert
-    );
+    await openFromReact(this.reactScreens, this.componentAddress);
 
-    const treeNode = findAll('[data-test-component-tree-nodeLabel]');
+    const componentTrail = [
+      t('sbomModule.scaBreadcrumbTitle'),
+      this.scanTitle,
+      t('sbomModule.componentDetails'),
+    ];
 
-    await click(treeNode[0]);
-
-    assertBreadcrumbsUI(
-      [
-        t('SBOM'),
-        `${t('sbomModule.allComponentsAndVulnerabilities')} (${this.files[0].name})`,
-        t('sbomModule.componentDetails'),
-      ],
-      assert
-    );
+    assertBreadcrumbsUI(componentTrail, assert);
 
     const menuItems = findAll('[data-test-ak-tab-item]');
 
     await click(menuItems[1].querySelector('a'));
 
-    assertBreadcrumbsUI(
-      [
-        t('SBOM'),
-        `${t('sbomModule.allComponentsAndVulnerabilities')} (${this.files[0].name})`,
-        t('sbomModule.componentDetails'),
-      ],
-      assert
-    );
-  });
-
-  test('it checks sbom page with table breadcrumbs', async function (assert) {
-    assert.expect(12);
-
-    const tableRow = findAll('[data-test-sbomApp-row]');
-
-    await click(tableRow[0]);
-
-    assertBreadcrumbsUI(
-      [
-        t('SBOM'),
-        `${t('sbomModule.allComponentsAndVulnerabilities')} (${this.files[0].name})`,
-      ],
-      assert
-    );
-
-    assert.dom('[data-test-sbomscandetails-switch-listviewbutton]').exists();
-
-    await click('[data-test-sbomscandetails-switch-listviewbutton]');
-
-    const sbomComponentTableRow = findAll('[data-test-sbomcomponent-row]');
-
-    await click(sbomComponentTableRow[0]);
-
-    assertBreadcrumbsUI(
-      [
-        t('SBOM'),
-        `${t('sbomModule.allComponentsAndVulnerabilities')} (${this.files[0].name})`,
-        t('sbomModule.componentDetails'),
-      ],
-      assert
-    );
-
-    const menuItems = findAll('[data-test-ak-tab-item]');
-
-    await click(menuItems[1].querySelector('a'));
-
-    assertBreadcrumbsUI(
-      [
-        t('SBOM'),
-        `${t('sbomModule.allComponentsAndVulnerabilities')} (${this.files[0].name})`,
-        t('sbomModule.componentDetails'),
-      ],
-      assert
-    );
+    assertBreadcrumbsUI(componentTrail, assert);
   });
 
   test('it checks past sbom flow breadcrumbs', async function (assert) {
-    assert.expect(11);
+    assert.expect(7);
 
-    const tableRow = findAll('[data-test-sbomApp-row]');
+    await openFromReact(this.reactScreens, this.scanAddress);
 
-    await click(tableRow[0]);
+    assertRecordedTrail(assert, [
+      t('sbomModule.scaBreadcrumbTitle'),
+      this.scanTitle,
+    ]);
 
-    assertBreadcrumbsUI(
-      [
-        t('SBOM'),
-        `${t('sbomModule.allComponentsAndVulnerabilities')} (${this.files[0].name})`,
-      ],
-      assert
-    );
+    await openFromReact(this.reactScreens, this.pastAnalysesAddress);
 
-    assert.dom('[data-test-sbomscandetails-pastsbomanalyses-link]').exists();
+    assertRecordedTrail(assert, [
+      t('sbomModule.scaBreadcrumbTitle'),
+      this.scanTitle,
+      this.pastAnalysesTitle,
+    ]);
 
-    await click('[data-test-sbomscandetails-pastsbomanalyses-link]');
+    await openFromReact(this.reactScreens, this.scanAddress);
 
-    assertBreadcrumbsUI(
-      [
-        t('SBOM'),
-        `${t('sbomModule.allComponentsAndVulnerabilities')} (${this.files[0].name})`,
-        `${t('sbomModule.pastSbomAnalyses')} (${this.files[0].name})`,
-      ],
-      assert
-    );
+    assertRecordedTrail(assert, [
+      t('sbomModule.scaBreadcrumbTitle'),
+      this.scanTitle,
+    ]);
 
-    const sbomScanTableRow = findAll('[data-test-sbomscan-row]');
-
-    await click(sbomScanTableRow[0]);
+    await openFromReact(this.reactScreens, this.componentAddress);
 
     assertBreadcrumbsUI(
       [
-        t('SBOM'),
-        `${t('sbomModule.allComponentsAndVulnerabilities')} (${this.files[0].name})`,
+        t('sbomModule.scaBreadcrumbTitle'),
+        this.scanTitle,
+        t('sbomModule.componentDetails'),
       ],
       assert
     );
@@ -304,32 +265,27 @@ module('Acceptance | breadcrumbs/sbom', function (hooks) {
   test('it checks past sbom flow directly from table breadcrumbs', async function (assert) {
     assert.expect(7);
 
-    const tableActionButton = findAll('[data-test-sbomapp-actionbtn]');
+    await openFromReact(this.reactScreens, this.pastAnalysesAddress);
 
-    await click(tableActionButton[0]);
+    assertRecordedTrail(assert, [
+      t('sbomModule.scaBreadcrumbTitle'),
+      this.pastAnalysesTitle,
+    ]);
 
-    const sbomActionMenuItem = findAll('[data-test-sbomapp-actionmenuitem]');
+    await openFromReact(this.reactScreens, this.scanAddress);
 
-    await click(sbomActionMenuItem[0].querySelector('a'));
+    const scanTrail = [
+      t('sbomModule.scaBreadcrumbTitle'),
+      this.pastAnalysesTitle,
+      this.scanTitle,
+    ];
+
+    assertRecordedTrail(assert, scanTrail);
+
+    await openFromReact(this.reactScreens, this.componentAddress);
 
     assertBreadcrumbsUI(
-      [
-        t('SBOM'),
-        `${t('sbomModule.pastSbomAnalyses')} (${this.files[0].name})`,
-      ],
-      assert
-    );
-
-    const sbomScanTableRow = findAll('[data-test-sbomscan-row]');
-
-    await click(sbomScanTableRow[0]);
-
-    assertBreadcrumbsUI(
-      [
-        t('SBOM'),
-        `${t('sbomModule.pastSbomAnalyses')} (${this.files[0].name})`,
-        `${t('sbomModule.allComponentsAndVulnerabilities')} (${this.files[0].name})`,
-      ],
+      [...scanTrail, t('sbomModule.componentDetails')],
       assert
     );
   });
