@@ -18,7 +18,7 @@ import { SsoLoginButton } from '@/features/auth/pages/login/components/sso-login
 import { useLogin } from '@/features/auth/pages/login/hooks/use-login';
 import { useSsoLogin } from '@/features/auth/pages/login/hooks/use-sso-login';
 import { LoginFormField, type LoginFormSchema } from '@/features/auth/schemas/login';
-import { isLockedOrCredentialsFailure } from '@/features/auth/utils/login-error';
+import { isLockedOrCredentialsFailure, LoginFailureKind } from '@/features/auth/utils/login-error';
 
 interface LoginViaPasswordProps {
   check: ApiSsoCheck;
@@ -51,13 +51,13 @@ export function LoginViaPassword({
   const hasNoPassword = useRequiredField<LoginFormSchema>('password');
   const ssoLogin = useSsoLogin(check);
 
-  const isLockedAccount = loginFailure?.kind === 'locked';
+  const isLockedAccount = loginFailure?.kind === LoginFailureKind.LOCKED;
   const wasRefused = isLockedOrCredentialsFailure(loginFailure);
 
   // A refused password is stale as soon as it is edited. A lock is not: another
   // attempt cannot clear it, so the message stays until the username changes.
   const onPasswordChange = () => {
-    if (loginFailure?.kind === 'credentials') {
+    if (loginFailure?.kind === LoginFailureKind.CREDENTIALS) {
       login.reset();
     }
   };

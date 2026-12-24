@@ -134,6 +134,13 @@ function _installChatSupport(user: ApiUser) {
  * Which sections of a screen exist at all turns on this, so it is the one wait
  * a screen has to sit through. Everything else follows it in the background.
  *
+ * This is what a route guard that reads `organizationStore` calls, rather than
+ * `setupUserAndOrgContext`. A guard re-runs on every navigation within its
+ * subtree, and the full setup also switches the locale and installs the chat
+ * and guide widgets, which holds the previous page on screen while they settle.
+ * The three queries here are cached for the session, so a repeat call awaits no
+ * request.
+ *
  * @param queryClient - The cache to load through.
  * @param userId - The user id the session carries.
  */

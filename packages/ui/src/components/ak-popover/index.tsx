@@ -15,7 +15,10 @@ import { cn } from '@irene/ui/cn';
  *
  * @param props.modal - Traps focus and covers the page behind.
  */
-function AkPopover({ modal = false, ...props }: ComponentProps<typeof PopoverPrimitive.Root>) {
+function AkPopover({
+  modal = false,
+  ...props
+}: Readonly<ComponentProps<typeof PopoverPrimitive.Root>>) {
   return <PopoverPrimitive.Root data-slot="popover" modal={modal} {...props} />;
 }
 
