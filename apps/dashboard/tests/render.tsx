@@ -78,6 +78,7 @@ export function renderWithRouterContext(ui: ReactNode) {
 interface RenderAtRouteOptions {
   settle?: boolean;
   context?: RootRouterContext;
+  strict?: boolean;
 }
 
 /**
@@ -90,11 +91,12 @@ interface RenderAtRouteOptions {
  * assert what the route shows while its loader is still in flight.
  * @param options.context - Router context to start with. Defaults to the app's
  * own cache; pass one to give a test a cache of its own.
+ * @param options.strict - Whether to render under StrictMode, as the app's entry point does.
  * @returns The testing-library result, plus the router and cache.
  */
 export async function renderAtRoute(
   path: string,
-  { settle = true, context }: RenderAtRouteOptions = {}
+  { settle = true, context, strict = false }: RenderAtRouteOptions = {}
 ) {
   queryClient.clear();
 
@@ -124,7 +126,7 @@ export async function renderAtRoute(
         </QueryClientProvider>
       </NormalizationProvider>
     </TranslationsProvider>,
-    RENDER_OPTIONS
+    { ...RENDER_OPTIONS, reactStrictMode: strict }
   );
 
   /*

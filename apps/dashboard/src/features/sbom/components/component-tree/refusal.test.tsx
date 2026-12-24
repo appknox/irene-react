@@ -18,7 +18,7 @@ import {
   renderTree,
 } from '@tests/sbom-component-tree';
 
-import { useLoadFailedToast } from '@/features/sbom/pages/scan-details/component-tree/use-load-failed-toast';
+import { useLoadFailedToast } from '@/features/sbom/components/component-tree/use-load-failed-toast';
 import { element, setUpScanDetailsSession } from '@tests/sbom-scan-details';
 import { buildAPITestURL, server } from '@tests/server';
 

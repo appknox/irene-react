@@ -26,8 +26,13 @@ export function sbomPath(target: SbomTarget): string {
     case 'componentDetails':
       return `/dashboard/sbom/apps/${target.projectId}/scans/${target.fileId}/components/${target.componentId}/${target.parentId}/${target.tab}`;
 
-    case 'componentInsights':
-      return `/dashboard/sbom/apps/${target.projectId}/scans/${target.fileId}/components/${target.componentId}/${target.parentId}/insights`;
+    case 'componentInsights': {
+      const query = target.vulnerabilityId
+        ? `?vuln=${encodeURIComponent(target.vulnerabilityId)}`
+        : '';
+
+      return `/dashboard/sbom/apps/${target.projectId}/scans/${target.fileId}/components/${target.componentId}/${target.parentId}/insights${query}`;
+    }
 
     case 'file':
       return `/dashboard/file/${target.fileId}`;

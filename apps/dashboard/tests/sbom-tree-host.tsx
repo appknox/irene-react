@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { Key } from 'react-aria-components/Tree';
 
+import { SbomComponentTree } from '@/features/sbom/components/component-tree';
 import { SbomNavigationProvider } from '@/features/sbom/contexts/navigation-context';
-import { SbomComponentTree } from '@/features/sbom/pages/scan-details/component-tree';
 import type { SbomFile } from '@irene/api/services/sbom';
 
 export interface SbomTreeHostProps {

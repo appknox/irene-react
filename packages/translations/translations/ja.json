@@ -2451,6 +2451,7 @@
     },
     "dependencyType": "依存関係タイプ",
     "foundInLocations": "検出場所",
+    "foundInMore": "(他{count}件)",
     "introducingSCA": "Introducing Software Composition Analysis (SCA)",
     "modelIdentificationMethod": "識別方法",
     "modelIdentifiedHeuristic": "ファイル内のテンソル/演算子名の一致から推定されました(不正確な場合があります)",

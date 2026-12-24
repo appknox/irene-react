@@ -7,11 +7,10 @@ import { akLinkVariants } from '@irene/ui/ak-link/variants';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { SbomFile } from '@irene/api/services/sbom';
 
+import { SbomAnchor } from '@/features/sbom/components/sbom-anchor';
 import { SbomScanStatus } from '@/features/sbom/components/scan-status';
 import { useSbomNavigation } from '@/features/sbom/contexts/navigation-context';
 import { isSbomFileCompleted, useSbomFile } from '@/relations/sbom';
-
-import { SbomAnchor } from './sbom-anchor';
 
 /** One labelled value of the summary. */
 function SummaryRow({ label, children }: Readonly<{ label: string; children: ReactNode }>) {

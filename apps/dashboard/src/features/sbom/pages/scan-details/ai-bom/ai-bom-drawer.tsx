@@ -15,9 +15,8 @@ import {
   primaryLink,
 } from '@/relations/sbom';
 
+import { aiPurposeText, aiTypeText } from '@/features/sbom/utils/ai-labels';
 import { isWebUrl } from '@/features/sbom/utils/web-url';
-
-import { aiPurposeText, aiTypeText } from './ai-labels';
 
 /* irene keeps the first four locations on screen and hides the rest. */
 const VISIBLE_LOCATIONS = 4;

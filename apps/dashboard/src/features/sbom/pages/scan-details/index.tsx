@@ -18,12 +18,12 @@ import {
   type ScanDetailsChange,
 } from '@/features/sbom/utils/scan-details-changes';
 
+import { useTreeExpansion } from '@/features/sbom/components/component-tree/use-tree-expansion';
 import { SbomScanReportDrawer } from '@/features/sbom/components/scan-report-drawer';
 import { isSbomFileCompleted, useSbomFile, useSbomProject } from '@/relations/sbom';
 import { type ScanDetailsParams, type ScanDetailsSearch } from '@/features/sbom/utils/list-params';
 
 import { SbomAiBomList } from './ai-bom/ai-bom-list';
-import { useTreeExpansion } from './component-tree/use-tree-expansion';
 import { SbomScanPageSkeleton } from './page-skeleton';
 import { SbomTab } from './sbom-tab';
 import { SbomScanHeader } from './scan-header';

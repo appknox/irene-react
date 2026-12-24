@@ -47,6 +47,10 @@ export function reachabilityTone(verdict?: string | null): ReachabilityTone {
 export const verdictForExposure = (exposure?: string | null) =>
   exposure ? (EXPOSURE_TO_VERDICT[exposure] ?? 'UNKNOWN') : null;
 
+/** The verdict a finding is shown by: its exposure's, else its own, else none. */
+export const findingDisplayVerdict = (finding?: { verdict?: string; exposure?: string } | null) =>
+  verdictForExposure(finding?.exposure) ?? finding?.verdict ?? null;
+
 export const REACHABILITY_LABEL_KEYS = {
   reachable: 'sbomModule.reachability.pathFound',
   potential: 'sbomModule.reachability.potential',

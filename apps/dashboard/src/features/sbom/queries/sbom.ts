@@ -146,11 +146,15 @@ export const sbomAiSummaryQuery = (fileId: Id) =>
     },
   });
 
-/** One component. */
+/**
+ * One component. It does not go stale: the details route reads it on each
+ * opening, and leaving the page drops it.
+ */
 export const sbomComponentQuery = (componentId: Id) =>
   queryOptions({
     queryKey: sbomKeys.component(componentId),
     queryFn: ({ signal }) => SbomService.getComponent(componentId, signal),
+    staleTime: Infinity,
   });
 
 /** A page of the components one component depends on. */

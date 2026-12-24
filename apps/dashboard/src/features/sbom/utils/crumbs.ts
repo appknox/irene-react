@@ -67,29 +67,79 @@ export const sbomScanDetailsCrumb = (
   parentCrumb: sbomAppsCrumb(),
 });
 
-/** The name a route's `beforeLoad` put in its context, if it did. */
-const appNameOf = (context: unknown) =>
-  typeof context === 'object' &&
-  context !== null &&
-  'appName' in context &&
-  typeof context.appName === 'string'
-    ? context.appName
-    : undefined;
+/** The browser tab's name for a component's details. */
+export const sbomComponentDetailsTitle = () =>
+  `${akMT('sbomModule.componentDetails')} | ${akMT('SBOM')}`;
+
+/**
+ * A component's details, under the scan's components and vulnerabilities,
+ * which it returns to with the Complete view.
+ *
+ * @param projectId - The SBOM project the scan is of.
+ * @param fileId - The scan.
+ * @param componentId - The component.
+ * @param appName - The name of the app's last file.
+ * @returns The step the page stands for.
+ */
+export const sbomComponentDetailsCrumb = (
+  projectId: string,
+  fileId: string,
+  componentId: string,
+  appName?: string
+): RouteBreadcrumb => {
+  const scan = sbomScanDetailsCrumb(projectId, fileId, appName);
+
+  return {
+    title: akMT('sbomModule.componentDetails'),
+    route: 'authenticated.dashboard.sbom.component-details.overview',
+    to: sbomPath({
+      page: 'componentDetails',
+      tab: 'overview',
+      projectId,
+      fileId,
+      componentId,
+      parentId: '0',
+    }),
+    models: [projectId, fileId, componentId],
+    routeGroup: ROUTE_GROUP,
+    parentCrumb: { ...scan, to: `${scan.to}?tab=complete` },
+  };
+};
+
+/** A text a route's `beforeLoad` or loader put under a key, if it did. */
+const contextValue = (context: unknown, key: string) => {
+  const value =
+    typeof context === 'object' && context !== null ? Reflect.get(context, key) : undefined;
+
+  return typeof value === 'string' ? value : undefined;
+};
+
+/** The component details route's own step, from the records its loader read. */
+export const sbomComponentDetailsRouteCrumb = ({ params, loaderData }: RouteCrumbContext) =>
+  sbomComponentDetailsCrumb(
+    contextValue(loaderData, 'recordProjectId') ?? params.sbomProjectId,
+    contextValue(loaderData, 'recordFileId') ?? params.sbomFileId,
+    params.sbomComponentId,
+    contextValue(loaderData, 'appName')
+  );
 
 /** The past analyses route's own step, from the project in its path and the name its `beforeLoad` loaded. */
 export const sbomAppScansRouteCrumb = ({ params, context }: RouteCrumbContext) =>
-  sbomAppScansCrumb(params.sbomProjectId, appNameOf(context));
+  sbomAppScansCrumb(params.sbomProjectId, contextValue(context, 'appName'));
 
 /** The scan details route's own step, from its path and the name its `beforeLoad` loaded. */
 export const sbomScanDetailsRouteCrumb = ({ params, context }: RouteCrumbContext) =>
-  sbomScanDetailsCrumb(params.sbomProjectId, params.sbomFileId, appNameOf(context));
+  sbomScanDetailsCrumb(params.sbomProjectId, params.sbomFileId, contextValue(context, 'appName'));
 
 /*
   Registered so a step the host recorded under one of these route names reads back as
   this page. A record's page is declared only for a step that names its record.
 */
-registerCrumbs(([projectId, fileId]) => [
+registerCrumbs(([projectId, fileId, componentId]) => [
   sbomAppsCrumb(),
   ...(projectId ? [sbomAppScansCrumb(projectId)] : []),
   ...(projectId && fileId ? [sbomScanDetailsCrumb(projectId, fileId)] : []),
+  ...(projectId && fileId && componentId
+    ? [sbomComponentDetailsCrumb(projectId, fileId, componentId)]
+    : []),
 ]);

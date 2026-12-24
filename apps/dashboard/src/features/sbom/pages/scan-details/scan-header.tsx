@@ -8,12 +8,12 @@ import type { SbomFile, SbomProject } from '@irene/api/services/sbom';
 
 import { SbomAppLogo } from '@/features/sbom/components/app-logo';
 import { SbomAppPlatform } from '@/features/sbom/components/app-platform';
+import { SbomAnchor } from '@/features/sbom/components/sbom-anchor';
 import { SbomSummaryHeader } from '@/features/sbom/components/summary-header';
 import { useSbomNavigation } from '@/features/sbom/contexts/navigation-context';
 import { isSbomFileCompleted } from '@/relations/sbom';
 
 import { SbomFileScanSummary } from './file-scan-summary';
-import { SbomAnchor } from './sbom-anchor';
 
 /** Props for the `SbomScanHeader` component. */
 interface SbomScanHeaderProps {

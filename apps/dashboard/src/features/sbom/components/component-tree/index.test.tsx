@@ -14,9 +14,11 @@ import {
   buildParent,
   control,
   labels,
+  mockDependencies,
   nodeRow,
   nodeRows,
   purlOf,
+  renderTree,
 } from '@tests/sbom-component-tree';
 
 import {
@@ -225,5 +227,44 @@ describe('SbomComponentTree', () => {
 
     expect(nodeRows()).toHaveLength(25);
     expect(await element('sbom-tree-root-view-more')).toBeVisible();
+  });
+
+  it("keeps the lines of unfinished levels through the View More row, under the node's dependencies", async () => {
+    const root = buildParent();
+    const parent = buildParent();
+    const sibling = buildComponents(1)[0];
+    const children = buildComponents(3);
+
+    const { render, user } = await renderTree([root]);
+
+    mockDependencies(
+      new Map([
+        [root.id, [parent, sibling]],
+        [parent.id, children],
+      ]),
+      undefined,
+      2
+    );
+
+    render();
+
+    await user.click(control(await nodeRow(root.id), 'sbom-tree-expander'));
+    await user.click(control(await nodeRow(root.id, parent.id), 'sbom-tree-expander'));
+
+    const actions = (await element('sbom-tree-view-more')).closest<HTMLElement>('[role="row"]');
+
+    const guides = Array.from(
+      actions?.querySelectorAll('[data-test-sbom-tree-guide]') ?? [],
+      (node) => node.getAttribute('data-test-sbom-tree-guide')
+    );
+
+    /* The root has no sibling; the open node has one, so its level's line goes on. */
+    expect(guides).toEqual(['false', 'true']);
+
+    const rows = Array.from(document.querySelectorAll('[role="row"]'));
+    const at = rows.findIndex((row) => row === actions);
+
+    expect(rows[at - 1]).toBe(await nodeRow(root.id, parent.id, children[1].id));
+    expect(rows[at + 1]).toBe(await nodeRow(root.id, sibling.id));
   });
 });

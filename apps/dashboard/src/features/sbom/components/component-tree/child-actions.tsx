@@ -6,6 +6,7 @@ import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
 import type { IconName } from '@irene/ui/icons/sets';
 
+import { SbomTreeGuides } from './connectors';
 import { useSbomTree } from './tree-context';
 import { useIsOutOfView } from './use-box-scroll';
 
@@ -49,8 +50,8 @@ function ActionButton({
 interface SbomTreeChildActionsProps {
   parentKey: string;
   parentRowRef: RefObject<HTMLDivElement | null>;
-  /** The level of the dependencies the actions sit under. */
-  depth: number;
+  /** The lines of the levels above the dependencies the actions sit under. */
+  guides: boolean[];
   loadedCount: number;
   canViewMore: boolean;
   onViewMore: () => void;
@@ -66,7 +67,7 @@ interface SbomTreeChildActionsProps {
 export function SbomTreeChildActions({
   parentKey,
   parentRowRef,
-  depth,
+  guides,
   loadedCount,
   canViewMore,
   onViewMore,
@@ -90,7 +91,15 @@ export function SbomTreeChildActions({
     >
       <TreeItemContent>
         {/* The indent follows the level, which no class can express. */}
-        <div className="flex h-8.5 items-center gap-3.5" style={{ paddingLeft: 76 + depth * 20 }}>
+        <div
+          className="relative flex h-8.5 items-center gap-3.5"
+          style={{ paddingLeft: 76 + guides.length * 20 }}
+        >
+          {/* The lines of the levels still open carry on past this row to their next sibling. */}
+          <div className="absolute inset-y-0 left-10.25 flex items-center">
+            <SbomTreeGuides guides={guides} />
+          </div>
+
           {canViewMore && (
             <ActionButton
               icon="material-symbols:arrow-downward"

@@ -3,17 +3,17 @@ import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
 import type { SbomFile, SbomScanSummary } from '@irene/api/services/sbom';
 
+import { SbomComponentTree } from '@/features/sbom/components/component-tree';
 import { SbomSummaryBar } from '@/features/sbom/components/summary-bar';
 import { isScanListFiltered, type ScanDetailsParams } from '@/features/sbom/utils/list-params';
 import { hasReachability } from '@/relations/sbom';
+import type { TreeExpansion } from '@/features/sbom/components/component-tree/use-tree-expansion';
 import type { ScanDetailsChange } from '@/features/sbom/utils/scan-details-changes';
 
 import { SbomComponentList } from './component-list';
-import { SbomComponentTree } from './component-tree';
 import { SbomScanToolbar } from './toolbar';
 import { useScanComponents } from './use-scan-components';
 import { SbomViewSwitch } from './view-switch';
-import type { TreeExpansion } from './component-tree/use-tree-expansion';
 
 /** The scan's component counts. */
 function ScanOverview({ summary }: Readonly<{ summary?: SbomScanSummary }>) {

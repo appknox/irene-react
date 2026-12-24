@@ -118,7 +118,7 @@ export function SbomTreeNode({
         <SbomTreeChildActions
           parentKey={key}
           parentRowRef={rowRef}
-          depth={childGuides.length}
+          guides={childGuides}
           loadedCount={shown.length}
           canViewMore={dependencies.hasMore && !dependencies.isLoading}
           onViewMore={dependencies.loadMore}

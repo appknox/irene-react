@@ -12,14 +12,23 @@ import type { FileRouteTypes } from '@/routeTree.gen';
  * href is treated as an internal navigation and resolves to not-found.
  *
  * @param to - The path to send the navigation to.
+ * @param params - The values of the `$` segments of `to`.
  * @throws The redirect, so a guard calls this rather than returning it.
  */
-export function redirectToPage(to: FileRouteTypes['to']): never {
-  const emberHref = startEmberHandover(to);
+export function redirectToPage(
+  to: FileRouteTypes['to'],
+  params?: Readonly<Record<string, string>>
+): never {
+  /* The handover loads a real address, so the segments are filled in for it. */
+  const path = to.replace(/\$(\w+)/g, (segment, name: string) =>
+    params?.[name] === undefined ? segment : encodeURIComponent(params[name])
+  );
+
+  const emberHref = startEmberHandover(path);
 
   if (emberHref) {
     throw redirect({ href: emberHref, reloadDocument: true, replace: true });
   }
 
-  throw redirect({ to, replace: true });
+  throw redirect({ to, params, replace: true });
 }

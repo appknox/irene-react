@@ -20,6 +20,8 @@ export type SbomTarget =
       fileId: string;
       componentId: string;
       parentId: string;
+      /** The advisory the insights open at. */
+      vulnerabilityId?: string;
     }
   /** The file's own page, which is outside the SBOM module. */
   | { page: 'file'; fileId: string };

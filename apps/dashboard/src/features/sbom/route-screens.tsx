@@ -1,4 +1,4 @@
-import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
+import { useChildMatches, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 
 import {
   appsSearch,
@@ -13,11 +13,15 @@ import { SbomNavigationProvider } from '@/features/sbom/contexts/navigation-cont
 import { useRouterSbomNavigation } from '@/features/sbom/hooks/use-router-sbom-navigation';
 import { SbomAppScansPage } from '@/features/sbom/pages/app-scans';
 import { SbomAppsPage } from '@/features/sbom/pages/apps';
+import { SbomComponentDetailsPage } from '@/features/sbom/pages/component-details';
 import { SbomScanDetailsPage } from '@/features/sbom/pages/scan-details';
 import { scanDetailsSearchSchema } from '@/features/sbom/utils/scan-details-search-schema';
 
 const APP_SCANS_ROUTE = '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans';
 const SCAN_ROUTE = '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans_/$sbomFileId';
+
+const COMPONENT_ROUTE =
+  '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans_/$sbomFileId_/components/$sbomComponentId/$sbomComponentParentId';
 
 /**
  * The apps list as this app's own route draws it.
@@ -102,6 +106,35 @@ export function SbomScanDetailsRouteScreen() {
         fileId={sbomFileId}
         search={search}
         onSearchChange={changeSearch}
+      />
+    </SbomNavigationProvider>
+  );
+}
+
+/**
+ * A component's details as this app's own routes draw them. The tab is the
+ * child route that is open, and the page is kept across a change of it.
+ */
+export function SbomComponentDetailsRouteScreen() {
+  const navigation = useRouterSbomNavigation();
+
+  const { sbomProjectId, sbomFileId, sbomComponentId, sbomComponentParentId } = useParams({
+    from: COMPONENT_ROUTE,
+  });
+
+  const isVulnerabilities = useChildMatches({
+    select: (matches) => matches.some((match) => match.routeId.endsWith('/vulnerabilities')),
+  });
+
+  return (
+    <SbomNavigationProvider value={navigation}>
+      <SbomComponentDetailsPage
+        key={`${sbomComponentId}:${sbomComponentParentId}`}
+        projectId={sbomProjectId}
+        fileId={sbomFileId}
+        componentId={sbomComponentId}
+        parentId={sbomComponentParentId}
+        tab={isVulnerabilities ? 'vulnerabilities' : 'overview'}
       />
     </SbomNavigationProvider>
   );

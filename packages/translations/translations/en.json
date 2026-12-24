@@ -2451,6 +2451,7 @@
     },
     "dependencyType": "Dependency Type",
     "foundInLocations": "Found In",
+    "foundInMore": "(+{count} more)",
     "introducingSCA": "Introducing Software Composition Analysis (SCA)",
     "modelIdentificationMethod": "Identification Method",
     "modelIdentifiedHeuristic": "Identified by matching tensor/operator names in the file — may be imprecise",

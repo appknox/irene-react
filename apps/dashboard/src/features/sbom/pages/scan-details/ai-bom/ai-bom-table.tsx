@@ -6,8 +6,8 @@ import NoResult from '@irene/ui/svgs/no-result.svg?react';
 import type { SbomComponent } from '@irene/api/services/sbom';
 
 import { SbomListState } from '@/features/sbom/components/list-state';
+import { aiPurposeText, aiTypeText } from '@/features/sbom/utils/ai-labels';
 
-import { aiPurposeText, aiTypeText } from './ai-labels';
 import { AiTypeHeader } from './ai-type-filter';
 
 const column = createAkTableColumns<SbomComponent>();

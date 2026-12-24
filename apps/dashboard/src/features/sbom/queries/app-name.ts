@@ -1,4 +1,5 @@
 import {
+  sbomComponentQuery,
   sbomFileQuery,
   sbomProjectQuery,
   sbomScanSummaryQuery,
@@ -36,4 +37,26 @@ export async function loadSbomScanDetails(projectId: string, fileId: string) {
   ]);
 
   return appName;
+}
+
+/**
+ * Reads what the component details are drawn from before the route paints: the
+ * component, the scan it belongs to and the name of that scan's app. A refused
+ * one rejects.
+ *
+ * The component is requested on every call, however recently it was read; the
+ * route's loader decides when a call is made.
+ *
+ * @param componentId - The component.
+ */
+export async function loadSbomComponentDetails(componentId: string) {
+  const component = await queryClient.fetchQuery({
+    ...sbomComponentQuery(componentId),
+    staleTime: 0,
+  });
+
+  const file = await queryClient.ensureQueryData(sbomFileQuery(component.fileId));
+  const appName = await loadSbomAppName(file.projectId);
+
+  return { appName, recordProjectId: file.projectId, recordFileId: file.id };
 }
