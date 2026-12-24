@@ -5,18 +5,21 @@ These files exist only because irene still owns the address:
 | File                  | What it does                                                                       |
 | --------------------- | ---------------------------------------------------------------------------------- |
 | `index.tsx`           | Declares the screen: its base path, its pages and the push-or-replace rule         |
-| `component-routes.ts` | The component details' own branch, which needs a loader                            |
+| `component-routes.ts` | The component details and insights, which need a loader                            |
 | `pages.tsx`           | Reads the filters off the screen's own router and supplies the embedded navigation |
 | `host-crossing.ts`    | Hands every move from one of irene's SBOM routes to another back to irene          |
 | `in-place-moves.ts`   | The moves about one component that stay on the screen, and their address           |
 | `mount-path.ts`       | Where irene mounted the screen, which is where it still believes it is             |
+| `use-host-mount.ts`   | Takes the screen down on a step to or from the insights, which irene mounts apart  |
+| `screen-addresses.ts` | Which addresses are the screen's, for its declaration and for `useHostMount`       |
+| `insights-step.ts`    | Leaves the open vulnerability in the recorded trail, for irene to read             |
 | `*.test.tsx`          | Mount the screen the way the host does; `component-moves` under a stand-in router  |
 
-The apps list, an app's past analyses, a scan's details and a component's details are here so
-far. Component insights, the inventory and the upselling are still Ember's; they join in Task 15.
+The apps list, an app's past analyses, a scan's details, a component's details and its insights
+are here so far. The inventory and the upselling are still Ember's; they join in Task 15.
 
-The pages it renders, `SbomAppsPage`, `SbomAppScansPage`, `SbomScanDetailsPage` and
-`SbomComponentDetailsPage`, live in `features/sbom/pages/` and take plain props. Nothing in
+The pages it renders, `SbomAppsPage`, `SbomAppScansPage`, `SbomScanDetailsPage`,
+`SbomComponentDetailsPage` and `SbomComponentInsightsPage`, live in `features/sbom/pages/` and take plain props. Nothing in
 those folders imports this one.
 
 ## How a reader moves between pages
@@ -24,15 +27,14 @@ those folders imports this one.
 irene's router does not hear of a page React opens in place, so while some SBOM pages are
 Ember, a move between pages is always irene's to make:
 
-- A page this screen holds (apps, past analyses, scan, component details) is opened by the
+- A page this screen holds (apps, past analyses, scan, component details, insights) is opened by the
   screen's own router, whether by a crumb, a link or `open()`. Its `beforeLoad` starts with
   `handOverCrossing`: a pathname other than the address's goes to `requestHostNavigation`,
   and the load never settles, so nothing is drawn or written before irene takes the screen
   down. irene may abandon the transition; the next navigation replaces the waiting one.
 - A page the address already names (first mount, Back, Forward), and a screen with no host,
   open in place.
-- Every other target (insights, inventory, a file) goes to
-  `requestHostNavigation` straight away.
+- Every other target (inventory, a file) goes to `requestHostNavigation` straight away.
 
 ### Moves about one component
 
@@ -54,20 +56,40 @@ The entry's `state.path` is written with it: Ember writes no address its state a
 Back to an entry from before the last tab change, after a replaced parent, is a move to another
 parent for irene, so the page is mounted and read again there.
 
-### Pages irene still draws
+### The insights
 
-Back or Forward to a component's insights or the inventory also reaches a screen that is still up.
-`index.tsx` declares a page that draws nothing for `components/*` and hands the inventory
-over, so neither falls into the screen's redirect to the apps list. Each new Ember page under
+The insights are a page and a mount of their own, not a tab of the details, so every move to or
+from them is irene's. It is asked for the address `sbomPath` gives, not for the router's own
+spelling of it (a space as `+`).
+
+A change of vulnerability replaces the address and irene is not told, so its controller holds the
+one it opened at. What the "Reachability Insights" step returns to is therefore read back:
+
+- left by a move irene makes, from the address, which is still the page's (`resetController`);
+- left by Back or Forward, when the address is already another page's, from the recorded step, where
+  `useInsightsStep` writes it as the page is unmounted. `SbomTrailRoute` reads that first.
+
+irene unmounts a screen a tick after it hears Back or Forward, so the screen left hears the step
+too and would read the next page beside the mount that is coming. Where either page is the insights,
+`useHostMount` takes the page down for the skeleton from the step on. The other pages still cost
+that extra read. A step to an address the screen does not draw (`screen-addresses.ts`) is irene's
+alone: the screen stays as it is, however long irene takes.
+
+### Addresses this screen has no page for
+
+Back or Forward to the inventory, or to an address below a component that no page has, can reach a
+screen that is still up. `index.tsx` hands the inventory over and declares a page that draws
+nothing for `components/*`, so neither falls into the screen's redirect to the apps list. irene
+draws its inventory for the one and its not-found page for the other. Each new Ember page under
 `/dashboard/sbom` needs the same until it is React.
 
 irene mounts the screen again when the scan or app changes on the same route: its templates
 key `<ReactComponent>` by the record's id, and by the parent's too on a component. The scan
 details controller reads the view back from the address when its route is left
-(`resetController`), and the component details and past analyses routes record it in the trail
-(`SbomTrailRoute`), so the scan's crumb returns to the view the reader had. An insights step is
-recorded with its vulnerability in the same way. Left by Back or Forward, the address is already
-another page's, so the controller keeps what irene set on entry.
+(`resetController`), and the component details, insights and past analyses routes record it in the
+trail (`SbomTrailRoute`), so the scan's crumb returns to the view the reader had. Left by Back or
+Forward, the address is already another page's, so the scan's controller keeps what irene set on
+entry.
 
 For how the mounting works, read [`../../README.md`](../../README.md). This file is
 only about taking it down.
@@ -83,7 +105,7 @@ Delete, in `apps/irene/app/`:
 
 - `components/sbom/embed-skeleton/` — the placeholders the host keeps up
 - `<ReactComponent @name='Sbom'>` from `templates/authenticated/dashboard/sbom/apps.hbs`,
-  `app-scans.hbs`, `scan-details.hbs` and `component-details.hbs`, then the module's Ember
+  `app-scans.hbs`, `scan-details.hbs`, `component-details.hbs` and `component-insights.hbs`, then the module's Ember
   routes, controllers and templates under
   `routes|controllers|templates/authenticated/dashboard/sbom/`
 
@@ -104,21 +126,29 @@ Every file in it. Nothing else in `apps/dashboard/src` imports them.
 
 ### What Task 15 changes
 
-Insights, inventory and upselling join the screen. Then no SBOM page is
+Inventory and upselling join the screen. Then no SBOM page is
 Ember's, and moving between pages can be the screen's own push again:
 
-- `host-crossing.ts` and its `beforeLoad` calls go, with `in-place-moves.ts`, `mount-path.ts`
-  and `tests/sbom-embed-host.tsx`, as do the placeholder `components/*` page and
-  `handedOverPaths`, once real pages hold those addresses.
-- irene's app-scans, scan details and component details routes, controllers, templates, the
-  keyed mounts, `utils/sbom-scan-details-view.ts`, `utils/sbom-trail-route.ts`, the service's
-  `recordStepAddresses` and the Ember scan details components go. What the host has to keep of
+- `host-crossing.ts` and its `beforeLoad` calls go, with `in-place-moves.ts`, `mount-path.ts`,
+  `use-host-mount.ts`, `screen-addresses.ts`, `insights-step.ts` and `tests/sbom-embed-host.tsx`, as do the placeholder
+  `components/*` page and `handedOverPaths`.
+- irene's app-scans, scan details, component details and insights routes, controllers, templates,
+  the keyed mounts, `utils/sbom-scan-details-view.ts`, `utils/sbom-insights-vuln.ts`,
+  `utils/sbom-trail-route.ts` and the service's `recordStepAddresses` go. What the host has to keep of
   the trail and the page titles then comes from the React pages.
-- Of irene's `components/sbom/component-details`, `index`, `overview` and the vulnerabilities
-  list (`vulnerabilities/index` and its cells) are drawn by nothing now and can go at once, with
-  their tests. `summary`, `vulnerabilities/detail-wrapper` and `skeleton-loader` stay until
-  insights is React: that page and the mounts use them. Their tests stay with them, those under
-  `tests/integration/components/sbom/component-details/vulnerabilities/detail-wrapper` included.
+- Of irene's `components/sbom/`, these are drawn by nothing now and can go in one change, with their
+  tests and their variables in `styles/_component-variables.scss`:
+  - `app-list` (all but `filter-selected-item`), `app-platform`, `app-scan`, `scan-status` and
+    `summary-header`;
+  - `scan-details` (all but `skeleton-loader`, `skeleton-loader-list` and `skeleton-loader-tree`);
+  - `scan-report-drawer` and its `app-details`, but not its `report-list`;
+  - `component-details` (all but `skeleton-loader`) and `component-insights`;
+  - `reachability-status` and `reachability-pill`, which only the scan details, the component details
+    and the insights above draw, so not before those.
+
+  `utils/sbom-remediation.ts`, which only `component-details` imports, goes with them. What is kept is
+  drawn by the inventory and its drawer, the privacy module's list, a file's report drawer, or the
+  mounts' own placeholders.
 
 ### 4. Unwind what the embed forced on the feature
 

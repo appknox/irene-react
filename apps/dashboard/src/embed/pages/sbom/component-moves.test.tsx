@@ -14,6 +14,7 @@ import {
 
 import { DASHBOARD_MAIN_SCROLL_CONTAINER_ID } from '@/layouts/dashboard-layout/scroll-container';
 import { buildApiSbomComponent, buildApiSbomVulnerabilityAudit } from '@tests/factories';
+import { idOf, insightsPath, shownId } from '@tests/sbom-component-insights';
 import { control, mockDependencies, nodeRow } from '@tests/sbom-component-tree';
 import { mountUnderHost } from '@tests/sbom-embed-host';
 import { element, query, setUpScanDetailsSession } from '@tests/sbom-scan-details';
@@ -178,7 +179,13 @@ describe('moving about a component while irene keeps its own idea of the address
     await press(user, 'vulnerabilities');
     await user.click(await element('sbom-vulnerability-toggle'));
     await user.click(await element('sbom-vulnerability-insight-link'));
-    await element('host-page', `${page.base}/0/insights`);
+    await waitFor(() => expect(shownId()).toBe(idOf(audit)));
+
+    expect(host.asked).toHaveBeenCalledExactlyOnceWith(
+      `${insightsPath(page)}?vuln=${encodeURIComponent(idOf(audit))}`
+    );
+
+    expect(host.mounted).toHaveBeenCalledTimes(2);
 
     await step('back', `${page.base}/0/vulnerabilities`);
     await showsTab('vulnerabilities');

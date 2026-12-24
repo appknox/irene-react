@@ -9,10 +9,10 @@ const idOf = z.union([z.string(), z.number(), z.boolean()]).transform(String);
   the standalone route and an embedding host read the address through it.
 */
 export const sbomInsightsSearchSchema = z.object({
-  /* A name given twice arrives as a list, of which the first counts. An empty id names none. */
+  /* A name given twice arrives as a list, of which the last counts, as in Ember's router. An empty id names none. */
   vuln: z
     .union([idOf, z.array(idOf)])
-    .transform((value) => (Array.isArray(value) ? value[0] : value) || undefined)
+    .transform((value) => (Array.isArray(value) ? value.at(-1) : value) || undefined)
     .optional()
     .catch(undefined),
 });

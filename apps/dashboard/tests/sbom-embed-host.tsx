@@ -10,9 +10,9 @@ import { renderWithProviders } from '@tests/render';
 const COMPONENT_PAGE = /\/components\/([^/]+)\/([^/]+)\/(?:overview|vulnerabilities)$/;
 
 /** The SBOM addresses irene draws itself. */
-const isDrawnByHost = (pathname: string) => /\/insights$|\/component-inventory$/.test(pathname);
+const isDrawnByHost = (pathname: string) => pathname.endsWith('/component-inventory');
 
-/** What irene keys its mount by: the component and parent on their page, else the page. */
+/** What irene keys its mount by: the component and parent for both tabs of the details, else the page. */
 const mountKeyOf = (pathname: string) => {
   const [, componentId, parentId] = COMPONENT_PAGE.exec(pathname) ?? [];
 

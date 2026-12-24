@@ -194,8 +194,13 @@ export default class AkBreadcrumbsService extends Service {
     const openPage = this.breadcrumbItems.length - 1;
 
     this.breadcrumbItems = this.breadcrumbItems.map((item, index) => {
+      // An address recorded while the open page was a step above another would outlive this visit
       if (index === openPage) {
-        return item;
+        const openStep = { ...item };
+
+        delete openStep.to;
+
+        return openStep;
       }
 
       const query = { ...rememberedQuery(item), ...item.query };

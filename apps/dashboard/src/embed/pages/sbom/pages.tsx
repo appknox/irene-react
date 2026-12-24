@@ -31,13 +31,16 @@ import { SbomAppScansPage } from '@/features/sbom/pages/app-scans';
 import { SbomAppsPage } from '@/features/sbom/pages/apps';
 import { SbomComponentDetailsPage } from '@/features/sbom/pages/component-details';
 import { SbomComponentPageSkeleton } from '@/features/sbom/pages/component-details/page-skeleton';
+import { SbomComponentInsightsPage } from '@/features/sbom/pages/component-insights';
 import { SbomScanDetailsPage } from '@/features/sbom/pages/scan-details';
 import { appScansSearchSchema } from '@/features/sbom/utils/app-scans-search-schema';
 import { appsSearchSchema } from '@/features/sbom/utils/apps-search-schema';
+import { sbomInsightsSearchSchema } from '@/features/sbom/utils/insights-search-schema';
 import { sbomPath } from '@/features/sbom/utils/paths';
 import { scanDetailsSearchSchema } from '@/features/sbom/utils/scan-details-search-schema';
 
 import { claimMove } from './in-place-moves';
+import { useInsightsStep } from './insights-step';
 import { MountPathContext } from './mount-path';
 
 /* The path segment the past analyses route is declared with; its page is only rendered under it. */
@@ -46,7 +49,7 @@ const appScansParamsSchema = z.object({ sbomProjectId: z.string() });
 /* The two path segments of the scan details route. */
 const scanParamsSchema = z.object({ sbomProjectId: z.string(), sbomFileId: z.string() });
 
-/* The four path segments of the component details route. */
+/* The four path segments of the component details and insights routes. */
 const componentParamsSchema = scanParamsSchema.extend({
   sbomComponentId: z.string(),
   sbomComponentParentId: z.string(),
@@ -58,6 +61,7 @@ const SCREEN_PAGES: ReadonlySet<SbomTarget['page']> = new Set([
   'appScans',
   'scanDetails',
   'componentDetails',
+  'componentInsights',
 ]);
 
 /**
@@ -215,6 +219,48 @@ export function SbomComponentDetails() {
         componentId={sbomComponentId}
         parentId={sbomComponentParentId}
         tab={isVulnerabilities ? 'vulnerabilities' : 'overview'}
+      />
+    </SbomNavigationProvider>
+  );
+}
+
+/**
+ * A component's insights, routed by the screen's own router.
+ *
+ * The open vulnerability is in the address. A change keeps the pathname, so the
+ * address is replaced rather than pushed and the host is not told.
+ */
+export function SbomComponentInsights() {
+  const navigation = useEmbeddedSbomNavigation();
+  const navigate = useNavigate();
+  const { vuln } = sbomInsightsSearchSchema.parse(useSearch({ strict: false }));
+
+  const { sbomProjectId, sbomFileId, sbomComponentId, sbomComponentParentId } =
+    componentParamsSchema.parse(useParams({ strict: false }));
+
+  const address = {
+    projectId: sbomProjectId,
+    fileId: sbomFileId,
+    componentId: sbomComponentId,
+    parentId: sbomComponentParentId,
+  };
+
+  useInsightsStep({ ...address, vulnerabilityId: vuln });
+
+  return (
+    <SbomNavigationProvider value={navigation}>
+      <SbomComponentInsightsPage
+        key={`${sbomComponentId}:${sbomComponentParentId}`}
+        {...address}
+        vulnerabilityId={vuln}
+        onVulnerabilityChange={(vulnerabilityId) =>
+          void navigate({
+            to: sbomPath({ page: 'componentInsights', ...address }),
+            replace: true,
+            resetScroll: false,
+            search: { vuln: vulnerabilityId },
+          })
+        }
       />
     </SbomNavigationProvider>
   );

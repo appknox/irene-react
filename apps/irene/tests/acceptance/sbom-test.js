@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { visit, currentURL, find, click } from '@ember/test-helpers';
+import { visit, currentURL } from '@ember/test-helpers';
 
 import { setupApplicationTest } from 'ember-qunit';
 import { setupRequiredEndpoints } from 'irene/tests/helpers/acceptance-utils';
@@ -53,12 +53,6 @@ class NotificationsStub extends Service {
 
   setDefaultAutoClear() {}
 }
-
-// ─── Selectors ───
-const selectors = {
-  scanDetailsCrumb:
-    '[data-test-ak-breadcrumbs-auto-trail-item-key="authenticated.dashboard.sbom.scan-details"]',
-};
 
 module('Acceptance | sbom', function (hooks) {
   setupApplicationTest(hooks);
@@ -277,68 +271,34 @@ module('Acceptance | sbom', function (hooks) {
         reachability_status: ReachabilityScanStatus.COMPLETED,
       });
 
-      this.audits = this.server.createList(
+      const audit = this.server.create(
         'sbom-vulnerability-audit',
-        3,
         'confirmedReachable'
       );
 
-      this.vulnIds = this.audits.map(
-        (a) => a.sb_vulnerability.vulnerability_id
-      );
+      this.vulnId = audit.sb_vulnerability.vulnerability_id;
 
       this.server.get('/v2/sb_file_component/:id', (schema, req) =>
         schema.sbomComponents.find(`${req.params.id}`)?.toJSON()
-      );
-
-      this.server.get(
-        '/v2/sb_file_component/:comp_id/sb_vulnerability_audits',
-        (schema) => {
-          const results = schema.sbomVulnerabilityAudits.all().models;
-
-          return { count: results.length, next: null, previous: null, results };
-        }
       );
 
       this.scanUrl = `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`;
       this.componentPath = `${this.scanUrl}/components/${this.sbomComponents[1].id}/0`;
     });
 
-    test('an insights tab row opens the component insights page with a pager', async function (assert) {
+    test('an insights tab row opens the component insights page', async function (assert) {
       await visit(`${this.scanUrl}?tab=insights`);
 
       await openFromReact(this.reactScreens, `${this.componentPath}/insights`);
 
       assert.strictEqual(currentURL(), `${this.componentPath}/insights`);
 
-      assert.dom('[data-test-sbomComponentInsights-container]').exists();
-      assert.dom('[data-test-knoxiq-validatedFindings-nav]').exists();
+      const [scanScreen, insightsScreen] = this.reactScreens;
 
-      assert
-        .dom('[data-test-sbomComponentInsights-vulnerabilities-id]')
-        .hasText(this.vulnIds[0]);
-
-      await click('[data-test-knoxiq-validatedFindings-nav-next]');
-
-      assert
-        .dom('[data-test-sbomComponentInsights-vulnerabilities-id]')
-        .hasText(this.vulnIds[1]);
-
-      assert.strictEqual(
-        currentURL(),
-        `${this.componentPath}/insights?vuln=${encodeURIComponent(this.vulnIds[1])}`
-      );
-    });
-
-    test('the parent crumb of a paged insights page returns to the insights tab', async function (assert) {
-      await visit(this.scanUrl);
-
-      await openFromReact(this.reactScreens, `${this.componentPath}/insights`);
-      await click('[data-test-knoxiq-validatedFindings-nav-next]');
-
-      await click(find(selectors.scanDetailsCrumb).firstElementChild);
-
-      assert.strictEqual(currentURL(), this.scanUrl);
+      assert.strictEqual(this.reactScreens.length, 2);
+      assert.true(scanScreen.destroyed, 'the scan is taken down');
+      assert.strictEqual(insightsScreen.name, 'Sbom');
+      assert.false(insightsScreen.destroyed, 'the insights are drawn by React');
     });
 
     test('the parent crumb of component details returns to the complete tab', async function (assert) {
@@ -369,42 +329,20 @@ module('Acceptance | sbom', function (hooks) {
       );
     });
 
-    test('reopening an insights row starts on the first vulnerability', async function (assert) {
-      await visit(`${this.scanUrl}?tab=insights`);
-      await openFromReact(this.reactScreens, `${this.componentPath}/insights`);
-      await click('[data-test-knoxiq-validatedFindings-nav-next]');
-
-      await visit(`${this.scanUrl}?tab=insights`);
-      await openFromReact(this.reactScreens, `${this.componentPath}/insights`);
-
-      assert
-        .dom('[data-test-sbomComponentInsights-vulnerabilities-id]')
-        .hasText(this.vulnIds[0]);
-    });
-
     test('the insight link on the vulnerabilities tab lands on that vulnerability', async function (assert) {
+      const insight = `${this.componentPath}/insights?vuln=${encodeURIComponent(this.vulnId)}`;
+
       await visit(`${this.componentPath}/vulnerabilities`);
+      await openFromReact(this.reactScreens, insight);
 
-      await openFromReact(
-        this.reactScreens,
-        `${this.componentPath}/insights?vuln=${encodeURIComponent(this.vulnIds[1])}`
-      );
+      assert.strictEqual(currentURL(), insight);
 
-      assert.strictEqual(
-        currentURL().split('?')[0],
-        `${this.componentPath}/insights`
-      );
+      const [detailsScreen, insightsScreen] = this.reactScreens;
 
-      const shown = find(
-        '[data-test-sbomComponentInsights-vulnerabilities-id]'
-      ).textContent.trim();
-
-      assert.strictEqual(
-        new URL(currentURL(), 'https://x').searchParams.get('vuln'),
-        shown
-      );
-
-      assert.strictEqual(shown, this.vulnIds[1]);
+      assert.strictEqual(this.reactScreens.length, 2);
+      assert.true(detailsScreen.destroyed, 'the details are taken down');
+      assert.strictEqual(insightsScreen.name, 'Sbom');
+      assert.false(insightsScreen.destroyed, 'the insights are drawn by React');
     });
   });
 

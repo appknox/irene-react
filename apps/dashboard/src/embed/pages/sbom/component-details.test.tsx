@@ -40,7 +40,7 @@ describe('the SBOM component details as a host mounts them', () => {
   });
 
   it.each(['overview', 'vulnerabilities'] as const)(
-    'opens the component the address names on its %s tab, ahead of the insights catch-all',
+    'opens the component the address names on its %s tab, ahead of the catch-all',
     async (tab) => {
       const page = buildComponentPage();
       const spies = mockComponentPage(page);
@@ -80,15 +80,16 @@ describe('the SBOM component details as a host mounts them', () => {
     ).toHaveLength(1);
   });
 
-  it('leaves the insights address to the host, drawing and reading nothing', async () => {
+  /* irene has no such page. Unmatched, the address would send the reader to the apps list. */
+  it('leaves an address below a component that has no page as it is, drawing and reading nothing', async () => {
     const page = buildComponentPage();
     const spies = mockComponentPage(page);
 
     setHostNavigation(askHost);
-    mountAt(`${page.base}/0/insights`);
+    mountAt(`${page.base}/0/unknown`);
     await wait(50);
 
-    expect(window.location.pathname).toBe(`${page.base}/0/insights`);
+    expect(window.location.pathname).toBe(`${page.base}/0/unknown`);
     expect(query('sbom-component-page')).toBeNull();
     expect(spies.component).not.toHaveBeenCalled();
     expect(askHost).not.toHaveBeenCalled();

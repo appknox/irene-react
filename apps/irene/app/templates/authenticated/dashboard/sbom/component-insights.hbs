@@ -1,8 +1,19 @@
-{{page-title (t 'sbomModule.componentInsights.title')}}
-
-<AkBreadcrumbs::AutoTrail class='pt-2 pb-3' />
-
-<Sbom::ComponentInsights
-  @sbomComponent={{@model.sbomComponent}}
-  @vuln={{this.vuln}}
-/>
+{{! A component's insights are one page of the React SBOM screen, which draws the page, names the
+    browser tab and draws the trail. This route is kept for the trail: its controller names the
+    page's step and holds the vulnerability the step returns to.
+    Keyed by the component and the parent it is opened under, as component details are. A change of
+    vulnerability is React's own and keeps the screen. }}
+{{#each
+  (array
+    (concat
+      @model.queryParams.sbom_component_id
+      ':'
+      @model.queryParams.sbom_component_parent_id
+    )
+  )
+  key='@identity'
+}}
+  <ReactComponent @name='Sbom'>
+    <Sbom::ComponentDetails::SkeletonLoader />
+  </ReactComponent>
+{{/each}}

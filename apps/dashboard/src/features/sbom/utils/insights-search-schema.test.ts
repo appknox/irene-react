@@ -5,10 +5,10 @@ describe('sbomInsightsSearchSchema', () => {
   it.each([
     ['an id', 'CVE-2024-1234', 'CVE-2024-1234'],
     ['an id of digits as text', 1234, '1234'],
-    ['the first of several', ['CVE-2024-1', 'CVE-2024-2'], 'CVE-2024-1'],
-    ['the first of several as text', [1234, 'CVE-2024-2'], '1234'],
+    ['the last of several', ['CVE-2024-1', 'CVE-2024-2'], 'CVE-2024-2'],
+    ['the last of several as text', ['CVE-2024-2', 1234], '1234'],
     ['none for an empty id', '', undefined],
-    ['none when the first of several is empty', ['', 'CVE-2024-2'], undefined],
+    ['none when the last of several is empty', ['CVE-2024-2', ''], undefined],
     ['none for an empty list', [], undefined],
     ['none for an object', { id: 'CVE-2024-1' }, undefined],
     ['none when absent', undefined, undefined],

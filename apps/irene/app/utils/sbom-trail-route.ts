@@ -2,6 +2,7 @@ import type Controller from '@ember/controller';
 import type Transition from '@ember/routing/transition';
 
 import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
+import { insightsVulnFromAddress } from 'irene/utils/sbom-insights-vuln';
 import { scanDetailsQueryOf } from 'irene/utils/sbom-scan-details-view';
 import type { AkBreadcrumbsItemProps } from 'irene/services/ak-breadcrumbs';
 import type InsightsController from 'irene/controllers/authenticated/dashboard/sbom/component-insights';
@@ -34,6 +35,7 @@ export default class SbomTrailRoute extends AkBreadcrumbsRoute {
   #rememberedQuery({
     route,
     models = [],
+    to,
   }: Partial<AkBreadcrumbsItemProps>): Record<string, unknown> {
     if (route === SCAN_DETAILS_ROUTE) {
       const scanDetails = this.controllerFor(route) as ScanDetailsController;
@@ -43,16 +45,28 @@ export default class SbomTrailRoute extends AkBreadcrumbsRoute {
     }
 
     if (route === INSIGHTS_ROUTE) {
-      const { model, vuln } = this.controllerFor(route) as InsightsController;
-      const [componentId, parentId] = models.slice(-2);
+      const vuln = to
+        ? insightsVulnFromAddress(new URL(to, 'https://irene').search)
+        : this.#vulnHeldFor(models);
 
-      const isSameComponent =
-        componentId === model?.sbomComponent.id &&
-        parentId === model?.queryParams.sbom_component_parent_id;
-
-      return isSameComponent && vuln ? { vuln } : {};
+      return vuln ? { vuln } : {};
     }
 
     return {};
+  }
+
+  /* For a step with no address of its own, which React writes as its insights are left. */
+  #vulnHeldFor(models: string[]): string | null {
+    const { model, vuln } = this.controllerFor(
+      INSIGHTS_ROUTE
+    ) as InsightsController;
+
+    const [componentId, parentId] = models.slice(-2);
+
+    const isSameComponent =
+      componentId === model?.sbomComponent.id &&
+      parentId === model?.queryParams.sbom_component_parent_id;
+
+    return isSameComponent ? vuln : null;
   }
 }

@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   sbomAppScansRouteCrumb,
   sbomAppScansTitle,
@@ -15,7 +13,9 @@ import { createEmbeddedScreen } from '../create-screen';
 import { createComponentRoutes } from './component-routes';
 import { handOverCrossing, type RouteCrossing } from './host-crossing';
 import { MountPathContext } from './mount-path';
-import { SbomApps, SbomAppScans, SbomScanDetails } from './pages';
+import { SbomApps, SbomAppScans, SbomComponentWait, SbomScanDetails } from './pages';
+import { SCREEN_ADDRESSES } from './screen-addresses';
+import { useHostMount } from './use-host-mount';
 
 /**
  * The SBOM pages' declaration, as a screen drawn inside the host's own routes.
@@ -24,16 +24,13 @@ import { SbomApps, SbomAppScans, SbomScanDetails } from './pages';
  * address itself: moving between pages pushes, and narrowing a page, which
  * keeps the address, replaces. Every page's `beforeLoad` starts with
  * `handOverCrossing`, so a move between pages is the host's to make. The apps
- * list, past analyses, scan details and component details are here; the rest are
- * still the host's.
+ * list, past analyses, scan details, component details and component insights are
+ * here; the rest are still the host's.
  */
 const SbomScreen = createEmbeddedScreen({
-  basePath: '/dashboard/sbom',
+  ...SCREEN_ADDRESSES,
   defaultPath: '/dashboard/sbom/apps',
   hostRouteOf: (pathname) => pathname,
-
-  /* The component inventory is the host's, so Back and Forward to it are left to the host. */
-  handedOverPaths: ['/dashboard/sbom/component-inventory'],
 
   pages: [
     {
@@ -83,9 +80,9 @@ const SbomScreen = createEmbeddedScreen({
     },
     {
       /*
-        The host's insights, the one page under a component it still draws. Stepping back to it
-        while the screen is still up matches here and draws nothing, rather than redirecting the
-        reader to the apps list. Component details win over this: see `createComponentRoutes`.
+        An address below a component that has no page, for which the host draws its not-found page.
+        Stepping back to it while the screen is still up matches here and draws nothing, rather than
+        redirecting the reader to the apps list. The pages of `createComponentRoutes` win over this.
       */
       path: 'apps/$sbomProjectId/scans/$sbomFileId/components/$',
       beforeLoad: handOverCrossing,
@@ -97,11 +94,11 @@ const SbomScreen = createEmbeddedScreen({
 
 /** The SBOM pages, as the host mounts them. */
 export function Sbom() {
-  const [mountedAt] = useState(() => window.location.pathname);
+  const { mountedAt, isLeaving } = useHostMount();
 
   return (
     <MountPathContext value={mountedAt}>
-      <SbomScreen />
+      {isLeaving ? <SbomComponentWait /> : <SbomScreen />}
     </MountPathContext>
   );
 }

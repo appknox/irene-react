@@ -58,13 +58,13 @@ describe('the vulnerability in the address', () => {
     await waitFor(() => expect(shownId()).toBe('1234'));
   });
 
-  it('opens the first one named by an address that names two', async () => {
+  it('opens the last one named by an address that names two', async () => {
     const page = pageOfThree();
     const [, second, third] = page.vulnerabilities.map(idOf);
 
     await openInsights(page, { search: `?vuln=${second}&vuln=${third}` });
 
-    await waitFor(() => expect(shownId()).toBe(second));
+    await waitFor(() => expect(shownId()).toBe(third));
   });
 
   it('opens the first vulnerability for an empty one', async () => {
