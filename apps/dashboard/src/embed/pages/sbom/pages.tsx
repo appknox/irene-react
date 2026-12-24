@@ -1,5 +1,12 @@
-import { useNavigate, useParams, useRouter, useSearch } from '@tanstack/react-router';
-import { useMemo } from 'react';
+import {
+  useChildMatches,
+  useNavigate,
+  useParams,
+  useRouter,
+  useSearch,
+} from '@tanstack/react-router';
+
+import { use, useMemo } from 'react';
 import { z } from 'zod';
 
 import { requestHostNavigation } from '@irene/ember-bridge/host-navigation';
@@ -19,13 +26,19 @@ import {
   type ScanDetailsSearch,
 } from '@/features/sbom/utils/list-params';
 
+import { hostDrawsTheWait } from '@/embed/screen-wait';
 import { SbomAppScansPage } from '@/features/sbom/pages/app-scans';
 import { SbomAppsPage } from '@/features/sbom/pages/apps';
+import { SbomComponentDetailsPage } from '@/features/sbom/pages/component-details';
+import { SbomComponentPageSkeleton } from '@/features/sbom/pages/component-details/page-skeleton';
 import { SbomScanDetailsPage } from '@/features/sbom/pages/scan-details';
 import { appScansSearchSchema } from '@/features/sbom/utils/app-scans-search-schema';
 import { appsSearchSchema } from '@/features/sbom/utils/apps-search-schema';
 import { sbomPath } from '@/features/sbom/utils/paths';
 import { scanDetailsSearchSchema } from '@/features/sbom/utils/scan-details-search-schema';
+
+import { claimMove } from './in-place-moves';
+import { MountPathContext } from './mount-path';
 
 /* The path segment the past analyses route is declared with; its page is only rendered under it. */
 const appScansParamsSchema = z.object({ sbomProjectId: z.string() });
@@ -33,21 +46,34 @@ const appScansParamsSchema = z.object({ sbomProjectId: z.string() });
 /* The two path segments of the scan details route. */
 const scanParamsSchema = z.object({ sbomProjectId: z.string(), sbomFileId: z.string() });
 
+/* The four path segments of the component details route. */
+const componentParamsSchema = scanParamsSchema.extend({
+  sbomComponentId: z.string(),
+  sbomComponentParentId: z.string(),
+});
+
 /* The targets this screen has a page for; every other one is drawn by the host. */
-const SCREEN_PAGES: ReadonlySet<SbomTarget['page']> = new Set(['apps', 'appScans', 'scanDetails']);
+const SCREEN_PAGES: ReadonlySet<SbomTarget['page']> = new Set([
+  'apps',
+  'appScans',
+  'scanDetails',
+  'componentDetails',
+]);
 
 /**
  * How the embedded screen links to and opens SBOM pages.
  *
  * A page this screen holds is opened by its own router, whose `beforeLoad`
- * hands the crossing to the host where there is one (`handOverCrossing`). Any
- * other page goes to the host straight away, or, with no host to ask, the
+ * hands the crossing to the host where there is one (`handOverCrossing`); a move
+ * about one component is claimed first, so it stays on the screen (`claimMove`).
+ * Any other page goes to the host straight away, or, with no host to ask, the
  * document moves to the address itself.
  *
  * @returns The navigation `SbomNavigationProvider` takes.
  */
 function useEmbeddedSbomNavigation(): SbomNavigation {
   const router = useRouter();
+  const mountedAt = use(MountPathContext);
 
   return useMemo(
     () => ({
@@ -57,6 +83,8 @@ function useEmbeddedSbomNavigation(): SbomNavigation {
         const path = sbomPath(target);
 
         if (SCREEN_PAGES.has(target.page)) {
+          claimMove(path, { mountedAt, isReplace: opts?.replace ?? false });
+
           void router.navigate({ to: path, replace: opts?.replace });
 
           return;
@@ -67,7 +95,7 @@ function useEmbeddedSbomNavigation(): SbomNavigation {
         }
       },
     }),
-    [router]
+    [router, mountedAt]
   );
 }
 
@@ -154,6 +182,39 @@ export function SbomScanDetails() {
         fileId={sbomFileId}
         search={scanDetailsSearchSchema.parse(search)}
         onSearchChange={changeSearch}
+      />
+    </SbomNavigationProvider>
+  );
+}
+
+/** Stands in for a slow component, unless the host still has its own placeholder up. */
+export function SbomComponentWait() {
+  return hostDrawsTheWait() ? null : <SbomComponentPageSkeleton />;
+}
+
+/**
+ * A component's details, routed by the screen's own router. The tab is the child
+ * route that is open, and the page is kept across a change of it.
+ */
+export function SbomComponentDetails() {
+  const navigation = useEmbeddedSbomNavigation();
+
+  const { sbomProjectId, sbomFileId, sbomComponentId, sbomComponentParentId } =
+    componentParamsSchema.parse(useParams({ strict: false }));
+
+  const isVulnerabilities = useChildMatches({
+    select: (matches) => matches.some((match) => match.routeId.endsWith('/vulnerabilities')),
+  });
+
+  return (
+    <SbomNavigationProvider value={navigation}>
+      <SbomComponentDetailsPage
+        key={`${sbomComponentId}:${sbomComponentParentId}`}
+        projectId={sbomProjectId}
+        fileId={sbomFileId}
+        componentId={sbomComponentId}
+        parentId={sbomComponentParentId}
+        tab={isVulnerabilities ? 'vulnerabilities' : 'overview'}
       />
     </SbomNavigationProvider>
   );

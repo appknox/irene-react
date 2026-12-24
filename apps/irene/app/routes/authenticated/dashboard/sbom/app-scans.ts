@@ -1,5 +1,5 @@
 import { service } from '@ember/service';
-import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
+import SbomTrailRoute from 'irene/utils/sbom-trail-route';
 import type Store from 'ember-data/store';
 
 // Kept for the Ember list components, which nothing renders now and Task 15 removes.
@@ -13,7 +13,7 @@ export interface SbomAppScanParam {
   sbom_project_id: string;
 }
 
-export default class AuthenticatedDashboardSbomAppScansRoute extends AkBreadcrumbsRoute {
+export default class AuthenticatedDashboardSbomAppScansRoute extends SbomTrailRoute {
   @service declare store: Store;
 
   // The page is read off the address by the React screen; the route only declares them so they stay in the URL.

@@ -1,10 +1,22 @@
-{{page-title (t 'sbomModule.componentDetails')}}
-
-<AkBreadcrumbs::AutoTrail class='pt-2 pb-3' />
-
-<Sbom::ComponentDetails
-  @sbomComponent={{@model.sbomComponent}}
-  @queryParams={{@model.queryParams}}
-/>
+{{! A component's details are one page of the React SBOM screen, which draws the page and its two
+    tabs itself, names the browser tab and draws the trail. This route is kept for the trail: its
+    controller names the page's step, and insights lead back through it.
+    Keyed by the component and the parent it is opened under, so the screen is mounted again when
+    either changes and stays up when only the tab does. The loading template takes it down on most
+    moves; the key covers one with no loading state. }}
+{{#each
+  (array
+    (concat
+      @model.queryParams.sbom_component_id
+      ':'
+      @model.queryParams.sbom_component_parent_id
+    )
+  )
+  key='@identity'
+}}
+  <ReactComponent @name='Sbom'>
+    <Sbom::ComponentDetails::SkeletonLoader />
+  </ReactComponent>
+{{/each}}
 
 {{outlet}}

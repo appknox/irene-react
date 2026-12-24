@@ -16,6 +16,7 @@ import {
 } from '@tests/sbom-scan-details';
 
 import { renderWithProviders } from '@tests/render';
+import { buildComponentPage, mockComponentPage } from '@tests/sbom-component-details';
 
 import { Sbom } from '.';
 import { handOverCrossing } from './host-crossing';
@@ -142,9 +143,23 @@ describe('crossing from one of the host’s SBOM routes to another', () => {
     expect(askHost).not.toHaveBeenCalled();
   });
 
+  /* The scan's screen hears Back too, and reads the component where irene has not taken it down yet. */
+  it('reads and draws a component Back names while the scan is still up, asking the host nothing', async () => {
+    const page = buildComponentPage();
+    const spies = mockComponentPage(page);
+
+    mountAt(page.scan.path);
+    await element('sbom-scan-details-page');
+    await stepTo(page.path);
+
+    expect(await element('sbom-component-title')).toHaveTextContent(page.component.name);
+    expect(window.location.pathname).toBe(page.path);
+    expect(askHost).not.toHaveBeenCalled();
+    expect(spies.component).toHaveBeenCalledExactlyOnceWith(String(page.component.id));
+  });
+
   /* irene draws these pages, so stepping to one must not send the reader anywhere else. */
   it.each([
-    () => `${scan.path}/components/7/0/overview`,
     () => `${scan.path}/components/7/0/insights`,
     () => '/dashboard/sbom/component-inventory',
   ])('leaves an address irene draws as it is when the browser steps to it', async (addressOf) => {

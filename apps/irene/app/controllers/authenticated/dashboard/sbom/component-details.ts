@@ -7,6 +7,7 @@ import type SbomProjectModel from 'irene/models/sbom-project';
 import type SbomFileModel from 'irene/models/sbom-file';
 import type FileModel from 'irene/models/file';
 import type { AkBreadcrumbsItemProps } from 'irene/services/ak-breadcrumbs';
+import type { ComponentDetailsModel } from 'irene/routes/authenticated/dashboard/sbom/component-details';
 
 export default class AuthenticatedDashboardSbomComponentDetailsController extends Controller {
   @service declare intl: IntlService;
@@ -16,6 +17,7 @@ export default class AuthenticatedDashboardSbomComponentDetailsController extend
     sbomProject: SbomProjectModel;
     sbomFile: SbomFileModel;
     projectLastFile: FileModel;
+    queryParams: ComponentDetailsModel['queryParams'];
   };
 
   get breadcrumbs(): AkBreadcrumbsItemProps {

@@ -3,8 +3,7 @@ import type Transition from '@ember/routing/transition';
 import type Store from 'ember-data/store';
 import { service } from '@ember/service';
 
-import type SbomComponentModel from 'irene/models/sbom-component';
-import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
+import SbomTrailRoute from 'irene/utils/sbom-trail-route';
 import { ScrollToTop } from 'irene/utils/scroll-to-top';
 
 export interface SbomAppScanParam {
@@ -15,17 +14,17 @@ export interface SbomAppScanParam {
 }
 
 export interface ComponentDetailsModel {
-  sbomComponent: SbomComponentModel;
-  projectName: string | undefined;
   queryParams: SbomAppScanParam;
 }
 
 export default class AuthenticatedSbomComponentDetailsRoute extends ScrollToTop(
-  AkBreadcrumbsRoute
+  SbomTrailRoute
 ) {
   @service declare router: RouterService;
   @service declare store: Store;
 
+  // The trail's step names the project, the scan and the app's last file; the template is keyed by the
+  // params. React reads the records again for itself.
   async model(params: SbomAppScanParam) {
     const {
       sbom_project_id,

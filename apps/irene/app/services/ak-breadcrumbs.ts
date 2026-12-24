@@ -22,6 +22,9 @@ export interface AkBreadcrumbsItemProps {
   siblingRoutes?: string[];
   parentCrumb?: Omit<AkBreadcrumbsItemProps, 'fallbackCrumbs'>;
 
+  // Where the step goes, recorded for a page whose trail React draws (see recordStepAddresses)
+  to?: string;
+
   // Available route groups in irene
   routeGroup:
     | 'project/files'
@@ -169,6 +172,41 @@ export default class AkBreadcrumbsService extends Service {
 
     this._saveBreadcrumbItemsToLStorage(items, originRouteName);
     this.breadcrumbItems = items;
+  }
+
+  /**
+   * Records the trail again with the address of each step above the open page.
+   *
+   * irene's own trail works a step's address out when it draws the link. A trail React draws has only
+   * the record, so the address is written into it.
+   *
+   * @param {string} originRouteName - The open page's route, which the trail is recorded under.
+   * @param {Function} rememberedQuery - The query params a step's own link would add to those it names.
+   * `router.urlFor` leaves out what Ember remembers for a record, which LinkTo adds.
+   * @returns {void}
+   */
+  @action recordStepAddresses(
+    originRouteName: string,
+    rememberedQuery: (
+      step: Partial<AkBreadcrumbsItemProps>
+    ) => Record<string, unknown>
+  ): void {
+    const openPage = this.breadcrumbItems.length - 1;
+
+    this.breadcrumbItems = this.breadcrumbItems.map((item, index) => {
+      if (index === openPage) {
+        return item;
+      }
+
+      const query = { ...rememberedQuery(item), ...item.query };
+
+      return {
+        ...item,
+        to: this._getRouteLinkFromCrumbProps({ ...item, query }),
+      };
+    });
+
+    this._saveBreadcrumbItemsToLStorage(this.breadcrumbItems, originRouteName);
   }
 
   /**

@@ -63,3 +63,20 @@ export function scanDetailsViewFromAddress(
     tab: text('tab', defaults.tab),
   };
 }
+
+/**
+ * The query params a link to a scan's view carries, which are those not at their default.
+ *
+ * @param view - The view, as the controller holds it.
+ * @returns The query params.
+ */
+export function scanDetailsQueryOf(
+  view: typeof SCAN_DETAILS_DEFAULT_VIEW
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(SCAN_DETAILS_DEFAULT_VIEW)
+      .map(([key, fallback]) => [key, Reflect.get(view, key), fallback])
+      .filter(([, value, fallback]) => String(value) !== String(fallback))
+      .map(([key, value]) => [key, value])
+  );
+}

@@ -1,4 +1,4 @@
-import { visit, click, findAll } from '@ember/test-helpers';
+import { visit } from '@ember/test-helpers';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupApplicationTest } from 'ember-qunit';
 import Service from '@ember/service';
@@ -7,7 +7,6 @@ import { t } from 'ember-intl/test-support';
 import { module, test } from 'qunit';
 
 import { setupRequiredEndpoints } from 'irene/tests/helpers/acceptance-utils';
-import { assertBreadcrumbsUI } from 'irene/tests/helpers/breadcrumbs-utils';
 import {
   openFromReact,
   setupReactEmbedStub,
@@ -199,7 +198,7 @@ module('Acceptance | breadcrumbs/sbom', function (hooks) {
   });
 
   test('it checks sbom page with tree nodes breadcrumbs', async function (assert) {
-    assert.expect(9);
+    assert.expect(3);
 
     await openFromReact(this.reactScreens, this.scanAddress);
 
@@ -216,17 +215,15 @@ module('Acceptance | breadcrumbs/sbom', function (hooks) {
       t('sbomModule.componentDetails'),
     ];
 
-    assertBreadcrumbsUI(componentTrail, assert);
+    assertRecordedTrail(assert, componentTrail);
 
-    const menuItems = findAll('[data-test-ak-tab-item]');
+    await visit(this.componentAddress.replace('/overview', '/vulnerabilities'));
 
-    await click(menuItems[1].querySelector('a'));
-
-    assertBreadcrumbsUI(componentTrail, assert);
+    assertRecordedTrail(assert, componentTrail);
   });
 
   test('it checks past sbom flow breadcrumbs', async function (assert) {
-    assert.expect(7);
+    assert.expect(4);
 
     await openFromReact(this.reactScreens, this.scanAddress);
 
@@ -252,18 +249,15 @@ module('Acceptance | breadcrumbs/sbom', function (hooks) {
 
     await openFromReact(this.reactScreens, this.componentAddress);
 
-    assertBreadcrumbsUI(
-      [
-        t('sbomModule.scaBreadcrumbTitle'),
-        this.scanTitle,
-        t('sbomModule.componentDetails'),
-      ],
-      assert
-    );
+    assertRecordedTrail(assert, [
+      t('sbomModule.scaBreadcrumbTitle'),
+      this.scanTitle,
+      t('sbomModule.componentDetails'),
+    ]);
   });
 
   test('it checks past sbom flow directly from table breadcrumbs', async function (assert) {
-    assert.expect(7);
+    assert.expect(3);
 
     await openFromReact(this.reactScreens, this.pastAnalysesAddress);
 
@@ -284,9 +278,9 @@ module('Acceptance | breadcrumbs/sbom', function (hooks) {
 
     await openFromReact(this.reactScreens, this.componentAddress);
 
-    assertBreadcrumbsUI(
-      [...scanTrail, t('sbomModule.componentDetails')],
-      assert
-    );
+    assertRecordedTrail(assert, [
+      ...scanTrail,
+      t('sbomModule.componentDetails'),
+    ]);
   });
 });
