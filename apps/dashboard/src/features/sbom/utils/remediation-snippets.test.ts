@@ -17,8 +17,8 @@ describe('upgradeSnippet', () => {
     });
   });
 
-  it.each(['maven', 'other'] as const)('bumps a direct %s dependency in place', (ecosystem) => {
-    expect(upgradeSnippet({ ...upgrade, ecosystem, isTransitive: false })).toEqual({
+  it('bumps a direct maven dependency in place', () => {
+    expect(upgradeSnippet({ ...upgrade, ecosystem: 'maven', isTransitive: false })).toEqual({
       file: 'app/build.gradle.kts',
       code: `dependencies {
     implementation("xerces:xercesimpl:2.12.2")
@@ -54,6 +54,10 @@ describe('upgradeSnippet', () => {
 
 # then: pod update xerces:xercesimpl`,
     });
+  });
+
+  it.each([true, false])('is none for any other ecosystem, transitive %s', (isTransitive) => {
+    expect(upgradeSnippet({ ...upgrade, ecosystem: 'other', isTransitive })).toBeNull();
   });
 });
 

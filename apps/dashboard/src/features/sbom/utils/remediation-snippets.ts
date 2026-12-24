@@ -56,10 +56,15 @@ interface Upgrade {
  * The change that upgrades a dependency, and the file it goes in.
  *
  * A dependency that comes in through another is pinned rather than declared.
- * An ecosystem without its own form gets the Gradle one.
+ * `null` for an ecosystem without a form of its own, whose project a Gradle
+ * snippet would not fit.
  */
 export function upgradeSnippet(upgrade: Upgrade) {
   const { ecosystem, coordinate, fixVersion, advisories, isTransitive } = upgrade;
+
+  if (ecosystem === 'other') {
+    return null;
+  }
 
   if (ecosystem === 'npm') {
     return {
