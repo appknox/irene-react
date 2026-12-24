@@ -26,6 +26,9 @@ export function sbomPath(target: SbomTarget): string {
     case 'componentDetails':
       return `/dashboard/sbom/apps/${target.projectId}/scans/${target.fileId}/components/${target.componentId}/${target.parentId}/${target.tab}`;
 
+    case 'componentInsights':
+      return `/dashboard/sbom/apps/${target.projectId}/scans/${target.fileId}/components/${target.componentId}/${target.parentId}/insights`;
+
     case 'file':
       return `/dashboard/file/${target.fileId}`;
   }

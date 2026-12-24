@@ -43,6 +43,30 @@ export const sbomAppScansCrumb = (projectId: string, appName?: string): RouteBre
   parentCrumb: sbomAppsCrumb(),
 });
 
+/** The browser tab's name for a scan's details. */
+export const sbomScanDetailsTitle = () => `${akMT('scanDetails')} | ${akMT('SBOM')}`;
+
+/**
+ * A scan's components and vulnerabilities, named by the app's last file, under the list of apps.
+ *
+ * @param projectId - The SBOM project the scan is of.
+ * @param fileId - The scan.
+ * @param appName - The name of the app's last file. Without one the title reads `(undefined)`, as irene's does.
+ * @returns The step the page stands for.
+ */
+export const sbomScanDetailsCrumb = (
+  projectId: string,
+  fileId: string,
+  appName?: string
+): RouteBreadcrumb => ({
+  title: `${akMT('sbomModule.allComponentsAndVulnerabilities')} (${appName})`,
+  route: 'authenticated.dashboard.sbom.scan-details',
+  to: sbomPath({ page: 'scanDetails', projectId, fileId }),
+  models: [projectId, fileId],
+  routeGroup: ROUTE_GROUP,
+  parentCrumb: sbomAppsCrumb(),
+});
+
 /** The name a route's `beforeLoad` put in its context, if it did. */
 const appNameOf = (context: unknown) =>
   typeof context === 'object' &&
@@ -55,6 +79,10 @@ const appNameOf = (context: unknown) =>
 /** The past analyses route's own step, from the project in its path and the name its `beforeLoad` loaded. */
 export const sbomAppScansRouteCrumb = ({ params, context }: RouteCrumbContext) =>
   sbomAppScansCrumb(params.sbomProjectId, appNameOf(context));
+
+/** The scan details route's own step, from its path and the name its `beforeLoad` loaded. */
+export const sbomScanDetailsRouteCrumb = ({ params, context }: RouteCrumbContext) =>
+  sbomScanDetailsCrumb(params.sbomProjectId, params.sbomFileId, appNameOf(context));
 
 /* Registered so a step the host recorded under this route name reads back as this page. */
 registerCrumbs(() => [sbomAppsCrumb()]);

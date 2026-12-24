@@ -22,7 +22,7 @@ export function SbomNoScanModal({ onClose }: Readonly<{ onClose: () => void }>) 
             <FileNotFound aria-hidden />
           </div>
 
-          <AkDivider className="my-3.5" />
+          <AkDivider className="my-5.25" />
 
           <div className="flex flex-col gap-1 px-3.5 pb-3.5">
             <AkTypography color="textSecondary" data-test-sbom-apps-no-scan-description>

@@ -62,6 +62,7 @@ export type DateTimeStyle =
   | 'longDate'
   | 'ordinalDate'
   | 'dayMonthYear'
+  | 'monthDayYear'
   | 'time'
   | 'dateTime'
   | 'longDateTime';
@@ -82,6 +83,9 @@ const STYLE_TOKENS: Record<string, string> = {
 
   /** The day with two digits and the month shortened, as the SBOM tables are written: "03 Apr 2026". */
   dayMonthYear: 'DD MMM YYYY',
+
+  /** The month shortened before a two-digit day, as a scan's summary is written: "Apr 03, 2026". */
+  monthDayYear: 'MMM DD, YYYY',
 
   /** The time of day, on the clock the language keeps: "8:02 PM", "20:02". */
   time: DateTimeFormat.LT,

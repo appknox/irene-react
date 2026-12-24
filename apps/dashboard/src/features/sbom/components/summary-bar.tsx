@@ -49,7 +49,7 @@ export function SbomSummaryBar({ items }: Readonly<{ items: SbomSummaryBarItem[]
             </AkTypography>
           </div>
 
-          <AkTypography className="mx-1">-</AkTypography>
+          <AkTypography className="mx-1.75">-</AkTypography>
 
           {item.onValueClick ? (
             <button type="button" onClick={item.onValueClick} className="cursor-pointer">
@@ -78,7 +78,7 @@ export function SbomSummaryBar({ items }: Readonly<{ items: SbomSummaryBarItem[]
               <button
                 type="button"
                 aria-label={akMT('sbomModule.newFeature')}
-                className="ml-1 inline-flex rounded-xs bg-new-feature-surface p-0.75"
+                className="ml-1.75 inline-flex rounded-xs bg-new-feature-surface p-0.75"
                 data-test-sbom-summary-bar-new-feature
               >
                 <AkIcon name="mdi:wand" className="size-4 text-new-feature" />
@@ -87,7 +87,7 @@ export function SbomSummaryBar({ items }: Readonly<{ items: SbomSummaryBarItem[]
           )}
 
           {!item.hideDivider && (
-            <AkDivider direction="vertical" color="dark" className="mx-1 h-4.5" />
+            <AkDivider direction="vertical" color="dark" className="mx-1.75 h-4.5" />
           )}
         </div>
       ))}

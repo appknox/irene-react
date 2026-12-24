@@ -21,7 +21,7 @@ export const INVENTORY_MIN_SEARCH_LENGTH = 3;
 export const TREE_ROOT_PAGE_SIZE = 25;
 export const TREE_CHILD_PAGE_SIZE = 15;
 
-type SearchValue = string | number | null | undefined;
+type SearchValue = string | number | boolean | null | undefined;
 
 /*
   Every key is optional: a filter that has been cleared is left out of the
@@ -88,7 +88,7 @@ const readText = (value: SearchValue) =>
 const readOptionalText = (value: SearchValue) => readText(value) || null;
 
 /** Keeps only the keys that hold a value, so a cleared filter leaves the address. */
-const withoutBlanks = <T extends Record<string, string | number | null | undefined>>(search: T) =>
+const withoutBlanks = <T extends Record<string, SearchValue>>(search: T) =>
   Object.fromEntries(
     Object.entries(search).filter(
       ([, value]) => value !== null && value !== undefined && value !== ''
@@ -195,12 +195,16 @@ export interface ScanDetailsParams {
   reachability: string | null;
   /** Insights lists the components with a reachability finding; complete lists them all. */
   view: ScanDetailsView;
+  /** Whether an address without `tab` is the insights view, for as long as this scan is open. */
+  opensOnInsights: boolean;
+  /** The view the address asks for by `tab`, which a change keeps as it is. */
+  addressTab: ScanDetailsView | null;
   tab: 'sbom' | 'aibom';
   /** What the list is shown as, after the forced cases below. */
   viewType: ScanDetailsViewType;
   /** What the SBOM tab goes back to when the user leaves a forced list. */
   sbomViewType: ScanDetailsViewType;
-  /** Insights asks the server for the components that have a reachability finding only. */
+  /** Insights on the SBOM tab asks only for the components that have a reachability finding. */
   onlyReachable: boolean;
   /** `?tab=complete` on a scan with no reachability: the page drops it from the address. */
   hasStaleCompleteTab: boolean;
@@ -210,15 +214,18 @@ export interface ScanDetailsParams {
  * The scan details as the address and the scan name them.
  *
  * An outdated file has no tab bar, so it stays on the SBOM tab as a list. The
- * insights view and the AI-BOM tab are lists too. Insights is the default view
- * of a scan whose reachability completed; `?tab=complete` opens the full SBOM.
+ * insights view and the AI-BOM tab are lists too. `?tab=complete` is the full
+ * SBOM and `?tab=insights` is insights, whatever the reachability has reached.
  *
  * @param search - The address's search.
  * @param file - The scan on screen.
+ * @param opensOnInsights - The view of an address without `tab`; by default,
+ *   insights when this `file`'s reachability has completed.
  */
 export function readScanDetailsParams(
   search: ScanDetailsSearch,
-  file: Pick<SbomFile, 'isOutdated' | 'reachabilityStatus'>
+  file: Pick<SbomFile, 'isOutdated' | 'reachabilityStatus'>,
+  opensOnInsights = isReachabilityCompleted(file)
 ): ScanDetailsParams {
   const isNotOutdated = !file.isOutdated;
   const tab = readOptionalText(search.tab);
@@ -226,8 +233,10 @@ export function readScanDetailsParams(
   const isAiComponent =
     isNotOutdated && readText(search.is_ai_component) === 'true' ? 'true' : 'false';
 
-  const view: ScanDetailsView =
-    isReachabilityCompleted(file) && tab !== 'complete' ? 'insights' : 'complete';
+  const addressTab = tab === 'complete' || tab === 'insights' ? tab : null;
+
+  const asksInsights = addressTab === null ? opensOnInsights : addressTab === 'insights';
+  const view: ScanDetailsView = asksInsights && hasReachability(file) ? 'insights' : 'complete';
 
   // Anything but "tree" is read as the list, since irene's request treats every other value so.
   const sbomViewType: ScanDetailsViewType =
@@ -247,13 +256,19 @@ export function readScanDetailsParams(
     ordering: readOptionalText(search.ordering),
     reachability: readOptionalText(search.reachability),
     view,
+    opensOnInsights,
+    addressTab,
     tab: isAiComponent === 'true' ? 'aibom' : 'sbom',
     viewType: isForcedList ? 'list' : sbomViewType,
     sbomViewType,
-    onlyReachable: view === 'insights',
+    onlyReachable: view === 'insights' && isAiComponent === 'false',
     hasStaleCompleteTab: tab === 'complete' && !hasReachability(file),
   };
 }
+
+/** `'true'` or `'false'` as the boolean it names; nothing stays nothing. */
+const asBoolean = (value: string | null | undefined) =>
+  value === null || value === undefined ? null : value === 'true';
 
 /**
  * The address of a scan's details. A cleared filter, "every type" and the
@@ -263,7 +278,14 @@ export const scanDetailsSearch = (
   params: Partial<
     Omit<
       ScanDetailsParams,
-      'view' | 'tab' | 'viewType' | 'sbomViewType' | 'onlyReachable' | 'hasStaleCompleteTab'
+      | 'view'
+      | 'opensOnInsights'
+      | 'addressTab'
+      | 'tab'
+      | 'viewType'
+      | 'sbomViewType'
+      | 'onlyReachable'
+      | 'hasStaleCompleteTab'
     >
   > & { view?: ScanDetailsView; viewType?: ScanDetailsViewType }
 ): ScanDetailsSearch =>
@@ -273,15 +295,23 @@ export const scanDetailsSearch = (
     component_query: params.query,
     component_type:
       params.componentType !== undefined && params.componentType > -1 ? params.componentType : null,
-    is_dependency: params.isDependency,
+    /* Booleans, so the router does not quote them in an address Ember also reads. */
+    is_dependency: asBoolean(params.isDependency),
     view_type: params.viewType,
-    is_ai_component: params.isAiComponent,
+    is_ai_component: asBoolean(params.isAiComponent),
     ai_artifact_class: params.aiArtifactClass,
     ai_confidence: params.aiConfidence,
     ordering: params.ordering,
     reachability: params.reachability,
     tab: params.view === 'complete' ? 'complete' : null,
   });
+
+/** Whether the search or the type, dependency or reachability filter narrows the list. */
+export const isScanListFiltered = (params: ScanDetailsParams) =>
+  params.query.trim() !== '' ||
+  params.isDependency !== null ||
+  params.componentType > -1 ||
+  params.reachability !== null;
 
 /**
  * What the scan's component request is sent as. The tree asks for the roots

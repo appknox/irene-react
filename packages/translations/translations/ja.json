@@ -2310,6 +2310,7 @@
     },
     "fixedVersions": "Fixed Versions",
     "generatedDate": "Generated Date",
+    "treeView": "Tree View",
     "versionCode": "Version Code",
     "lastSbomAnalysisOn": "Last SCA Analysis On",
     "latestVersion": "Latest Version",

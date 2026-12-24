@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   SBOM_REACHABILITY_SCAN_STATUS,
@@ -6,6 +6,9 @@ import {
   type SbomFile,
 } from '@irene/api/services/sbom';
 
+import { useWebsocketRecord } from '@irene/websocket';
+
+import { sbomKeys } from '@/features/sbom/queries/keys';
 import { fileOptions } from '@/queries/file';
 import { relationState } from '@/relations/relation-state';
 
@@ -80,9 +83,27 @@ export const isReachabilityCompleted = (file: Reachable) =>
  *
  * @param file - The SBOM scan, or nothing while it loads.
  * @param relations.build - Reads the uploaded file the scan ran against, for its version and version code.
+ * @param relations.updates - Reads the scan and its component counts again when the
+ *   server pushes the scan. One caller per screen asks, so a push is read once.
  */
-export function useSbomFile(file: SbomFile | undefined, relations: { build?: boolean } = {}) {
+export function useSbomFile(
+  file: SbomFile | undefined,
+  relations: { build?: boolean; updates?: boolean } = {}
+) {
   const fetchBuild = relations.build === true && file !== undefined;
+
+  const queryClient = useQueryClient();
+
+  useWebsocketRecord('sbom-file', (pushed) => {
+    /* Read again rather than written: the push is not known to carry the whole record. */
+    if (relations.updates === true && file !== undefined && String(pushed.id) === file.id) {
+      void queryClient.invalidateQueries({ queryKey: sbomKeys.file(file.id) });
+
+      void queryClient.invalidateQueries({
+        queryKey: sbomKeys.scanSummary(file.projectId, file.id),
+      });
+    }
+  });
 
   const build = useQuery({
     ...fileOptions(file?.fileId ?? ''),

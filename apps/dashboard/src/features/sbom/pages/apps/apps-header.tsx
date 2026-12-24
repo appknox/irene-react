@@ -60,7 +60,7 @@ export function SbomAppsHeader({
 
   return (
     <header
-      className="mb-3.5 flex w-full flex-col rounded-xs border border-border bg-background"
+      className="mb-7 flex w-full flex-col rounded-xs border border-border bg-background"
       data-test-sbom-apps-header
     >
       <div className="flex w-full items-center justify-between px-4.5 py-3.5">

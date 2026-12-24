@@ -1,7 +1,13 @@
 import * as semver from 'semver';
 
+import {
+  SBOM_REACHABILITY_SCAN_STATUS,
+  type SbomComponent,
+  type SbomFile,
+  type SbomInventoryComponent,
+} from '@irene/api/services/sbom';
+
 import { ENUMS, ENUMS_DISPLAY } from '@irene/enums';
-import type { SbomComponent, SbomInventoryComponent } from '@irene/api/services/sbom';
 import type { MessageId } from '@irene/translations/messages';
 
 /** What the version helpers read, so a scan's component and an inventory row both fit. */
@@ -113,6 +119,18 @@ export const isComponentVulnerable = (component: Pick<SbomComponent, 'vulnerabil
 export const isComponentStale = (
   component: Pick<SbomComponent, 'isStaleVulnData' | 'isStaleVersionData'>
 ) => component.isStaleVulnData || component.isStaleVersionData;
+
+/**
+ * Whether there is nothing to analyse for reachability: only vulnerable
+ * components are analysed, and a completed analysis without a summary passed
+ * the component over.
+ */
+export const isReachabilityNotApplicable = (
+  component: Pick<SbomComponent, 'vulnerabilitiesCount' | 'reachability'>,
+  file: Pick<SbomFile, 'reachabilityStatus'>
+) =>
+  !isComponentVulnerable(component) ||
+  (file.reachabilityStatus === SBOM_REACHABILITY_SCAN_STATUS.COMPLETED && !component.reachability);
 
 /** Whether the component has a reachability verdict worth a summary. */
 export const hasReachabilitySummary = (component: Pick<SbomComponent, 'reachability'>) => {

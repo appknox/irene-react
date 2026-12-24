@@ -6,14 +6,18 @@ import {
   readAppsParams,
   type AppScansParams,
   type AppsParams,
+  type ScanDetailsSearch,
 } from '@/features/sbom/utils/list-params';
 
 import { SbomNavigationProvider } from '@/features/sbom/contexts/navigation-context';
 import { useRouterSbomNavigation } from '@/features/sbom/hooks/use-router-sbom-navigation';
 import { SbomAppScansPage } from '@/features/sbom/pages/app-scans';
 import { SbomAppsPage } from '@/features/sbom/pages/apps';
+import { SbomScanDetailsPage } from '@/features/sbom/pages/scan-details';
+import { scanDetailsSearchSchema } from '@/features/sbom/utils/scan-details-search-schema';
 
 const APP_SCANS_ROUTE = '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans';
+const SCAN_ROUTE = '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans_/$sbomFileId';
 
 /**
  * The apps list as this app's own route draws it.
@@ -64,6 +68,40 @@ export function SbomAppScansRouteScreen() {
         projectId={sbomProjectId}
         params={readAppScansParams(search)}
         onParamsChange={changeParams}
+      />
+    </SbomNavigationProvider>
+  );
+}
+
+/**
+ * A scan's details as this app's own route draws them.
+ *
+ * The whole view is in the address, so a reload or a shared link opens the same
+ * one. A change replaces the entry rather than adding one.
+ */
+export function SbomScanDetailsRouteScreen() {
+  const navigation = useRouterSbomNavigation();
+  const navigate = useNavigate();
+  const { sbomProjectId, sbomFileId } = useParams({ from: SCAN_ROUTE });
+  const search = useSearch({ from: SCAN_ROUTE });
+
+  const changeSearch = (next: ScanDetailsSearch) =>
+    void navigate({
+      to: '/dashboard/sbom/apps/$sbomProjectId/scans/$sbomFileId',
+      params: { sbomProjectId, sbomFileId },
+      replace: true,
+      /* Read back through the route's schema, which is what a typed address holds. */
+      search: scanDetailsSearchSchema.parse(next),
+    });
+
+  return (
+    <SbomNavigationProvider value={navigation}>
+      <SbomScanDetailsPage
+        key={sbomFileId}
+        projectId={sbomProjectId}
+        fileId={sbomFileId}
+        search={search}
+        onSearchChange={changeSearch}
       />
     </SbomNavigationProvider>
   );

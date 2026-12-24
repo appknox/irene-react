@@ -14,6 +14,13 @@ export type SbomTarget =
       parentId: string;
       tab: 'overview' | 'vulnerabilities';
     }
+  | {
+      page: 'componentInsights';
+      projectId: string;
+      fileId: string;
+      componentId: string;
+      parentId: string;
+    }
   /** The file's own page, which is outside the SBOM module. */
   | { page: 'file'; fileId: string };
 

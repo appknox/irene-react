@@ -15,6 +15,8 @@ interface SbomListStateProps {
   emptyDescription?: string;
   /** Classes for the description, for a list whose text is width-limited or centered. */
   emptyDescriptionClassName?: string;
+  /** A control under an empty list's text. */
+  emptyAction?: ReactNode;
   /** The illustration drawn above an empty list's title. */
   illustration: ReactNode;
   /** The columns of the list being waited on; a skeleton of them is drawn while it loads. */
@@ -40,6 +42,7 @@ interface SbomListStateProps {
  * @param props.emptyTitle - What an empty list says.
  * @param props.emptyDescription - A second line under the title.
  * @param props.emptyDescriptionClassName - Classes for that line.
+ * @param props.emptyAction - A control under the description.
  * @param props.illustration - Drawn above an empty list's title.
  * @param props.skeletonColumns - The columns to draw skeleton rows for.
  * @param props.height - A CSS height for the box.
@@ -52,6 +55,7 @@ export function SbomListState({
   emptyTitle,
   emptyDescription,
   emptyDescriptionClassName,
+  emptyAction,
   illustration,
   skeletonColumns,
   height = '500px',
@@ -102,19 +106,23 @@ export function SbomListState({
         <div className="flex w-full flex-col items-center justify-center">
           {illustration}
 
-          <AkTypography variant="h5" data-test-sbom-list-state-empty-title>
-            {emptyTitle}
-          </AkTypography>
-
-          {emptyDescription && (
-            <AkTypography
-              color="textSecondary"
-              className={emptyDescriptionClassName}
-              data-test-sbom-list-state-empty-description
-            >
-              {emptyDescription}
+          <div className="mt-3.5 flex flex-col items-center gap-1.75">
+            <AkTypography variant="h5" data-test-sbom-list-state-empty-title>
+              {emptyTitle}
             </AkTypography>
-          )}
+
+            {emptyDescription && (
+              <AkTypography
+                color="textSecondary"
+                className={emptyDescriptionClassName}
+                data-test-sbom-list-state-empty-description
+              >
+                {emptyDescription}
+              </AkTypography>
+            )}
+
+            {emptyAction}
+          </div>
         </div>
       )}
     </div>

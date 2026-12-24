@@ -1,4 +1,4 @@
-import type { ApiSbomComponentExport } from '@irene/api/services/sbom';
+import type { ApiSbomComponentExport, ApiSbomFile } from '@irene/api/services/sbom';
 import type { ApiSubmission } from '@irene/api/services/submission';
 
 /*
@@ -41,6 +41,7 @@ export const API_RECORD_TYPES = [
   'offsec-scan',
   'knoxiq-scan',
   'sbom-component-export',
+  'sbom-file',
   'store-release-readiness-scan',
 ] as const;
 
@@ -56,6 +57,7 @@ export type ApiRecordType = (typeof API_RECORD_TYPES)[number];
 export interface ApiRecordShapes {
   submission: ApiSubmission;
   'sbom-component-export': ApiSbomComponentExport;
+  'sbom-file': ApiSbomFile;
 }
 
 /** The shape a record of this type has. */
