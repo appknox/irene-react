@@ -75,3 +75,13 @@
 .view-switch-tabs {
   padding: 0 1em;
 }
+
+.new-badge {
+  height: 14px !important;
+  margin-left: 0.5em;
+
+  span {
+    margin: 0 0.45em !important;
+    font-size: 0.643rem !important;
+  }
+}

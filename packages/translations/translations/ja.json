@@ -2399,7 +2399,106 @@
       "title": "No SBOM Report Found",
       "description": "We could not locate any report associated with this SBOM analysis."
     },
-    "noComponentsFoundFilter": "No components found for the selected filter. Please try a different filter."
+    "noComponentsFoundFilter": "No components found for the selected filter. Please try a different filter.",
+    "cbom": {
+      "title": "CBOM Components",
+      "totalAssets": "暗号アセットの合計",
+      "assetType": {
+        "algorithm": "アルゴリズム",
+        "certificate": "証明書",
+        "protocol": "プロトコル",
+        "keyMaterial": "鍵マテリアル"
+      },
+      "source": {
+        "appCode": "アプリのコード",
+        "thirdPartySdk": "サードパーティSDK",
+        "openSource": "オープンソースプラグイン",
+        "unknown": "特定できません"
+      },
+      "strength": {
+        "weak": "弱い",
+        "review": "要確認",
+        "secure": "安全"
+      },
+      "quantum": {
+        "safe": "安全",
+        "vulnerable": "脆弱",
+        "notApplicable": "対象外",
+        "unknown": "不明",
+        "dependsOnServer": "サーバーに依存",
+        "level": "レベル{level}"
+      },
+      "column": {
+        "asset": "アセット",
+        "type": "種類",
+        "source": "使用元",
+        "strength": "現在の強度",
+        "quantum": "量子コンピューターへの耐性",
+        "actions": "操作"
+      },
+      "hint": {
+        "source": "この暗号がアプリのどこで使われているかを示します。",
+        "strength": "現在の攻撃にどの程度耐えられるかを示します。",
+        "quantum": "NISTのセキュリティレベル（0～5）です。レベル0は、大規模な量子コンピューターで破られる可能性があることを示します。"
+      },
+      "searchPlaceholder": "アセット、コンポーネント、場所を検索",
+      "allAssetTypes": "すべての種類",
+      "allSources": "すべての使用元",
+      "allStrengths": "すべての強度",
+      "viewDetails": "{name}の詳細を表示",
+      "empty": {
+        "title": "暗号は見つかりませんでした",
+        "description": "スキャンは完了し、このファイルに暗号は見つかりませんでした。",
+        "partialDescription": "スキャンは完了し、暗号は見つかりませんでしたが、このファイルには確認できなかった部分があります。下記の制限事項をご確認ください。"
+      },
+      "noResults": {
+        "title": "一致する暗号アセットはありません",
+        "description": "検索条件またはフィルターを変更してください。"
+      },
+      "failed": {
+        "title": "暗号スキャンが完了しませんでした",
+        "description": "このファイルには表示できる結果がありません。問題がないことを示すものではありません。アプリをもう一度アップロードしてスキャンを実行してください。再び失敗する場合は、サポートチームにお問い合わせください。"
+      },
+      "notScanned": {
+        "title": "暗号スキャンは未実施です",
+        "description": "このファイルでは暗号スキャンが実行されていません。"
+      },
+      "loadError": {
+        "title": "暗号アセットを読み込めませんでした",
+        "description": "接続を確認して、もう一度お試しください。"
+      },
+      "detection": {
+        "title": "検出方法",
+        "tools": "使用したツール",
+        "limits": "このスキャンの制限事項",
+        "unresolved": "{count, plural, other {#件の呼び出しは、アプリの実行中にアルゴリズムを選択するため、どれが使われるかをスキャンでは判別できませんでした。}}"
+      },
+      "details": {
+        "title": "暗号アセットの詳細",
+        "assessment": "評価",
+        "properties": "プロパティ",
+        "certificate": "証明書",
+        "reason": "理由",
+        "recommendation": "対応方法",
+        "primitive": "プリミティブ",
+        "keySize": "鍵長",
+        "keySizeInBits": "{bits}ビット",
+        "mode": "モード",
+        "padding": "パディング",
+        "iterations": "反復回数",
+        "detectedBy": "検出ツール",
+        "subject": "サブジェクト",
+        "issuer": "発行者",
+        "validFrom": "有効期間の開始",
+        "validUntil": "有効期間の終了",
+        "foundIn": "検出場所（{count}）",
+        "shownOfTotal": "{total}件のうち最初の{shown}件を表示しています。",
+        "component": "コンポーネント",
+        "source": "使用元",
+        "how": "検出方法",
+        "loadError": "このアセットの詳細を読み込めませんでした"
+      }
+    }
   },
   "scan": "診断",
   "scanned": "scanned",

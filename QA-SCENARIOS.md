@@ -331,6 +331,22 @@ localhost for VAPT and App Monitoring. The marketplace item and the product
 guides are build flags: set `IRENE_ENABLE_MARKETPLACE` or `IRENE_ENABLE_PENDO`
 in `public/runtimeconfig.js`.
 
+## CBOM tab on an SBOM scan
+
+An Ember page, `/dashboard/sbom/apps/<app>/scans/<file>`, whose third tab is drawn by React.
+
+| Scenario                 | How to get there                                             | Expected                                                                            |
+| ------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Open the tab             | Press "CBOM Components"                                      | Counts, filters and the list, weakest first; the URL gains `bom=cbom` and no more   |
+| Reload, Back and Forward | Move between the three tabs, then use the browser's controls | The tab the URL names is open each time                                             |
+| Narrow the list          | Search, or pick a type, source or strength                   | Back to page one; "Clear filters" when nothing matches                              |
+| Open an asset            | Press a row, its arrow, or Enter on it                       | A drawer with the rating, why, and where it was found; closing returns to the row   |
+| How it was detected      | Open the section under the list                              | The tools with their versions, and what the scan could not check                    |
+| Cryptography scan failed | A file whose CBOM scan failed                                | The tab says the scan did not finish; no counts, and no CBOM rows under View Report |
+| Never scanned            | A file from before CBOM scans, also with `?bom=cbom`         | No CBOM tab; the page opens on SBOM and drops the param                             |
+| Outdated scan            | A file with no tab bar, also with `?bom=cbom`                | As it was before: no tabs                                                           |
+| CBOM reports             | View Report on a completed scan                              | A CBOM PDF to generate, with its password, and a CycloneDX JSON                     |
+
 ## Top bar and notifications
 
 No mock scenarios exist for these: notifications come from the server, so they

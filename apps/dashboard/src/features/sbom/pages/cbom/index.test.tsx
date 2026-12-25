@@ -1,0 +1,596 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { delay, http, HttpResponse } from 'msw';
+import { describe, expect, it, onTestFinished } from 'vitest';
+
+import { SbomEndpoints } from '@irene/api/services/sbom/endpoints';
+import { HTTP_STATUS_CODES } from '@irene/constants';
+import { akMT } from '@irene/translations/intl';
+
+import { isScreenHeld, setHostDrawsTheWait } from '@/embed/screen-wait';
+import { buildCryptoAsset, buildCryptoAssetTool } from '@tests/factories';
+import { renderWithProviders } from '@tests/render';
+import { mockCryptoAssets, mockCryptoAssetSummary } from '@tests/sbom';
+import { server } from '@tests/server';
+
+import { SbomCbomPage } from './index';
+
+const SB_FILE_ID = 42;
+
+const openCbom = () => renderWithProviders(<SbomCbomPage sbFileId={SB_FILE_ID} />);
+
+/** The row holding this asset, once the list has arrived. */
+const findRow = async (name: string) => {
+  const row = (await screen.findByText(name)).closest('tr');
+
+  if (!row) {
+    throw new Error(`"${name}" is not in a table row`);
+  }
+
+  return row;
+};
+
+const findSelect = (name: string) => screen.findByRole('combobox', { name });
+
+/** Opens one of the toolbar's selects and takes an option from it. */
+async function choose(select: string, option: string) {
+  const user = userEvent.setup();
+
+  await user.click(await findSelect(select));
+  await user.click(await screen.findByRole('option', { name: option }));
+}
+
+/** Refuses a request until told to answer, so a retry can be seen to work. */
+function failFirst(path: string) {
+  server.use(
+    http.get(`*/${path}`, () => HttpResponse.json({}, { status: HTTP_STATUS_CODES.FORBIDDEN }), {
+      once: true,
+    })
+  );
+}
+
+describe('the summary bar', () => {
+  it('counts every asset, then each type', async () => {
+    const summary = mockCryptoAssetSummary();
+
+    mockCryptoAssets([buildCryptoAsset()]);
+    openCbom();
+
+    const bar = await screen.findByRole('list', { name: akMT('sbomModule.cbom.totalAssets') });
+
+    const counts = within(bar)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+
+    expect(counts).toEqual([
+      `${akMT('sbomModule.cbom.totalAssets')} - ${summary.total}`,
+      `${akMT('sbomModule.cbom.assetType.algorithm')} - ${summary.by_type.algorithm}`,
+      `${akMT('sbomModule.cbom.assetType.certificate')} - ${summary.by_type.certificate}`,
+      `${akMT('sbomModule.cbom.assetType.protocol')} - ${summary.by_type.protocol}`,
+      `${akMT('sbomModule.cbom.assetType.keyMaterial')} - ${summary.by_type.key_material}`,
+    ]);
+  });
+
+  it('leaves out a type the file has none of, as the AI BoM bar does', async () => {
+    mockCryptoAssetSummary({ by_type: { protocol: 0 } });
+    mockCryptoAssets([buildCryptoAsset()]);
+    openCbom();
+
+    const bar = await screen.findByRole('list', { name: akMT('sbomModule.cbom.totalAssets') });
+
+    expect(bar).not.toHaveTextContent(akMT('sbomModule.cbom.assetType.protocol'));
+  });
+});
+
+describe('the list', () => {
+  it('names the columns the design gives it', async () => {
+    mockCryptoAssetSummary();
+    mockCryptoAssets([buildCryptoAsset()]);
+    openCbom();
+
+    const headers = (await screen.findAllByRole('columnheader')).map((th) => th.textContent);
+
+    expect(headers).toEqual([
+      akMT('sbomModule.cbom.column.asset'),
+      akMT('sbomModule.cbom.column.type'),
+      akMT('sbomModule.cbom.column.source'),
+      akMT('sbomModule.cbom.column.strength'),
+      akMT('sbomModule.cbom.column.quantum'),
+      akMT('sbomModule.cbom.column.actions'),
+    ]);
+  });
+
+  it('keeps the order the server answered in, which is weakest first', async () => {
+    const assets = [buildCryptoAsset(), buildCryptoAsset(), buildCryptoAsset()];
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets(assets);
+    openCbom();
+
+    await findRow(assets[0].name);
+
+    const rows = screen.getAllByRole('row').slice(1);
+
+    expect(rows.map((row) => row.textContent?.includes(assets[rows.indexOf(row)].name))).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it.each([
+    ['algorithm', akMT('sbomModule.cbom.assetType.algorithm')],
+    ['certificate', akMT('sbomModule.cbom.assetType.certificate')],
+    ['protocol', akMT('sbomModule.cbom.assetType.protocol')],
+    ['key_material', akMT('sbomModule.cbom.assetType.keyMaterial')],
+  ] as const)('labels the type %s as %s', async (asset_type, label) => {
+    const asset = buildCryptoAsset({ asset_type });
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    openCbom();
+
+    expect(within(await findRow(asset.name)).getByText(label)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['weak', akMT('sbomModule.cbom.strength.weak')],
+    ['review', akMT('sbomModule.cbom.strength.review')],
+    ['secure', akMT('sbomModule.cbom.strength.secure')],
+  ] as const)('labels the strength %s as %s', async (strength, label) => {
+    const asset = buildCryptoAsset({ strength });
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    openCbom();
+
+    expect(within(await findRow(asset.name)).getByText(label)).toBeInTheDocument();
+  });
+
+  it('joins every source an asset was found in, in the order they were given', async () => {
+    const asset = buildCryptoAsset({
+      sources: ['app_code', 'third_party_sdk', 'open_source', 'unknown'],
+    });
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    openCbom();
+
+    const sources = [
+      akMT('sbomModule.cbom.source.appCode'),
+      akMT('sbomModule.cbom.source.thirdPartySdk'),
+      akMT('sbomModule.cbom.source.openSource'),
+      akMT('sbomModule.cbom.source.unknown'),
+    ].join(', ');
+
+    expect(within(await findRow(asset.name)).getByText(sources)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['a level it is safe at', 'safe', 5, 'Level 5 · Safe'],
+    ['level 0, which is a level and not a missing one', 'vulnerable', 0, 'Level 0 · Vulnerable'],
+    ['safe alone where the level is not known', 'safe', null, 'Safe'],
+    ['not applicable', 'not_applicable', null, 'Not applicable'],
+  ] as const)('states %s', async (_case, quantum_status, quantum_level, expected) => {
+    const asset = buildCryptoAsset({ quantum_status, quantum_level });
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    openCbom();
+
+    const cells = within(await findRow(asset.name)).getAllByRole('cell');
+
+    expect(cells[4]).toHaveTextContent(new RegExp(`^${expected}$`));
+  });
+
+  it.each([
+    ['protocol', 'Depends on server'],
+    ['algorithm', 'Unknown'],
+    ['key_material', 'Unknown'],
+    ['certificate', 'Unknown'],
+  ] as const)('words an unknown verdict on a %s as "%s"', async (asset_type, expected) => {
+    const asset = buildCryptoAsset({ asset_type, quantum_status: 'unknown', quantum_level: null });
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    openCbom();
+
+    const cells = within(await findRow(asset.name)).getAllByRole('cell');
+
+    expect(cells[4]).toHaveTextContent(new RegExp(`^${expected}$`));
+  });
+
+  it('shows a name taken from the app as text, whatever markup it holds', async () => {
+    const asset = buildCryptoAsset({ name: '<img src=x onerror=alert(1)> <a href="//evil">k</a>' });
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    openCbom();
+
+    const row = await findRow(asset.name);
+
+    expect(row.querySelector('img')).toBeNull();
+    expect(within(row).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [akMT('sbomModule.cbom.column.source'), akMT('sbomModule.cbom.hint.source')],
+    [akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.hint.strength')],
+    [akMT('sbomModule.cbom.column.quantum'), akMT('sbomModule.cbom.hint.quantum')],
+  ])('explains the %s column from its info icon', async (column, hint) => {
+    const user = userEvent.setup();
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([buildCryptoAsset()]);
+    openCbom();
+
+    const header = await screen.findByRole('columnheader', { name: new RegExp(column) });
+
+    await user.hover(within(header).getByRole('button', { name: hint }));
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(hint);
+  });
+});
+
+describe('narrowing the list', () => {
+  const FILTERS = [
+    [
+      akMT('sbomModule.cbom.column.type'),
+      akMT('sbomModule.cbom.assetType.keyMaterial'),
+      akMT('sbomModule.cbom.allAssetTypes'),
+      ['asset_type', 'key_material'],
+    ],
+    [
+      akMT('sbomModule.cbom.column.source'),
+      akMT('sbomModule.cbom.source.thirdPartySdk'),
+      akMT('sbomModule.cbom.allSources'),
+      ['source', 'third_party_sdk'],
+    ],
+    [
+      akMT('sbomModule.cbom.column.strength'),
+      akMT('sbomModule.cbom.strength.weak'),
+      akMT('sbomModule.cbom.allStrengths'),
+      ['strength', 'weak'],
+    ],
+  ] as const;
+
+  it.each(FILTERS)(
+    'asks for one %s, and for all of them again',
+    async (select, option, all, [param, value]) => {
+      mockCryptoAssetSummary();
+
+      const asked = buildCryptoAsset({
+        asset_type: 'key_material',
+        sources: ['third_party_sdk'],
+        strength: 'weak',
+      });
+
+      const other = buildCryptoAsset({
+        asset_type: 'protocol',
+        sources: ['open_source'],
+        strength: 'secure',
+      });
+
+      const requests = mockCryptoAssets([asked, other]);
+
+      openCbom();
+      await findRow(other.name);
+
+      expect(await findSelect(select)).toHaveTextContent(all);
+
+      await choose(select, option);
+      await waitFor(() => expect(screen.queryByText(other.name)).not.toBeInTheDocument());
+
+      expect(await findRow(asked.name)).toBeInTheDocument();
+      expect(requests.at(-1)?.get(param)).toBe(value);
+
+      await choose(select, all);
+
+      expect(await findRow(other.name)).toBeInTheDocument();
+    }
+  );
+
+  it('searches once the typing stops, not letter by letter', async () => {
+    const user = userEvent.setup();
+    const found = buildCryptoAsset({ name: 'AES-128-CBC' });
+    const other = buildCryptoAsset({ name: 'TLS 1.2' });
+
+    mockCryptoAssetSummary();
+
+    const requests = mockCryptoAssets([found, other]);
+
+    openCbom();
+    await findRow(other.name);
+
+    await user.type(
+      screen.getByPlaceholderText(akMT('sbomModule.cbom.searchPlaceholder')),
+      ' aes '
+    );
+
+    await waitFor(() => expect(screen.queryByText(other.name)).not.toBeInTheDocument());
+
+    expect(await findRow(found.name)).toBeInTheDocument();
+    expect(requests.map((params) => params.get('q'))).toEqual([null, 'aes']);
+  });
+
+  it('asks for everything again once the search is emptied', async () => {
+    const user = userEvent.setup();
+    const asset = buildCryptoAsset();
+
+    mockCryptoAssetSummary();
+
+    const requests = mockCryptoAssets([asset]);
+
+    openCbom();
+    await findRow(asset.name);
+
+    const search = screen.getByPlaceholderText(akMT('sbomModule.cbom.searchPlaceholder'));
+
+    await user.type(search, 'nothing is called this');
+    await screen.findByText(akMT('sbomModule.cbom.noResults.title'));
+    await user.clear(search);
+
+    expect(await findRow(asset.name)).toBeInTheDocument();
+    expect(requests.every((params) => params.get('q') !== '')).toBe(true);
+  });
+
+  it('goes back to the first page, since the page it was on may not exist any more', async () => {
+    const user = userEvent.setup();
+    const assets = Array.from({ length: 30 }, () => buildCryptoAsset({ strength: 'weak' }));
+
+    mockCryptoAssetSummary();
+
+    const requests = mockCryptoAssets(assets);
+
+    openCbom();
+    await findRow(assets[0].name);
+    await user.click(screen.getByRole('button', { name: akMT('next') }));
+    await findRow(assets[25].name);
+
+    await choose(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.strength.weak'));
+    await findRow(assets[0].name);
+
+    expect(requests.map((params) => params.get('offset'))).toEqual(['0', '25', '0']);
+  });
+
+  it('says nothing matched, and clears every filter from there', async () => {
+    const user = userEvent.setup();
+    const asset = buildCryptoAsset({ strength: 'secure' });
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    openCbom();
+    await findRow(asset.name);
+
+    await user.type(
+      screen.getByPlaceholderText(akMT('sbomModule.cbom.searchPlaceholder')),
+      'nothing is called this'
+    );
+
+    expect(await screen.findByText(akMT('sbomModule.cbom.noResults.title'))).toBeInTheDocument();
+    expect(screen.queryByText(akMT('sbomModule.cbom.empty.title'))).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: akMT('clearFilters') }));
+
+    expect(await findRow(asset.name)).toBeInTheDocument();
+
+    expect(screen.getByPlaceholderText(akMT('sbomModule.cbom.searchPlaceholder'))).toHaveValue('');
+  });
+});
+
+describe('paging', () => {
+  it('opens on 25 rows, as the other tabs do, and steps through the rest', async () => {
+    const user = userEvent.setup();
+    const assets = Array.from({ length: 30 }, () => buildCryptoAsset());
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets(assets);
+    openCbom();
+    await findRow(assets[24].name);
+
+    expect(screen.queryByText(assets[25].name)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: akMT('next') }));
+
+    expect(await findRow(assets[25].name)).toBeInTheDocument();
+    expect(screen.queryByText(assets[24].name)).not.toBeInTheDocument();
+  });
+
+  it('changes how many rows a page holds', async () => {
+    const assets = Array.from({ length: 30 }, () => buildCryptoAsset());
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets(assets);
+    openCbom();
+    await findRow(assets[24].name);
+
+    await choose(akMT('recordPerPage'), '10');
+
+    await waitFor(() => expect(screen.queryByText(assets[24].name)).not.toBeInTheDocument());
+
+    expect(await findRow(assets[9].name)).toBeInTheDocument();
+  });
+});
+
+describe('before there is a list', () => {
+  it('holds the place of the page while it loads', async () => {
+    server.use(
+      http.get(`*/${SbomEndpoints.cryptoAssetSummary('*')}`, async () => {
+        await delay('infinite');
+      })
+    );
+
+    openCbom();
+
+    expect(await screen.findByRole('status', { name: akMT('loading') })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('leaves the wait to the host while its own placeholder is up, then shows the list', async () => {
+    const asset = buildCryptoAsset();
+
+    setHostDrawsTheWait(true);
+    onTestFinished(() => setHostDrawsTheWait(false));
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+
+    openCbom();
+
+    expect(screen.queryByRole('status', { name: akMT('loading') })).not.toBeInTheDocument();
+    expect(isScreenHeld()).toBe(true);
+
+    expect(await findRow(asset.name)).toBeInTheDocument();
+    expect(isScreenHeld()).toBe(false);
+  });
+
+  it('says a scan failed rather than showing a clean result, and asks for no list', async () => {
+    const summary = mockCryptoAssetSummary({
+      scan_status: 'failed',
+      total: 0,
+      by_type: { algorithm: 0, certificate: 0, protocol: 0, key_material: 0 },
+    });
+
+    const requests = mockCryptoAssets([]);
+
+    openCbom();
+
+    expect(await screen.findByText(akMT('sbomModule.cbom.failed.title'))).toBeInTheDocument();
+    expect(screen.queryByText(akMT('sbomModule.cbom.empty.title'))).not.toBeInTheDocument();
+    expect(screen.queryByText(akMT('sbomModule.cbom.totalAssets'))).not.toBeInTheDocument();
+    expect(requests).toHaveLength(0);
+
+    /* What it ran and could not look at is still worth reading, and may say why. */
+    await userEvent.click(
+      screen.getByRole('button', { name: akMT('sbomModule.cbom.detection.title') })
+    );
+
+    expect(await screen.findByText(summary.notes[0])).toBeInTheDocument();
+  });
+
+  it('says a file was never scanned, which is not the same as clean', async () => {
+    mockCryptoAssetSummary({ scan_status: 'not_scanned', total: 0, tools: [], notes: [] });
+    openCbom();
+
+    expect(await screen.findByText(akMT('sbomModule.cbom.notScanned.title'))).toBeInTheDocument();
+    expect(screen.queryByText(akMT('sbomModule.cbom.empty.title'))).not.toBeInTheDocument();
+  });
+
+  it('says a finished scan found nothing', async () => {
+    mockCryptoAssetSummary({ total: 0, notes: [], unresolved_count: 0 });
+    openCbom();
+
+    expect(await screen.findByText(akMT('sbomModule.cbom.empty.description'))).toBeInTheDocument();
+  });
+
+  it('does not call a file clean where parts of it could not be checked', async () => {
+    mockCryptoAssetSummary({ total: 0, unresolved_count: 3 });
+    openCbom();
+
+    expect(
+      await screen.findByText(akMT('sbomModule.cbom.empty.partialDescription'))
+    ).toBeInTheDocument();
+
+    expect(screen.queryByText(akMT('sbomModule.cbom.empty.description'))).not.toBeInTheDocument();
+  });
+});
+
+describe('a request that fails', () => {
+  it('offers to read the summary again', async () => {
+    const user = userEvent.setup();
+    const asset = buildCryptoAsset();
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    failFirst(SbomEndpoints.cryptoAssetSummary('*'));
+    openCbom();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      akMT('sbomModule.cbom.loadError.title')
+    );
+
+    await user.click(screen.getByRole('button', { name: akMT('retry') }));
+
+    expect(await findRow(asset.name)).toBeInTheDocument();
+  });
+
+  it('offers to read the list again, keeping the counts and the filters', async () => {
+    const user = userEvent.setup();
+    const asset = buildCryptoAsset();
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    failFirst(SbomEndpoints.cryptoAssets('*'));
+    openCbom();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      akMT('sbomModule.cbom.loadError.title')
+    );
+
+    expect(screen.getByText(akMT('sbomModule.cbom.totalAssets'))).toBeInTheDocument();
+
+    expect(
+      screen.getByPlaceholderText(akMT('sbomModule.cbom.searchPlaceholder'))
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: akMT('retry') }));
+
+    expect(await findRow(asset.name)).toBeInTheDocument();
+  });
+});
+
+describe('how this was detected', () => {
+  const findSection = () =>
+    screen.findByRole('button', { name: akMT('sbomModule.cbom.detection.title') });
+
+  it('is shut until it is asked for', async () => {
+    const summary = mockCryptoAssetSummary();
+
+    mockCryptoAssets([buildCryptoAsset()]);
+    openCbom();
+
+    expect(await findSection()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(summary.notes[0])).not.toBeInTheDocument();
+  });
+
+  it('names each tool with its version and purpose, and what the scan could not tell', async () => {
+    const tool = buildCryptoAssetTool();
+    const summary = mockCryptoAssetSummary({ tools: [tool], unresolved_count: 4 });
+
+    mockCryptoAssets([buildCryptoAsset()]);
+    openCbom();
+    await userEvent.click(await findSection());
+
+    const entry = (await screen.findByText(`${tool.name} ${tool.version}`)).closest('li');
+
+    expect(entry).toHaveTextContent(tool.purpose);
+    expect(screen.getByText(summary.notes[0])).toBeInTheDocument();
+
+    expect(
+      screen.getByText(akMT('sbomModule.cbom.detection.unresolved', { count: 4 }))
+    ).toBeInTheDocument();
+  });
+
+  it('claims no limits where the scan reported none', async () => {
+    mockCryptoAssetSummary({ notes: [], unresolved_count: 0 });
+    mockCryptoAssets([buildCryptoAsset()]);
+    openCbom();
+    await userEvent.click(await findSection());
+
+    expect(await screen.findByText(akMT('sbomModule.cbom.detection.tools'))).toBeInTheDocument();
+
+    expect(screen.queryByText(akMT('sbomModule.cbom.detection.limits'))).not.toBeInTheDocument();
+  });
+
+  it('is left out where the scan reported nothing about itself', async () => {
+    const asset = buildCryptoAsset();
+
+    mockCryptoAssetSummary({ tools: [], notes: [], unresolved_count: 0 });
+    mockCryptoAssets([asset]);
+    openCbom();
+    await findRow(asset.name);
+
+    expect(
+      screen.queryByRole('button', { name: akMT('sbomModule.cbom.detection.title') })
+    ).not.toBeInTheDocument();
+  });
+});

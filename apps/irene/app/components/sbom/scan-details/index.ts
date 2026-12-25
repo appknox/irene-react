@@ -2,15 +2,20 @@ import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
+import { waitForPromise } from '@ember/test-waiters';
+import { task } from 'ember-concurrency';
 import { debounceTask, runTask } from 'ember-lifeline';
 import type IntlService from 'ember-intl/services/intl';
 import type RouterService from '@ember/routing/router-service';
+import type Store from 'ember-data/store';
 
 import { SbomScanStatus, ReachabilityScanStatus } from 'irene/models/sbom-file';
 import type SbomFileModel from 'irene/models/sbom-file';
 import type SbomComponentModel from 'irene/models/sbom-component';
 import type SbomProjectModel from 'irene/models/sbom-project';
 import type SbomScanSummaryModel from 'irene/models/sbom-scan-summary';
+import type SbomFileAdapter from 'irene/adapters/sbom-file';
+import type { SbomCbomSummaryResponse } from 'irene/adapters/sbom-file';
 import type SbomScanDetailsService from 'irene/services/sbom-scan-details';
 import type { SbomScanDetailParam } from 'irene/routes/authenticated/dashboard/sbom/scan-details';
 
@@ -40,6 +45,9 @@ export type AkTreeNodeProps = {
 /** `?tab=complete` selects the unfiltered SBOM (tree); no param means insights. */
 export type SbomScanDetailsView = 'complete' | 'insights';
 
+/** The tabs that list components. The CBOM tab is the React app's, and lists its own. */
+type SbomComponentTab = 'sbom' | 'aibom';
+
 export interface SbomScanDetailsSignature {
   Args: {
     sbomProject: SbomProjectModel;
@@ -48,12 +56,17 @@ export interface SbomScanDetailsSignature {
     queryParams: SbomScanDetailParam;
     /** Live `tab` param; `queryParams` is a snapshot that misses Back/Forward. */
     tab?: string | null;
+    /** Live `bom` param: `cbom` while the CBOM tab is open. */
+    bom?: string | null;
+    /** Live `is_ai_component` param, which says what tab is under the CBOM one. */
+    isAiComponent?: string | null;
   };
 }
 
 export default class SbomScanDetailsComponent extends Component<SbomScanDetailsSignature> {
   @service declare intl: IntlService;
   @service declare router: RouterService;
+  @service declare store: Store;
 
   @service('sbom-scan-details')
   declare sbomScanDetailsService: SbomScanDetailsService;
@@ -61,10 +74,13 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
   @tracked openViewReportDrawer = false;
   @tracked expandedNodes: string[] = [];
   @tracked treeNodes: AkTreeNodeProps[] = [];
-  @tracked activeTab: 'sbom' | 'aibom' = 'sbom';
+  @tracked activeTab: SbomComponentTab | 'cbom' = 'sbom';
   @tracked activeView: SbomScanDetailsView = 'insights';
 
   @tracked sbomViewType: 'tree' | 'list' = 'tree';
+
+  /** Null until it is read, and where it cannot be. */
+  @tracked cbomScanStatus: SbomCbomSummaryResponse['scan_status'] | null = null;
 
   constructor(owner: unknown, args: SbomScanDetailsSignature['Args']) {
     super(owner, args);
@@ -82,6 +98,7 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       ordering,
       reachability,
       tab,
+      bom,
     } = args.queryParams;
 
     // Always set is_ai_component explicitly; outdated files stay pinned to SBOM since they have no tab bar.
@@ -131,6 +148,14 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
         offset: Number(component_offset),
       })
       .reload();
+
+    if (this.canHaveCbom) {
+      if (bom === 'cbom') {
+        this.activeTab = 'cbom';
+      }
+
+      void this.fetchCbomScanStatus.perform();
+    }
   }
 
   get classes() {
@@ -175,6 +200,18 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
 
   get isNotOutdated() {
     return !this.args.sbomFile.isOutdated;
+  }
+
+  /** An outdated file has no tab bar, and an unfinished scan has no results yet. */
+  get canHaveCbom() {
+    return this.isNotOutdated && this.scanStatusCompleted;
+  }
+
+  /** A failed CBOM scan keeps its tab, which says that it failed. */
+  get hasCbom() {
+    return (
+      this.cbomScanStatus !== null && this.cbomScanStatus !== 'not_scanned'
+    );
   }
 
   get isInsightsView() {
@@ -323,6 +360,8 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
 
   @action
   syncTabFromUrl() {
+    this.syncCbomTabFromUrl();
+
     const tab = this.viewForTab(this.args.tab);
 
     if (tab !== this.activeView) {
@@ -346,8 +385,63 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
     this.sbomScanDetailsService.setQueryData({ ...queryParams }).reload();
   }
 
+  /** Opens or leaves the CBOM tab when Back or Forward changes `bom`. */
+  private syncCbomTabFromUrl() {
+    const isInUrl = this.args.bom === 'cbom';
+
+    if (isInUrl === (this.activeTab === 'cbom')) {
+      return;
+    }
+
+    if (!isInUrl) {
+      this.returnToComponentTab();
+    } else if (this.hasCbom) {
+      this.activeTab = 'cbom';
+    }
+  }
+
+  /** Leaves the CBOM tab for the one under it, reading its list again only where another was read since. */
+  private returnToComponentTab() {
+    const { isAiComponent } = this.args;
+    const isAiBom = isAiComponent === 'true';
+
+    if (this.sbomScanDetailsService.isAiComponentFilter === isAiBom) {
+      this.activeTab = isAiBom ? 'aibom' : 'sbom';
+
+      return;
+    }
+
+    this.openComponentTab(isAiBom ? 'aibom' : 'sbom', (queryParams) =>
+      this.replaceUrlParams(queryParams)
+    );
+  }
+
+  /** Put off to its own task: this can be called while the params it changes are being rendered. */
+  private replaceUrlParams(queryParams: Record<string, unknown>) {
+    runTask(this, () =>
+      this.router.replaceWith(this.router.currentRouteName ?? '', {
+        queryParams,
+      })
+    );
+  }
+
   @action
-  selectTab(tab: 'sbom' | 'aibom') {
+  openCbomTab() {
+    this.activeTab = 'cbom';
+    this.router.transitionTo({ queryParams: { bom: 'cbom' } });
+  }
+
+  @action
+  selectTab(tab: SbomComponentTab) {
+    this.openComponentTab(tab, (queryParams) =>
+      this.router.transitionTo({ queryParams })
+    );
+  }
+
+  private openComponentTab(
+    tab: SbomComponentTab,
+    updateUrl: (queryParams: Record<string, unknown>) => void
+  ) {
     this.activeTab = tab;
     const is_ai_component = tab === 'aibom' ? 'true' : 'false';
     const view_type =
@@ -367,9 +461,10 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       ordering: null,
       component_offset: 0,
       view_type: view_type as 'list' | 'tree',
+      bom: null,
     };
 
-    this.router.transitionTo({ queryParams });
+    updateUrl(queryParams);
     this.sbomScanDetailsService
       .setQueryData({
         is_ai_component: queryParams.is_ai_component,
@@ -426,6 +521,26 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       .setLimitOffset({ offset: 0 })
       .reload();
   }
+
+  /** Decides whether there is a CBOM tab. A request that fails leaves the page as it was without one. */
+  fetchCbomScanStatus = task(async () => {
+    const adapter = this.store.adapterFor('sbom-file') as SbomFileAdapter;
+
+    try {
+      const summary = await waitForPromise(
+        adapter.getCbomSummary(this.args.sbomFile.id)
+      );
+
+      this.cbomScanStatus = summary.scan_status;
+    } catch {
+      this.cbomScanStatus = null;
+    }
+
+    if (this.activeTab === 'cbom' && !this.hasCbom) {
+      this.returnToComponentTab();
+      this.replaceUrlParams({ bom: null });
+    }
+  });
 }
 
 declare module '@glint/environment-ember-loose/registry' {

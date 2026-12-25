@@ -9,22 +9,29 @@ description: Bring the vendored Ember app under apps/irene up to a newer irene r
 this repo. It is not a submodule and has no `.git` of its own, so an update is a
 file sync followed by re-applying what this repo adds to it.
 
-**Ten files are this repo's and must survive the sync.** Seven more are
+**Seventeen files are this repo's and must survive the sync.** Nineteen more are
 upstream's with a local change in each. Everything else is upstream's and is
 replaced wholesale.
 
-| This repo's own files                        | What they do                       |
-| -------------------------------------------- | ---------------------------------- |
-| `app/components/react-component/index.hbs`   | The mount point a template renders |
-| `app/components/react-component/index.ts`    | "                                  |
-| `app/modifiers/react-component.ts`           | Mounts a React page on the element |
-| `app/utils/load-embed-script.ts`             | Loads a script from /assets/embed  |
-| `tests/unit/utils/load-embed-script-test.js` | Covers it                          |
-| `app/utils/react-embed.ts`                   | Finds the embed bundle through it  |
-| `app/utils/react-session.ts`                 | Keeps one session across both apps |
-| `tests/unit/utils/react-session-test.js`     | Covers it                          |
-| `app/utils/react-handover.ts`                | Hands a migrated URL to React      |
-| `tests/unit/utils/react-handover-test.js`    | Covers it                          |
+| This repo's own files                                                       | What they do                              |
+| --------------------------------------------------------------------------- | ----------------------------------------- |
+| `app/components/react-component/index.hbs`                                  | The mount point a template renders        |
+| `app/components/react-component/index.ts`                                   | "                                         |
+| `app/modifiers/react-component.ts`                                          | Mounts a React page on the element        |
+| `app/utils/load-embed-script.ts`                                            | Loads a script from /assets/embed         |
+| `tests/unit/utils/load-embed-script-test.js`                                | Covers it                                 |
+| `app/utils/react-embed.ts`                                                  | Finds the embed bundle through it         |
+| `app/utils/react-session.ts`                                                | Keeps one session across both apps        |
+| `tests/unit/utils/react-session-test.js`                                    | Covers it                                 |
+| `app/utils/react-handover.ts`                                               | Hands a migrated URL to React             |
+| `tests/unit/utils/react-handover-test.js`                                   | Covers it                                 |
+| `tests/integration/components/sbom/scan-report-drawer/report-types-test.js` | Covers which report backs each row        |
+| `app/components/sbom/scan-details/cbom-skeleton/index.hbs`                  | Holds the CBOM tab's place until it loads |
+| `app/components/sbom/scan-details/cbom-skeleton/index.scss`                 | "                                         |
+| `app/components/sbom/scan-details/cbom-skeleton/index.ts`                   | "                                         |
+| `tests/integration/components/sbom/scan-details/cbom-tab-test.js`           | Covers the CBOM tab                       |
+| `tests/acceptance/sbom-cbom-tab-test.js`                                    | Covers its place in the URL               |
+| `tests/helpers/react-embed-utils.js`                                        | Stands in for the embed bundle in tests   |
 
 | Upstream file with a local change                                                            | The change                                                                        |
 | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -36,6 +43,17 @@ replaced wholesale.
 | `app/models/sbom-component.ts`                                                               | Reads `sbFile` through `belongsTo().value()`, which type-checks                   |
 | `app/components/sbom/component-details/vulnerabilities/detail-wrapper/reachability/index.ts` | Annotates the mapped segment as `ReasoningSegmentView`                            |
 | `tests/integration/components/cyod/device-table-test.js`                                     | Waits on the row with `waitFor` and `settled` rather than polling the loader away |
+| `app/components/sbom/scan-report-drawer/report-list/index.ts`                                | Picks the SBOM report by `reportType === 'sbom'`, and adds the CBOM report rows   |
+| `app/models/sbom-report.ts`                                                                  | Adds `cbom` to the report types                                                   |
+| `app/adapters/sbom-file.ts`                                                                  | Adds `getCbomSummary`                                                             |
+| `app/routes/authenticated/dashboard/sbom/scan-details.ts`                                    | Adds the `bom` query param                                                        |
+| `app/controllers/authenticated/dashboard/sbom/scan-details.ts`                               | Adds the `bom` query param                                                        |
+| `app/templates/authenticated/dashboard/sbom/scan-details.hbs`                                | Hands `bom` and `is_ai_component` to the component                                |
+| `app/components/sbom/scan-details/index.ts`                                                  | Adds the CBOM tab, and follows `bom` in the URL                                   |
+| `app/components/sbom/scan-details/index.hbs`                                                 | Adds the CBOM tab, which mounts the React screen `SbomCbom`                       |
+| `app/components/sbom/scan-details/index.scss`                                                | Styles the tab's NEW badge                                                        |
+| `translations/en.json`                                                                       | Adds the CBOM tab, badge and report labels (`sbomModule.cbom*`)                   |
+| `translations/ja.json`                                                                       | "                                                                                 |
 
 ---
 
@@ -60,8 +78,19 @@ on it. Everything below that names a tag takes a commit just as well.
 for f in app/authenticators/base.ts app/routes/application.ts ember-cli-build.js \
          .eslintignore .stylelintignore app/models/sbom-component.ts \
          app/components/sbom/component-details/vulnerabilities/detail-wrapper/reachability/index.ts \
-         tests/integration/components/cyod/device-table-test.js; do
-  git -C ../irene show "<current-tag>:$f" | diff - "apps/irene/$f" > "/tmp/irene-$(basename $f).patch"
+         tests/integration/components/cyod/device-table-test.js \
+         app/components/sbom/scan-report-drawer/report-list/index.ts \
+         app/models/sbom-report.ts \
+         app/adapters/sbom-file.ts \
+         app/routes/authenticated/dashboard/sbom/scan-details.ts \
+         app/controllers/authenticated/dashboard/sbom/scan-details.ts \
+         app/templates/authenticated/dashboard/sbom/scan-details.hbs \
+         app/components/sbom/scan-details/index.ts \
+         app/components/sbom/scan-details/index.hbs \
+         app/components/sbom/scan-details/index.scss \
+         translations/en.json \
+         translations/ja.json; do
+  git -C ../irene show "<current-tag>:$f" | diff - "apps/irene/$f" > "/tmp/irene-${f//\//-}.patch"
 done
 ```
 
@@ -74,8 +103,8 @@ table above in the same commit.
 git -C ../irene archive <new-tag> | tar -x -C apps/irene
 ```
 
-`tar` writes only what the archive holds, so the ten local files are untouched
-and the seven patched files are reset to upstream.
+`tar` writes only what the archive holds, so the seventeen local files are untouched
+and the nineteen patched files are reset to upstream.
 
 ## 4. Re-apply the local changes
 
@@ -86,7 +115,7 @@ patch: upstream may have moved the code it hooks into.
 git -C ../irene show "<new-tag>:app/authenticators/base.ts" | diff - apps/irene/app/authenticators/base.ts
 ```
 
-Each of the seven must show its change and nothing else.
+Each of the nineteen must show its change and nothing else.
 
 ## 5. Check what the sync brought
 
@@ -96,7 +125,7 @@ git diff --stat apps/irene | tail -5
 ```
 
 A deleted upstream file is not removed by `tar` — delete any file the new tag no
-longer holds. An untracked file that is neither upstream's nor one of the ten
+longer holds. An untracked file that is neither upstream's nor one of the seventeen
 is drift: read it before keeping it.
 
 ## 6. Verify

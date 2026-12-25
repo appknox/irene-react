@@ -16,6 +16,7 @@ import { SbomReportStatus } from 'irene/models/sbom-report';
 import type SbomFileModel from 'irene/models/sbom-file';
 import type SbomReportModel from 'irene/models/sbom-report';
 import type RealtimeService from 'irene/services/realtime';
+import type SbomFileAdapter from 'irene/adapters/sbom-file';
 import type SbomComponentAdapter from 'irene/adapters/sbom-component';
 import type { SbomAiSummaryResponse } from 'irene/adapters/sbom-component';
 
@@ -38,6 +39,7 @@ export default class SbomScanReportDrawerReportListComponent extends Component<S
 
   @tracked scanReportQueryResponse: SbomScanReportQueryResponse | null = null;
   @tracked aiSummaryData: SbomAiSummaryResponse | null = null;
+  @tracked isCbomScanCompleted = false;
 
   // translation variables
   tPleaseTryAgain: string;
@@ -80,11 +82,18 @@ export default class SbomScanReportDrawerReportListComponent extends Component<S
   }
 
   get latestSbomScanReport() {
-    return this.sbomReports.find((report) => report.reportType !== 'ai_bom');
+    return this.sbomReports.find((report) => report.reportType === 'sbom');
   }
 
   get latestAiBomScanReport() {
     return this.sbomReports.find((report) => report.reportType === 'ai_bom');
+  }
+
+  /** Left out for a CBOM scan that did not complete: its report would read as a clean result. */
+  get latestCbomScanReport() {
+    return this.isCbomScanCompleted
+      ? this.sbomReports.find((report) => report.reportType === 'cbom')
+      : undefined;
   }
 
   /**
@@ -134,10 +143,31 @@ export default class SbomScanReportDrawerReportListComponent extends Component<S
         status: SbomReportStatus.COMPLETED,
         sbomReport: this.latestSbomScanReport,
       },
+      this.latestCbomScanReport && {
+        type: 'pdf' as const,
+        primaryText: this.intl.t('sbomModule.cbomDownloadPdfPrimaryText'),
+        secondaryText: this.intl.t('reportPasswordDetail', {
+          password: this.latestCbomScanReport.reportPassword || '',
+        }),
+        copyText: this.latestCbomScanReport.reportPassword,
+        iconComponent: 'ak-svg/pdf-report' as const,
+        status: this.latestCbomScanReport.pdfStatus,
+        sbomReport: this.latestCbomScanReport,
+      },
+      this.latestCbomScanReport && {
+        type: 'cyclonedx_json_file' as const,
+        primaryText: this.intl.t('sbomModule.cbomDownloadJsonPrimaryText'),
+        secondaryText: this.intl.t('sbomModule.sbomDownloadJsonSecondaryText'),
+        iconComponent: 'ak-svg/json-report' as const,
+        status: SbomReportStatus.COMPLETED,
+        sbomReport: this.latestCbomScanReport,
+      },
     ] as const;
 
     return details.filter(
-      (detail): detail is Exclude<(typeof details)[number], false> =>
+      (
+        detail
+      ): detail is Exclude<(typeof details)[number], false | undefined> =>
         Boolean(detail)
     );
   }
@@ -145,6 +175,7 @@ export default class SbomScanReportDrawerReportListComponent extends Component<S
   observeSbomReportCounter() {
     this.latestSbomScanReport?.reload();
     this.latestAiBomScanReport?.reload();
+    this.latestCbomScanReport?.reload();
   }
 
   removeSbomReportCounterObserver() {
@@ -158,13 +189,39 @@ export default class SbomScanReportDrawerReportListComponent extends Component<S
 
   fetchSbomScanReports = task(async () => {
     try {
-      this.scanReportQueryResponse = (await this.store.query('sbom-report', {
+      const reports = (await this.store.query('sbom-report', {
         sbomFileId: this.args.sbomFile?.id,
       })) as SbomScanReportQueryResponse;
+
+      // Read before the list is shown, so no row appears under a click already on its way.
+      this.isCbomScanCompleted = await this.readIsCbomScanCompleted(reports);
+      this.scanReportQueryResponse = reports;
     } catch (e) {
       this.notify.error(parseError(e, this.tPleaseTryAgain));
     }
   });
+
+  /** Asks how the CBOM scan ended, where it left a report. A request that fails offers no CBOM row. */
+  async readIsCbomScanCompleted(reports: SbomScanReportQueryResponse) {
+    const sbomFileId = this.args.sbomFile?.id;
+    const hasReport = reports
+      .slice()
+      .some((report) => report.reportType === 'cbom');
+
+    if (!sbomFileId || !hasReport) {
+      return false;
+    }
+
+    const adapter = this.store.adapterFor('sbom-file') as SbomFileAdapter;
+
+    try {
+      const summary = await waitForPromise(adapter.getCbomSummary(sbomFileId));
+
+      return summary.scan_status === 'completed';
+    } catch {
+      return false;
+    }
+  }
 
   // Fetch ai_summary independently to read aibom_supported, which this drawer cannot access otherwise.
   fetchAiSummary = task(async () => {

@@ -2399,7 +2399,106 @@
       "title": "No SBOM Report Found",
       "description": "We could not locate any report associated with this SBOM analysis."
     },
-    "noComponentsFoundFilter": "No components found for the selected filter. Please try a different filter."
+    "noComponentsFoundFilter": "No components found for the selected filter. Please try a different filter.",
+    "cbom": {
+      "title": "CBOM Components",
+      "totalAssets": "Total Crypto Assets",
+      "assetType": {
+        "algorithm": "Algorithm",
+        "certificate": "Certificate",
+        "protocol": "Protocol",
+        "keyMaterial": "Key Material"
+      },
+      "source": {
+        "appCode": "App code",
+        "thirdPartySdk": "Third-party SDK",
+        "openSource": "Open-source plugin",
+        "unknown": "Not identified"
+      },
+      "strength": {
+        "weak": "Weak",
+        "review": "Review",
+        "secure": "Secure"
+      },
+      "quantum": {
+        "safe": "Safe",
+        "vulnerable": "Vulnerable",
+        "notApplicable": "Not applicable",
+        "unknown": "Unknown",
+        "dependsOnServer": "Depends on server",
+        "level": "Level {level}"
+      },
+      "column": {
+        "asset": "Asset",
+        "type": "Type",
+        "source": "Source",
+        "strength": "Current Strength",
+        "quantum": "Quantum Security Resistance",
+        "actions": "Actions"
+      },
+      "hint": {
+        "source": "Where in the app this cryptography is used.",
+        "strength": "How well it holds up against today's attacks.",
+        "quantum": "The NIST security level, from 0 to 5. Level 0 means a large quantum computer could break it."
+      },
+      "searchPlaceholder": "Search assets, components, locations",
+      "allAssetTypes": "All asset types",
+      "allSources": "All sources",
+      "allStrengths": "All strength ratings",
+      "viewDetails": "View details of {name}",
+      "empty": {
+        "title": "No cryptography found",
+        "description": "The scan finished and found no cryptography in this file.",
+        "partialDescription": "The scan finished and found no cryptography, but it could not check every part of this file. See the limits listed below."
+      },
+      "noResults": {
+        "title": "No crypto assets match",
+        "description": "Try a different search or filter."
+      },
+      "failed": {
+        "title": "The cryptography scan did not finish",
+        "description": "There are no results to show for this file. This does not mean the file is free of problems. Upload the app again to run the scan. If it fails again, contact the support team."
+      },
+      "notScanned": {
+        "title": "Not scanned for cryptography",
+        "description": "The cryptography scan has not run on this file."
+      },
+      "loadError": {
+        "title": "Could not load the crypto assets",
+        "description": "Check your connection and try again."
+      },
+      "detection": {
+        "title": "How this was detected",
+        "tools": "Tools used",
+        "limits": "Limits of this scan",
+        "unresolved": "{count, plural, one {# call chooses its algorithm while the app is running, so the scan could not tell which one it uses.} other {# calls choose their algorithm while the app is running, so the scan could not tell which ones they use.}}"
+      },
+      "details": {
+        "title": "Crypto Asset Details",
+        "assessment": "Assessment",
+        "properties": "Properties",
+        "certificate": "Certificate",
+        "reason": "Reason",
+        "recommendation": "What to do",
+        "primitive": "Primitive",
+        "keySize": "Key size",
+        "keySizeInBits": "{bits} bits",
+        "mode": "Mode",
+        "padding": "Padding",
+        "iterations": "Iterations",
+        "detectedBy": "Detected by",
+        "subject": "Subject",
+        "issuer": "Issuer",
+        "validFrom": "Valid from",
+        "validUntil": "Valid until",
+        "foundIn": "Found in ({count})",
+        "shownOfTotal": "Showing the first {shown} of {total} places.",
+        "component": "Component",
+        "source": "Source",
+        "how": "How it was found",
+        "loadError": "Could not load the details of this asset"
+      }
+    }
   },
   "scan": "scan(s)",
   "scanned": "scanned",

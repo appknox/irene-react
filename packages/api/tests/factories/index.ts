@@ -15,6 +15,17 @@ export {
 
 export { buildPartner } from '@tests/factories/partner';
 export { buildProject, buildProjectFileTag, buildProjectLastFile } from '@tests/factories/project';
+
+export {
+  buildCryptoAsset,
+  buildCryptoAssetDetail,
+  buildCryptoAssetOccurrence,
+  buildCryptoAssetSummary,
+  buildCryptoAssetTool,
+  buildCryptoCertificate,
+  buildCryptoCertificateDetail,
+} from '@tests/factories/sbom';
+
 export { buildSubmission, buildSubmissionAppData } from '@tests/factories/submission';
 export { buildSsoCheck } from '@tests/factories/sso';
 export { buildUploadedApp, buildPresignedUpload } from '@tests/factories/upload-app';

@@ -17,6 +17,7 @@ export interface SbomComponentQueryParam {
   ordering: string | null;
   reachability: string | null;
   tab?: string | null;
+  bom?: string | null;
 }
 
 export interface SbomScanDetailParam extends SbomComponentQueryParam {
@@ -64,6 +65,9 @@ export default class AuthenticatedDashboardSbomScanDetailsRoute extends AkBreadc
       refreshModel: false,
     },
     tab: {
+      refreshModel: false,
+    },
+    bom: {
       refreshModel: false,
     },
   };

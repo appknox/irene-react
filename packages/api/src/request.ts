@@ -69,10 +69,28 @@ export const SELF_HANDLING_UNAUTHORIZED_API_ENDPOINTS = [
  * ============================================================
  */
 
+/*
+  Same-origin reads as an empty host, but an empty baseURL leaves axios's
+  relative paths ('api/…') to resolve against the page, so on
+  /dashboard/sbom/apps they would hit /dashboard/sbom/api/…. '/' roots them.
+*/
+const apiHost = () => getConfigValue('IRENE_API_HOST') || '/';
+
 /** The axios instance every API request goes through, with the API host and product header set. */
 export const client = axios.create({
-  baseURL: getConfigValue('IRENE_API_HOST'),
+  baseURL: apiHost(),
   headers: { Accept: 'application/json, text/plain, */*', 'X-Product': String(currentProduct()) },
+});
+
+/*
+  Reads the host again for each request. Inside the Ember app this module loads
+  before that app hands its configuration over, so the host above can be the
+  built-in one — which would send this account's credential to another server.
+*/
+client.interceptors.request.use((config) => {
+  config.baseURL = apiHost();
+
+  return config;
 });
 
 /*

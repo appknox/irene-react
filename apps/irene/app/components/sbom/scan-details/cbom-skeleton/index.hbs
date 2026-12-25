@@ -1,0 +1,25 @@
+<div local-class='root' data-test-sbomScanDetails-cbomSkeleton>
+  <div local-class='box'>
+    <AkSkeleton @width='500px' @height='20px' />
+  </div>
+
+  <div local-class='box'>
+    <AkStack @spacing='1.5' class='mb-2'>
+      <AkSkeleton @width='300px' @height='32px' />
+
+      {{#each (array 1 2 3)}}
+        <AkSkeleton @width='164px' @height='32px' />
+      {{/each}}
+    </AkStack>
+
+    {{#each (array 1 2 3 4 5 6 7 8 9 10)}}
+      <AkStack @width='full' @spacing='4' local-class='row'>
+        <AkSkeleton @width='28%' @height='16px' />
+        <AkSkeleton @width='10%' @height='16px' />
+        <AkSkeleton @width='12%' @height='16px' />
+        <AkSkeleton @width='6%' @height='16px' />
+        <AkSkeleton @width='14%' @height='16px' />
+      </AkStack>
+    {{/each}}
+  </div>
+</div>

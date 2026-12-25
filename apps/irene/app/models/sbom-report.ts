@@ -3,7 +3,7 @@ import Model, { attr, belongsTo } from '@ember-data/model';
 import type SbomFileModel from './sbom-file';
 
 export type SbomReportType = 'cyclonedx_json_file' | 'pdf';
-export type SbomReportCategory = 'sbom' | 'ai_bom';
+export type SbomReportCategory = 'sbom' | 'ai_bom' | 'cbom';
 
 export enum SbomReportStatus {
   PENDING = 1,

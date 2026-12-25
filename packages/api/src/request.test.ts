@@ -133,10 +133,29 @@ describe('host resolution', () => {
     expect(fresh.defaults.baseURL).toBe('https://api.appknox.com');
   });
 
-  it('turns a host of / into an empty baseURL', async () => {
+  it('roots a same-origin host of / at the site root', async () => {
     const fresh = await clientWith({ injected: '/' });
 
-    expect(fresh.defaults.baseURL).toBe('');
+    expect(fresh.defaults.baseURL).toBe('/');
+  });
+
+  it('resolves request paths from the site root on a nested page', async () => {
+    const fresh = await clientWith({ injected: '/' });
+
+    expect(fresh.getUri({ url: 'api/organizations' })).toBe('/api/organizations');
+  });
+
+  it('follows a host set after the client was created, as an embedding host sets it', async () => {
+    const lateHost = 'https://late.example.com';
+    const fresh = await clientWith({});
+
+    globalThis.__BUILD_CONFIG__ = { IRENE_API_HOST: lateHost };
+
+    server.use(http.get(`${lateHost}/api/ping`, () => HttpResponse.json({ reached: lateHost })));
+
+    const { data } = await fresh.get<{ reached: string }>('api/ping');
+
+    expect(data.reached).toBe(lateHost);
   });
 });
 

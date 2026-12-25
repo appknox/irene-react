@@ -1,0 +1,124 @@
+import { faker } from '@faker-js/faker';
+
+import type {
+  ApiCryptoAsset,
+  ApiCryptoAssetDetail,
+  ApiCryptoAssetOccurrence,
+  ApiCryptoAssetSummary,
+  ApiCryptoAssetTool,
+  ApiCryptoAssetType,
+  ApiCryptoCertificate,
+  ApiCryptoSource,
+  ApiCryptoStrength,
+} from '@irene/api/services/sbom';
+
+const ASSET_TYPES: ApiCryptoAssetType[] = ['algorithm', 'certificate', 'protocol', 'key_material'];
+const SOURCES: ApiCryptoSource[] = ['app_code', 'third_party_sdk', 'open_source', 'unknown'];
+const STRENGTHS: ApiCryptoStrength[] = ['weak', 'review', 'secure'];
+
+/** One row of the list: what was found, whose code it is in, and how it is rated. */
+export const buildCryptoAsset = (overrides: Partial<ApiCryptoAsset> = {}): ApiCryptoAsset => ({
+  id: faker.number.int({ min: 1, max: 99_999 }),
+  name: `${faker.string.alpha({ length: 3, casing: 'upper' })}-${faker.string.uuid()}`,
+  asset_type: faker.helpers.arrayElement(ASSET_TYPES),
+  sources: [faker.helpers.arrayElement(SOURCES)],
+  strength: faker.helpers.arrayElement(STRENGTHS),
+  quantum_status: 'safe',
+  quantum_level: faker.number.int({ min: 1, max: 5 }),
+  ...overrides,
+});
+
+/** One place in the app an asset was found. */
+export const buildCryptoAssetOccurrence = (
+  overrides: Partial<ApiCryptoAssetOccurrence> = {}
+): ApiCryptoAssetOccurrence => ({
+  location: `${faker.system.directoryPath()}/${faker.string.uuid()}.smali`,
+  component: faker.internet.domainName(),
+  source: faker.helpers.arrayElement(SOURCES),
+  how: faker.lorem.sentence(),
+  ...overrides,
+});
+
+/** The certificate an asset of that type carries. */
+export const buildCryptoCertificate = (
+  overrides: Partial<ApiCryptoCertificate> = {}
+): ApiCryptoCertificate => ({
+  subject: `CN=${faker.internet.domainName()}`,
+  issuer: `CN=${faker.company.name()}`,
+  not_valid_before: faker.date.past().toISOString(),
+  not_valid_after: faker.date.future().toISOString(),
+  ...overrides,
+});
+
+/** Everything known about an algorithm, with every field that can apply to one filled in. */
+export const buildCryptoAssetDetail = (
+  overrides: Partial<ApiCryptoAssetDetail> = {}
+): ApiCryptoAssetDetail => {
+  const occurrences = overrides.occurrences ?? [buildCryptoAssetOccurrence()];
+
+  return {
+    ...buildCryptoAsset({ asset_type: 'algorithm' }),
+    primitive: faker.lorem.word(),
+    reason: faker.lorem.sentence(),
+    recommendation: faker.lorem.sentence(),
+    key_size: faker.helpers.arrayElement([56, 128, 256, 2048]),
+    mode: faker.string.alpha({ length: 5, casing: 'upper' }),
+    padding: faker.string.alpha({ length: 6, casing: 'upper' }),
+    iterations: faker.number.int({ min: 1_000, max: 99_999 }),
+    detected_by: [`${faker.string.uuid()} ${faker.system.semver()}`],
+    certificate: null,
+    occurrences,
+    occurrences_count: occurrences.length,
+    ...overrides,
+  };
+};
+
+/** Everything known about a certificate, which has no primitive, mode, padding or iterations. */
+export const buildCryptoCertificateDetail = (
+  overrides: Partial<ApiCryptoAssetDetail> = {}
+): ApiCryptoAssetDetail =>
+  buildCryptoAssetDetail({
+    asset_type: 'certificate',
+    primitive: '',
+    mode: '',
+    padding: '',
+    iterations: null,
+    certificate: buildCryptoCertificate(),
+    ...overrides,
+  });
+
+/** One tool the scan ran, named and versioned apart as the summary sends it. */
+export const buildCryptoAssetTool = (
+  overrides: Partial<ApiCryptoAssetTool> = {}
+): ApiCryptoAssetTool => ({
+  name: faker.string.uuid(),
+  version: faker.system.semver(),
+  purpose: faker.lorem.sentence(),
+  ...overrides,
+});
+
+/** The summary of a scan that finished, whose total is what its types add up to. */
+export const buildCryptoAssetSummary = ({
+  by_type,
+  ...overrides
+}: Partial<Omit<ApiCryptoAssetSummary, 'by_type'>> & {
+  by_type?: Partial<ApiCryptoAssetSummary['by_type']>;
+} = {}): ApiCryptoAssetSummary => {
+  const countByType = {
+    algorithm: faker.number.int({ min: 1, max: 20 }),
+    certificate: faker.number.int({ min: 1, max: 20 }),
+    protocol: faker.number.int({ min: 1, max: 20 }),
+    key_material: faker.number.int({ min: 1, max: 20 }),
+    ...by_type,
+  };
+
+  return {
+    total: Object.values(countByType).reduce((sum, count) => sum + count, 0),
+    scan_status: 'completed',
+    tools: [buildCryptoAssetTool(), buildCryptoAssetTool()],
+    notes: [faker.lorem.sentence()],
+    unresolved_count: faker.number.int({ min: 2, max: 9 }),
+    ...overrides,
+    by_type: countByType,
+  };
+};

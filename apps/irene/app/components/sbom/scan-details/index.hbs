@@ -1,7 +1,7 @@
 <div
   class='py-1'
   data-test-sbomScanDetails-container
-  {{did-update this.syncTabFromUrl @tab}}
+  {{did-update this.syncTabFromUrl @tab @bom}}
 >
   <Sbom::SummaryHeader>
     <:summary>
@@ -84,6 +84,32 @@
         >
           {{t 'sbomModule.aiBomComponents'}}
         </Akt.tabItem>
+
+        {{#if this.hasCbom}}
+          <Akt.tabItem
+            @id='cbom'
+            @isActive={{eq this.activeTab 'cbom'}}
+            @buttonVariant={{true}}
+            @onTabClick={{this.openCbomTab}}
+            data-test-sbomScanDetails-cbomTab
+          >
+            <:default>
+              {{t 'sbomModule.cbomComponents'}}
+            </:default>
+
+            <:addon>
+              <AkChip
+                @variant='filled'
+                @color='primary'
+                @size='small'
+                @fontWeight='bold'
+                @label={{t 'sbomModule.cbomNewBadge'}}
+                local-class='new-badge'
+                data-test-sbomScanDetails-cbomNewBadge
+              />
+            </:addon>
+          </Akt.tabItem>
+        {{/if}}
       </AkTabs>
     {{/if}}
 
@@ -247,6 +273,16 @@
         @sbomScanSummary={{@sbomScanSummary}}
         data-test-sbomScanDetails-aiBomComponentList-container
       />
+    {{else if this.hasCbom}}
+      <ReactComponent
+        @name='SbomCbom'
+        @props={{hash sbFileId=@sbomFile.id}}
+        data-test-sbomScanDetails-cbom-container
+      >
+        <Sbom::ScanDetails::CbomSkeleton />
+      </ReactComponent>
+    {{else}}
+      <Sbom::ScanDetails::CbomSkeleton />
     {{/if}}
   {{else}}
     <AkStack
