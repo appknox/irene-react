@@ -82,6 +82,47 @@ describe('the summary bar', () => {
   });
 });
 
+describe('the incomplete result warning', () => {
+  const findWarning = () => screen.findByRole('note', { name: warningTitle });
+  const warningTitle = akMT('sbomModule.cbom.incomplete.title');
+
+  it('stands above the counts and the list where code of the app was not read', async () => {
+    const asset = buildCryptoAsset();
+
+    mockCryptoAssetSummary({ is_incomplete: true });
+    mockCryptoAssets([asset]);
+    openCbom();
+
+    const warning = await findWarning();
+    const row = await findRow(asset.name);
+
+    expect(warning).toHaveTextContent(akMT('sbomModule.cbom.incomplete.description'));
+    expect(warning.compareDocumentPosition(row)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('stands above a file nothing was found in too', async () => {
+    mockCryptoAssetSummary({
+      is_incomplete: true,
+      by_type: { algorithm: 0, certificate: 0, protocol: 0, key_material: 0 },
+    });
+
+    openCbom();
+
+    expect(await findWarning()).toBeInTheDocument();
+  });
+
+  it('is not there where all of the code was read', async () => {
+    const asset = buildCryptoAsset();
+
+    mockCryptoAssetSummary({ is_incomplete: false });
+    mockCryptoAssets([asset]);
+    openCbom();
+    await findRow(asset.name);
+
+    expect(screen.queryByRole('note', { name: warningTitle })).not.toBeInTheDocument();
+  });
+});
+
 describe('the list', () => {
   it('names the columns the design gives it', async () => {
     mockCryptoAssetSummary();

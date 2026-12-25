@@ -342,6 +342,7 @@ An Ember page, `/dashboard/sbom/apps/<app>/scans/<file>`, whose third tab is dra
 | Narrow the list          | Search, or pick a type, source or strength                   | Back to page one; "Clear filters" when nothing matches                              |
 | Open an asset            | Press a row, its arrow, or Enter on it                       | A drawer with the rating, why, and where it was found; closing returns to the row   |
 | How it was detected      | Open the section under the list                              | The tools with their versions, and what the scan could not check                    |
+| Code that was not read   | An app with packed code, such as Facebook for Android        | "Incomplete result" above the counts; which code is under "How this was detected"   |
 | Cryptography scan failed | A file whose CBOM scan failed                                | The tab says the scan did not finish; no counts, and no CBOM rows under View Report |
 | Never scanned            | A file from before CBOM scans, also with `?bom=cbom`         | No CBOM tab; the page opens on SBOM and drops the param                             |
 | Outdated scan            | A file with no tab bar, also with `?bom=cbom`                | As it was before: no tabs                                                           |

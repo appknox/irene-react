@@ -97,7 +97,8 @@ export interface ApiCryptoAssetTool {
  * What the cryptography scan of one file came to.
  *
  * `notes` states what the scan could not look at, and `unresolved_count` how many calls
- * choose their algorithm while the app is running.
+ * choose their algorithm while the app is running. `is_incomplete` is set when code of the app
+ * itself could not be read, so it may hold more than was found.
  */
 export interface ApiCryptoAssetSummary {
   total: number;
@@ -106,6 +107,7 @@ export interface ApiCryptoAssetSummary {
   tools: ApiCryptoAssetTool[];
   notes: string[];
   unresolved_count: number;
+  is_incomplete: boolean;
 }
 
 /**

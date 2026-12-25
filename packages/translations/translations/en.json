@@ -2446,6 +2446,10 @@
       "allSources": "All sources",
       "allStrengths": "All strength ratings",
       "viewDetails": "View details of {name}",
+      "incomplete": {
+        "title": "Incomplete result",
+        "description": "Some of this app's code could not be read, so the app may use more cryptography than is listed here. The limits under \"How this was detected\" say which code."
+      },
       "empty": {
         "title": "No cryptography found",
         "description": "The scan finished and found no cryptography in this file.",

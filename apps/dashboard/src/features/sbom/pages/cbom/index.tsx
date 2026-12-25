@@ -9,6 +9,7 @@ import { cryptoAssetsOptions, cryptoAssetSummaryOptions } from '@/queries/sbom';
 import { AssetDrawer } from './components/asset-drawer';
 import { AssetList } from './components/asset-list';
 import { DetectionInfo } from './components/detection-info';
+import { IncompleteWarning } from './components/incomplete-warning';
 import { LoadErrorNotice } from './components/load-error-notice';
 import { NoAssetsNotice } from './components/no-assets-notice';
 import { CbomSkeleton } from './components/skeletons';
@@ -73,6 +74,8 @@ export function SbomCbomPage({ sbFileId }: Readonly<SbomCbomPageProps>) {
 
   return (
     <div className="flex w-full flex-col gap-4 pt-4" data-test-cbom>
+      {summary.data.is_incomplete && <IncompleteWarning />}
+
       {hasAssets && <CbomSummaryBar summary={summary.data} />}
 
       <Panel>

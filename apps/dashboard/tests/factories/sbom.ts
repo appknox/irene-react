@@ -118,6 +118,7 @@ export const buildCryptoAssetSummary = ({
     tools: [buildCryptoAssetTool(), buildCryptoAssetTool()],
     notes: [faker.lorem.sentence()],
     unresolved_count: faker.number.int({ min: 2, max: 9 }),
+    is_incomplete: false,
     ...overrides,
     by_type: countByType,
   };
