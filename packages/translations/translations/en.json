@@ -2446,9 +2446,10 @@
       "allSources": "All sources",
       "allStrengths": "All strength ratings",
       "viewDetails": "View details of {name}",
+      "scope": "This list shows the cryptography found in the app file. Code that the app downloads or decrypts while it runs is not in the file, so it was not checked.",
       "incomplete": {
         "title": "Incomplete result",
-        "description": "Some of this app's code could not be read, so the app may use more cryptography than is listed here. The limits under \"How this was detected\" say which code."
+        "description": "Some of this app's code could not be fully read, so the app may use more cryptography than is listed here. The limits under \"How this was detected\" say which code."
       },
       "empty": {
         "title": "No cryptography found",

@@ -123,6 +123,44 @@ describe('the incomplete result warning', () => {
   });
 });
 
+describe('the line on what was checked', () => {
+  const line = akMT('sbomModule.cbom.scope');
+
+  it('stands above the list of a finished scan', async () => {
+    const asset = buildCryptoAsset();
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    openCbom();
+
+    const row = await findRow(asset.name);
+    const scope = screen.getByText(line);
+
+    expect(scope.compareDocumentPosition(row)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('is there where a finished scan found nothing', async () => {
+    mockCryptoAssetSummary({
+      by_type: { algorithm: 0, certificate: 0, protocol: 0, key_material: 0 },
+    });
+
+    openCbom();
+
+    expect(await screen.findByText(line)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['failed', akMT('sbomModule.cbom.failed.title')],
+    ['not_scanned', akMT('sbomModule.cbom.notScanned.title')],
+  ] as const)('is not there for a scan that is %s', async (scan_status, title) => {
+    mockCryptoAssetSummary({ scan_status });
+    openCbom();
+    await screen.findByText(title);
+
+    expect(screen.queryByText(line)).not.toBeInTheDocument();
+  });
+});
+
 describe('the list', () => {
   it('names the columns the design gives it', async () => {
     mockCryptoAssetSummary();

@@ -12,6 +12,7 @@ import { DetectionInfo } from './components/detection-info';
 import { IncompleteWarning } from './components/incomplete-warning';
 import { LoadErrorNotice } from './components/load-error-notice';
 import { NoAssetsNotice } from './components/no-assets-notice';
+import { ScanScope } from './components/scan-scope';
 import { CbomSkeleton } from './components/skeletons';
 import { CbomSummaryBar } from './components/summary-bar';
 import { useCryptoAssetFilters } from './hooks/use-crypto-asset-filters';
@@ -77,6 +78,8 @@ export function SbomCbomPage({ sbFileId }: Readonly<SbomCbomPageProps>) {
       {summary.data.is_incomplete && <IncompleteWarning />}
 
       {hasAssets && <CbomSummaryBar summary={summary.data} />}
+
+      {summary.data.scan_status === 'completed' && <ScanScope />}
 
       <Panel>
         {hasAssets ? (
