@@ -24,11 +24,26 @@ export default class SbomFileAdapter extends commondrf {
     return `${baseURL}/sb_files`;
   }
 
-  /** Fetches how the cryptography (CBOM) scan of an SBOM file ended. */
-  getCbomSummary(sbomFileId: string | number) {
+  /**
+   * Fetches how the cryptography (CBOM) scan of an SBOM file ended.
+   *
+   * Null where the server has none to give (404). Any other failure rejects, because it says
+   * nothing about whether there is a CBOM.
+   */
+  async getCbomSummary(
+    sbomFileId: string | number
+  ): Promise<SbomCbomSummaryResponse | null> {
     const url = `${this._buildURL('sbom-file', sbomFileId)}/crypto_assets/summary`;
 
-    return this.ajax(url, 'GET') as Promise<SbomCbomSummaryResponse>;
+    try {
+      return await this.ajax(url, 'GET');
+    } catch (error) {
+      if ((error as AdapterError)?.errors?.[0]?.status === '404') {
+        return null;
+      }
+
+      throw error;
+    }
   }
 }
 

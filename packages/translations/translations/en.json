@@ -2436,16 +2436,47 @@
         "quantum": "Quantum Security Resistance",
         "actions": "Actions"
       },
+      "filter": {
+        "keyMaterial": "Key material",
+        "weak": "Weak or deprecated",
+        "review": "Needs review",
+        "secure": "Secure"
+      },
       "hint": {
-        "source": "Where in the app this cryptography is used.",
-        "strength": "How well it holds up against today's attacks.",
-        "quantum": "The NIST security level, from 0 to 5. Level 0 means a large quantum computer could break it."
+        "open": "What {column} means",
+        "source": {
+          "summary": "Whose code or configuration the asset lives in. This decides who can change it.",
+          "appCode": "Your own code, bundled files or configuration, including calls your code makes to platform APIs. Your team can change it directly.",
+          "thirdPartySdk": "Inside a vendor's compiled SDK. The fix has to come from the vendor or from upgrading the SDK.",
+          "openSource": "Inside an open-source plugin or library. Your team can patch it, upgrade it or replace it.",
+          "unknown": "The scan could not tell whose code this is, for example because the app's names are hidden."
+        },
+        "strength": {
+          "summary": "Is this asset acceptable by today's standards? Based on the algorithm, its parameters (mode, key size, iterations, expiry) and how it is used.",
+          "secure": "Meets current standards. No action needed today.",
+          "review": "Not broken, but risky depending on usage, or a parameter could not be confirmed. Needs a human check.",
+          "weak": "Broken or deprecated, such as MD5, SHA-1, a very low KDF cost or a hardcoded key. Fix it."
+        },
+        "quantum": {
+          "summary": "How costly the asset is to break for an attacker with a quantum computer, as a NIST level. Informational; it does not affect Current Strength.",
+          "notApplicable": "The asset is already WEAK today, so quantum resistance is not assessed.",
+          "level0": "No resistance. RSA, elliptic curves and anything built on them, such as most certificates and TLS key exchanges.",
+          "level1": "Baseline resistance. As hard to break as AES-128. Considered secure for the foreseeable future.",
+          "level2": "Just above baseline. As hard to break as finding a SHA-256 collision.",
+          "level3": "Strong. As hard to break as AES-192. A common default for new post-quantum deployments.",
+          "level4": "Very strong. As hard to break as finding a SHA-384 collision.",
+          "level5": "Highest. As hard to break as AES-256. Used where long-term, high-assurance protection is required.",
+          "safe": "No known quantum attack, but the scan could not read enough to give a level.",
+          "dependsOnServer": "The app and the server agree on the key exchange when they connect, so the app file alone cannot show it.",
+          "unknown": "The scan could not tell enough about the asset to give it a level."
+        }
       },
       "searchPlaceholder": "Search assets, components, locations",
       "allAssetTypes": "All asset types",
       "allSources": "All sources",
       "allStrengths": "All strength ratings",
       "viewDetails": "View details of {name}",
+      "shownOfTotal": "Showing {shown, number} of {total, plural, one {# cryptographic asset} other {# cryptographic assets}}. Click a row to see its details.",
       "scope": "This list shows the cryptography found in the app file. Code that the app downloads or decrypts while it runs is not in the file, so it was not checked.",
       "incomplete": {
         "title": "Incomplete result",
@@ -2496,8 +2527,8 @@
         "issuer": "Issuer",
         "validFrom": "Valid from",
         "validUntil": "Valid until",
-        "foundIn": "Found in ({count})",
-        "shownOfTotal": "Showing the first {shown} of {total} places.",
+        "foundIn": "Found in ({count, number})",
+        "shownOfTotal": "Showing the first {shown, number} of {total, number} places.",
         "component": "Component",
         "source": "Source",
         "how": "How it was found",

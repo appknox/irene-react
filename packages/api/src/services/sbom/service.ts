@@ -1,4 +1,4 @@
-import { apiRequest } from '@irene/api/request';
+import { apiRequest, REQUEST_ABORT_TIMEOUT_MS } from '@irene/api/request';
 import { transformPaginatedResponse } from '@irene/api/utils/transforms';
 import type { ApiPageEnvelope } from '@irene/api/utils/pagination';
 
@@ -25,7 +25,11 @@ export default class SbomService {
     params: ApiCryptoAssetListRequest
   ) => {
     const url = SbomEndpoints.cryptoAssets(sbFileId);
-    const page = await apiRequest.get<ApiPageEnvelope<ApiCryptoAsset>>(url, { params });
+
+    const page = await apiRequest.get<ApiPageEnvelope<ApiCryptoAsset>>(url, {
+      params,
+      signal: AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS),
+    });
 
     return transformPaginatedResponse(page);
   };
@@ -38,7 +42,9 @@ export default class SbomService {
    * @returns The asset, why it is rated as it is, and where in the app it is.
    */
   public static readonly getCryptoAsset = (sbFileId: number | string, assetId: number | string) =>
-    apiRequest.get<ApiCryptoAssetDetail>(SbomEndpoints.cryptoAsset(sbFileId, assetId));
+    apiRequest.get<ApiCryptoAssetDetail>(SbomEndpoints.cryptoAsset(sbFileId, assetId), {
+      signal: AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS),
+    });
 
   /**
    * Fetches what the cryptography scan of one file came to.
@@ -47,5 +53,7 @@ export default class SbomService {
    * @returns The counts, how the scan ended, the tools it ran and what it could not look at.
    */
   public static readonly getCryptoAssetSummary = (sbFileId: number | string) =>
-    apiRequest.get<ApiCryptoAssetSummary>(SbomEndpoints.cryptoAssetSummary(sbFileId));
+    apiRequest.get<ApiCryptoAssetSummary>(SbomEndpoints.cryptoAssetSummary(sbFileId), {
+      signal: AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS),
+    });
 }

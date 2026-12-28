@@ -1,5 +1,5 @@
 import Service from '@ember/service';
-import { click, findAll, render } from '@ember/test-helpers';
+import { click, findAll, render, waitUntil } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
@@ -257,7 +257,39 @@ module(
       }
     );
 
-    test('it still offers the SBOM reports where the CBOM summary cannot be read', async function (assert) {
+    test('it lists the SBOM reports without waiting for the CBOM summary', async function (assert) {
+      let answer;
+
+      this.server.get(
+        '/v2/sb_files/:id/crypto_assets/summary',
+        () =>
+          new Promise((resolve) => {
+            answer = () => resolve({ scan_status: 'completed', total: 1 });
+          })
+      );
+
+      this.serveReports(['sbom', 'cbom']);
+
+      const rendered = this.renderDrawer();
+
+      await waitUntil(
+        () => answer && findAll(selectors.reportItem).length === 2
+      );
+
+      answer();
+      await rendered;
+
+      const rows = findAll(selectors.reportItem);
+
+      // Added under the rows that were there, so none moves away from a click.
+      assert.strictEqual(rows.length, 4);
+
+      assert
+        .dom(selectors.primaryText, rows[CBOM_PDF_ROW])
+        .hasText(t('sbomModule.cbomDownloadPdfPrimaryText'));
+    });
+
+    test('it offers the CBOM report where only the summary cannot be read', async function (assert) {
       this.server.get(
         '/v2/sb_files/:id/crypto_assets/summary',
         () => new Response(500, {}, {})
@@ -267,7 +299,7 @@ module(
 
       await this.renderDrawer();
 
-      assert.strictEqual(findAll(selectors.reportItem).length, 2);
+      assert.strictEqual(findAll(selectors.reportItem).length, 4);
 
       const notify = this.owner.lookup('service:notifications');
 

@@ -46,6 +46,7 @@ replaced wholesale.
 | `app/components/sbom/scan-report-drawer/report-list/index.ts`                                | Picks the SBOM report by `reportType === 'sbom'`, and adds the CBOM report rows   |
 | `app/models/sbom-report.ts`                                                                  | Adds `cbom` to the report types                                                   |
 | `app/adapters/sbom-file.ts`                                                                  | Adds `getCbomSummary`                                                             |
+| `tests/unit/adapters/sbom-file-test.js`                                                      | Covers it                                                                         |
 | `app/routes/authenticated/dashboard/sbom/scan-details.ts`                                    | Adds the `bom` query param                                                        |
 | `app/controllers/authenticated/dashboard/sbom/scan-details.ts`                               | Adds the `bom` query param                                                        |
 | `app/templates/authenticated/dashboard/sbom/scan-details.hbs`                                | Hands `bom` and `is_ai_component` to the component                                |

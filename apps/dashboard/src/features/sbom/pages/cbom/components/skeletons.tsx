@@ -1,21 +1,32 @@
 import { akMT } from '@irene/translations/intl';
 import { AkSkeleton } from '@irene/ui/ak-skeleton';
+import { CRYPTO_ASSET_COLUMNS } from '@/features/sbom/pages/cbom/columns';
 
-/** Stands in for the rows of the list while they are on their way. */
+/**
+ * Stands in for the rows of the list while they are on their way.
+ *
+ * It takes the widths of the columns themselves, so nothing moves sideways when they arrive.
+ */
 export function CbomRowsSkeleton() {
   return (
-    <div role="status" aria-label={akMT('loading')} data-test-cbom-rows-skeleton>
+    <div
+      role="status"
+      aria-label={akMT('loading')}
+      className="overflow-hidden"
+      data-test-cbom-rows-skeleton
+    >
+      <div className="h-9 min-w-280 border-y border-border bg-neutral-100" />
+
       {Array.from({ length: 10 }, (_, index) => (
-        <div key={index} className="flex h-10 items-center gap-8 border-t border-divider px-4.25">
-          <AkSkeleton width="28%" height="1rem" />
-
-          <AkSkeleton width="10%" height="1rem" />
-
-          <AkSkeleton width="12%" height="1rem" />
-
-          <AkSkeleton width="6%" height="1rem" />
-
-          <AkSkeleton width="14%" height="1rem" />
+        <div
+          key={index}
+          className="flex h-10 min-w-280 items-center border-b border-divider last:border-b-0"
+        >
+          {CRYPTO_ASSET_COLUMNS.map(({ id, meta }) => (
+            <div key={id} className="px-4.25" style={{ width: meta?.width }}>
+              <AkSkeleton width="70%" height="1rem" />
+            </div>
+          ))}
         </div>
       ))}
     </div>

@@ -11,7 +11,7 @@ import { SbomScanStatus } from 'irene/models/sbom-file';
 import { stubReactEmbed } from 'irene/tests/helpers/react-embed-utils';
 
 const selectors = {
-  tabs: '[data-test-ak-tab-item]',
+  tabs: '[data-test-sbomScanDetails-bomTabs] [data-test-ak-tab-item]',
   sbomTab: '[data-test-sbomScanDetails-sbomTab]',
   aibomTab: '[data-test-sbomScanDetails-aibomTab]',
   cbomTab: '[data-test-sbomScanDetails-cbomTab]',
@@ -148,6 +148,13 @@ module(
         );
       };
 
+      /** Refuses the CBOM summary with this status. */
+      this.refuseCbomSummary = (status) =>
+        this.server.get(
+          '/v2/sb_files/:id/crypto_assets/summary',
+          () => new Response(status, {}, {})
+        );
+
       /** Renders the page as a link with these query params would open it. */
       this.openWith = (params = {}) => {
         this.setProperties({
@@ -201,15 +208,22 @@ module(
       assert.dom(selectors.cbomTab).doesNotExist();
     });
 
-    test('it offers no tab, and breaks nothing, where the summary cannot be read', async function (assert) {
-      this.server.get(
-        '/v2/sb_files/:id/crypto_assets/summary',
-        () => new Response(500, {}, {})
-      );
+    test('it offers no tab where the server knows of no CBOM', async function (assert) {
+      this.refuseCbomSummary(404);
 
       await this.openWith();
 
       assert.dom(selectors.cbomTab).doesNotExist();
+      assert.dom(selectors.sbomTab).exists();
+      assert.dom(selectors.overview).exists();
+    });
+
+    test('it keeps the tab, whose screen offers a retry, where the summary cannot be read', async function (assert) {
+      this.refuseCbomSummary(500);
+
+      await this.openWith();
+
+      assert.dom(selectors.cbomTab).exists();
       assert.dom(selectors.sbomTab).exists();
       assert.dom(selectors.overview).exists();
 
@@ -334,16 +348,23 @@ module(
       }
     );
 
-    test('it falls back where the summary cannot be read', async function (assert) {
-      this.server.get(
-        '/v2/sb_files/:id/crypto_assets/summary',
-        () => new Response(500, {}, {})
-      );
+    test('it falls back where the server knows of no CBOM', async function (assert) {
+      this.refuseCbomSummary(404);
 
       await this.openWith({ bom: 'cbom' });
 
       assert.dom(selectors.overview).exists();
       assert.deepEqual(this.router.replacements, [{ bom: null }]);
+    });
+
+    test('it opens the screen the url names where the summary cannot be read', async function (assert) {
+      this.refuseCbomSummary(500);
+
+      await this.openWith({ bom: 'cbom' });
+
+      assert.dom(selectors.cbomContainer).exists();
+      assert.strictEqual(this.embeds.length, 1);
+      assert.deepEqual(this.router.replacements, []);
     });
 
     test('it follows Back and Forward, without asking for the same list again', async function (assert) {

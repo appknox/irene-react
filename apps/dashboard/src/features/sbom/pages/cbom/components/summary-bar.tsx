@@ -1,8 +1,7 @@
 import { akMT } from '@irene/translations/intl';
 import { AkTypography } from '@irene/ui/ak-typography';
+import { ASSET_TYPES, assetTypeLabel } from '@/features/sbom/pages/cbom/labels';
 import type { ApiCryptoAssetSummary } from '@irene/api/services/sbom';
-
-import { ASSET_TYPES, assetTypeLabel } from '../labels';
 
 interface CbomSummaryBarProps {
   summary: Pick<ApiCryptoAssetSummary, 'total' | 'by_type'>;

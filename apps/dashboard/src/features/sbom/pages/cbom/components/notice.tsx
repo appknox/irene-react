@@ -16,7 +16,7 @@ interface CbomNoticeProps {
  * @param props.title - What is the case.
  * @param props.description - What it means, or what to do about it.
  * @param props.action - A control that does something about it.
- * @param props.isFailure - Has a screen reader announce it, for something that went wrong.
+ * @param props.isFailure - Interrupts a screen reader with it, for something that went wrong.
  */
 export function CbomNotice({
   title,
@@ -26,7 +26,7 @@ export function CbomNotice({
 }: Readonly<CbomNoticeProps>) {
   return (
     <div
-      role={isFailure ? 'alert' : undefined}
+      role={isFailure ? 'alert' : 'status'}
       className="flex w-full flex-col items-center gap-3 px-4.25 py-12 text-center"
       data-test-cbom-notice
     >

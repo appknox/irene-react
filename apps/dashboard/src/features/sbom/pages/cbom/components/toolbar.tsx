@@ -1,17 +1,17 @@
-import { akMT } from '@irene/translations/intl';
-import { AkInput } from '@irene/ui/ak-input';
-
 import {
   ASSET_TYPES,
-  assetTypeLabel,
+  assetTypeFilterLabel,
   sourceLabel,
   SOURCES,
-  strengthLabel,
+  strengthFilterLabel,
   STRENGTHS,
-} from '../labels';
+} from '@/features/sbom/pages/cbom/labels';
+
+import { akMT } from '@irene/translations/intl';
+import { AkInput } from '@irene/ui/ak-input';
+import type { CryptoAssetFilters } from '@/features/sbom/pages/cbom/hooks/use-crypto-asset-filters';
 
 import { FilterSelect } from './filter-select';
-import type { CryptoAssetFilters } from '../hooks/use-crypto-asset-filters';
 
 interface CbomToolbarProps {
   searchText: string;
@@ -54,7 +54,7 @@ export function CbomToolbar({
         label={akMT('sbomModule.cbom.column.type')}
         allLabel={akMT('sbomModule.cbom.allAssetTypes')}
         options={ASSET_TYPES}
-        optionLabel={assetTypeLabel}
+        optionLabel={assetTypeFilterLabel}
         value={filters.asset_type}
         onChange={(asset_type) => onNarrow({ asset_type })}
       />
@@ -72,7 +72,7 @@ export function CbomToolbar({
         label={akMT('sbomModule.cbom.column.strength')}
         allLabel={akMT('sbomModule.cbom.allStrengths')}
         options={STRENGTHS}
-        optionLabel={strengthLabel}
+        optionLabel={strengthFilterLabel}
         value={filters.strength}
         onChange={(strength) => onNarrow({ strength })}
       />

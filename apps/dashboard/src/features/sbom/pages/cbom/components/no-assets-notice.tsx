@@ -1,7 +1,7 @@
 import { akMT } from '@irene/translations/intl';
+import { hasScanLimits } from '@/features/sbom/pages/cbom/scan-limits';
 import type { ApiCryptoAssetSummary } from '@irene/api/services/sbom';
 
-import { hasScanLimits } from '../scan-limits';
 import { CbomNotice } from './notice';
 
 /**

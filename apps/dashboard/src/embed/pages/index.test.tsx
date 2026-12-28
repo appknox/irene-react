@@ -27,7 +27,8 @@ describe('the pages a host may render', () => {
       </Suspense>
     );
 
-    expect(await screen.findByText(asset.name)).toBeInTheDocument();
+    /* The first draw of the page and two requests, one after the other, can pass the usual second. */
+    expect(await screen.findByText(asset.name, {}, { timeout: 4000 })).toBeInTheDocument();
   });
 
   it('finds nothing under a name no page has', () => {

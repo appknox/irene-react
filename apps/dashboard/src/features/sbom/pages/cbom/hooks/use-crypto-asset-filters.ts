@@ -4,8 +4,8 @@ import type { ApiCryptoAssetListRequest } from '@irene/api/services/sbom';
 /** What the list may be narrowed by. */
 export type CryptoAssetFilters = Omit<ApiCryptoAssetListRequest, 'limit' | 'offset'>;
 
-/* How many rows the other tabs of this page open on. */
-const DEFAULT_PAGE_SIZE = 25;
+/** How many rows the other tabs of this page open on. */
+export const DEFAULT_PAGE_SIZE = 25;
 
 /* How long typing has to stop for before it is searched for, as on the other tabs. */
 const SEARCH_DELAY_MS = 500;

@@ -1,9 +1,8 @@
 import { akMT } from '@irene/translations/intl';
 import { AkAccordion } from '@irene/ui/ak-accordion';
 import { AkTypography } from '@irene/ui/ak-typography';
+import { hasScanLimits } from '@/features/sbom/pages/cbom/scan-limits';
 import type { ApiCryptoAssetSummary } from '@irene/api/services/sbom';
-
-import { hasScanLimits } from '../scan-limits';
 
 interface DetectionInfoProps {
   summary: Pick<ApiCryptoAssetSummary, 'tools' | 'notes' | 'unresolved_count'>;

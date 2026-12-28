@@ -5,7 +5,8 @@ import { AkButton } from '@irene/ui/ak-button';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiCryptoAssetDetail, ApiCryptoAssetOccurrence } from '@irene/api/services/sbom';
 
-import { sourceLabel } from '../labels';
+import { sourceLabel } from '@/features/sbom/pages/cbom/labels';
+
 import { DetailSection } from './detail-section';
 
 /* How many places the drawer opens on, so a long list does not bury what is above it. */

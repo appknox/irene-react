@@ -79,8 +79,11 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
 
   @tracked sbomViewType: 'tree' | 'list' = 'tree';
 
-  /** Null until it is read, and where it cannot be. */
+  /** Null until it is read, and where the server has none. */
   @tracked cbomScanStatus: SbomCbomSummaryResponse['scan_status'] | null = null;
+
+  /** True where it could not be read, which leaves open whether there is a CBOM. */
+  @tracked isCbomScanStatusUnread = false;
 
   constructor(owner: unknown, args: SbomScanDetailsSignature['Args']) {
     super(owner, args);
@@ -207,10 +210,11 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
     return this.isNotOutdated && this.scanStatusCompleted;
   }
 
-  /** A failed CBOM scan keeps its tab, which says that it failed. */
+  /** A CBOM scan that failed, or could not be read, keeps its tab, which says so. */
   get hasCbom() {
     return (
-      this.cbomScanStatus !== null && this.cbomScanStatus !== 'not_scanned'
+      this.isCbomScanStatusUnread ||
+      (this.cbomScanStatus !== null && this.cbomScanStatus !== 'not_scanned')
     );
   }
 
@@ -385,6 +389,60 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
     this.sbomScanDetailsService.setQueryData({ ...queryParams }).reload();
   }
 
+  @action
+  openCbomTab() {
+    this.activeTab = 'cbom';
+    this.router.transitionTo({ queryParams: { bom: 'cbom' } });
+  }
+
+  @action
+  selectTab(tab: SbomComponentTab) {
+    this.openComponentTab(tab, (queryParams) =>
+      this.router.transitionTo({ queryParams })
+    );
+  }
+
+  @action
+  handleListViewClick() {
+    this.sbomViewType = 'list';
+    const queryParams = { view_type: 'list' as const };
+
+    this.router.transitionTo({ queryParams });
+    this.sbomScanDetailsService.setQueryData(queryParams).reload();
+  }
+
+  @action
+  collapseAll() {
+    this.expandedNodes = [];
+
+    this.treeNodes = this.treeNodes.map((node) => ({
+      ...node,
+      children: [],
+    }));
+  }
+
+  @action
+  handleSearchInput(event: Event) {
+    const query = (event.target as HTMLInputElement).value;
+
+    debounceTask(this, 'setSearchQuery', query, 500);
+  }
+
+  @action
+  setSearchQuery(query: string) {
+    this.router.transitionTo({
+      queryParams: {
+        component_query: query,
+        component_offset: 0,
+      },
+    });
+
+    this.sbomScanDetailsService
+      .setQueryData({ component_query: query })
+      .setLimitOffset({ offset: 0 })
+      .reload();
+  }
+
   /** Opens or leaves the CBOM tab when Back or Forward changes `bom`. */
   private syncCbomTabFromUrl() {
     const isInUrl = this.args.bom === 'cbom';
@@ -422,19 +480,6 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       this.router.replaceWith(this.router.currentRouteName ?? '', {
         queryParams,
       })
-    );
-  }
-
-  @action
-  openCbomTab() {
-    this.activeTab = 'cbom';
-    this.router.transitionTo({ queryParams: { bom: 'cbom' } });
-  }
-
-  @action
-  selectTab(tab: SbomComponentTab) {
-    this.openComponentTab(tab, (queryParams) =>
-      this.router.transitionTo({ queryParams })
     );
   }
 
@@ -481,48 +526,7 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       .reload();
   }
 
-  @action
-  handleListViewClick() {
-    this.sbomViewType = 'list';
-    const queryParams = { view_type: 'list' as const };
-
-    this.router.transitionTo({ queryParams });
-    this.sbomScanDetailsService.setQueryData(queryParams).reload();
-  }
-
-  @action
-  collapseAll() {
-    this.expandedNodes = [];
-
-    this.treeNodes = this.treeNodes.map((node) => ({
-      ...node,
-      children: [],
-    }));
-  }
-
-  @action
-  handleSearchInput(event: Event) {
-    const query = (event.target as HTMLInputElement).value;
-
-    debounceTask(this, 'setSearchQuery', query, 500);
-  }
-
-  @action
-  setSearchQuery(query: string) {
-    this.router.transitionTo({
-      queryParams: {
-        component_query: query,
-        component_offset: 0,
-      },
-    });
-
-    this.sbomScanDetailsService
-      .setQueryData({ component_query: query })
-      .setLimitOffset({ offset: 0 })
-      .reload();
-  }
-
-  /** Decides whether there is a CBOM tab. A request that fails leaves the page as it was without one. */
+  /** Decides whether there is a CBOM tab. Its screen reports a request that fails, and retries it. */
   fetchCbomScanStatus = task(async () => {
     const adapter = this.store.adapterFor('sbom-file') as SbomFileAdapter;
 
@@ -531,9 +535,10 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
         adapter.getCbomSummary(this.args.sbomFile.id)
       );
 
-      this.cbomScanStatus = summary.scan_status;
+      this.cbomScanStatus = summary?.scan_status ?? null;
+      this.isCbomScanStatusUnread = false;
     } catch {
-      this.cbomScanStatus = null;
+      this.isCbomScanStatusUnread = true;
     }
 
     if (this.activeTab === 'cbom' && !this.hasCbom) {

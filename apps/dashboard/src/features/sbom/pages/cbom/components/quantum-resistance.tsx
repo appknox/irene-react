@@ -1,8 +1,7 @@
 import { akMT } from '@irene/translations/intl';
 import { AkTypography } from '@irene/ui/ak-typography';
+import { quantumStatusLabel } from '@/features/sbom/pages/cbom/labels';
 import type { ApiCryptoAsset } from '@irene/api/services/sbom';
-
-import { quantumStatusLabel } from '../labels';
 
 interface QuantumResistanceProps {
   asset: Pick<ApiCryptoAsset, 'asset_type' | 'quantum_status' | 'quantum_level'>;

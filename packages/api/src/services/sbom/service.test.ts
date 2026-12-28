@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { HTTP_STATUS_CODES } from '@irene/constants';
 
@@ -10,9 +10,10 @@ import {
   buildCryptoCertificateDetail,
 } from '@tests/factories';
 
+import { REQUEST_ABORT_TIMEOUT_MS } from '@irene/api/request';
 import { SbomEndpoints, SbomService } from '@irene/api/services/sbom';
 import { buildAPITestURL, server } from '@tests/server';
-import { buildDrfPage } from '@tests/utils';
+import { buildDrfPage, recordRequestConfigs } from '@tests/utils';
 
 const SB_FILE_ID = 42;
 const ASSET_ID = 7;
@@ -53,6 +54,32 @@ describe('SbomEndpoints', () => {
       'api/v2/sb_files/4%2F2/crypto_assets/7%2F8'
     );
   });
+});
+
+describe('the timeout on what a file holds', () => {
+  it.each([
+    ['the list', () => SbomService.getCryptoAssets(SB_FILE_ID, { limit: 25, offset: 0 })],
+    ['one asset', () => SbomService.getCryptoAsset(SB_FILE_ID, ASSET_ID)],
+    ['the summary', () => SbomService.getCryptoAssetSummary(SB_FILE_ID)],
+  ])(
+    'abandons %s after the time every request gets, so a hung server ends in an error',
+    async (_what, request) => {
+      server.use(
+        http.get(buildAPITestURL('api/v2/sb_files/*'), () => HttpResponse.json(buildDrfPage([])))
+      );
+
+      const timeout = vi.spyOn(AbortSignal, 'timeout');
+      const recorder = recordRequestConfigs();
+
+      onTestFinished(() => timeout.mockRestore());
+
+      await request();
+      recorder.stop();
+
+      expect(timeout).toHaveBeenCalledExactlyOnceWith(REQUEST_ABORT_TIMEOUT_MS);
+      expect(recorder.latest()?.signal).toBe(timeout.mock.results[0]?.value);
+    }
+  );
 });
 
 describe('SbomService.getCryptoAssets', () => {

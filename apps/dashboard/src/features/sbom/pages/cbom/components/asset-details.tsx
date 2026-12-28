@@ -2,7 +2,8 @@ import { formatDateTime, getUTCDateString } from '@irene/translations/date-time'
 import { akMT, getIntl } from '@irene/translations/intl';
 import type { ApiCryptoAssetDetail, ApiCryptoCertificate } from '@irene/api/services/sbom';
 
-import { sourcesLabel } from '../labels';
+import { sourcesLabel } from '@/features/sbom/pages/cbom/labels';
+
 import { AssetStrengthChip } from './asset-chips';
 import { AssetPlaces } from './asset-places';
 import { DetailList, DetailRow, DetailSection } from './detail-section';

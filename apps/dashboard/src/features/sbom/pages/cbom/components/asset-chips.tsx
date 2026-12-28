@@ -1,7 +1,6 @@
 import { AkChip } from '@irene/ui/ak-chip';
+import { assetTypeLabel, strengthLabel } from '@/features/sbom/pages/cbom/labels';
 import type { ApiCryptoAsset, ApiCryptoStrength } from '@irene/api/services/sbom';
-
-import { assetTypeLabel, strengthLabel } from '../labels';
 
 /** The colour each strength carries. */
 const STRENGTH_COLORS = {

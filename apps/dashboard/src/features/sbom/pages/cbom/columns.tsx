@@ -6,7 +6,7 @@ import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiCryptoAsset } from '@irene/api/services/sbom';
 
 import { AssetStrengthChip, AssetTypeChip } from './components/asset-chips';
-import { HeaderWithHint } from './components/header-with-hint';
+import { QuantumHeader, SourceHeader, StrengthHeader } from './components/column-headers';
 import { QuantumResistance } from './components/quantum-resistance';
 import { sourcesLabel } from './labels';
 
@@ -21,6 +21,7 @@ const column = createAkTableColumns<ApiCryptoAsset>();
  */
 export const CRYPTO_ASSET_COLUMNS = column.columns([
   column.accessor('name', {
+    id: 'name',
     header: () => akMT('sbomModule.cbom.column.asset'),
     meta: { width: '34%' },
     cell: ({ getValue }) => (
@@ -39,36 +40,21 @@ export const CRYPTO_ASSET_COLUMNS = column.columns([
 
   column.display({
     id: 'source',
-    header: () => (
-      <HeaderWithHint
-        label={akMT('sbomModule.cbom.column.source')}
-        hint={akMT('sbomModule.cbom.hint.source')}
-      />
-    ),
+    header: () => <SourceHeader />,
     meta: { width: '15%' },
     cell: ({ row }) => <AkTypography tag="span">{sourcesLabel(row.original)}</AkTypography>,
   }),
 
   column.display({
     id: 'strength',
-    header: () => (
-      <HeaderWithHint
-        label={akMT('sbomModule.cbom.column.strength')}
-        hint={akMT('sbomModule.cbom.hint.strength')}
-      />
-    ),
+    header: () => <StrengthHeader />,
     meta: { width: '15%' },
     cell: ({ row }) => <AssetStrengthChip asset={row.original} />,
   }),
 
   column.display({
     id: 'quantum',
-    header: () => (
-      <HeaderWithHint
-        label={akMT('sbomModule.cbom.column.quantum')}
-        hint={akMT('sbomModule.cbom.hint.quantum')}
-      />
-    ),
+    header: () => <QuantumHeader />,
     meta: { width: '20%' },
     cell: ({ row }) => <QuantumResistance asset={row.original} />,
   }),

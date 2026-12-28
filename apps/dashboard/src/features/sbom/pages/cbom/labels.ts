@@ -46,6 +46,13 @@ const STRENGTH_LABELS = {
   secure: 'sbomModule.cbom.strength.secure',
 } as const satisfies Record<ApiCryptoStrength, string>;
 
+/* A filter has room to say what a strength stands for, which the chip in a row does not. */
+const STRENGTH_FILTER_LABELS = {
+  weak: 'sbomModule.cbom.filter.weak',
+  review: 'sbomModule.cbom.filter.review',
+  secure: 'sbomModule.cbom.filter.secure',
+} as const satisfies Record<ApiCryptoStrength, string>;
+
 const QUANTUM_STATUS_LABELS = {
   safe: 'sbomModule.cbom.quantum.safe',
   vulnerable: 'sbomModule.cbom.quantum.vulnerable',
@@ -56,8 +63,16 @@ const QUANTUM_STATUS_LABELS = {
 /** What a type is called, in the active language. */
 export const assetTypeLabel = (type: ApiCryptoAssetType) => akMT(ASSET_TYPE_LABELS[type]);
 
+/** What a type is called in the filter, in the active language. */
+export const assetTypeFilterLabel = (type: ApiCryptoAssetType) =>
+  type === 'key_material' ? akMT('sbomModule.cbom.filter.keyMaterial') : assetTypeLabel(type);
+
 /** What a strength is called, in the active language. */
 export const strengthLabel = (strength: ApiCryptoStrength) => akMT(STRENGTH_LABELS[strength]);
+
+/** What a strength is called in the filter, in the active language. */
+export const strengthFilterLabel = (strength: ApiCryptoStrength) =>
+  akMT(STRENGTH_FILTER_LABELS[strength]);
 
 /**
  * What an asset's quantum status is called, in the active language.
@@ -77,6 +92,24 @@ export function quantumStatusLabel({
   }
 
   return akMT(QUANTUM_STATUS_LABELS[quantum_status]);
+}
+
+/**
+ * How an asset holds up against a quantum computer, on one line and in the active language.
+ *
+ * @param asset - The asset it is about.
+ * @returns Its NIST level and the verdict, or the verdict alone where it has no level.
+ */
+export function quantumResistanceLabel(
+  asset: Pick<ApiCryptoAsset, 'asset_type' | 'quantum_status' | 'quantum_level'>
+): string {
+  const verdict = quantumStatusLabel(asset);
+
+  if (asset.quantum_level === null) {
+    return verdict;
+  }
+
+  return `${akMT('sbomModule.cbom.quantum.level', { level: asset.quantum_level })} · ${verdict}`;
 }
 
 /**

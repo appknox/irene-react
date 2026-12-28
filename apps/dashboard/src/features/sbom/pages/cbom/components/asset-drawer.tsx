@@ -83,7 +83,7 @@ function LoadedDetails({ sbFileId, assetId }: Readonly<LoadedDetailsProps>) {
     return <DetailsSkeleton />;
   }
 
-  if (details.isError) {
+  if (details.isLoadingError) {
     return (
       <div
         role="alert"

@@ -1,33 +1,78 @@
+import { Fragment, type ReactNode } from 'react';
+
+import { akMT } from '@irene/translations/intl';
 import { AkIcon } from '@irene/ui/ak-icon';
-import { AkTooltip } from '@irene/ui/ak-tooltip';
+import { AkPopover, AkPopoverContent, AkPopoverTrigger } from '@irene/ui/ak-popover';
+import { AkTypography } from '@irene/ui/ak-typography';
+
+/** One value a column can hold, as the column draws it, and what it means. */
+interface HintValue {
+  id: string;
+  value: ReactNode;
+  meaning: string;
+}
 
 interface HeaderWithHintProps {
   label: string;
-  hint: string;
+  summary: string;
+  values: readonly HintValue[];
 }
 
 /**
- * A column's name, with an icon that explains the column.
+ * A column's name, with an icon that opens what the column and each of its values mean.
  *
- * The icon is a button, so the explanation is reached from the keyboard as well.
+ * It opens on a press rather than under the pointer, because it is too long to read while
+ * holding still, and so that a keyboard and a touch screen reach it too.
  *
  * @param props.label - What the column is called.
- * @param props.hint - What the column means.
+ * @param props.summary - What the column says about an asset.
+ * @param props.values - The values it can hold, in the order they are explained.
  */
-export function HeaderWithHint({ label, hint }: Readonly<HeaderWithHintProps>) {
+export function HeaderWithHint({ label, summary, values }: Readonly<HeaderWithHintProps>) {
   return (
     <span className="inline-flex items-center gap-1.75 font-semibold whitespace-nowrap">
       {label}
 
-      <AkTooltip title={hint} side="bottom" arrow className="max-w-70 whitespace-normal">
-        <button
-          type="button"
-          aria-label={hint}
-          className="inline-flex cursor-help items-center text-foreground-muted"
+      <AkPopover>
+        <AkPopoverTrigger
+          aria-label={akMT('sbomModule.cbom.hint.open', { column: label })}
+          className="
+            inline-flex cursor-pointer items-center rounded-full text-foreground-muted
+            hover:text-primary
+            data-[state=open]:text-primary
+          "
         >
           <AkIcon name="lucide:info" className="size-4" />
-        </button>
-      </AkTooltip>
+        </AkPopoverTrigger>
+
+        <AkPopoverContent
+          aria-label={label}
+          collisionPadding={8}
+          className="max-h-(--radix-popover-content-available-height) w-85 overflow-y-auto"
+        >
+          <AkTypography tag="h2" variant="subtitle2">
+            {label}
+          </AkTypography>
+
+          <AkTypography variant="body2" color="textSecondary">
+            {summary}
+          </AkTypography>
+
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2">
+            {values.map(({ id, value, meaning }) => (
+              <Fragment key={id}>
+                <AkTypography tag="dt" variant="body2" className="whitespace-nowrap">
+                  {value}
+                </AkTypography>
+
+                <AkTypography tag="dd" variant="body2">
+                  {meaning}
+                </AkTypography>
+              </Fragment>
+            ))}
+          </dl>
+        </AkPopoverContent>
+      </AkPopover>
     </span>
   );
 }

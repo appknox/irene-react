@@ -340,11 +340,14 @@ An Ember page, `/dashboard/sbom/apps/<app>/scans/<file>`, whose third tab is dra
 | Open the tab             | Press "CBOM Components"                                      | Counts, filters and the list, weakest first; the URL gains `bom=cbom` and no more   |
 | Reload, Back and Forward | Move between the three tabs, then use the browser's controls | The tab the URL names is open each time                                             |
 | Narrow the list          | Search, or pick a type, source or strength                   | Back to page one; "Clear filters" when nothing matches                              |
+| What a column means      | Press the ⓘ of Source, Current Strength or Quantum           | What the column says, then each value and its meaning; Escape closes it             |
+| Under the list           | A file with up to 25 assets, then one with more              | "Showing 18 of 18 cryptographic assets…"; page controls only for the second         |
 | Open an asset            | Press a row, its arrow, or Enter on it                       | A drawer with the rating, why, and where it was found; closing returns to the row   |
 | How it was detected      | Open the section under the list                              | The tools with their versions, and what the scan could not check                    |
 | Code that was not read   | An app with packed code, such as Facebook for Android        | "Incomplete result" above the counts; which code is under "How this was detected"   |
 | Cryptography scan failed | A file whose CBOM scan failed                                | The tab says the scan did not finish; no counts, and no CBOM rows under View Report |
 | Never scanned            | A file from before CBOM scans, also with `?bom=cbom`         | No CBOM tab; the page opens on SBOM and drops the param                             |
+| Summary not readable     | Have `crypto_assets/summary` answer 500                      | The tab stays; it says the assets could not be loaded, and offers "Retry"           |
 | Outdated scan            | A file with no tab bar, also with `?bom=cbom`                | As it was before: no tabs                                                           |
 | CBOM reports             | View Report on a completed scan                              | A CBOM PDF to generate, with its password, and a CycloneDX JSON                     |
 

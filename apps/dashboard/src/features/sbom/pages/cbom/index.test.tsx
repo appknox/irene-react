@@ -246,10 +246,20 @@ describe('the list', () => {
   });
 
   it.each([
-    ['a level it is safe at', 'safe', 5, 'Level 5 · Safe'],
-    ['level 0, which is a level and not a missing one', 'vulnerable', 0, 'Level 0 · Vulnerable'],
-    ['safe alone where the level is not known', 'safe', null, 'Safe'],
-    ['not applicable', 'not_applicable', null, 'Not applicable'],
+    [
+      'a level it is safe at',
+      'safe',
+      5,
+      `${akMT('sbomModule.cbom.quantum.level', { level: 5 })} · ${akMT('sbomModule.cbom.quantum.safe')}`,
+    ],
+    [
+      'level 0, which is a level and not a missing one',
+      'vulnerable',
+      0,
+      `${akMT('sbomModule.cbom.quantum.level', { level: 0 })} · ${akMT('sbomModule.cbom.quantum.vulnerable')}`,
+    ],
+    ['safe alone where the level is not known', 'safe', null, akMT('sbomModule.cbom.quantum.safe')],
+    ['not applicable', 'not_applicable', null, akMT('sbomModule.cbom.quantum.notApplicable')],
   ] as const)('states %s', async (_case, quantum_status, quantum_level, expected) => {
     const asset = buildCryptoAsset({ quantum_status, quantum_level });
 
@@ -263,10 +273,10 @@ describe('the list', () => {
   });
 
   it.each([
-    ['protocol', 'Depends on server'],
-    ['algorithm', 'Unknown'],
-    ['key_material', 'Unknown'],
-    ['certificate', 'Unknown'],
+    ['protocol', akMT('sbomModule.cbom.quantum.dependsOnServer')],
+    ['algorithm', akMT('sbomModule.cbom.quantum.unknown')],
+    ['key_material', akMT('sbomModule.cbom.quantum.unknown')],
+    ['certificate', akMT('sbomModule.cbom.quantum.unknown')],
   ] as const)('words an unknown verdict on a %s as "%s"', async (asset_type, expected) => {
     const asset = buildCryptoAsset({ asset_type, quantum_status: 'unknown', quantum_level: null });
 
@@ -292,30 +302,93 @@ describe('the list', () => {
     expect(within(row).queryByRole('link')).not.toBeInTheDocument();
   });
 
+  const level = (value: number, verdict: string) =>
+    `${akMT('sbomModule.cbom.quantum.level', { level: value })} · ${verdict}`;
+
+  const safe = akMT('sbomModule.cbom.quantum.safe');
+
   it.each([
-    [akMT('sbomModule.cbom.column.source'), akMT('sbomModule.cbom.hint.source')],
-    [akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.hint.strength')],
-    [akMT('sbomModule.cbom.column.quantum'), akMT('sbomModule.cbom.hint.quantum')],
-  ])('explains the %s column from its info icon', async (column, hint) => {
-    const user = userEvent.setup();
+    [
+      akMT('sbomModule.cbom.column.source'),
+      akMT('sbomModule.cbom.hint.source.summary'),
+      [
+        [akMT('sbomModule.cbom.source.appCode'), akMT('sbomModule.cbom.hint.source.appCode')],
+        [
+          akMT('sbomModule.cbom.source.thirdPartySdk'),
+          akMT('sbomModule.cbom.hint.source.thirdPartySdk'),
+        ],
+        [akMT('sbomModule.cbom.source.openSource'), akMT('sbomModule.cbom.hint.source.openSource')],
+        [akMT('sbomModule.cbom.source.unknown'), akMT('sbomModule.cbom.hint.source.unknown')],
+      ],
+    ],
+    [
+      akMT('sbomModule.cbom.column.strength'),
+      akMT('sbomModule.cbom.hint.strength.summary'),
+      [
+        [akMT('sbomModule.cbom.strength.secure'), akMT('sbomModule.cbom.hint.strength.secure')],
+        [akMT('sbomModule.cbom.strength.review'), akMT('sbomModule.cbom.hint.strength.review')],
+        [akMT('sbomModule.cbom.strength.weak'), akMT('sbomModule.cbom.hint.strength.weak')],
+      ],
+    ],
+    [
+      akMT('sbomModule.cbom.column.quantum'),
+      akMT('sbomModule.cbom.hint.quantum.summary'),
+      [
+        [
+          akMT('sbomModule.cbom.quantum.notApplicable'),
+          akMT('sbomModule.cbom.hint.quantum.notApplicable'),
+        ],
+        [
+          level(0, akMT('sbomModule.cbom.quantum.vulnerable')),
+          akMT('sbomModule.cbom.hint.quantum.level0'),
+        ],
+        [level(1, safe), akMT('sbomModule.cbom.hint.quantum.level1')],
+        [level(2, safe), akMT('sbomModule.cbom.hint.quantum.level2')],
+        [level(3, safe), akMT('sbomModule.cbom.hint.quantum.level3')],
+        [level(4, safe), akMT('sbomModule.cbom.hint.quantum.level4')],
+        [level(5, safe), akMT('sbomModule.cbom.hint.quantum.level5')],
+        [safe, akMT('sbomModule.cbom.hint.quantum.safe')],
+        [
+          akMT('sbomModule.cbom.quantum.dependsOnServer'),
+          akMT('sbomModule.cbom.hint.quantum.dependsOnServer'),
+        ],
+        [akMT('sbomModule.cbom.quantum.unknown'), akMT('sbomModule.cbom.hint.quantum.unknown')],
+      ],
+    ],
+  ])(
+    'explains every value of the %s column from its info icon',
+    async (column, summary, values) => {
+      const user = userEvent.setup();
 
-    mockCryptoAssetSummary();
-    mockCryptoAssets([buildCryptoAsset()]);
-    openCbom();
+      mockCryptoAssetSummary();
+      mockCryptoAssets([buildCryptoAsset()]);
+      openCbom();
 
-    const header = await screen.findByRole('columnheader', { name: new RegExp(column) });
+      await user.click(
+        await screen.findByRole('button', { name: akMT('sbomModule.cbom.hint.open', { column }) })
+      );
 
-    await user.hover(within(header).getByRole('button', { name: hint }));
+      const hint = await screen.findByRole('dialog', { name: column });
+      const terms = within(hint).getAllByRole('term');
 
-    expect(await screen.findByRole('tooltip')).toHaveTextContent(hint);
-  });
+      expect(within(hint).getByText(summary)).toBeInTheDocument();
+
+      expect(terms.map((term) => [term.textContent, term.nextElementSibling?.textContent])).toEqual(
+        values
+      );
+
+      await user.keyboard('{Escape}');
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    }
+  );
 });
 
 describe('narrowing the list', () => {
   const FILTERS = [
     [
       akMT('sbomModule.cbom.column.type'),
-      akMT('sbomModule.cbom.assetType.keyMaterial'),
+      akMT('sbomModule.cbom.filter.keyMaterial'),
       akMT('sbomModule.cbom.allAssetTypes'),
       ['asset_type', 'key_material'],
     ],
@@ -327,7 +400,7 @@ describe('narrowing the list', () => {
     ],
     [
       akMT('sbomModule.cbom.column.strength'),
-      akMT('sbomModule.cbom.strength.weak'),
+      akMT('sbomModule.cbom.filter.weak'),
       akMT('sbomModule.cbom.allStrengths'),
       ['strength', 'weak'],
     ],
@@ -368,6 +441,24 @@ describe('narrowing the list', () => {
       expect(await findRow(other.name)).toBeInTheDocument();
     }
   );
+
+  it('words the strengths as what to look for, which the chips have no room to', async () => {
+    const user = userEvent.setup();
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([buildCryptoAsset()]);
+    openCbom();
+    await user.click(await findSelect(akMT('sbomModule.cbom.column.strength')));
+
+    const options = (await screen.findAllByRole('option')).map((option) => option.textContent);
+
+    expect(options).toEqual([
+      akMT('sbomModule.cbom.allStrengths'),
+      akMT('sbomModule.cbom.filter.weak'),
+      akMT('sbomModule.cbom.filter.review'),
+      akMT('sbomModule.cbom.filter.secure'),
+    ]);
+  });
 
   it('searches once the typing stops, not letter by letter', async () => {
     const user = userEvent.setup();
@@ -426,7 +517,7 @@ describe('narrowing the list', () => {
     await user.click(screen.getByRole('button', { name: akMT('next') }));
     await findRow(assets[25].name);
 
-    await choose(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.strength.weak'));
+    await choose(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.filter.weak'));
     await findRow(assets[0].name);
 
     expect(requests.map((params) => params.get('offset'))).toEqual(['0', '25', '0']);
@@ -446,7 +537,9 @@ describe('narrowing the list', () => {
       'nothing is called this'
     );
 
-    expect(await screen.findByText(akMT('sbomModule.cbom.noResults.title'))).toBeInTheDocument();
+    const notice = await screen.findByText(akMT('sbomModule.cbom.noResults.title'));
+
+    expect(notice.closest('[role="status"]')).toBeInTheDocument();
     expect(screen.queryByText(akMT('sbomModule.cbom.empty.title'))).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: akMT('clearFilters') }));
@@ -454,6 +547,57 @@ describe('narrowing the list', () => {
     expect(await findRow(asset.name)).toBeInTheDocument();
 
     expect(screen.getByPlaceholderText(akMT('sbomModule.cbom.searchPlaceholder'))).toHaveValue('');
+  });
+});
+
+describe('under the list', () => {
+  const footer = (shown: number, total: number) =>
+    akMT('sbomModule.cbom.shownOfTotal', { shown, total });
+
+  const queryPages = () => screen.queryByRole('button', { name: akMT('next') });
+
+  it('counts the rows, and offers no pages to a list that fits on one', async () => {
+    const assets = Array.from({ length: 18 }, () => buildCryptoAsset());
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets(assets);
+    openCbom();
+    await findRow(assets[17].name);
+
+    expect(screen.getByText(footer(18, 18))).toBeInTheDocument();
+    expect(queryPages()).not.toBeInTheDocument();
+  });
+
+  it('counts the rows of the page that is open out of them all', async () => {
+    const user = userEvent.setup();
+    const assets = Array.from({ length: 30 }, () => buildCryptoAsset());
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets(assets);
+    openCbom();
+    await findRow(assets[0].name);
+
+    expect(screen.getByText(footer(25, 30))).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: akMT('next') }));
+    await findRow(assets[25].name);
+
+    expect(screen.getByText(footer(5, 30))).toBeInTheDocument();
+  });
+
+  it('keeps the pages while the reader has chosen shorter ones', async () => {
+    const weak = Array.from({ length: 12 }, () => buildCryptoAsset({ strength: 'weak' }));
+    const secure = Array.from({ length: 18 }, () => buildCryptoAsset({ strength: 'secure' }));
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets([...weak, ...secure]);
+    openCbom();
+    await findRow(weak[0].name);
+    await choose(akMT('recordPerPage'), '10');
+    await choose(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.filter.weak'));
+
+    expect(await screen.findByText(footer(10, 12))).toBeInTheDocument();
+    expect(queryPages()).toBeInTheDocument();
   });
 });
 

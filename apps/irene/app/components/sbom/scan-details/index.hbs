@@ -64,7 +64,12 @@
 
   {{#if this.scanStatusCompleted}}
     {{#if this.isNotOutdated}}
-      <AkTabs class='mt-2' local-class='tabs-bar' as |Akt|>
+      <AkTabs
+        class='mt-2'
+        local-class='tabs-bar'
+        data-test-sbomScanDetails-bomTabs
+        as |Akt|
+      >
         <Akt.tabItem
           @id='sbom'
           @isActive={{eq this.activeTab 'sbom'}}

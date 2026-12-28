@@ -43,7 +43,7 @@ export function FilterSelect<TValue extends string>({
     >
       <AkSelectTrigger
         aria-label={label}
-        className="w-44 rounded-xs border-border bg-background"
+        className="w-50 rounded-xs border-border bg-background"
         data-test-cbom-filter
       >
         <AkSelectValue />

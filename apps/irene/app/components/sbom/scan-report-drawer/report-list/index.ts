@@ -189,27 +189,29 @@ export default class SbomScanReportDrawerReportListComponent extends Component<S
 
   fetchSbomScanReports = task(async () => {
     try {
-      const reports = (await this.store.query('sbom-report', {
+      this.scanReportQueryResponse = (await this.store.query('sbom-report', {
         sbomFileId: this.args.sbomFile?.id,
       })) as SbomScanReportQueryResponse;
 
-      // Read before the list is shown, so no row appears under a click already on its way.
-      this.isCbomScanCompleted = await this.readIsCbomScanCompleted(reports);
-      this.scanReportQueryResponse = reports;
+      this.fetchIsCbomScanCompleted.perform();
     } catch (e) {
       this.notify.error(parseError(e, this.tPleaseTryAgain));
     }
   });
 
-  /** Asks how the CBOM scan ended, where it left a report. A request that fails offers no CBOM row. */
-  async readIsCbomScanCompleted(reports: SbomScanReportQueryResponse) {
+  /**
+   * Asks how the CBOM scan ended, where it left a report. The rows it adds come last, so the
+   * list is shown without waiting for them. A report is only made of a completed scan, so it
+   * is offered where the request fails.
+   */
+  fetchIsCbomScanCompleted = task(async () => {
     const sbomFileId = this.args.sbomFile?.id;
-    const hasReport = reports
-      .slice()
-      .some((report) => report.reportType === 'cbom');
+    const hasReport = this.sbomReports.some(
+      (report) => report.reportType === 'cbom'
+    );
 
     if (!sbomFileId || !hasReport) {
-      return false;
+      return;
     }
 
     const adapter = this.store.adapterFor('sbom-file') as SbomFileAdapter;
@@ -217,11 +219,11 @@ export default class SbomScanReportDrawerReportListComponent extends Component<S
     try {
       const summary = await waitForPromise(adapter.getCbomSummary(sbomFileId));
 
-      return summary.scan_status === 'completed';
+      this.isCbomScanCompleted = summary?.scan_status === 'completed';
     } catch {
-      return false;
+      this.isCbomScanCompleted = true;
     }
-  }
+  });
 
   // Fetch ai_summary independently to read aibom_supported, which this drawer cannot access otherwise.
   fetchAiSummary = task(async () => {

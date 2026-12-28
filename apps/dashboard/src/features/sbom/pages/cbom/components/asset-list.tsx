@@ -1,18 +1,25 @@
+import { Fragment } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkPagination } from '@irene/ui/ak-pagination';
 import { AkTable } from '@irene/ui/ak-table';
+import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiCryptoAsset } from '@irene/api/services/sbom';
 import type { ApiPage } from '@irene/api/utils/pagination';
 
-import { CRYPTO_ASSET_COLUMNS } from '../columns';
+import {
+  DEFAULT_PAGE_SIZE,
+  type useCryptoAssetFilters,
+} from '@/features/sbom/pages/cbom/hooks/use-crypto-asset-filters';
+
+import { CRYPTO_ASSET_COLUMNS } from '@/features/sbom/pages/cbom/columns';
+
 import { LoadErrorNotice } from './load-error-notice';
 import { CbomNotice } from './notice';
 import { CbomRowsSkeleton } from './skeletons';
 import { CbomToolbar } from './toolbar';
-import type { useCryptoAssetFilters } from '../hooks/use-crypto-asset-filters';
 
 const PAGE_SIZES = [10, 25, 50];
 
@@ -31,16 +38,20 @@ interface AssetListProps {
  */
 export function AssetList({ assets, filters, onOpenAsset }: Readonly<AssetListProps>) {
   const { request, searchText, narrow, search, clear, openPage } = filters;
+  const total = assets.data?.count ?? 0;
+
+  /* A reader who chose shorter pages keeps the control, or could not get the longer ones back. */
+  const hasPages = total > Math.min(request.limit, DEFAULT_PAGE_SIZE);
 
   return (
-    <>
+    <Fragment>
       <CbomToolbar searchText={searchText} filters={request} onSearch={search} onNarrow={narrow} />
 
       <AssetRows assets={assets} onOpenAsset={onOpenAsset} onClearFilters={clear} />
 
-      {assets.data !== undefined && assets.data.count > 0 && (
+      {hasPages && (
         <AkPagination
-          totalItems={assets.data.count}
+          totalItems={total}
           limit={request.limit}
           offset={request.offset}
           itemPerPageOptions={PAGE_SIZES}
@@ -50,7 +61,7 @@ export function AssetList({ assets, filters, onOpenAsset }: Readonly<AssetListPr
           onItemPerPageChange={openPage}
         />
       )}
-    </>
+    </Fragment>
   );
 }
 
@@ -89,20 +100,33 @@ function AssetRows({ assets, onOpenAsset, onClearFilters }: Readonly<AssetRowsPr
   }
 
   return (
-    <AkTable
-      columns={CRYPTO_ASSET_COLUMNS}
-      data={assets.data.items}
-      dense
-      hoverable
-      caption={akMT('sbomModule.cbom.title')}
-      getRowId={(asset) => String(asset.id)}
-      onRowClick={(asset, event) => onOpenAsset(asset, event.currentTarget)}
-      className="
-        min-w-280
-        [&_th]:font-semibold [&_th]:text-foreground-muted
-        [&_thead_tr]:border-x-0
-      "
-      data-test-cbom-table
-    />
+    <Fragment>
+      <AkTable
+        columns={CRYPTO_ASSET_COLUMNS}
+        data={assets.data.items}
+        dense
+        hoverable
+        caption={akMT('sbomModule.cbom.title')}
+        getRowId={(asset) => String(asset.id)}
+        onRowClick={(asset, event) => onOpenAsset(asset, event.currentTarget)}
+        className="
+          min-w-280
+          [&_th]:font-semibold [&_th]:text-foreground-muted
+          [&_thead_tr]:border-x-0
+        "
+        data-test-cbom-table
+      />
+
+      <AkTypography
+        variant="body2"
+        color="textSecondary"
+        className="border-t border-border px-4.25 py-2.25"
+      >
+        {akMT('sbomModule.cbom.shownOfTotal', {
+          shown: assets.data.items.length,
+          total: assets.data.count,
+        })}
+      </AkTypography>
+    </Fragment>
   );
 }

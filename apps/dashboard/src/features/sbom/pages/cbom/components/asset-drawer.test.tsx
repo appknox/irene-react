@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
+import { queryClient } from '@irene/api';
 import { SbomEndpoints } from '@irene/api/services/sbom/endpoints';
 import { HTTP_STATUS_CODES } from '@irene/constants';
 import { akMT, getIntl } from '@irene/translations/intl';
@@ -15,11 +16,11 @@ import {
   buildCryptoCertificateDetail,
 } from '@tests/factories';
 
+import { SbomCbomPage } from '@/features/sbom/pages/cbom';
+import { cryptoAssetOptions } from '@/queries/sbom';
 import { renderWithProviders } from '@tests/render';
 import { mockCryptoAsset, mockCryptoAssets, mockCryptoAssetSummary } from '@tests/sbom';
 import { server } from '@tests/server';
-
-import { SbomCbomPage } from '../index';
 
 const SB_FILE_ID = 42;
 
@@ -29,7 +30,13 @@ async function openPageWith(asset: Pick<ApiCryptoAssetDetail, 'id' | 'name'>) {
   mockCryptoAssets([buildCryptoAsset({ ...asset })]);
   renderWithProviders(<SbomCbomPage sbFileId={SB_FILE_ID} />);
 
-  return (await screen.findByText(asset.name)).closest('tr') ?? document.createElement('tr');
+  const row = (await screen.findByText(asset.name)).closest('tr');
+
+  if (!row) {
+    throw new Error(`"${asset.name}" is not in a table row`);
+  }
+
+  return row;
 }
 
 /** Opens the drawer for this asset by its row, and waits for its details. */
@@ -115,7 +122,9 @@ describe('what the drawer states', () => {
       akMT('sbomModule.cbom.strength.weak')
     );
 
-    expect(valueOf(drawer, akMT('sbomModule.cbom.column.quantum'))).toBe('Level 0 · Vulnerable');
+    expect(valueOf(drawer, akMT('sbomModule.cbom.column.quantum'))).toBe(
+      `${akMT('sbomModule.cbom.quantum.level', { level: 0 })} · ${akMT('sbomModule.cbom.quantum.vulnerable')}`
+    );
 
     expect(valueOf(drawer, akMT('sbomModule.cbom.column.source'))).toBe(
       [akMT('sbomModule.cbom.source.appCode'), akMT('sbomModule.cbom.source.openSource')].join(', ')
@@ -320,6 +329,29 @@ describe('while the details are on their way', () => {
 
     expect(within(drawer).getByText(asset.name)).toBeInTheDocument();
     expect(within(drawer).getByRole('status', { name: akMT('loading') })).toBeInTheDocument();
+  });
+
+  it('keeps the details it has where reading them again fails', async () => {
+    const user = userEvent.setup();
+    const asset = mockCryptoAsset();
+    const row = await openPageWith(asset);
+
+    await user.click(row);
+    await screen.findByText(asset.reason);
+
+    server.use(
+      http.get(`*/${SbomEndpoints.cryptoAsset('*', asset.id)}`, () =>
+        HttpResponse.json({}, { status: HTTP_STATUS_CODES.FORBIDDEN })
+      )
+    );
+
+    const { queryKey } = cryptoAssetOptions(SB_FILE_ID, asset.id);
+
+    await act(() => queryClient.refetchQueries({ queryKey }));
+
+    expect(queryClient.getQueryState(queryKey)?.status).toBe('error');
+    expect(screen.getByText(asset.reason)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('offers to read them again where the request fails', async () => {
