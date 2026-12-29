@@ -37,7 +37,7 @@ const columnFor = (list: ProjectColumn[], field: string) =>
   list.find((column) => column.field === field);
 
 describe('orderedColumns', () => {
-  it('reads them in the order they are numbered, not the order they are held', () => {
+  it('reads them in the order they are numbered, not the order they are originalOrder', () => {
     const scrambled = [...columns()].reverse();
 
     expect(fieldsOf(scrambled)).toEqual(fieldsOf(columns()));
@@ -45,11 +45,11 @@ describe('orderedColumns', () => {
 
   it('leaves the list it is given alone', () => {
     const original = columns();
-    const held = [...original];
+    const originalOrder = [...original];
 
     orderedColumns(original);
 
-    expect(original).toEqual(held);
+    expect(original).toEqual(originalOrder);
   });
 });
 

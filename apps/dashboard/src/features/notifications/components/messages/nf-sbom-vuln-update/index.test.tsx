@@ -83,6 +83,19 @@ describe('NfSbomVulnUpdate', () => {
     expect(element('message-body')).toBeInTheDocument();
   });
 
+  it('renders when the server stops sending the advisory fields at all', () => {
+    const bare = buildNfSbomVulnUpdateContext({
+      advisory_urls: undefined,
+      ghsa_ids: undefined,
+      affected_apps_count: undefined,
+    });
+
+    renderWithRouterContext(<NfSbomVulnUpdate context={bare} />);
+
+    expect(element('message-body')).toBeInTheDocument();
+    expect(element('component-card')).toHaveTextContent(bare.fixed_version);
+  });
+
   it('states the advisory, the fixed version and how many apps are affected', () => {
     renderWithRouterContext(<NfSbomVulnUpdate context={context} />);
 

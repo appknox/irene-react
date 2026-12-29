@@ -7,6 +7,7 @@ import { FileEndpoints } from '@irene/api/services/file/endpoints';
 import { ProjectEndpoints } from '@irene/api/services/project/endpoints';
 import { organizationStore } from '@irene/api/stores/organization';
 import { ENUMS } from '@irene/enums';
+import { akMT } from '@irene/translations/intl';
 
 import {
   buildOrganization,
@@ -232,7 +233,7 @@ describe('sorting and the scan-type filter', () => {
     await findHook('project-list-table');
 
     await user.click(screen.getByRole('button', { name: /scan type/i }));
-    await user.click(await screen.findByText('Static'));
+    await user.click(await screen.findByText(akMT('static')));
 
     await waitFor(() =>
       expect(asked.at(-1)?.scan_type).toBe(String(ENUMS.SCAN_TYPE_FILTER.STATIC_SCAN))
@@ -248,9 +249,9 @@ describe('sorting and the scan-type filter', () => {
     await findHook('project-list-table');
 
     await user.click(screen.getByRole('button', { name: /scan type/i }));
-    await screen.findByText('Static');
+    await screen.findByText(akMT('static'));
 
-    expect(screen.queryByText('Manual')).not.toBeInTheDocument();
+    expect(screen.queryByText(akMT('manual'))).not.toBeInTheDocument();
   });
 });
 
@@ -265,13 +266,13 @@ describe('an organization that has bought penetration testing', () => {
 
     await user.click(screen.getByRole('button', { name: /scan type/i }));
 
-    expect(await screen.findByText('Manual')).toBeInTheDocument();
+    expect(await screen.findByText(akMT('manual'))).toBeInTheDocument();
   });
 });
 
 describe('the findings chart', () => {
   it('draws a placeholder ring while the counts are still coming', async () => {
-    /* Never answered, so the chart is read in the state it holds while it waits. */
+    // Never answered, so the chart is read in the state it holds while it waits.
     server.use(http.get(`*/${FileEndpoints.risk('*')}`, () => new Promise(() => undefined)));
 
     organizationStore
@@ -301,7 +302,7 @@ describe('the card of a project with penetration testing', () => {
     renderWithRouterContext(<ProjectListPage />);
 
     expect(await findHook('project-card')).toBeInTheDocument();
-    expect(screen.getByText('Manual')).toBeInTheDocument();
+    expect(screen.getByText(akMT('manual'))).toBeInTheDocument();
   });
 
   it('leaves it out for a project without it', async () => {
@@ -315,7 +316,7 @@ describe('the card of a project with penetration testing', () => {
 
     await findHook('project-card');
 
-    expect(screen.queryByText('Manual')).not.toBeInTheDocument();
+    expect(screen.queryByText(akMT('manual'))).not.toBeInTheDocument();
   });
 });
 
@@ -343,14 +344,14 @@ describe('findings a reviewer has passed by hand', () => {
 
     renderWithRouterContext(<ProjectListPage />);
 
-    /* Waited on, so the counts have landed before the mark is looked for. */
+    // Waited on, so the counts have landed before the mark is looked for.
     expect(await screen.findByText('2')).toBeInTheDocument();
     expect(document.querySelector('[data-test-project-severity-overridden-icon]')).toBeNull();
   });
 });
 
 describe('a search too short to send', () => {
-  /* Two characters never reach the server, so clearing them asks for nothing. */
+  // Two characters never reach the server, so clearing them asks for nothing.
   it('asks the server for nothing when the typing is cleared', async () => {
     const user = userEvent.setup();
     const asked = mockProjects([buildProject()]);

@@ -5,13 +5,26 @@ import {
   type ApiOrganizationTeamListRequest,
 } from '@irene/api/services/organization';
 
+import {
+  ProjectService,
+  type ApiProject,
+  type ApiProjectListRequest,
+} from '@irene/api/services/project';
+
+import { queryClient } from '@irene/api/query-client';
 import { FileService } from '@irene/api/services/file';
-import { ProjectService, type ApiProjectListRequest } from '@irene/api/services/project';
+
+/** How long a project read for its settings is kept once nothing is reading it. */
+const PROJECT_CACHE_MS = 30 * 60_000;
+
+/** How long a project that has been read counts as current. */
+const PROJECT_FRESH_MS = 60_000;
 
 /** The cache keys for the projects an organization holds. */
 export const projectKeys = {
   all: () => ['projects'] as const,
   listAll: () => [...projectKeys.all(), 'list'] as const,
+  detail: (projectId: number | string) => [...projectKeys.all(), 'detail', projectId] as const,
   list: (params: ApiProjectListRequest) => [...projectKeys.listAll(), params] as const,
   teams: (organizationId: number | string, query: string) =>
     [...projectKeys.all(), 'teams', organizationId, query] as const,
@@ -39,6 +52,59 @@ export const projectsOptions = (params: ApiProjectListRequest) =>
     placeholderData: keepPreviousData,
     refetchOnMount: 'always',
   });
+
+/**
+ * Finds a project among the list pages already read.
+ *
+ * @param projectId - The project to look for.
+ * @returns The project, where a page holding it is in the cache.
+ */
+const projectFromReadLists = (projectId: number | string) => {
+  const pages = queryClient.getQueryCache().findAll({ queryKey: projectKeys.listAll() });
+
+  for (const page of pages) {
+    const read = page.state.data as { items: ApiProject[] } | undefined;
+    const project = read?.items.find((listed) => String(listed.id) === String(projectId));
+
+    if (project !== undefined) {
+      return { project, readAt: page.state.dataUpdatedAt };
+    }
+  }
+
+  return undefined;
+};
+
+/**
+ * Builds the query for one project, which its settings screen hangs off.
+ *
+ * Read again on every visit, because the settings tabs write to the project
+ * and the header reads the result back.
+ *
+ * @param projectId - The project to read, empty before the address names one.
+ * @returns Query options resolving to the project.
+ */
+export const projectOptions = (projectId: number | string) => {
+  const listed = projectFromReadLists(projectId);
+
+  return queryOptions({
+    queryKey: projectKeys.detail(projectId),
+    queryFn: () => ProjectService.getProject(projectId),
+    enabled: projectId !== '',
+    staleTime: PROJECT_FRESH_MS,
+
+    // Held past the default five minutes, so leaving a project's settings and
+    // coming back draws what was read before while this reads again behind it.
+    gcTime: PROJECT_CACHE_MS,
+
+    /*
+      The listing holds the whole project, so a move from it draws the header at
+      once. It is dated to when the listing was read, which is what decides
+      whether this reads again behind what is already on screen.
+    */
+    initialData: listed?.project,
+    initialDataUpdatedAt: listed?.readAt,
+  });
+};
 
 /**
  * Builds the query for the teams the team filter offers.

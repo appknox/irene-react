@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { organizationStore } from '@irene/api/stores/organization';
 import { ENUMS } from '@irene/enums';
+import { akMT } from '@irene/translations/intl';
 import { publishWebsocketRecord } from '@irene/websocket/signals';
 
 import {
@@ -140,7 +141,7 @@ describe('the team filter', () => {
     await user.click(await screen.findByRole('button', { name: /team/i }));
     await screen.findByText('Payments');
 
-    expect(within(panelFor(/team/i)).getByText('All')).toBeInTheDocument();
+    expect(within(panelFor(/team/i)).getByText(akMT('all'))).toBeInTheDocument();
   });
 
   it('asks the server for the team the reader chose', async () => {
@@ -199,7 +200,7 @@ describe('the team filter', () => {
       request to read: what changed is the filter the trigger reads.
     */
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /team/i })).toHaveTextContent('All')
+      expect(screen.getByRole('button', { name: /team/i })).toHaveTextContent(akMT('all'))
     );
   });
 });

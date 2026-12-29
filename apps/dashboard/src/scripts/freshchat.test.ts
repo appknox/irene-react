@@ -105,6 +105,18 @@ describe('installFreshchat', () => {
     expect(window.fcWidgetMessengerConfig?.restoreId).toBeNull();
   });
 
+  it('starts a conversation where storage cannot be read', () => {
+    const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('Storage is blocked');
+    });
+
+    installFreshchat('a-key', IDENTITY);
+
+    expect(window.fcWidgetMessengerConfig?.restoreId).toBeNull();
+
+    read.mockRestore();
+  });
+
   it('creates the account with the widget when it holds no record of it', () => {
     const widget = installedWidget();
 

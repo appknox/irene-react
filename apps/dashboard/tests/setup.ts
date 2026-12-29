@@ -12,6 +12,7 @@ import {
 
 import { queryClient } from '@irene/api/query-client';
 import { configurationStore } from '@irene/api/stores/configuration';
+import { vulnerabilityStore } from '@irene/api/stores/vulnerability';
 import { setLocale } from '@irene/translations/intl';
 import { DEFAULT_LOCALE } from '@irene/translations/locale';
 import { akNotify } from '@irene/ui/notify';
@@ -96,6 +97,9 @@ const reset = () => {
   // A popover left open by one file would swallow the next file's click to open it.
   uploadAppStore.setState(uploadAppStore.getInitialState(), true);
 
+  // The catalogue settles once a session, so one file's vulnerabilities would be read by the next.
+  vulnerabilityStore.getState().clear();
+
   // The cache is a module singleton, so an answer from one file would be read by the next.
   queryClient.clear();
 
@@ -137,3 +141,10 @@ afterEach(() => {
 afterAll(() => {
   server.close();
 });
+
+/*
+  jsdom lays nothing out, so every element measures zero and a virtualized list
+  draws no rows at all. The scroll container is given the height it has in a
+  browser, which is the measurement the virtualizer reads.
+*/
+Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 324 });

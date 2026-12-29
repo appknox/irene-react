@@ -92,4 +92,35 @@ describe('useDashboardWebsocket', () => {
 
     expect(success).toHaveBeenCalledWith('A scan finished', {});
   });
+
+  it('leaves a refusal on screen until it is dismissed', async () => {
+    const reported = vi.spyOn(akNotify, 'error');
+
+    await openSignedInPage('a-room');
+
+    serverSends(WEBSOCKET_EVENTS.message, {
+      message: 'A scan failed',
+      notifyType: WEBSOCKET_NOTIFY_TYPE.error,
+    });
+
+    expect(reported).toHaveBeenCalledWith('A scan failed', { duration: Infinity });
+  });
+
+  it('leaves the appknox bell alone for a storeknox count', async () => {
+    await openSignedInPage('a-room');
+
+    await waitFor(() =>
+      expect(queryClient.getQueryData(notificationKeys.unread('appknox'))).toMatchObject({
+        count: 1,
+      })
+    );
+
+    serverSends(WEBSOCKET_EVENTS.notification, { unread_count: 12, product: 1 });
+
+    expect(queryClient.getQueryData(notificationKeys.unread('appknox'))).toMatchObject({
+      count: 1,
+    });
+
+    expect(queryClient.getQueryData(notificationKeys.unread('storeknox'))).toBeUndefined();
+  });
 });

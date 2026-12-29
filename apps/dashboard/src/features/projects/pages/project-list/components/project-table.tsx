@@ -37,12 +37,12 @@ const STICKY_FIRST_COLUMN = `
   [&_thead_tr_th:first-child]:z-20 [&_thead_tr_th:first-child]:bg-neutral-100
 `;
 
-/* What the table draws: the chosen columns, in the order the reader put them. */
-const visibleColumns = (columns: ProjectColumn[]) =>
+// What the table draws: the chosen columns, in the order the reader put them.
+const getVisibleColumns = (columns: ProjectColumn[]) =>
   columns.filter((entry) => entry.selected).sort((a, b) => a.order - b.order);
 
-/* What each column draws, by the field the preferences are keyed on. */
-const CELLS: Record<string, (project: ApiProject) => ReactNode> = {
+// What each column draws, by the field the preferences are keyed on.
+const CELL_BY_FIELD: Record<string, (project: ApiProject) => ReactNode> = {
   'lastFile.id': (project) => <TextCell value={project.last_file?.id ?? ''} />,
   platform: (project) => <PlatformCell project={project} />,
   name: (project) => <NameCell project={project} />,
@@ -90,11 +90,11 @@ export function ProjectTable({
   */
   const tableColumns: Array<AkTableColumn<ApiProject>> = useMemo(
     () =>
-      visibleColumns(columns).map((entry) =>
+      getVisibleColumns(columns).map((entry) =>
         column.display({
           id: entry.field,
           header: () => akMT(entry.name),
-          cell: ({ row }) => CELLS[entry.field]?.(row.original) ?? null,
+          cell: ({ row }) => CELL_BY_FIELD[entry.field]?.(row.original) ?? null,
         })
       ),
     [columns]

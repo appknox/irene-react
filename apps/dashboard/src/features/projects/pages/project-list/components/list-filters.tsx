@@ -62,7 +62,7 @@ export function ListFilters({ params, onParamsChange }: Readonly<ListFiltersProp
         <ScanTypeFilter
           className="ml-2.5"
           value={params.scanType}
-          manualScan={Boolean(organization.features().manualscan)}
+          hasManualScan={Boolean(organization.features().manualscan)}
           onChange={(scanType) => onParamsChange({ scanType })}
         />
       </div>
@@ -118,10 +118,10 @@ function PlatformFilter({ value, onChange, className }: Readonly<FilterProps<num
  */
 function TeamFilter({ value, onChange, className }: Readonly<FilterProps<string>>) {
   const organization = useOrganization();
-  const [opened, setOpened] = useState(false);
-  const [search, setSearch] = useState('');
+  const [hasOpened, setHasOpened] = useState(false);
+  const [typedTeamSearch, setTypedTeamSearch] = useState('');
 
-  const searchText = useDebouncedValue(search, TEAM_SEARCH_DEBOUNCE_MS);
+  const teamSearch = useDebouncedValue(typedTeamSearch, TEAM_SEARCH_DEBOUNCE_MS);
   const label = akMT('team');
 
   /*
@@ -130,7 +130,7 @@ function TeamFilter({ value, onChange, className }: Readonly<FilterProps<string>
     it reads as a listing filtered by nothing.
   */
   const searchTeams = (text: string) => {
-    setSearch(text);
+    setTypedTeamSearch(text);
 
     if (text === '' && value !== '') {
       onChange('');
@@ -140,25 +140,26 @@ function TeamFilter({ value, onChange, className }: Readonly<FilterProps<string>
   const teams = useQuery({
     ...projectTeamsOptions(organization.selectedId(), {
       limit: TEAM_PAGE_SIZE,
-      ...(searchText ? { q: searchText } : {}),
+      ...(teamSearch ? { q: teamSearch } : {}),
     }),
-    enabled: opened && organization.selectedId() !== '',
+    enabled: hasOpened && organization.selectedId() !== '',
   });
 
-  const fetched = (teams.data?.items ?? []).map((team) => ({
+  const fetchedTeams = (teams.data?.items ?? []).map((team) => ({
     label: team.name,
     value: String(team.id),
   }));
 
-  /* `All` is offered only once there is a team to narrow to. */
-  const options = fetched.length > 0 ? [{ label: akMT('all'), value: '' }, ...fetched] : [];
+  // `All` is offered only once there is a team to narrow to.
+  const options =
+    fetchedTeams.length > 0 ? [{ label: akMT('all'), value: '' }, ...fetchedTeams] : [];
 
   return (
     <AkFilterDropdown
       testId="team"
       value={value}
       onValueChange={onChange}
-      onOpen={() => setOpened(true)}
+      onOpen={() => setHasOpened(true)}
     >
       <AkFilterDropdownTrigger
         label={label}
@@ -171,7 +172,7 @@ function TeamFilter({ value, onChange, className }: Readonly<FilterProps<string>
 
         <AkFilterDropdownSearch
           placeholder={akMT('searchTeamByName')}
-          value={search}
+          value={typedTeamSearch}
           onSearch={searchTeams}
         />
 
@@ -191,16 +192,21 @@ function TeamFilter({ value, onChange, className }: Readonly<FilterProps<string>
 }
 
 interface ScanTypeFilterProps extends FilterProps<number> {
-  manualScan: boolean;
+  hasManualScan: boolean;
 }
 
 /**
  * Which kind of scan the projects have been through.
  *
- * @param props.manualScan - Whether the organization has manual scans, which are offered only then.
+ * @param props.hasManualScan - Whether the organization has manual scans, which are offered only then.
  */
-function ScanTypeFilter({ value, onChange, manualScan, className }: Readonly<ScanTypeFilterProps>) {
-  const options = scanTypeOptions(manualScan);
+function ScanTypeFilter({
+  value,
+  onChange,
+  hasManualScan,
+  className,
+}: Readonly<ScanTypeFilterProps>) {
+  const options = scanTypeOptions(hasManualScan);
   const label = akMT('scanType');
 
   return (

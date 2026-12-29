@@ -187,6 +187,10 @@ describe('hideFreshdeskLauncher', () => {
 
     expect(widget).toHaveBeenCalledWith('hide', 'launcher');
   });
+
+  it('does nothing before the widget is installed', () => {
+    expect(() => hideFreshdeskLauncher()).not.toThrow();
+  });
 });
 
 describe('signOutOfFreshdesk', () => {

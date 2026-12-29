@@ -15,10 +15,10 @@ import {
   type SeverityCount,
 } from '@/features/projects/pages/project-list/components/severity';
 
-/* The chart is a canvas, which inherits no stylesheet, so its colours are read from the theme. */
-const severityColor = (name: string) => getCSSVariableValue(`--color-severity-${name}`);
+// The chart is a canvas, which inherits no stylesheet, so its colours are read from the theme.
+const getSeverityColor = (name: string) => getCSSVariableValue(`--color-severity-${name}`);
 
-const chartOption = (counts: SeverityCount[]): AkChartOption => {
+const buildChartOption = (counts: SeverityCount[]): AkChartOption => {
   const isEmpty = totalRiskCount(counts) === 0;
 
   return {
@@ -29,7 +29,7 @@ const chartOption = (counts: SeverityCount[]): AkChartOption => {
         radius: ['65%', '100%'],
         label: { show: false },
         emphasis: { scale: false },
-        color: counts.map((count) => severityColor(isEmpty ? 'empty' : count.key)),
+        color: counts.map((count) => getSeverityColor(isEmpty ? 'empty' : count.key)),
         data: counts.map((count) => ({ name: count.label, value: count.value })),
       },
     ],
@@ -69,7 +69,7 @@ export function SeverityChart({
         />
       ) : (
         <AkChart
-          option={chartOption(counts)}
+          option={buildChartOption(counts)}
           className="size-36.25 shrink-0"
           ariaLabel={akMT('severityLevel')}
         />

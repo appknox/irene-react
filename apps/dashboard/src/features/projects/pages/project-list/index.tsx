@@ -21,23 +21,12 @@ import { useColumnPreferences } from '@/features/projects/hooks/use-column-prefe
 import { useProjectListView } from '@/features/projects/hooks/use-project-list-view';
 import { projectKeys, projectsOptions } from '@/features/projects/queries/projects';
 import { useOrganization } from '@/hooks/use-organization';
+import { useScrollToTop } from '@/hooks/use-scroll-to-top';
 
 import { ClearFilterBar } from './components/clear-filter-bar';
 import { ColumnManagerDrawer } from './components/column-manager-drawer';
 import { ListHeader } from './components/list-header';
 import { ProjectListResults } from './components/project-list-results';
-
-/*
-  The host scrolls its own container rather than the document, so a new page
-  of projects would otherwise open part-way down the last one.
-*/
-function scrollToTop() {
-  document
-    .querySelector('#ak-dashboard-main-scroll-container')
-    ?.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
-
-  window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
-}
 
 interface ProjectListPageProps {
   params?: ProjectListParams;
@@ -58,7 +47,7 @@ export function ProjectListPage({ params, onParamsChange }: Readonly<ProjectList
   const organization = useOrganization();
   const queryClient = useQueryClient();
   const [ownParams, setOwnParams] = useState(DEFAULT_PROJECT_LIST_PARAMS);
-  const [columnManagerOpen, setColumnManagerOpen] = useState(false);
+  const [isColumnManagerOpen, setIsColumnManagerOpen] = useState(false);
   const [unfilteredCount, setUnfilteredCount] = useState(0);
 
   const { columns, applyColumns } = useColumnPreferences();
@@ -91,22 +80,26 @@ export function ProjectListPage({ params, onParamsChange }: Readonly<ProjectList
     setUnfilteredCount(totalCount);
   }
 
-  /* Any change but the page itself returns to the first page, since the old offset may no longer exist. */
+  // Any change but the page itself returns to the first page, since the old offset may no longer exist.
   const changeParams = useCallback(
     (change: Partial<ProjectListParams>) => setParams({ ...listParams, ...change, offset: 0 }),
     [listParams, setParams]
   );
 
+  const scrollToTop = useScrollToTop();
+
+  // Moves to the chosen page and puts the listing back at the top of it.
   const goToPage = (page: AkPaginationPage) => {
     setParams({ ...listParams, limit: page.limit, offset: page.offset });
     scrollToTop();
   };
 
-  const openFile = (project: ApiProject) =>
+  // Opens the project's most recent scan, which the host still draws.
+  const openLatestScan = (project: ApiProject) =>
     requestHostNavigation(`/dashboard/file/${project.last_file?.id}`);
 
   const isLoading = projects.isPending;
-  const rows = projects.data?.items ?? [];
+  const projectsOnPage = projects.data?.items ?? [];
 
   /*
     A host that drew a placeholder for this screen keeps it up until the first
@@ -120,9 +113,9 @@ export function ProjectListPage({ params, onParamsChange }: Readonly<ProjectList
     The count is read from the organization rather than from this page, so the
     toolbar does not come and go as a search narrows the list to nothing.
   */
-  const hasProjects = organization.projectsCount() > 0 || rows.length > 0;
+  const hasProjects = organization.projectsCount() > 0 || projectsOnPage.length > 0;
 
-  /* Nothing is drawn under the host's placeholder: a frame below it is two loaders, not one. */
+  // Nothing is drawn under the host's placeholder: a frame below it is two loaders, not one.
   if (isLoading && hostDrawsTheWait()) {
     return null;
   }
@@ -136,7 +129,7 @@ export function ProjectListPage({ params, onParamsChange }: Readonly<ProjectList
           viewType={viewType}
           onParamsChange={changeParams}
           onViewTypeChange={chooseViewType}
-          onOpenColumnManager={() => setColumnManagerOpen(true)}
+          onOpenColumnManager={() => setIsColumnManagerOpen(true)}
         />
 
         {hasProjects && hasFilters(listParams) && (
@@ -156,9 +149,9 @@ export function ProjectListPage({ params, onParamsChange }: Readonly<ProjectList
 
       {viewType === 'list' && (
         <ColumnManagerDrawer
-          open={columnManagerOpen}
+          open={isColumnManagerOpen}
           columns={columns}
-          onOpenChange={setColumnManagerOpen}
+          onOpenChange={setIsColumnManagerOpen}
           onApply={applyColumns}
         />
       )}
@@ -166,13 +159,13 @@ export function ProjectListPage({ params, onParamsChange }: Readonly<ProjectList
       <ProjectListResults
         hasProjects={hasProjects}
         isLoading={isLoading}
-        projects={rows}
+        projects={projectsOnPage}
         columns={columns}
         viewType={viewType}
         dimmed={projects.isPlaceholderData}
         params={listParams}
         totalCount={totalCount}
-        onRowClick={openFile}
+        onRowClick={openLatestScan}
         onPageChange={goToPage}
       />
     </div>

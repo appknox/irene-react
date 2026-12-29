@@ -17,9 +17,9 @@ import { akNotify } from '@irene/ui/notify';
 import type { ApiProject } from '@irene/api/services/project';
 
 import {
+  getKnoxIqScanProgress,
   isErroredKnoxIqScan,
   isLegacyKnoxIqScan,
-  knoxIqScanProgress,
   offersKnoxIqScan,
   useProject,
   type KnoxIqScanProgress,
@@ -46,6 +46,10 @@ const ACCENT_CLASS: Record<KnoxIqScanProgress, string> = {
   done: cn('bg-knoxiq-done'),
 };
 
+interface KnoxIqProjectCardProps {
+  project: ApiProject;
+}
+
 /**
  * One project in the card listing, for an organization that has KnoxIQ.
  *
@@ -57,7 +61,7 @@ const ACCENT_CLASS: Record<KnoxIqScanProgress, string> = {
  * The card draws no border and a larger radius than the card it replaces, which
  * is how irene sets the two apart.
  */
-export function KnoxIqProjectCard({ project }: Readonly<{ project: ApiProject }>) {
+export function KnoxIqProjectCard({ project }: Readonly<KnoxIqProjectCardProps>) {
   const records = useNormalizedRecordCache();
 
   const { lastFile, risk, isPending, exploitability, showsUnknownAnalysis } = useProject(project, {
@@ -65,12 +69,12 @@ export function KnoxIqProjectCard({ project }: Readonly<{ project: ApiProject }>
     exploitability: true,
   });
 
-  const counts = severityCounts(risk, showsUnknownAnalysis);
-  const address = `/dashboard/file/${lastFile?.id}`;
+  const fileSeverityCounts = severityCounts(risk, showsUnknownAnalysis);
+  const scanDetailsAddress = `/dashboard/file/${lastFile?.id}`;
   const isLegacy = lastFile === undefined || isLegacyKnoxIqScan(lastFile);
-  const progress = knoxIqScanProgress(lastFile);
+  const scanProgress = getKnoxIqScanProgress(lastFile);
 
-  /* A failed grading takes the place of the control to start one, as irene's header does. */
+  // A failed grading takes the place of the control to start one, as irene's header does.
   const hasFailedScan = lastFile !== undefined && isErroredKnoxIqScan(lastFile);
 
   /*
@@ -83,7 +87,7 @@ export function KnoxIqProjectCard({ project }: Readonly<{ project: ApiProject }>
     reported. It waits for the request to be accepted so a refusal is read on
     the listing rather than lost to the navigation.
   */
-  const triggerKnoxIQScan = useMutation({
+  const triggerKnoxIqScan = useMutation({
     mutationFn: () => KnoxiqService.triggerScan(lastFile?.id ?? ''),
 
     onSuccess: () => {
@@ -91,7 +95,7 @@ export function KnoxIqProjectCard({ project }: Readonly<{ project: ApiProject }>
         records.write('file', { id: lastFile.id, knoxiq_status: ENUMS.KNOXIQ_SCAN_STATUS.PENDING });
       }
 
-      requestHostNavigation(address);
+      requestHostNavigation(scanDetailsAddress);
     },
 
     onError: (error: unknown) => {
@@ -99,23 +103,23 @@ export function KnoxIqProjectCard({ project }: Readonly<{ project: ApiProject }>
     },
   });
 
-  /* The card is a link to the file, so the control inside it must not follow that link. */
-  const runScan = (event: MouseEvent<HTMLButtonElement>) => {
+  // The card is a link to the file, so the control inside it must not follow that link.
+  const startKnoxIqScan = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    triggerKnoxIQScan.mutate();
+    triggerKnoxIqScan.mutate();
   };
 
   return (
     <AkProjectCard
-      href={address}
+      href={scanDetailsAddress}
       className="rounded-b-2xl border-0"
-      onClick={openThroughHost(address)}
+      onClick={openThroughHost(scanDetailsAddress)}
       data-test-knoxiq-project-card={project.id}
     >
       <div
-        className={cn('h-1.25 w-full shrink-0 rounded-t-2xl', ACCENT_CLASS[progress])}
-        data-test-knoxiq-card-accent={progress}
+        className={cn('h-1.25 w-full shrink-0 rounded-t-2xl', ACCENT_CLASS[scanProgress])}
+        data-test-knoxiq-card-accent={scanProgress}
       />
 
       <KnoxIqCardHeader
@@ -151,8 +155,8 @@ export function KnoxIqProjectCard({ project }: Readonly<{ project: ApiProject }>
                 leftIcon={
                   <AkIcon name="material-symbols:auto-awesome" className="size-[15.75px]" />
                 }
-                loading={triggerKnoxIQScan.isPending}
-                onClick={runScan}
+                loading={triggerKnoxIqScan.isPending}
+                onClick={startKnoxIqScan}
                 data-test-knoxiq-run-scan
               >
                 {akMT('knoxIq.runKnoxIq')}
@@ -171,7 +175,7 @@ export function KnoxIqProjectCard({ project }: Readonly<{ project: ApiProject }>
       {isLegacy ? (
         <div className="flex min-h-78 w-full flex-1 items-center justify-around p-5.25">
           <SeverityChart
-            counts={counts}
+            counts={fileSeverityCounts}
             overriddenPassedCount={risk?.overridden_passed_risk_count ?? 0}
             isPending={isPending}
           />
@@ -181,7 +185,7 @@ export function KnoxIqProjectCard({ project }: Readonly<{ project: ApiProject }>
           <ExploitabilitySection exploitability={exploitability} />
 
           <SeveritySection
-            counts={counts}
+            counts={fileSeverityCounts}
             overriddenPassedCount={risk?.overridden_passed_risk_count ?? 0}
             isPending={isPending}
           />

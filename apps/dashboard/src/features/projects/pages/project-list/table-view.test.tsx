@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { organizationStore } from '@irene/api/stores/organization';
 import { requestHostNavigation } from '@irene/ember-bridge/host-navigation';
 import { ENUMS } from '@irene/enums';
+import { akMT } from '@irene/translations/intl';
 
 import {
   buildOrganization,
@@ -38,7 +39,7 @@ const findHook = (name: string) =>
     return found;
   });
 
-/* A column checkbox is a Radix button, and a fixed column's is disabled. */
+// A column checkbox is a Radix button, and a fixed column's is disabled.
 const hideableBoxes = () =>
   Array.from(
     document.querySelectorAll<HTMLButtonElement>(
@@ -46,7 +47,7 @@ const hideableBoxes = () =>
     )
   );
 
-/* The tags column opens hidden, so a test that takes one away picks a shown one. */
+// The tags column opens hidden, so a test that takes one away picks a shown one.
 function shownBox() {
   const box = hideableBoxes().find(
     (candidate) => candidate.getAttribute('data-state') === 'checked'
@@ -203,7 +204,7 @@ describe('the row actions', () => {
     await user.click(await findHook('project-action-trigger'));
     await findHook('project-action-item="all-uploads"');
 
-    /* Listened for a frame after opening, so the scroll has to come after one too. */
+    // Listened for a frame after opening, so the scroll has to come after one too.
     await act(async () => {
       await new Promise((resolve) => requestAnimationFrame(resolve));
       document.dispatchEvent(new Event('scroll'));
@@ -257,7 +258,7 @@ describe('the row actions', () => {
     expect(requestHostNavigation).toHaveBeenCalledWith(`/dashboard/project/${project.id}/settings`);
   });
 
-  /* A modifier-click is the reader asking for a tab of their own, which the host cannot give them. */
+  // A modifier-click is the reader asking for a tab of their own, which the host cannot give them.
   it('leaves a modifier-click to the browser rather than handing it to the host', async () => {
     const user = userEvent.setup();
 
@@ -283,7 +284,7 @@ describe('the row actions', () => {
   });
 });
 
-/* A row of the column list, by the field it carries. */
+// A row of the column list, by the field it carries.
 function managerItem(field: string) {
   const item = document.querySelector<HTMLElement>(
     `[data-test-project-column-manager-item="${field}"]`
@@ -296,7 +297,7 @@ function managerItem(field: string) {
   return item;
 }
 
-/* The fields of the column list, top to bottom. */
+// The fields of the column list, top to bottom.
 const managerOrder = () =>
   Array.from(document.querySelectorAll('[data-test-project-column-manager-item]')).map((item) =>
     item.getAttribute('data-test-project-column-manager-item')
@@ -575,12 +576,12 @@ describe('the controls that carry only an icon', () => {
 
     await findHook('project-list-table');
 
-    expect(screen.getByRole('button', { name: 'Card View' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: akMT('cardView') })).toHaveAttribute(
       'aria-pressed',
       'false'
     );
 
-    expect(screen.getByRole('button', { name: 'List View' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: akMT('listView') })).toHaveAttribute(
       'aria-pressed',
       'true'
     );

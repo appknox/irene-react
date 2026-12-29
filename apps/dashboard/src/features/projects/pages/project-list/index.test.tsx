@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { organizationStore } from '@irene/api/stores/organization';
 import { ENUMS } from '@irene/enums';
+import { akMT } from '@irene/translations/intl';
 
 import {
   buildOrganization,
@@ -196,7 +197,7 @@ describe('filtering', () => {
     await waitFor(() => expect(asked.length).toBeGreaterThan(0));
 
     await user.click(screen.getByRole('button', { name: /android|platform/i }));
-    await user.click(await screen.findByText('Android'));
+    await user.click(await screen.findByText(akMT('android')));
 
     await waitFor(() => expect(asked.at(-1)?.platform).toBe(String(ENUMS.PLATFORM.ANDROID)));
   });
@@ -209,7 +210,7 @@ describe('filtering', () => {
     await waitFor(() => expect(asked.length).toBeGreaterThan(0));
 
     await user.click(screen.getByRole('button', { name: /platform/i }));
-    await user.click(await screen.findByText('Android'));
+    await user.click(await screen.findByText(akMT('android')));
 
     const bar = await findHook('project-list-clear-filter-bar');
 
@@ -322,7 +323,7 @@ describe('paging', () => {
     await waitFor(() => expect(asked.at(-1)?.offset).toBe('12'));
 
     await user.click(screen.getByRole('button', { name: /platform/i }));
-    await user.click(await screen.findByText('Android'));
+    await user.click(await screen.findByText(akMT('android')));
 
     await waitFor(() => expect(asked.at(-1)?.offset).toBe('0'));
   });

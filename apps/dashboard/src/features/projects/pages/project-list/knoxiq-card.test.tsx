@@ -15,6 +15,7 @@ import { organizationStore } from '@irene/api/stores/organization';
 import { HTTP_STATUS_CODES } from '@irene/constants';
 import { requestHostNavigation } from '@irene/ember-bridge/host-navigation';
 import { ENUMS } from '@irene/enums';
+import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 
 import {
@@ -119,7 +120,7 @@ describe('a file KnoxIQ has graded', () => {
 
     await findHook('knoxiq-exploitability-section');
 
-    expect(await screen.findByText('Exploitability Likelihood')).toBeInTheDocument();
+    expect(await screen.findByText(akMT('knoxIq.exploitabilityLikelihood'))).toBeInTheDocument();
     expect(hook('knoxiq-exploitability="high"')).toHaveTextContent('03');
     expect(hook('knoxiq-exploitability="medium"')).toHaveTextContent('0');
     expect(hook('knoxiq-exploitability="low"')).toHaveTextContent('01');
@@ -131,7 +132,7 @@ describe('a file KnoxIQ has graded', () => {
 
     await findHook('knoxiq-severity-section');
 
-    expect(await screen.findByText('Severity Level')).toBeInTheDocument();
+    expect(await screen.findByText(akMT('severityLevel'))).toBeInTheDocument();
     expect(document.querySelector('[data-slot="progress-bar"]')).toBeInTheDocument();
     expect(hook('knoxiq-severity-count="critical"')).toHaveTextContent('02');
     expect(hook('knoxiq-severity-count="passed"')).toHaveTextContent('07');
@@ -162,7 +163,7 @@ describe('a file KnoxIQ has graded', () => {
     expect(lit('low')).toBe(1);
   });
 
-  /* A reviewer may pass a finding by hand, which the passed count is annotated with. */
+  // A reviewer may pass a finding by hand, which the passed count is annotated with.
   it('marks the passed count where findings were passed by hand', async () => {
     mockFileRisk({ risk_count_passed: 7, overridden_passed_risk_count: 2 });
     mockProjects([buildProject({ last_file: fileAt(ENUMS.KNOXIQ_SCAN_STATUS.COMPLETED) })]);
@@ -212,7 +213,7 @@ describe('a file KnoxIQ has graded', () => {
     expect(hook('knoxiq-severity-count="untested"')).toBeNull();
   });
 
-  /* Nothing graded still answers, so the counts read as zero rather than as missing. */
+  // Nothing graded still answers, so the counts read as zero rather than as missing.
   it('reads zero at every likelihood where nothing was graded', async () => {
     mockFileExploitability();
     mockProjects([buildProject({ last_file: fileAt(ENUMS.KNOXIQ_SCAN_STATUS.COMPLETED) })]);
@@ -335,7 +336,7 @@ describe('asking KnoxIQ to grade a file', () => {
     expect(hook('knoxiq-run-scan')).toBeNull();
   });
 
-  /* KnoxIQ grades an automated file on its own, so nobody is asked to start one. */
+  // KnoxIQ grades an automated file on its own, so nobody is asked to start one.
   it('withholds the control from a file KnoxIQ grades on its own', async () => {
     mockProjects([
       buildProject({
@@ -372,7 +373,7 @@ describe('asking KnoxIQ to grade a file', () => {
     expect(asked[0]).toContain(`/knoxiq/file/${file.id}/knoxiq_scan/`);
   });
 
-  /* The card is a link to the file, so the control inside it must not follow that link. */
+  // The card is a link to the file, so the control inside it must not follow that link.
   it('opens the file once the grading has been accepted', async () => {
     const user = userEvent.setup();
     const file = fileAt(ENUMS.KNOXIQ_SCAN_STATUS.NOT_TRIGGERED);
@@ -505,9 +506,9 @@ describe('the rest of the KnoxIQ card', () => {
 
     await findHook('knoxiq-scan-statuses');
 
-    expect(screen.getByText('SAST')).toBeInTheDocument();
-    expect(screen.getByText('DAST')).toBeInTheDocument();
-    expect(screen.getByText('API')).toBeInTheDocument();
+    expect(screen.getByText(akMT('sast'))).toBeInTheDocument();
+    expect(screen.getByText(akMT('dast'))).toBeInTheDocument();
+    expect(screen.getByText(akMT('api'))).toBeInTheDocument();
   });
 
   it('reads the penetration test only where the project has it', async () => {

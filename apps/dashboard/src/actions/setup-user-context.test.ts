@@ -14,6 +14,7 @@ import { getStoredLocale } from '@irene/translations/locale';
 
 import {
   buildDashboardConfig,
+  buildFrontendConfiguration,
   buildOrganization,
   buildOrganizationMe,
   buildUserResponse,
@@ -187,5 +188,49 @@ describe('setupUserAndOrgContext', () => {
     await setupUserAndOrgContext(queryClient, USER_ID);
 
     expect(getLocale()).toBe('ja');
+  });
+});
+
+describe('the product guides', () => {
+  afterEach(() => {
+    globalThis.__BUILD_CONFIG__ = {};
+    document.getElementById('pendo-agent')?.remove();
+    delete window.pendo;
+  });
+
+  it('names the account to the guides where the install runs them', async () => {
+    globalThis.__BUILD_CONFIG__ = { IRENE_ENABLE_PENDO: 'true' };
+
+    configurationStore.getState().setFrontendConfiguration(buildFrontendConfiguration());
+
+    server.use(
+      http.get(buildAPITestURL(UserEndpoints.detail(USER_ID)), () =>
+        HttpResponse.json(buildUserResponse({ email: 'reader@test.com' }))
+      )
+    );
+
+    await setupUserAndOrgContext(queryClient, USER_ID);
+
+    expect(window.pendo?._q).toContainEqual([
+      'initialize',
+      expect.objectContaining({ visitor: expect.objectContaining({ email: 'reader@test.com' }) }),
+    ]);
+  });
+
+  it('runs the guides unnamed for an account with no address on record', async () => {
+    globalThis.__BUILD_CONFIG__ = { IRENE_ENABLE_PENDO: 'true' };
+
+    configurationStore.getState().setFrontendConfiguration(buildFrontendConfiguration());
+
+    server.use(
+      http.get(buildAPITestURL(UserEndpoints.detail(USER_ID)), () =>
+        HttpResponse.json(buildUserResponse({ email: null }))
+      )
+    );
+
+    await setupUserAndOrgContext(queryClient, USER_ID);
+
+    expect(window.pendo).toBeDefined();
+    expect(window.pendo?._q).toEqual([]);
   });
 });

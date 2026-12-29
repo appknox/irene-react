@@ -37,7 +37,7 @@ interface ActionMenuItem {
   taken it. The modifier check it makes is repeated here instead, so a click
   with one still opens a tab of its own.
 */
-function openItem(event: MouseEvent<HTMLAnchorElement>, address: string) {
+function openMenuItem(event: MouseEvent<HTMLAnchorElement>, address: string) {
   event.stopPropagation();
 
   const opensElsewhere =
@@ -61,6 +61,10 @@ function openMenu(event: MouseEvent<HTMLButtonElement>) {
   event.preventDefault();
 }
 
+interface ProjectActionsMenuProps {
+  project: ApiProject;
+}
+
 /**
  * What can be done with the project, behind the row's own menu.
  *
@@ -72,8 +76,8 @@ function openMenu(event: MouseEvent<HTMLButtonElement>) {
  */
 const ProjectActionsMenuContent = function ProjectActionsMenu({
   project,
-}: Readonly<{ project: ApiProject }>) {
-  const [open, setOpen] = useState(false);
+}: Readonly<ProjectActionsMenuProps>) {
+  const [isOpen, setIsOpen] = useState(false);
 
   /*
     The trigger travels with the row, so a scroll either way leaves the menu
@@ -81,13 +85,13 @@ const ProjectActionsMenuContent = function ProjectActionsMenu({
     It is closed instead, which is what a reader who has scrolled away meant.
   */
   useEffect(() => {
-    if (!open) {
+    if (!isOpen) {
       return undefined;
     }
 
-    const close = () => setOpen(false);
+    const close = () => setIsOpen(false);
 
-    /* Listened for a frame late, because opening the menu can itself scroll it into view. */
+    // Listened for a frame late, because opening the menu can itself scroll it into view.
     const frame = requestAnimationFrame(() =>
       document.addEventListener('scroll', close, { capture: true, passive: true })
     );
@@ -96,7 +100,7 @@ const ProjectActionsMenuContent = function ProjectActionsMenu({
       cancelAnimationFrame(frame);
       document.removeEventListener('scroll', close, { capture: true });
     };
-  }, [open]);
+  }, [isOpen]);
 
   const organization = useOrganization();
   const file = project.last_file;
@@ -105,11 +109,11 @@ const ProjectActionsMenuContent = function ProjectActionsMenu({
     KnoxIQ replaced the comparison, so it is offered only to an organization
     that does not have KnoxIQ, or on a file scanned before it.
   */
-  const knoxIqEnabled = organization.aiFeatures().knoxiq;
-  const comparable = file !== null && (!knoxIqEnabled || isLegacyKnoxIqScan(file));
+  const hasKnoxIq = organization.aiFeatures().knoxiq;
+  const isComparable = file !== null && (!hasKnoxIq || isLegacyKnoxIqScan(file));
 
-  const items: ActionMenuItem[] = [
-    ...(hasMultipleFiles(project) && comparable
+  const menuItems: ActionMenuItem[] = [
+    ...(hasMultipleFiles(project) && isComparable
       ? ([
           {
             key: 'compare',
@@ -140,7 +144,7 @@ const ProjectActionsMenuContent = function ProjectActionsMenu({
   ];
 
   return (
-    <AkMenu open={open} onOpenChange={setOpen}>
+    <AkMenu open={isOpen} onOpenChange={setIsOpen}>
       <AkMenuTrigger asChild>
         {/* The trigger keeps its hover background while the menu it opened is up. */}
         <AkIconButton
@@ -163,7 +167,7 @@ const ProjectActionsMenuContent = function ProjectActionsMenu({
         sideOffset={4}
         onClick={(event) => event.stopPropagation()}
       >
-        {items.map((item, index) => (
+        {menuItems.map((item, index) => (
           <div key={item.key}>
             {item.group && (
               <AkTypography
@@ -178,7 +182,7 @@ const ProjectActionsMenuContent = function ProjectActionsMenu({
             <AkMenuItem asChild>
               <a
                 href={item.address}
-                onClick={(event) => openItem(event, item.address)}
+                onClick={(event) => openMenuItem(event, item.address)}
                 className="p-1.75"
                 data-test-project-action-item={item.key}
               >
@@ -188,7 +192,7 @@ const ProjectActionsMenuContent = function ProjectActionsMenu({
               </a>
             </AkMenuItem>
 
-            {index < items.length - 1 && <AkMenuSeparator />}
+            {index < menuItems.length - 1 && <AkMenuSeparator />}
           </div>
         ))}
       </AkMenuContent>

@@ -16,7 +16,7 @@ export function useDebouncedCallback<TArgs extends unknown[]>(
 ) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  /* Read when the timer fires rather than when it was set, so a stale closure never runs. */
+  // Read when the timer fires rather than when it was set, so a stale closure never runs.
   const latest = useRef(run);
 
   useEffect(() => {

@@ -24,7 +24,7 @@ export interface ProjectColumn {
 /** A column as it is declared, before it is given a place in the order. */
 type DeclaredColumn = Omit<ProjectColumn, 'order' | 'defaultOrder'>;
 
-/* Declared in the order the table opens in. The field names are the keys the preferences are stored under. */
+// Declared in the order the table opens in. The field names are the keys the preferences are stored under.
 const DECLARED_COLUMNS: DeclaredColumn[] = [
   {
     name: 'fileID',

@@ -71,7 +71,7 @@ export type KnoxIqScanProgress = 'legacy' | 'done' | 'pending';
  * @param file - The upload, absent on a project nothing has been uploaded to.
  * @returns Which of the three states the card reads it as; `legacy` where there is no file.
  */
-export function knoxIqScanProgress(file: ApiProjectLastFile | undefined): KnoxIqScanProgress {
+export function getKnoxIqScanProgress(file: ApiProjectLastFile | undefined): KnoxIqScanProgress {
   if (file === undefined || isLegacyKnoxIqScan(file)) {
     return 'legacy';
   }
@@ -98,19 +98,19 @@ export function offersKnoxIqScan(file: ApiProjectLastFile | undefined) {
 
 /** Every question the listing asks of a project, false for a project that has not loaded. */
 export function projectStates(project: ApiProject | undefined) {
-  const check = (state: (project: ApiProject) => boolean) =>
+  const isTrue = (state: (project: ApiProject) => boolean) =>
     project !== undefined && state(project);
 
   return {
-    hasFiles: check(hasFiles),
+    hasFiles: isTrue(hasFiles),
     hasKnoxIqGrading: project?.last_file != null && !isLegacyKnoxIqScan(project.last_file),
-    hasMultipleFiles: check(hasMultipleFiles),
-    hasRowActions: check(hasRowActions),
-    isAndroid: check(isAndroid),
-    isIos: check(isIos),
-    isWindows: check(isWindows),
-    isManualScanAvailable: check(isManualScanAvailable),
-    showsUnknownAnalysis: check(showsUnknownAnalysis),
+    hasMultipleFiles: isTrue(hasMultipleFiles),
+    hasRowActions: isTrue(hasRowActions),
+    isAndroid: isTrue(isAndroid),
+    isIos: isTrue(isIos),
+    isWindows: isTrue(isWindows),
+    isManualScanAvailable: isTrue(isManualScanAvailable),
+    showsUnknownAnalysis: isTrue(showsUnknownAnalysis),
   };
 }
 
@@ -135,7 +135,7 @@ export function useProject(
   const fetchFileRisk = relations.risk === true && lastFile !== undefined;
   const risk = useQuery({ ...projectFileRiskOptions(lastFile?.id ?? ''), enabled: fetchFileRisk });
 
-  /* Only a file KnoxIQ has graded has a grading to read. */
+  // Only a file KnoxIQ has graded has a grading to read.
   const fetchExploitability =
     relations.exploitability === true && lastFile !== undefined && !isLegacyKnoxIqScan(lastFile);
 
@@ -155,8 +155,8 @@ export function useProject(
       return;
     }
 
-    queryClient.setQueryData<ApiFileRisk>(projectKeys.fileRisk(lastFile.id), (held) =>
-      held === undefined ? held : { ...held, ...pushed }
+    queryClient.setQueryData<ApiFileRisk>(projectKeys.fileRisk(lastFile.id), (cached) =>
+      cached === undefined ? cached : { ...cached, ...pushed }
     );
   });
 

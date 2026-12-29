@@ -5,9 +5,17 @@ import type { ApiFileExploitability, ApiFileRisk } from '@irene/api/services/fil
 import type { ApiOrganizationTeam } from '@irene/api/services/organization';
 
 import type {
+  ApiProxySettings,
+  ApiScanAutomationPreference,
+  ApiScanOptions,
+} from '@irene/api/services/profile';
+
+import type {
   ApiProject,
+  ApiProjectCollaborator,
   ApiProjectFileTag,
   ApiProjectLastFile,
+  ApiProjectTeam,
 } from '@irene/api/services/project';
 
 /** One tag on an uploaded file. */
@@ -118,5 +126,51 @@ export const buildOrganizationTeam = (
   members_count: faker.number.int({ min: 1, max: 20 }),
   projects_count: faker.number.int({ min: 0, max: 20 }),
   created_on: faker.date.past().toISOString(),
+  ...overrides,
+});
+
+/** One team with access to a project, as the settings screen lists it. */
+export const buildProjectTeam = (overrides: Partial<ApiProjectTeam> = {}): ApiProjectTeam => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  name: faker.company.name(),
+  write: false,
+  members_count: faker.number.int({ min: 1, max: 99 }),
+  ...overrides,
+});
+
+/** One person with access to a project directly. */
+export const buildProjectCollaborator = (
+  overrides: Partial<ApiProjectCollaborator> = {}
+): ApiProjectCollaborator => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  username: faker.internet.username(),
+  email: faker.internet.email(),
+  write: false,
+  is_active: true,
+  ...overrides,
+});
+
+/** The proxy a project's dynamic scans are routed through. */
+export const buildProxySettings = (
+  overrides: Partial<ApiProxySettings> = {}
+): ApiProxySettings => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  host: '',
+  port: '',
+  enabled: false,
+  ...overrides,
+});
+
+/** The hosts a project's API capture is limited to. */
+export const buildApiScanOptions = (overrides: Partial<ApiScanOptions> = {}): ApiScanOptions => ({
+  ds_api_capture_filters: [],
+  ...overrides,
+});
+
+/** Whether an API scan follows a dynamic scan on its own. */
+export const buildApiScanAutomation = (
+  overrides: Partial<ApiScanAutomationPreference> = {}
+): ApiScanAutomationPreference => ({
+  api_scan_automation_enabled: false,
   ...overrides,
 });
