@@ -3,6 +3,7 @@ import stylistic from '@stylistic/eslint-plugin';
 import betterTailwind from 'eslint-plugin-better-tailwindcss';
 import { getDefaultSelectors } from 'eslint-plugin-better-tailwindcss/api/defaults';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import sonarjs from 'eslint-plugin-sonarjs';
@@ -59,6 +60,8 @@ export default defineConfig([
     '**/coverage',
     '**/.turbo',
     '**/routeTree.gen.ts',
+    // Written by scripts/generate.ts, which emits JSON string literals.
+    'packages/translations/src/generated',
     ...IRENE_IGNORES,
   ]),
 
@@ -242,6 +245,14 @@ export default defineConfig([
     files: ['deploy/server/**/*.js'],
     languageOptions: { sourceType: 'commonjs', globals: globals.node },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+
+  {
+    // Last, because it switches off the rules Prettier owns. `curly` is one of
+    // them and goes back on: Prettier neither adds nor removes braces.
+    files: REACT_FILES,
+    extends: [prettierRecommended],
+    rules: { curly: ['error', 'all'] },
   },
 
   ...ireneConfigs(),
