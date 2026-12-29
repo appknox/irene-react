@@ -1,12 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
-import type { ApiCryptoAsset } from '@irene/api/services/sbom';
+import type { ApiCryptoAssetListRequest } from '@irene/api/services/sbom';
 
 import { hostDrawsTheWait, useHoldScreenWhile } from '@/embed/screen-wait';
 import { cryptoAssetsOptions, cryptoAssetSummaryOptions } from '@/queries/sbom';
 
-import { AssetDrawer } from './components/asset-drawer';
 import { AssetList } from './components/asset-list';
 import { DetectionInfo } from './components/detection-info';
 import { IncompleteWarning } from './components/incomplete-warning';
@@ -19,6 +18,9 @@ import { useCryptoAssetFilters } from './hooks/use-crypto-asset-filters';
 
 interface SbomCbomPageProps {
   sbFileId: number | string;
+  openedOn: ApiCryptoAssetListRequest;
+  onRequestChange: (request: ApiCryptoAssetListRequest) => void;
+  assetAddress: (assetId: number) => string;
 }
 
 /**
@@ -29,9 +31,18 @@ interface SbomCbomPageProps {
  * tells that apart from a file with nothing in it, so no list is asked for until it is known.
  *
  * @param props.sbFileId - The SBOM file to show.
+ * @param props.openedOn - The page and the filters its address has.
+ * @param props.onRequestChange - Called when either changes, for the address.
+ * @param props.assetAddress - Gives the address of an asset's page.
  */
-export function SbomCbomPage({ sbFileId }: Readonly<SbomCbomPageProps>) {
-  const filters = useCryptoAssetFilters();
+export function SbomCbomPage({
+  sbFileId,
+  openedOn,
+  onRequestChange,
+  assetAddress,
+}: Readonly<SbomCbomPageProps>) {
+  const filters = useCryptoAssetFilters(openedOn, onRequestChange);
+  const { openPage } = filters;
   const summary = useQuery(cryptoAssetSummaryOptions(sbFileId));
   const hasAssets = summary.data?.scan_status === 'completed' && summary.data.total > 0;
 
@@ -41,11 +52,18 @@ export function SbomCbomPage({ sbFileId }: Readonly<SbomCbomPageProps>) {
     placeholderData: keepPreviousData,
   });
 
-  /* The asset is held past closing, so the drawer slides out with its contents still in it. */
-  const [openedAsset, setOpenedAsset] = useState<ApiCryptoAsset>();
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const openedRow = useRef<HTMLTableRowElement>(null);
-  const isWaiting = summary.isPending || (hasAssets && assets.isPending);
+  const { limit, offset } = filters.request;
+  const total = assets.isPlaceholderData ? 0 : (assets.data?.count ?? 0);
+  const isPastTheEnd = total > 0 && offset >= total;
+
+  /* A saved address can name a page that the file has no more, such as after a new scan. */
+  useEffect(() => {
+    if (isPastTheEnd) {
+      openPage({ limit, offset: total - 1 - ((total - 1) % limit) });
+    }
+  }, [isPastTheEnd, limit, openPage, total]);
+
+  const isWaiting = summary.isPending || (hasAssets && (assets.isPending || isPastTheEnd));
 
   useHoldScreenWhile(isWaiting);
 
@@ -67,12 +85,6 @@ export function SbomCbomPage({ sbFileId }: Readonly<SbomCbomPageProps>) {
     );
   }
 
-  const openAsset = (asset: ApiCryptoAsset, row: HTMLTableRowElement) => {
-    openedRow.current = row;
-    setOpenedAsset(asset);
-    setIsDrawerOpen(true);
-  };
-
   return (
     <div className="flex w-full flex-col gap-4 pt-4" data-test-cbom>
       {summary.data.is_incomplete && <IncompleteWarning />}
@@ -83,23 +95,13 @@ export function SbomCbomPage({ sbFileId }: Readonly<SbomCbomPageProps>) {
 
       <Panel>
         {hasAssets ? (
-          <AssetList assets={assets} filters={filters} onOpenAsset={openAsset} />
+          <AssetList assets={assets} filters={filters} assetAddress={assetAddress} />
         ) : (
           <NoAssetsNotice summary={summary.data} />
         )}
       </Panel>
 
       <DetectionInfo summary={summary.data} />
-
-      {openedAsset && (
-        <AssetDrawer
-          sbFileId={sbFileId}
-          asset={openedAsset}
-          isOpen={isDrawerOpen}
-          onClose={() => setIsDrawerOpen(false)}
-          onClosed={() => openedRow.current?.focus()}
-        />
-      )}
     </div>
   );
 }

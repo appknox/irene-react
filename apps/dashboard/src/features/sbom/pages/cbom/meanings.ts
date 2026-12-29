@@ -67,3 +67,26 @@ export const strengthMeaning = (strength: ApiCryptoStrength) => akMT(STRENGTH_ME
 
 /** What an answer of the quantum column means, in the active language. */
 export const quantumMeaning = (id: QuantumValue['id']) => akMT(QUANTUM_MEANINGS[id]);
+
+const LEVEL_IDS = ['level0', 'level1', 'level2', 'level3', 'level4', 'level5'] as const;
+
+/**
+ * What the quantum rating of one asset means, in the active language.
+ *
+ * @param asset - The asset it is about.
+ * @returns The meaning of its answer in the quantum column.
+ */
+export function quantumMeaningOf(asset: QuantumValue['asset']): string {
+  const { asset_type, quantum_status, quantum_level } = asset;
+
+  switch (quantum_status) {
+    case 'not_applicable':
+      return quantumMeaning('notApplicable');
+    case 'vulnerable':
+      return quantumMeaning('level0');
+    case 'safe':
+      return quantumMeaning(quantum_level === null ? 'safe' : (LEVEL_IDS[quantum_level] ?? 'safe'));
+    case 'unknown':
+      return quantumMeaning(asset_type === 'protocol' ? 'dependsOnServer' : 'unknown');
+  }
+}

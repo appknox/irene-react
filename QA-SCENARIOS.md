@@ -335,21 +335,42 @@ in `public/runtimeconfig.js`.
 
 An Ember page, `/dashboard/sbom/apps/<app>/scans/<file>`, whose third tab is drawn by React.
 
-| Scenario                 | How to get there                                             | Expected                                                                            |
-| ------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| Open the tab             | Press "CBOM Components"                                      | Counts, filters and the list, weakest first; the URL gains `bom=cbom` and no more   |
-| Reload, Back and Forward | Move between the three tabs, then use the browser's controls | The tab the URL names is open each time                                             |
-| Narrow the list          | Search, or pick a type, source or strength                   | Back to page one; "Clear filters" when nothing matches                              |
-| What a column means      | Press the ⓘ of Source, Current Strength or Quantum           | What the column says, then each value and its meaning; Escape closes it             |
-| Under the list           | A file with up to 25 assets, then one with more              | "Showing 18 of 18 cryptographic assets…"; page controls only for the second         |
-| Open an asset            | Press a row, its arrow, or Enter on it                       | A drawer with the rating, why, and where it was found; closing returns to the row   |
-| How it was detected      | Open the section under the list                              | The tools with their versions, and what the scan could not check                    |
-| Code that was not read   | An app with packed code, such as Facebook for Android        | "Incomplete result" above the counts; which code is under "How this was detected"   |
-| Cryptography scan failed | A file whose CBOM scan failed                                | The tab says the scan did not finish; no counts, and no CBOM rows under View Report |
-| Never scanned            | A file from before CBOM scans, also with `?bom=cbom`         | No CBOM tab; the page opens on SBOM and drops the param                             |
-| Summary not readable     | Have `crypto_assets/summary` answer 500                      | The tab stays; it says the assets could not be loaded, and offers "Retry"           |
-| Outdated scan            | A file with no tab bar, also with `?bom=cbom`                | As it was before: no tabs                                                           |
-| CBOM reports             | View Report on a completed scan                              | A CBOM PDF to generate, with its password, and a CycloneDX JSON                     |
+| Scenario                 | How to get there                                             | Expected                                                                                   |
+| ------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Open the tab             | Press "CBOM Components"                                      | Counts, filters and the list, weakest first; the URL gains `bom=cbom` and no more          |
+| Reload, Back and Forward | Move between the three tabs, then use the browser's controls | The tab the URL names is open each time                                                    |
+| Narrow the list          | Search, or pick a type, source or strength                   | Back to page one; "Clear filters" when nothing matches; the URL keeps it (`crypto_*`)      |
+| Leave a narrowed list    | Open another tab, then come back                             | The `crypto_*` params are gone and the list is whole again                                 |
+| What a column means      | Press the ⓘ of Source, Current Strength or Quantum           | What the column says, then each value and its meaning; Escape closes it                    |
+| Under the list           | A file with up to 25 assets, then one with more              | "Showing 18 of 18 cryptographic assets…"; page controls only for the second                |
+| Open an asset            | Press a row, its arrow, or Enter on it                       | Its own page, `…/crypto-assets/<id>`; Back returns to the list as it was left, at that row |
+| Open one beside the list | ⌘ or Ctrl while pressing a row or its arrow                  | The page opens in a new browser tab and the list stays                                     |
+| How it was detected      | Open the section under the list                              | The tools with their versions, and what the scan could not check                           |
+| Code that was not read   | An app with packed code, such as Facebook for Android        | "Incomplete result" above the counts; which code is under "How this was detected"          |
+| Cryptography scan failed | A file whose CBOM scan failed                                | The tab says the scan did not finish; no counts, and no CBOM rows under View Report        |
+| Never scanned            | A file from before CBOM scans, also with `?bom=cbom`         | No CBOM tab; the page opens on SBOM and drops the param                                    |
+| Summary not readable     | Have `crypto_assets/summary` answer 500                      | The tab stays; it says the assets could not be loaded, and offers "Retry"                  |
+| Outdated scan            | A file with no tab bar, also with `?bom=cbom`                | As it was before: no tabs                                                                  |
+| A page past the last     | Add `&crypto_offset=500` to the address                      | The last page, with the filters kept; the URL follows                                      |
+| CBOM reports             | View Report on a completed scan                              | A CBOM PDF to generate, with its password, and a CycloneDX JSON                            |
+
+## Page of one crypto asset
+
+An Ember page, `/dashboard/sbom/apps/<app>/scans/<file>/crypto-assets/<id>`, drawn by React under Ember's breadcrumbs.
+
+| Scenario               | How to get there                                             | Expected                                                                                    |
+| ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Read an asset          | Press a row of the CBOM list                                 | What it is, an overview, where it was found and how strong it is today                      |
+| Quantum Security       | Press the second tab                                         | The verdict, the NIST level among all six, and what to move to; the URL gains `tab=quantum` |
+| Reload and Back        | Reload on the second tab, then press Back                    | The same tab; Back goes to the list, not to the first tab                                   |
+| Found in many places   | A hash such as SHA-256 in a large app                        | Each different call once, with how often it is made; the rest behind "Show More"            |
+| In a library           | An asset whose source is a library                           | A request to send to the library's makers, with a button that copies it                     |
+| No algorithm behind it | A certificate or a key                                       | Only the facts that it has; no empty rows                                                   |
+| Opened from a link     | Paste the address in a new tab                               | Breadcrumbs back to the CBOM list of that scan                                              |
+| Not there any more     | Change the id in the address                                 | It says the asset was not found, with a way back to the list                                |
+| CBOM turned off        | Open the address of an asset in an organization without CBOM | The scan page, on SBOM                                                                      |
+| Not readable           | Have `crypto_assets/<id>` answer 500                         | It says so and offers "Retry"                                                               |
+| Japanese               | Switch the language                                          | Everything but names, code, how a place was found and titles of references is Japanese      |
 
 ## Top bar and notifications
 

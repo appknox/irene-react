@@ -8,6 +8,8 @@ import type {
   ApiCryptoAssetTool,
   ApiCryptoAssetType,
   ApiCryptoCertificate,
+  ApiCryptoGuide,
+  ApiCryptoReference,
   ApiCryptoSource,
   ApiCryptoStrength,
 } from '@irene/api/services/sbom';
@@ -34,8 +36,12 @@ export const buildCryptoAssetOccurrence = (
 ): ApiCryptoAssetOccurrence => ({
   location: `${faker.system.directoryPath()}/${faker.string.uuid()}.smali`,
   component: faker.internet.domainName(),
+  package: `pkg:maven/${faker.string.uuid()}@${faker.system.semver()}`,
   source: faker.helpers.arrayElement(SOURCES),
   how: faker.lorem.sentence(),
+  call: `${faker.string.uuid()}.getInstance`,
+  code: `getInstance("${faker.string.uuid()}")`,
+  offset: faker.number.int({ min: 1, max: 99_999 }),
   ...overrides,
 });
 
@@ -43,10 +49,40 @@ export const buildCryptoAssetOccurrence = (
 export const buildCryptoCertificate = (
   overrides: Partial<ApiCryptoCertificate> = {}
 ): ApiCryptoCertificate => ({
+  role: faker.helpers.arrayElement(['app signing', 'bundled', 'pinned leaf']),
   subject: `CN=${faker.internet.domainName()}`,
   issuer: `CN=${faker.company.name()}`,
   not_valid_before: faker.date.past().toISOString(),
   not_valid_after: faker.date.future().toISOString(),
+  key_type: faker.string.alpha({ length: 4, casing: 'upper' }),
+  signature_hash: `SHA-${faker.number.int({ min: 1, max: 999 })}`,
+  ...overrides,
+});
+
+/** One public document to read more in. */
+export const buildCryptoReference = (
+  overrides: Partial<ApiCryptoReference> = {}
+): ApiCryptoReference => ({
+  title: faker.lorem.sentence(),
+  url: faker.internet.url(),
+  ...overrides,
+});
+
+/** What a weak asset in a vendor's code is and what to do about it, with every part filled in. */
+export const buildCryptoGuide = (overrides: Partial<ApiCryptoGuide> = {}): ApiCryptoGuide => ({
+  title: faker.lorem.sentence(),
+  overview: faker.lorem.paragraph(),
+  reason: faker.lorem.paragraph(),
+  intro: faker.lorem.sentence(),
+  steps: [faker.lorem.sentence(), faker.lorem.sentence()],
+  requests: [{ owner: faker.company.name(), text: faker.lorem.paragraph() }],
+  confirm: faker.lorem.sentence(),
+  references: [buildCryptoReference(), buildCryptoReference()],
+  quantum: {
+    explanation: faker.lorem.paragraph(),
+    advice: faker.lorem.sentence(),
+    references: [buildCryptoReference(), buildCryptoReference()],
+  },
   ...overrides,
 });
 
@@ -58,22 +94,30 @@ export const buildCryptoAssetDetail = (
 
   return {
     ...buildCryptoAsset({ asset_type: 'algorithm' }),
-    primitive: faker.lorem.word(),
+    primitive: 'kdf',
+    rule: `CBOM-${faker.string.alpha({ length: 3, casing: 'upper' })}-001`,
+    rule_title: faker.lorem.sentence(),
     reason: faker.lorem.sentence(),
     recommendation: faker.lorem.sentence(),
     key_size: faker.helpers.arrayElement([56, 128, 256, 2048]),
     mode: faker.string.alpha({ length: 5, casing: 'upper' }),
     padding: faker.string.alpha({ length: 6, casing: 'upper' }),
+    curve: `secg/${faker.string.alphanumeric(8)}`,
+    hash: `SHA-${faker.number.int({ min: 1, max: 999 })}`,
     iterations: faker.number.int({ min: 1_000, max: 99_999 }),
+    advised_iterations: faker.number.int({ min: 100_000, max: 999_999 }),
+    output_sizes: [faker.helpers.arrayElement([128, 256])],
+    kept_in: faker.string.uuid(),
     detected_by: [`${faker.string.uuid()} ${faker.system.semver()}`],
     certificate: null,
+    guide: buildCryptoGuide(),
     occurrences,
     occurrences_count: occurrences.length,
     ...overrides,
   };
 };
 
-/** Everything known about a certificate, which has no primitive, mode, padding or iterations. */
+/** Everything known about a certificate, which has none of what an algorithm is set to. */
 export const buildCryptoCertificateDetail = (
   overrides: Partial<ApiCryptoAssetDetail> = {}
 ): ApiCryptoAssetDetail =>
@@ -82,7 +126,12 @@ export const buildCryptoCertificateDetail = (
     primitive: '',
     mode: '',
     padding: '',
+    curve: '',
+    hash: '',
     iterations: null,
+    advised_iterations: null,
+    output_sizes: [],
+    kept_in: '',
     certificate: buildCryptoCertificate(),
     ...overrides,
   });

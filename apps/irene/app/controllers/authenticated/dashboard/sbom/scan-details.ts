@@ -59,6 +59,24 @@ export default class AuthenticatedDashboardSbomScanDetailsController extends Con
     {
       bom: { type: 'string' as const },
     },
+    {
+      crypto_query: { type: 'string' as const },
+    },
+    {
+      crypto_type: { type: 'string' as const },
+    },
+    {
+      crypto_source: { type: 'string' as const },
+    },
+    {
+      crypto_strength: { type: 'string' as const },
+    },
+    {
+      crypto_limit: { type: 'string' as const },
+    },
+    {
+      crypto_offset: { type: 'string' as const },
+    },
   ];
 
   component_limit = 25;
@@ -74,6 +92,12 @@ export default class AuthenticatedDashboardSbomScanDetailsController extends Con
   reachability = null;
   tab = null;
   bom = null;
+  crypto_query = null;
+  crypto_type = null;
+  crypto_source = null;
+  crypto_strength = null;
+  crypto_limit = null;
+  crypto_offset = null;
 
   get breadcrumbs(): AkBreadcrumbsItemProps {
     return {

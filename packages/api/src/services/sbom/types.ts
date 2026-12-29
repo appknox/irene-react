@@ -45,24 +45,72 @@ export interface ApiCryptoAsset {
   quantum_level: number | null;
 }
 
-/** The certificate behind an asset of that type. */
+/**
+ * The certificate behind an asset of that type, and what its key and signature are made with.
+ *
+ * `role` is what the app has it for, such as `app signing` or `bundled`.
+ */
 export interface ApiCryptoCertificate {
+  role: string;
   subject: string;
   issuer: string;
   not_valid_before: string;
   not_valid_after: string;
+  key_type: string;
+  signature_hash: string;
 }
 
 /**
  * One place an asset was found, and what gave it away.
  *
- * `component` is empty where the code could not be matched to one.
+ * `component` is empty where the code could not be matched to one, and `package` where the
+ * component has no package URL. `call` is the function called there and `code` that call with
+ * the values the scan could read; both are empty where the asset is not in code. `offset` is
+ * the address of the call on iOS, and where it is in its method on Android.
  */
 export interface ApiCryptoAssetOccurrence {
   location: string;
   component: string;
+  package: string;
   source: string;
   how: string;
+  call: string;
+  code: string;
+  offset: number | null;
+}
+
+/** A public document to read more in. The server chooses it, so its address is safe to link. */
+export interface ApiCryptoReference {
+  title: string;
+  url: string;
+}
+
+/** A text to send to whoever makes one library. `owner` is empty where that is not known. */
+export interface ApiCryptoVendorRequest {
+  owner: string;
+  text: string;
+}
+
+/**
+ * What an asset is, why it is rated as it is and what to do about it, in the reader's language.
+ *
+ * Where there is nothing to fix, `requests` and `confirm` are empty and `steps` has what a scan
+ * cannot check. `requests` is empty for the app's own code too.
+ */
+export interface ApiCryptoGuide {
+  title: string;
+  overview: string;
+  reason: string;
+  intro: string;
+  steps: string[];
+  requests: ApiCryptoVendorRequest[];
+  confirm: string;
+  references: ApiCryptoReference[];
+  quantum: {
+    explanation: string;
+    advice: string;
+    references: ApiCryptoReference[];
+  };
 }
 
 /**
@@ -70,18 +118,29 @@ export interface ApiCryptoAssetOccurrence {
  *
  * A text field that does not apply is empty, and a number that does not apply is null. Each
  * entry of `detected_by` is a tool's name and version together. `occurrences` stops at 200;
- * `occurrences_count` is how many there really are.
+ * `occurrences_count` is how many there really are. Sizes are in bits.
+ *
+ * `guide` is null for a result from before the ratings had rules, and for a rule that is newer
+ * than the server's texts. `reason` and `recommendation` are the scanner's own words, in English, and are there for every result.
  */
 export interface ApiCryptoAssetDetail extends ApiCryptoAsset {
   primitive: string;
+  rule: string;
+  rule_title: string;
   reason: string;
   recommendation: string;
   key_size: number | null;
   mode: string;
   padding: string;
+  curve: string;
+  hash: string;
   iterations: number | null;
+  advised_iterations: number | null;
+  output_sizes: number[];
+  kept_in: string;
   detected_by: string[];
   certificate: ApiCryptoCertificate | null;
+  guide: ApiCryptoGuide | null;
   occurrences: ApiCryptoAssetOccurrence[];
   occurrences_count: number;
 }

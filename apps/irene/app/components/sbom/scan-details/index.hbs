@@ -279,13 +279,11 @@
         data-test-sbomScanDetails-aiBomComponentList-container
       />
     {{else if this.hasCbom}}
-      <ReactComponent
-        @name='SbomCbom'
-        @props={{hash sbFileId=@sbomFile.id}}
-        data-test-sbomScanDetails-cbom-container
-      >
-        <Sbom::ScanDetails::CbomSkeleton />
-      </ReactComponent>
+      <Sbom::ScanDetails::Cbom
+        @sbomProject={{@sbomProject}}
+        @sbomFile={{@sbomFile}}
+        @request={{@cbomRequest}}
+      />
     {{else}}
       <Sbom::ScanDetails::CbomSkeleton />
     {{/if}}

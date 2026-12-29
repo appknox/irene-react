@@ -1,11 +1,13 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { configure, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { SbomEndpoints } from '@irene/api/services/sbom/endpoints';
 import { HTTP_STATUS_CODES } from '@irene/constants';
+import { setHostNavigation } from '@irene/ember-bridge/host-navigation';
 import { akMT } from '@irene/translations/intl';
+import type { ApiCryptoAssetListRequest } from '@irene/api/services/sbom';
 
 import { isScreenHeld, setHostDrawsTheWait } from '@/embed/screen-wait';
 import { buildCryptoAsset, buildCryptoAssetTool } from '@tests/factories';
@@ -15,9 +17,39 @@ import { server } from '@tests/server';
 
 import { SbomCbomPage } from './index';
 
-const SB_FILE_ID = 42;
+/* The list comes after two answers, one after the other, which can pass the usual second. */
+configure({ asyncUtilTimeout: 4000 });
 
-const openCbom = () => renderWithProviders(<SbomCbomPage sbFileId={SB_FILE_ID} />);
+const SB_FILE_ID = 42;
+const FIRST_PAGE = { limit: 25, offset: 0 };
+
+const assetAddress = (assetId: number) => `/scans/${SB_FILE_ID}/crypto-assets/${assetId}`;
+
+/** Opens the tab as its address has it, and gives what it reports for the address since. */
+function openCbom(openedOn: Partial<ApiCryptoAssetListRequest> = {}) {
+  const onRequestChange = vi.fn<(request: ApiCryptoAssetListRequest) => void>();
+
+  const { unmount } = renderWithProviders(
+    <SbomCbomPage
+      sbFileId={SB_FILE_ID}
+      openedOn={{ ...FIRST_PAGE, ...openedOn }}
+      onRequestChange={onRequestChange}
+      assetAddress={assetAddress}
+    />
+  );
+
+  return { onRequestChange, unmount };
+}
+
+/** Stands in for the host, and gives the addresses it was asked to open. */
+function mockHost() {
+  const openAddress = vi.fn<(address: string) => void>();
+
+  setHostNavigation(openAddress);
+  onTestFinished(() => setHostNavigation());
+
+  return openAddress;
+}
 
 /** The row holding this asset, once the list has arrived. */
 const findRow = async (name: string) => {
@@ -299,7 +331,12 @@ describe('the list', () => {
     const row = await findRow(asset.name);
 
     expect(row.querySelector('img')).toBeNull();
-    expect(within(row).queryByRole('link')).not.toBeInTheDocument();
+
+    expect(
+      within(row)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+    ).toEqual([assetAddress(asset.id)]);
   });
 
   const level = (value: number, verdict: string) =>
@@ -547,6 +584,202 @@ describe('narrowing the list', () => {
     expect(await findRow(asset.name)).toBeInTheDocument();
 
     expect(screen.getByPlaceholderText(akMT('sbomModule.cbom.searchPlaceholder'))).toHaveValue('');
+  });
+});
+
+describe('opening an asset', () => {
+  /** Opens the list on one asset, and gives its row. */
+  async function openListWith(asset = buildCryptoAsset()) {
+    mockCryptoAssetSummary();
+    mockCryptoAssets([asset]);
+    openCbom();
+
+    const row = await findRow(asset.name);
+
+    const link = within(row).getByRole('link', {
+      name: akMT('sbomModule.cbom.viewDetails', { name: asset.name }),
+    });
+
+    return { row, link, address: assetAddress(asset.id) };
+  }
+
+  it('has the host open its page, once, from anywhere on its row and from the arrow', async () => {
+    const openAddress = mockHost();
+    const { row, link, address } = await openListWith();
+
+    await userEvent.click(row);
+
+    expect(openAddress.mock.calls).toEqual([[address]]);
+
+    await userEvent.click(link);
+
+    expect(openAddress.mock.calls).toEqual([[address], [address]]);
+  });
+
+  it.each(['{Enter}', ' '])(
+    'has the host open its page from the keyboard with "%s"',
+    async (key) => {
+      const openAddress = mockHost();
+      const { row, address } = await openListWith();
+
+      row.focus();
+      await userEvent.keyboard(key);
+
+      expect(openAddress.mock.calls).toEqual([[address]]);
+    }
+  );
+
+  it('gives the focus back to the row where the reader returns, and only then', async () => {
+    const assets = [buildCryptoAsset(), buildCryptoAsset()];
+
+    mockHost();
+    mockCryptoAssetSummary();
+    mockCryptoAssets(assets);
+
+    const { unmount } = openCbom();
+
+    expect(await findRow(assets[1].name)).not.toHaveFocus();
+
+    await userEvent.click(await findRow(assets[1].name));
+    unmount();
+
+    const { unmount: unmountAgain } = openCbom();
+
+    expect(await findRow(assets[1].name)).toHaveFocus();
+
+    unmountAgain();
+    openCbom();
+
+    expect(await findRow(assets[1].name)).not.toHaveFocus();
+  });
+
+  it.each(['Meta', 'Control', 'Shift', 'Alt'])(
+    'opens its page in a tab of its own where %s is held, as a link does',
+    async (key) => {
+      const user = userEvent.setup();
+      const openAddress = mockHost();
+      const openTab = vi.spyOn(window, 'open').mockReturnValue(null);
+      const { row, link, address } = await openListWith();
+      const isLeftToBrowser = vi.fn<(isLeft: boolean) => void>();
+
+      /* The last to hear of a click, and what keeps the page of the test from being left. */
+      const watchClicks = (event: Event) => {
+        isLeftToBrowser(!event.defaultPrevented);
+        event.preventDefault();
+      };
+
+      document.addEventListener('click', watchClicks);
+
+      onTestFinished(() => {
+        document.removeEventListener('click', watchClicks);
+        openTab.mockRestore();
+      });
+
+      await user.keyboard(`{${key}>}`);
+      await user.click(row);
+
+      expect(openTab.mock.calls).toEqual([[address, '_blank', 'noopener']]);
+
+      /* The browser follows the arrow by itself. */
+      await user.click(link);
+      await user.keyboard(`{/${key}}`);
+
+      expect(isLeftToBrowser).toHaveBeenLastCalledWith(true);
+      expect(openTab).toHaveBeenCalledOnce();
+      expect(openAddress).not.toHaveBeenCalled();
+    }
+  );
+});
+
+describe('the address of the list', () => {
+  it('opens on the page and the filters it is given', async () => {
+    const asset = buildCryptoAsset({
+      name: 'AES-128-CBC',
+      asset_type: 'algorithm',
+      sources: ['app_code'],
+      strength: 'review',
+    });
+
+    mockCryptoAssetSummary();
+
+    const requests = mockCryptoAssets([asset]);
+
+    openCbom({
+      q: 'aes',
+      asset_type: 'algorithm',
+      source: 'app_code',
+      strength: 'review',
+      limit: 10,
+      offset: 0,
+    });
+
+    await findRow(asset.name);
+
+    expect(Object.fromEntries(requests[0])).toEqual({
+      q: 'aes',
+      asset_type: 'algorithm',
+      source: 'app_code',
+      strength: 'review',
+      limit: '10',
+      offset: '0',
+    });
+
+    expect(screen.getByPlaceholderText(akMT('sbomModule.cbom.searchPlaceholder'))).toHaveValue(
+      'aes'
+    );
+
+    expect(await findSelect(akMT('sbomModule.cbom.column.strength'))).toHaveTextContent(
+      akMT('sbomModule.cbom.filter.review')
+    );
+  });
+
+  it('reports every change of the page or the filters, and nothing before there is one', async () => {
+    const user = userEvent.setup();
+    const assets = Array.from({ length: 30 }, () => buildCryptoAsset({ strength: 'weak' }));
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets(assets);
+
+    const { onRequestChange } = openCbom();
+
+    await findRow(assets[0].name);
+
+    expect(onRequestChange).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: akMT('next') }));
+    await findRow(assets[25].name);
+
+    expect(onRequestChange).toHaveBeenLastCalledWith({ limit: 25, offset: 25 });
+
+    await choose(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.filter.weak'));
+    await findRow(assets[0].name);
+
+    expect(onRequestChange).toHaveBeenLastCalledWith({ limit: 25, offset: 0, strength: 'weak' });
+    expect(onRequestChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens on the last page where it names one past the end, and keeps the filters', async () => {
+    const assets = Array.from({ length: 30 }, () => buildCryptoAsset({ strength: 'weak' }));
+
+    mockCryptoAssetSummary();
+    mockCryptoAssets(assets);
+
+    const { onRequestChange } = openCbom({ offset: 75, strength: 'weak' });
+
+    expect(await findRow(assets[29].name)).toBeInTheDocument();
+    expect(screen.queryByText(akMT('sbomModule.cbom.noResults.title'))).not.toBeInTheDocument();
+
+    expect(onRequestChange.mock.calls).toEqual([[{ limit: 25, offset: 25, strength: 'weak' }]]);
+  });
+
+  it('says nothing matched where the filters it names leave nothing', async () => {
+    mockCryptoAssetSummary();
+    mockCryptoAssets([buildCryptoAsset({ strength: 'secure' })]);
+
+    const { onRequestChange } = openCbom({ offset: 75, strength: 'weak' });
+
+    expect(await screen.findByText(akMT('sbomModule.cbom.noResults.title'))).toBeInTheDocument();
+    expect(onRequestChange).not.toHaveBeenCalled();
   });
 });
 

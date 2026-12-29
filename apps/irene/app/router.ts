@@ -309,6 +309,10 @@ Router.map(function () {
             }
           );
 
+          this.route('crypto-asset-details', {
+            path: 'apps/:sbom_project_id/scans/:sbom_file_id/crypto-assets/:crypto_asset_id',
+          });
+
           this.route('component-insights', {
             path: 'apps/:sbom_project_id/scans/:sbom_file_id/components/:sbom_component_id/:sbom_component_parent_id/insights',
           });

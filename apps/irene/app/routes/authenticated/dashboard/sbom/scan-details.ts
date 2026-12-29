@@ -18,6 +18,12 @@ export interface SbomComponentQueryParam {
   reachability: string | null;
   tab?: string | null;
   bom?: string | null;
+  crypto_query?: string | null;
+  crypto_type?: string | null;
+  crypto_source?: string | null;
+  crypto_strength?: string | null;
+  crypto_limit?: string | null;
+  crypto_offset?: string | null;
 }
 
 export interface SbomScanDetailParam extends SbomComponentQueryParam {
@@ -68,6 +74,24 @@ export default class AuthenticatedDashboardSbomScanDetailsRoute extends AkBreadc
       refreshModel: false,
     },
     bom: {
+      refreshModel: false,
+    },
+    crypto_query: {
+      refreshModel: false,
+    },
+    crypto_type: {
+      refreshModel: false,
+    },
+    crypto_source: {
+      refreshModel: false,
+    },
+    crypto_strength: {
+      refreshModel: false,
+    },
+    crypto_limit: {
+      refreshModel: false,
+    },
+    crypto_offset: {
       refreshModel: false,
     },
   };

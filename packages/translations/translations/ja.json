@@ -239,7 +239,7 @@
   "circleCIPipeline": "Circle CI Pipeline",
   "clear": "Clear",
   "clearFilter": "Clear Filter",
-  "clearFilters": "Clear Filters",
+  "clearFilters": "フィルターをクリア",
   "clickOnDynamicScan": "動的診断の開始をクリック",
   "clickHere": "Click here",
   "clickingHere": "clicking here",
@@ -303,7 +303,7 @@
   "contactUs": "Contact Us",
   "container": "Container",
   "continue": "続ける",
-  "copied": "Copied！",
+  "copied": "コピーしました",
   "copiedToClipboard": "Copied to clipboard!",
   "copy": "コピー",
   "couldNotLoadPage": "We could not load the requested page",
@@ -665,7 +665,7 @@
   "exportCSV": "Export CSV",
   "failed": "Failed",
   "failedGitHubProject": "Something went wrong in getting the integrated project.",
-  "failedToCopy": "Failed to copy.",
+  "failedToCopy": "コピーできませんでした。",
   "failedToUpdateDsAutomatedDevicePref": "Failed to update automated DAST device preferences.",
   "failedToUpdateDsManualDevicePref": "Failed to update manual DAST device preferences.",
   "falsePositive": "Is this a false positive? you can override this analysis here",
@@ -1978,7 +1978,7 @@
   "recover": "復元",
   "recoverPassword": "パスワードの復元",
   "recoverPasswordPageTitle": "Recover Password",
-  "recordPerPage": "Records per page",
+  "recordPerPage": "1 ページの表示件数",
   "recurring": "recurring",
   "referenceLink": "Reference Link",
   "register": "登録",
@@ -2155,7 +2155,7 @@
   "responseHeaders": "Response Headers",
   "restartSAST": "Restart SAST",
   "resultsSummary": "Showing results of <strong>{shown} out of {total} {label}</strong>",
-  "retry": "Retry",
+  "retry": "再試行",
   "revokeGithub": "Githubを取り消す",
   "revokeJira": "JIRAを取り消す",
   "risk": "リスク",
@@ -2402,137 +2402,189 @@
     "noComponentsFoundFilter": "No components found for the selected filter. Please try a different filter.",
     "cbom": {
       "title": "CBOM Components",
-      "totalAssets": "Total Crypto Assets",
+      "totalAssets": "暗号要素の総数",
       "assetType": {
-        "algorithm": "Algorithm",
-        "certificate": "Certificate",
-        "protocol": "Protocol",
-        "keyMaterial": "Key Material"
+        "algorithm": "アルゴリズム",
+        "certificate": "証明書",
+        "protocol": "プロトコル",
+        "keyMaterial": "鍵データ"
       },
       "source": {
-        "appCode": "App code",
-        "thirdPartySdk": "Third-party SDK",
-        "openSource": "Open-source plugin",
-        "unknown": "Not identified"
+        "appCode": "アプリのコード",
+        "thirdPartySdk": "サードパーティ SDK",
+        "openSource": "オープンソースプラグイン",
+        "unknown": "特定できず"
       },
       "strength": {
-        "weak": "Weak",
-        "review": "Review",
-        "secure": "Secure"
+        "weak": "弱い",
+        "review": "要確認",
+        "secure": "安全"
       },
       "quantum": {
-        "safe": "Safe",
-        "vulnerable": "Vulnerable",
-        "notApplicable": "Not applicable",
-        "unknown": "Unknown",
-        "dependsOnServer": "Depends on server",
-        "level": "Level {level}"
-      },
-      "column": {
-        "asset": "Asset",
-        "type": "Type",
-        "source": "Source",
-        "strength": "Current Strength",
-        "quantum": "Quantum Security Resistance",
-        "actions": "Actions"
-      },
-      "filter": {
-        "keyMaterial": "Key material",
-        "weak": "Weak or deprecated",
-        "review": "Needs review",
-        "secure": "Secure"
-      },
-      "hint": {
-        "open": "What {column} means",
-        "source": {
-          "summary": "Whose code or configuration the asset lives in. This decides who can change it.",
-          "appCode": "Your own code, bundled files or configuration, including calls your code makes to platform APIs. Your team can change it directly.",
-          "thirdPartySdk": "Inside a vendor's compiled SDK. The fix has to come from the vendor or from upgrading the SDK.",
-          "openSource": "Inside an open-source plugin or library. Your team can patch it, upgrade it or replace it.",
-          "unknown": "The scan could not tell whose code this is, for example because the app's names are hidden."
-        },
-        "strength": {
-          "summary": "Is this asset acceptable by today's standards? Based on the algorithm, its parameters (mode, key size, iterations, expiry) and how it is used.",
-          "secure": "Meets current standards. No action needed today.",
-          "review": "Not broken, but risky depending on usage, or a parameter could not be confirmed. Needs a human check.",
-          "weak": "Broken or deprecated, such as MD5, SHA-1, a very low KDF cost or a hardcoded key. Fix it."
-        },
-        "quantum": {
-          "summary": "How costly the asset is to break for an attacker with a quantum computer, as a NIST level. Informational; it does not affect Current Strength.",
-          "notApplicable": "The asset is already WEAK today, so quantum resistance is not assessed.",
-          "level0": "No resistance. RSA, elliptic curves and anything built on them, such as most certificates and TLS key exchanges.",
-          "level1": "Baseline resistance. As hard to break as AES-128. Considered secure for the foreseeable future.",
-          "level2": "Just above baseline. As hard to break as finding a SHA-256 collision.",
-          "level3": "Strong. As hard to break as AES-192. A common default for new post-quantum deployments.",
-          "level4": "Very strong. As hard to break as finding a SHA-384 collision.",
-          "level5": "Highest. As hard to break as AES-256. Used where long-term, high-assurance protection is required.",
-          "safe": "No known quantum attack, but the scan could not read enough to give a level.",
-          "dependsOnServer": "The app and the server agree on the key exchange when they connect, so the app file alone cannot show it.",
-          "unknown": "The scan could not tell enough about the asset to give it a level."
+        "safe": "耐性あり",
+        "vulnerable": "脆弱",
+        "notApplicable": "対象外",
+        "unknown": "不明",
+        "dependsOnServer": "サーバーに依存",
+        "level": "レベル {level}",
+        "verdict": "{verdict}。",
+        "nist": {
+          "title": "NIST の量子セキュリティレベルの意味",
+          "description": "NIST は耐量子の強度をビット数では評価していません。5 つのセキュリティ強度カテゴリーを定め、それぞれに十分に研究された基準を対応させています。アルゴリズムを破ることが、従来の攻撃者にとっても量子コンピューターを使う攻撃者にとっても、その基準を破ること以上に困難でなければなりません。数字が大きいほど強力です。",
+          "level": "レベル",
+          "meaning": "破ることが少なくとも次と同程度に困難",
+          "level0": "該当なし：量子コンピューターへの耐性はありません。NIST のカテゴリーではなく、CycloneDX 形式で、量子コンピューターによって完全に破られるアルゴリズムや、すでに破られているアルゴリズムに 0 を使用します。",
+          "level1": "AES-128 の鍵探索。",
+          "level2": "SHA-256 の衝突探索。",
+          "level3": "AES-192 の鍵探索。",
+          "level4": "SHA-384 の衝突探索。",
+          "level5": "AES-256 の鍵探索。",
+          "current": "この暗号要素",
+          "informational": "参考情報：この項目は「現在の強度」の評価には影響しません。"
         }
       },
-      "searchPlaceholder": "Search assets, components, locations",
-      "allAssetTypes": "All asset types",
-      "allSources": "All sources",
-      "allStrengths": "All strength ratings",
-      "viewDetails": "View details of {name}",
-      "shownOfTotal": "Showing {shown, number} of {total, plural, =1 {# cryptographic asset} other {# cryptographic assets}}. Click a row to see its details.",
-      "scope": "This list shows the cryptography found in the app file. Code that the app downloads or decrypts while it runs is not in the file, so it was not checked.",
+      "column": {
+        "asset": "暗号要素",
+        "type": "種類",
+        "source": "ソース",
+        "strength": "現在の強度",
+        "quantum": "量子セキュリティ耐性",
+        "actions": "操作"
+      },
+      "filter": {
+        "keyMaterial": "鍵データ",
+        "weak": "弱い、または非推奨",
+        "review": "要確認",
+        "secure": "安全"
+      },
+      "hint": {
+        "open": "「{column}」の説明",
+        "source": {
+          "summary": "暗号要素が誰のコードまたは設定に含まれているか。変更できる担当者がこれで決まります。",
+          "appCode": "自社のコード、同梱ファイル、または設定です。自社のコードからプラットフォーム API を呼び出している箇所も含みます。チームで直接変更できます。",
+          "thirdPartySdk": "ベンダーのコンパイル済み SDK に含まれています。ベンダーによる修正または SDK のアップグレードが必要です。",
+          "openSource": "オープンソースのプラグインまたはライブラリに含まれています。チームで修正、アップグレード、または置き換えができます。",
+          "unknown": "アプリの名前が難読化されているなどの理由で、誰のコードかをスキャンで判別できませんでした。"
+        },
+        "strength": {
+          "summary": "現在の基準で許容できるかどうか。アルゴリズム、そのパラメーター（モード、鍵長、反復回数、有効期限）、使用方法に基づきます。",
+          "secure": "現在の基準を満たしています。現時点で対応は不要です。",
+          "review": "破られてはいませんが、使い方によってはリスクがあるか、確認できないパラメーターがあります。人による確認が必要です。",
+          "weak": "MD5、SHA-1、計算コストが非常に低い鍵導出、ハードコードされた鍵など、破られているか非推奨のものです。修正してください。"
+        },
+        "quantum": {
+          "summary": "量子コンピューターを持つ攻撃者にとって、破るのにどれだけのコストがかかるかを NIST のレベルで示します。参考情報であり、「現在の強度」には影響しません。",
+          "notApplicable": "現時点ですでに「弱い」ため、量子耐性は評価していません。",
+          "level0": "耐性がありません。RSA、楕円曲線、およびそれらを基にしたもの（ほとんどの証明書や TLS の鍵交換など）が該当します。",
+          "level1": "基本的な耐性です。AES-128 と同程度に破ることが困難です。当面は安全と考えられています。",
+          "level2": "基本をわずかに上回ります。SHA-256 の衝突を見つけるのと同程度に破ることが困難です。",
+          "level3": "強力です。AES-192 と同程度に破ることが困難です。新たに耐量子暗号を導入する際の一般的な選択肢です。",
+          "level4": "非常に強力です。SHA-384 の衝突を見つけるのと同程度に破ることが困難です。",
+          "level5": "最高レベルです。AES-256 と同程度に破ることが困難です。長期にわたる高い保護が必要な場合に使用されます。",
+          "safe": "量子攻撃は知られていませんが、レベルを判定するのに十分な情報をスキャンで読み取れませんでした。",
+          "dependsOnServer": "鍵交換はアプリとサーバーが接続時に取り決めるため、アプリファイルだけでは分かりません。",
+          "unknown": "レベルを判定するのに十分な情報をスキャンで得られませんでした。"
+        }
+      },
+      "searchPlaceholder": "暗号要素、コンポーネント、場所を検索",
+      "allAssetTypes": "すべての種類",
+      "allSources": "すべてのソース",
+      "allStrengths": "すべての強度",
+      "viewDetails": "{name} の詳細を表示",
+      "shownOfTotal": "暗号要素 {total, number} 件中 {shown, number} 件を表示しています。行をクリックすると詳細ページが開きます。",
+      "scope": "この一覧は、アプリファイル内で検出された暗号技術を示します。アプリが実行中にダウンロードまたは復号するコードはファイルに含まれないため、確認していません。",
       "incomplete": {
-        "title": "Incomplete result",
-        "description": "Some of this app's code could not be fully read, so the app may use more cryptography than is listed here. The limits under \"How this was detected\" say which code."
+        "title": "不完全な結果",
+        "description": "このアプリのコードの一部を完全には読み取れなかったため、ここに記載されている以外の暗号技術が使用されている可能性があります。読み取れなかった部分は「検出方法について」に記載しています。"
       },
       "empty": {
-        "title": "No cryptography found",
-        "description": "The scan finished and found no cryptography in this file.",
-        "partialDescription": "The scan finished and found no cryptography, but it could not check every part of this file. See the limits listed below."
+        "title": "暗号技術は検出されませんでした",
+        "description": "スキャンは完了し、このファイルから暗号技術は検出されませんでした。",
+        "partialDescription": "スキャンは完了し、暗号技術は検出されませんでしたが、このファイルには確認できなかった部分があります。下記のスキャンの限界を確認してください。"
       },
       "noResults": {
-        "title": "No crypto assets match",
-        "description": "Try a different search or filter."
+        "title": "一致する暗号要素がありません",
+        "description": "別の検索語またはフィルターをお試しください。"
       },
       "failed": {
-        "title": "The cryptography scan did not finish",
-        "description": "There are no results to show for this file. This does not mean the file is free of problems. Upload the app again to run the scan. If it fails again, contact the support team."
+        "title": "暗号技術のスキャンが完了しませんでした",
+        "description": "このファイルについて表示できる結果はありません。ファイルに問題がないという意味ではありません。アプリをもう一度アップロードしてスキャンを実行してください。再び失敗する場合は、サポートチームにお問い合わせください。"
       },
       "notScanned": {
-        "title": "Not scanned for cryptography",
-        "description": "The cryptography scan has not run on this file."
+        "title": "暗号技術のスキャンは未実施です",
+        "description": "このファイルでは、暗号技術のスキャンが実行されていません。"
       },
       "loadError": {
-        "title": "Could not load the crypto assets",
-        "description": "Check your connection and try again."
+        "title": "暗号要素を読み込めませんでした",
+        "description": "接続を確認して、もう一度お試しください。"
       },
       "detection": {
-        "title": "How this was detected",
-        "tools": "Tools used",
-        "limits": "Limits of this scan",
-        "unresolved": "{count, plural, =1 {# call chooses its algorithm while the app is running, so the scan could not tell which one it uses.} other {# calls choose their algorithm while the app is running, so the scan could not tell which ones they use.}}"
+        "title": "検出方法について",
+        "tools": "使用したツール",
+        "limits": "このスキャンの限界",
+        "unresolved": "{count, plural, other {# 件の呼び出しでは、アプリの実行中にアルゴリズムが選択されるため、どれが使用されるかをスキャンで判別できませんでした。}}"
       },
       "details": {
-        "title": "Crypto Asset Details",
-        "assessment": "Assessment",
-        "properties": "Properties",
-        "certificate": "Certificate",
-        "reason": "Reason",
-        "recommendation": "What to do",
-        "primitive": "Primitive",
-        "keySize": "Key size",
-        "keySizeInBits": "{bits} bits",
-        "mode": "Mode",
-        "padding": "Padding",
-        "iterations": "Iterations",
-        "detectedBy": "Detected by",
-        "subject": "Subject",
-        "issuer": "Issuer",
-        "validFrom": "Valid from",
-        "validUntil": "Valid until",
-        "foundIn": "Found in ({count, number})",
-        "shownOfTotal": "Showing the first {shown, number} of {total, number} places.",
-        "component": "Component",
-        "source": "Source",
-        "how": "How it was found",
-        "loadError": "Could not load the details of this asset"
+        "overview": "概要",
+        "assetDetails": "暗号要素の情報",
+        "assetType": "種類",
+        "primitive": "プリミティブ",
+        "primitives": {
+          "authenticatedEncryption": "認証付き暗号",
+          "blockCipher": "ブロック暗号",
+          "streamCipher": "ストリーム暗号",
+          "hash": "ハッシュ関数",
+          "mac": "メッセージ認証",
+          "keyDerivation": "鍵導出",
+          "keyEncapsulation": "鍵カプセル化",
+          "keyAgreement": "鍵共有",
+          "publicKeyEncryption": "公開鍵暗号",
+          "signature": "デジタル署名",
+          "randomNumbers": "乱数生成"
+        },
+        "hash": "ハッシュ",
+        "keySize": "鍵長",
+        "keySizeInBits": "{bits, number} ビット",
+        "mode": "モード",
+        "padding": "パディング",
+        "noPadding": "なし",
+        "curve": "曲線",
+        "iterations": "反復回数",
+        "advisedIterations": "推奨される反復回数",
+        "outputLength": "出力する鍵の長さ",
+        "outputLengthInBytes": "{bytes, plural, other {# バイト}}",
+        "keptIn": "保管場所",
+        "subject": "サブジェクト",
+        "issuer": "発行者",
+        "validFrom": "有効期間の開始",
+        "validUntil": "有効期間の終了",
+        "keyType": "鍵の種類",
+        "signatureHash": "署名のハッシュ",
+        "detectedBy": "検出方法",
+        "staticAnalysis": "静的解析",
+        "staticAnalysisWith": "静的解析（{tools}）",
+        "detectedIn": "検出場所",
+        "occurrences": "検出箇所（{count, number}）",
+        "shownOfTotal": "{total, number} か所のうち、最初の {shown, number} か所を表示しています。",
+        "codeContext": "該当コード",
+        "usedIn": "{count, plural, other {# か所で使用}}",
+        "rule": "ルール：",
+        "actions": "推奨される対応",
+        "requestVendor": "ベンダーへの依頼文",
+        "requestProject": "プロジェクトへの依頼文",
+        "requestFor": "{request}（{owner}）",
+        "copyRequest": "コピー：{request}",
+        "confirm": "修正の確認方法",
+        "references": "参考資料",
+        "loadError": {
+          "title": "この暗号要素の詳細を読み込めませんでした",
+          "description": "接続を確認して、もう一度お試しください。"
+        },
+        "notFound": {
+          "title": "この暗号要素は最新のスキャンに含まれていません",
+          "description": "このリンクの作成後に、ファイルが再スキャンされた可能性があります。一覧を開いて暗号要素を探してください。",
+          "action": "一覧を開く"
+        }
       }
     }
   },
@@ -2727,8 +2779,8 @@
   "SHA1": "SHA1",
   "SHA256": "SHA256",
   "showHiddenAnalysis": "Do you want to show the hidden analysis in the Report?",
-  "showLess": "Show Less",
-  "showMore": "Show More",
+  "showLess": "折りたたむ",
+  "showMore": "さらに表示",
   "showPassword": "Show password",
   "showUntestedAnalysis": "Show/Hide Untested Analysis",
   "showVulnerability": "脆弱性を表示する",
@@ -3464,7 +3516,6 @@
     "purgeApiAnalyses": "Purge API Analyses"
   },
   "partnerDashboard": "Partner Dashboard",
-  "paginationRange": "{start}-{end} of {total} {label}",
   "windows": "Windows",
   "integrations": "Integrations",
   "jiraSecurity": {

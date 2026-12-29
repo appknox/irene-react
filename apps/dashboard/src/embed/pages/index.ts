@@ -15,6 +15,10 @@ export type EmbeddablePage = LazyExoticComponent<ComponentType<Record<string, un
 */
 export const EMBEDDABLE_PAGES = {
   SbomCbom: lazy(async () => ({ default: (await import('./sbom-cbom')).SbomCbom })),
+
+  SbomCryptoAsset: lazy(async () => ({
+    default: (await import('./sbom-crypto-asset')).SbomCryptoAsset,
+  })),
 } satisfies Record<string, EmbeddablePage>;
 
 /** The names a host may ask for. Read from the registry, so adding a page adds a name. */

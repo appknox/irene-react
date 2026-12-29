@@ -1,11 +1,9 @@
-import Service from '@ember/service';
-import { click, currentURL, find, visit } from '@ember/test-helpers';
+import { click, currentURL, find, settled, visit } from '@ember/test-helpers';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupApplicationTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 
-import { ReachabilityScanStatus, SbomScanStatus } from 'irene/models/sbom-file';
-import { setupRequiredEndpoints } from 'irene/tests/helpers/acceptance-utils';
+import { setupCbomScan } from 'irene/tests/helpers/cbom-scan-utils';
 import { stubReactEmbed } from 'irene/tests/helpers/react-embed-utils';
 
 const selectors = {
@@ -23,101 +21,11 @@ const clickTab = (selector) => click(find(selector).firstElementChild);
 const urlParams = () =>
   Object.fromEntries(new URL(currentURL(), 'https://irene.test').searchParams);
 
-class IntegrationStub extends Service {
-  async configure(user) {
-    this.currentUser = user;
-  }
-
-  isPendoEnabled() {
-    return false;
-  }
-
-  isCrispEnabled() {
-    return false;
-  }
-}
-
-class WebsocketStub extends Service {
-  async connect() {}
-
-  async configure() {}
-}
-
 module('Acceptance | sbom/cbom tab', function (hooks) {
   setupApplicationTest(hooks);
   setupMirage(hooks);
   stubReactEmbed(hooks);
-
-  hooks.beforeEach(async function () {
-    const { organization } = await setupRequiredEndpoints(this.server);
-
-    organization.update({ features: { sbom: true, cbom: true } });
-
-    this.owner.register('service:integration', IntegrationStub);
-    this.owner.register('service:websocket', WebsocketStub);
-
-    const file = this.server.create('file');
-
-    this.server.create('project', { id: file.id, last_file: file });
-
-    const sbomFile = this.server.create('sbom-file', {
-      file: file.id,
-      status: SbomScanStatus.COMPLETED,
-
-      // Without it the page has no use for `tab`, and drops it from the url.
-      reachability_status: ReachabilityScanStatus.COMPLETED,
-      is_outdated: false,
-    });
-
-    const sbomProject = this.server.create('sbom-project', {
-      project: file.id,
-      latest_sb_file: sbomFile.id,
-    });
-
-    this.server.create('sbom-scan-summary');
-
-    this.server.get('/v2/server_configuration', () => ({ enterprise: false }));
-
-    this.server.get('/v2/sb_projects/:id', (schema, req) =>
-      schema.sbomProjects.find(req.params.id)?.toJSON()
-    );
-
-    this.server.get('/v2/sb_files/:id', (schema, req) =>
-      schema.sbomFiles.find(req.params.id)?.toJSON()
-    );
-
-    this.server.get('/v3/projects/:id', (schema, req) =>
-      schema.projects.find(req.params.id).toJSON()
-    );
-
-    this.server.get('/v3/files/:id', (schema, req) =>
-      schema.files.find(req.params.id)?.toJSON()
-    );
-
-    this.server.get('/v2/sb_projects/:id/sb_files/:fileId/summary', (schema) =>
-      schema.sbomScanSummaries.first()?.toJSON()
-    );
-
-    this.server.get('/v2/sb_files/:id/sb_file_components', () => ({
-      count: 0,
-      next: null,
-      previous: null,
-      results: [],
-    }));
-
-    this.server.get('/v2/sb_files/:id/sb_file_components/ai_summary', () => ({
-      total: 0,
-      by_type: {},
-      aibom_supported: true,
-    }));
-
-    this.server.get('/v2/sb_files/:id/crypto_assets/summary', () => ({
-      scan_status: 'completed',
-      total: 1,
-    }));
-
-    this.scanUrl = `/dashboard/sbom/apps/${sbomProject.id}/scans/${sbomFile.id}`;
-  });
+  setupCbomScan(hooks);
 
   test('it adds only its own param to the url, and takes it away on leaving', async function (assert) {
     await visit(`${this.scanUrl}?tab=complete`);
@@ -176,5 +84,59 @@ module('Acceptance | sbom/cbom tab', function (hooks) {
 
     assert.false(service.isAiComponentFilter, 'the list is the SBOM one');
     assert.strictEqual(urlParams().bom, undefined);
+  });
+
+  test('it keeps the page and the filters of the list in the url, and takes them out on leaving', async function (assert) {
+    await visit(`${this.scanUrl}?bom=cbom`);
+
+    const { props } = this.embeds.at(-1);
+
+    props.onRequestChange({
+      q: 'aes',
+      strength: 'weak',
+      limit: 10,
+      offset: 20,
+    });
+    await settled();
+
+    assert.deepEqual(urlParams(), {
+      bom: 'cbom',
+      crypto_query: 'aes',
+      crypto_strength: 'weak',
+      crypto_limit: '10',
+      crypto_offset: '20',
+    });
+
+    assert.strictEqual(this.embeds.length, 1, 'the list is not opened again');
+
+    await clickTab(selectors.sbomTab);
+
+    assert.deepEqual(
+      Object.keys(urlParams()).filter((param) => param.startsWith('crypto_')),
+      []
+    );
+
+    await clickTab(selectors.cbomTab);
+
+    assert.deepEqual(this.embeds.at(-1).props.request, {
+      q: null,
+      asset_type: null,
+      source: null,
+      strength: null,
+      limit: null,
+      offset: null,
+    });
+  });
+
+  test('it opens the list on the page and the filters of the url, as a reload does', async function (assert) {
+    await visit(
+      `${this.scanUrl}?bom=cbom&crypto_type=algorithm&crypto_source=embedded&crypto_offset=25`
+    );
+
+    assert.propContains(this.embeds.at(-1).props.request, {
+      asset_type: 'algorithm',
+      source: 'embedded',
+      offset: '25',
+    });
   });
 });

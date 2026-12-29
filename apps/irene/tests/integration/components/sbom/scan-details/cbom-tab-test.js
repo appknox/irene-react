@@ -9,6 +9,7 @@ import { module, test } from 'qunit';
 
 import { SbomScanStatus } from 'irene/models/sbom-file';
 import { stubReactEmbed } from 'irene/tests/helpers/react-embed-utils';
+import { NO_CBOM_LIST_PARAMS } from 'irene/utils/cbom-list-params';
 
 const selectors = {
   tabs: '[data-test-sbomScanDetails-bomTabs] [data-test-ak-tab-item]',
@@ -31,6 +32,7 @@ const TEMPLATE = hbs`
     @tab={{this.tab}}
     @bom={{this.bom}}
     @isAiComponent={{this.isAiComponent}}
+    @cbomRequest={{this.cbomRequest}}
   />
 `;
 
@@ -47,6 +49,10 @@ class RouterStub extends Service {
 
   replaceWith(...args) {
     this.replacements.push(args.at(-1).queryParams);
+  }
+
+  urlFor(...args) {
+    return args.join('/');
   }
 }
 
@@ -104,6 +110,7 @@ module(
         tab: null,
         bom: null,
         isAiComponent: null,
+        cbomRequest: undefined,
         queryParams: {
           component_limit: 25,
           component_offset: 0,
@@ -311,13 +318,73 @@ module(
         assert.dom(selectors.cbomContainer).doesNotExist();
         assert.dom(content).exists();
 
-        const { bom, is_ai_component } = this.router.transitions.at(-1);
+        const { bom, is_ai_component, ...others } =
+          this.router.transitions.at(-1);
 
         assert.strictEqual(bom, null);
+        assert.propContains(others, NO_CBOM_LIST_PARAMS);
         assert.strictEqual(is_ai_component, isAiComponent);
         assert.true(this.embeds[0].isDestroyed, 'the screen is taken down');
       }
     );
+
+    // ─── What the list is on, and where it leads ───
+
+    test('it opens the list on the page and the filters the url has', async function (assert) {
+      this.serveCbomScan('completed');
+
+      this.set('cbomRequest', { q: 'aes', strength: 'weak', offset: '25' });
+      await this.openWith({ bom: 'cbom' });
+
+      assert.deepEqual(this.embeds[0].props.request, {
+        q: 'aes',
+        strength: 'weak',
+        offset: '25',
+      });
+    });
+
+    test('it puts what the list is changed to in the url, in place of the last', async function (assert) {
+      this.serveCbomScan('completed');
+
+      await this.openWith({ bom: 'cbom' });
+
+      const { onRequestChange } = this.embeds[0].props;
+
+      onRequestChange({ q: 'rsa', source: 'embedded', limit: 50, offset: 50 });
+      await settled();
+
+      onRequestChange({ limit: 25, offset: 0 });
+      await settled();
+
+      assert.deepEqual(this.router.replacements, [
+        {
+          ...NO_CBOM_LIST_PARAMS,
+          crypto_query: 'rsa',
+          crypto_source: 'embedded',
+          crypto_limit: 50,
+          crypto_offset: 50,
+        },
+        NO_CBOM_LIST_PARAMS,
+      ]);
+
+      assert.deepEqual(this.router.transitions, []);
+    });
+
+    test('it tells the list where the page of an asset is', async function (assert) {
+      this.serveCbomScan('completed');
+
+      await this.openWith({ bom: 'cbom' });
+
+      assert.strictEqual(
+        this.embeds[0].props.assetAddress(7),
+        [
+          'authenticated.dashboard.sbom.crypto-asset-details',
+          this.sbomProject.id,
+          this.sbomFile.id,
+          '7',
+        ].join('/')
+      );
+    });
 
     // ─── From the url ───
 
@@ -366,7 +433,9 @@ module(
         assert.dom(content).exists();
         assert.dom(selectors.cbomContainer).doesNotExist();
         assert.strictEqual(this.embeds.length, 0);
-        assert.deepEqual(this.router.replacements, [{ bom: null }]);
+        assert.deepEqual(this.router.replacements, [
+          { bom: null, ...NO_CBOM_LIST_PARAMS },
+        ]);
       }
     );
 
@@ -376,7 +445,9 @@ module(
       await this.openWith({ bom: 'cbom' });
 
       assert.dom(selectors.overview).exists();
-      assert.deepEqual(this.router.replacements, [{ bom: null }]);
+      assert.deepEqual(this.router.replacements, [
+        { bom: null, ...NO_CBOM_LIST_PARAMS },
+      ]);
     });
 
     test('it opens the screen the url names where the summary cannot be read', async function (assert) {

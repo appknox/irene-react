@@ -10,6 +10,8 @@ import type RouterService from '@ember/routing/router-service';
 import type Store from 'ember-data/store';
 
 import { SbomScanStatus, ReachabilityScanStatus } from 'irene/models/sbom-file';
+import { NO_CBOM_LIST_PARAMS } from 'irene/utils/cbom-list-params';
+import type { CbomListRequest } from 'irene/utils/cbom-list-params';
 import type SbomFileModel from 'irene/models/sbom-file';
 import type SbomComponentModel from 'irene/models/sbom-component';
 import type SbomProjectModel from 'irene/models/sbom-project';
@@ -61,6 +63,8 @@ export interface SbomScanDetailsSignature {
     bom?: string | null;
     /** Live `is_ai_component` param, which says what tab is under the CBOM one. */
     isAiComponent?: string | null;
+    /** The page and the filters of the CBOM list, live from the `crypto_*` params. */
+    cbomRequest?: CbomListRequest;
   };
 }
 
@@ -516,6 +520,7 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       component_offset: 0,
       view_type: view_type as 'list' | 'tree',
       bom: null,
+      ...NO_CBOM_LIST_PARAMS,
     };
 
     updateUrl(queryParams);
@@ -552,7 +557,7 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
 
     if (this.activeTab === 'cbom' && !this.hasCbom) {
       this.returnToComponentTab();
-      this.replaceUrlParams({ bom: null });
+      this.replaceUrlParams({ bom: null, ...NO_CBOM_LIST_PARAMS });
     }
   });
 }

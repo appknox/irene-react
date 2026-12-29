@@ -1,0 +1,10 @@
+{{page-title (t 'sbomModule.cryptoAssetDetails')}}
+
+<AkBreadcrumbs::AutoTrail class='pt-2 pb-3' />
+
+<Sbom::CryptoAssetDetails
+  @sbomProject={{@model.sbomProject}}
+  @sbomFile={{@model.sbomFile}}
+  @cryptoAssetId={{@model.cryptoAssetId}}
+  @tab={{this.tab}}
+/>

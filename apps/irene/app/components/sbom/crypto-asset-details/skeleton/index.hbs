@@ -1,0 +1,19 @@
+<div local-class='root' data-test-sbomCryptoAssetDetails-skeleton>
+  <div local-class='box'>
+    <AkSkeleton @width='400px' @height='18px' />
+  </div>
+
+  <AkStack @spacing='3' local-class='tabs'>
+    <AkSkeleton @width='70px' @height='18px' />
+    <AkSkeleton @width='170px' @height='18px' />
+  </AkStack>
+
+  <div local-class='box'>
+    {{#each (array 1 2 3 4 5 6)}}
+      <AkStack @width='full' @spacing='4' local-class='row'>
+        <AkSkeleton @width='100px' @height='18px' />
+        <AkSkeleton @width='230px' @height='18px' />
+      </AkStack>
+    {{/each}}
+  </div>
+</div>

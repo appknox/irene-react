@@ -1,6 +1,6 @@
 import { akMT } from '@irene/translations/intl';
 import { AkSkeleton } from '@irene/ui/ak-skeleton';
-import { CRYPTO_ASSET_COLUMNS } from '@/features/sbom/pages/cbom/columns';
+import { COLUMN_WIDTHS } from '@/features/sbom/pages/cbom/columns';
 
 /**
  * Stands in for the rows of the list while they are on their way.
@@ -22,8 +22,8 @@ export function CbomRowsSkeleton() {
           key={index}
           className="flex h-10 min-w-280 items-center border-b border-divider last:border-b-0"
         >
-          {CRYPTO_ASSET_COLUMNS.map(({ id, meta }) => (
-            <div key={id} className="px-4.25" style={{ width: meta?.width }}>
+          {Object.entries(COLUMN_WIDTHS).map(([column, width]) => (
+            <div key={column} className="px-4.25" style={{ width }}>
               <AkSkeleton width="70%" height="1rem" />
             </div>
           ))}

@@ -2426,7 +2426,22 @@
         "notApplicable": "Not applicable",
         "unknown": "Unknown",
         "dependsOnServer": "Depends on server",
-        "level": "Level {level}"
+        "level": "Level {level}",
+        "verdict": "{verdict}.",
+        "nist": {
+          "title": "What the NIST quantum security level means",
+          "description": "NIST does not rate post-quantum strength in bits. It defines five security strength categories, each anchored to a well-understood reference: breaking the algorithm must be at least as hard, for classical and quantum attackers alike, as breaking that reference. Higher is stronger.",
+          "level": "Level",
+          "meaning": "At least as hard to break as",
+          "level0": "Nothing: no quantum resistance. Not a NIST category; the CycloneDX format uses 0 for algorithms a quantum computer breaks outright or that are already broken.",
+          "level1": "A key search on AES-128.",
+          "level2": "A collision search on SHA-256.",
+          "level3": "A key search on AES-192.",
+          "level4": "A collision search on SHA-384.",
+          "level5": "A key search on AES-256.",
+          "current": "This asset",
+          "informational": "Informational: this does not affect the Current Strength rating."
+        }
       },
       "column": {
         "asset": "Asset",
@@ -2476,7 +2491,7 @@
       "allSources": "All sources",
       "allStrengths": "All strength ratings",
       "viewDetails": "View details of {name}",
-      "shownOfTotal": "Showing {shown, number} of {total, plural, one {# cryptographic asset} other {# cryptographic assets}}. Click a row to see its details.",
+      "shownOfTotal": "Showing {shown, number} of {total, plural, one {# cryptographic asset} other {# cryptographic assets}}. Click a row to open its detail page.",
       "scope": "This list shows the cryptography found in the app file. Code that the app downloads or decrypts while it runs is not in the file, so it was not checked.",
       "incomplete": {
         "title": "Incomplete result",
@@ -2510,29 +2525,66 @@
         "unresolved": "{count, plural, one {# call chooses its algorithm while the app is running, so the scan could not tell which one it uses.} other {# calls choose their algorithm while the app is running, so the scan could not tell which ones they use.}}"
       },
       "details": {
-        "title": "Crypto Asset Details",
-        "assessment": "Assessment",
-        "properties": "Properties",
-        "certificate": "Certificate",
-        "reason": "Reason",
-        "recommendation": "What to do",
+        "overview": "Overview",
+        "assetDetails": "Asset Details",
+        "assetType": "Asset Type",
         "primitive": "Primitive",
+        "primitives": {
+          "authenticatedEncryption": "Authenticated encryption",
+          "blockCipher": "Block cipher",
+          "streamCipher": "Stream cipher",
+          "hash": "Hash function",
+          "mac": "Message authentication",
+          "keyDerivation": "Key derivation",
+          "keyEncapsulation": "Key encapsulation",
+          "keyAgreement": "Key agreement",
+          "publicKeyEncryption": "Public-key encryption",
+          "signature": "Digital signature",
+          "randomNumbers": "Random number generation"
+        },
+        "hash": "Hash",
         "keySize": "Key size",
-        "keySizeInBits": "{bits} bits",
+        "keySizeInBits": "{bits, number} bits",
         "mode": "Mode",
         "padding": "Padding",
+        "noPadding": "None",
+        "curve": "Curve",
         "iterations": "Iterations",
-        "detectedBy": "Detected by",
+        "advisedIterations": "Advised iterations",
+        "outputLength": "Output length",
+        "outputLengthInBytes": "{bytes, plural, one {# byte} other {# bytes}}",
+        "keptIn": "Kept in",
         "subject": "Subject",
         "issuer": "Issuer",
         "validFrom": "Valid from",
         "validUntil": "Valid until",
-        "foundIn": "Found in ({count, number})",
+        "keyType": "Key type",
+        "signatureHash": "Signature hash",
+        "detectedBy": "Detected By",
+        "staticAnalysis": "Static analysis",
+        "staticAnalysisWith": "Static analysis ({tools})",
+        "detectedIn": "Detected In",
+        "occurrences": "Occurrences ({count, number})",
         "shownOfTotal": "Showing the first {shown, number} of {total, number} places.",
-        "component": "Component",
-        "source": "Source",
-        "how": "How it was found",
-        "loadError": "Could not load the details of this asset"
+        "codeContext": "Code Context",
+        "usedIn": "Used in {count, plural, one {# place} other {# places}}",
+        "rule": "Rule:",
+        "actions": "Recommended Actions",
+        "requestVendor": "Request to send to the vendor",
+        "requestProject": "Request to send to the project",
+        "requestFor": "{request} ({owner})",
+        "copyRequest": "Copy: {request}",
+        "confirm": "How to confirm it is fixed",
+        "references": "References",
+        "loadError": {
+          "title": "Could not load the details of this asset",
+          "description": "Check your connection and try again."
+        },
+        "notFound": {
+          "title": "This asset is not in the latest scan",
+          "description": "The file may have been scanned again since this link was made. Open the list to find the asset.",
+          "action": "Open the list"
+        }
       }
     }
   },
@@ -3464,7 +3516,6 @@
     "purgeApiAnalyses": "Purge API Analyses"
   },
   "partnerDashboard": "Partner Dashboard",
-  "paginationRange": "{start}-{end} of {total} {label}",
   "windows": "Windows",
   "integrations": "Integrations",
   "jiraSecurity": {

@@ -2783,6 +2783,7 @@
     "components": "Components",
     "componentType": "Component Type",
     "componentDetails": "Component Details",
+    "cryptoAssetDetails": "暗号要素の詳細",
     "componentDetailsDescription": "View additional information related to each component.",
     "componentDescription": "View the list of components detected in your application.",
     "componentName": "Component Name",
