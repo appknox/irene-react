@@ -50,6 +50,10 @@ class RouterStub extends Service {
   }
 }
 
+class OrganizationStub extends Service {
+  selected = { features: { sbom: true, cbom: true } };
+}
+
 class NotificationsStub extends Service {
   errors = [];
 
@@ -70,6 +74,7 @@ module(
       this.owner.unregister('service:router');
       this.owner.register('service:router', RouterStub);
       this.owner.register('service:notifications', NotificationsStub);
+      this.owner.register('service:organization', OrganizationStub);
 
       const store = this.owner.lookup('service:store');
       const file = this.server.create('file', 1);
@@ -207,6 +212,23 @@ module(
       assert.dom(selectors.aibomTab).exists();
       assert.dom(selectors.cbomTab).doesNotExist();
     });
+
+    test.each(
+      'it offers no tab, and asks for nothing, where the organization has CBOM turned off',
+      [{ sbom: true, cbom: false }, { sbom: true }],
+      async function (assert, features) {
+        this.serveCbomScan('completed');
+        this.owner.lookup('service:organization').selected = { features };
+
+        await this.openWith({ bom: 'cbom' });
+
+        assert.dom(selectors.sbomTab).exists();
+        assert.dom(selectors.overview).exists();
+        assert.dom(selectors.cbomTab).doesNotExist();
+        assert.dom(selectors.cbomContainer).doesNotExist();
+        assert.deepEqual(this.summaryRequests, []);
+      }
+    );
 
     test('it offers no tab where the server knows of no CBOM', async function (assert) {
       this.refuseCbomSummary(404);

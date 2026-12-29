@@ -51,7 +51,7 @@ module('Acceptance | sbom/cbom tab', function (hooks) {
   hooks.beforeEach(async function () {
     const { organization } = await setupRequiredEndpoints(this.server);
 
-    organization.update({ features: { sbom: true } });
+    organization.update({ features: { sbom: true, cbom: true } });
 
     this.owner.register('service:integration', IntegrationStub);
     this.owner.register('service:websocket', WebsocketStub);

@@ -16,6 +16,7 @@ import type SbomProjectModel from 'irene/models/sbom-project';
 import type SbomScanSummaryModel from 'irene/models/sbom-scan-summary';
 import type SbomFileAdapter from 'irene/adapters/sbom-file';
 import type { SbomCbomSummaryResponse } from 'irene/adapters/sbom-file';
+import type OrganizationService from 'irene/services/organization';
 import type SbomScanDetailsService from 'irene/services/sbom-scan-details';
 import type { SbomScanDetailParam } from 'irene/routes/authenticated/dashboard/sbom/scan-details';
 
@@ -67,6 +68,7 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
   @service declare intl: IntlService;
   @service declare router: RouterService;
   @service declare store: Store;
+  @service declare organization: OrganizationService;
 
   @service('sbom-scan-details')
   declare sbomScanDetailsService: SbomScanDetailsService;
@@ -205,9 +207,16 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
     return !this.args.sbomFile.isOutdated;
   }
 
-  /** An outdated file has no tab bar, and an unfinished scan has no results yet. */
+  /**
+   * The organization needs CBOM turned on. An outdated file has no tab bar, and
+   * an unfinished scan has no results yet.
+   */
   get canHaveCbom() {
-    return this.isNotOutdated && this.scanStatusCompleted;
+    return (
+      Boolean(this.organization.selected?.features?.cbom) &&
+      this.isNotOutdated &&
+      this.scanStatusCompleted
+    );
   }
 
   /** A CBOM scan that failed, or could not be read, keeps its tab, which says so. */
