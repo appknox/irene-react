@@ -4,6 +4,10 @@ This is the layer that renders a React screen inside one of irene's own routes.
 It is finished. A migration declares its screen and registers it; it should not
 need to change anything in this directory.
 
+Taking a module back out of it is the handover, which each module's folder
+under `pages/` documents for itself — [pages/README.md](./pages/README.md) for
+the projects module.
+
 If you find yourself editing a file listed under [Frozen](#frozen) to land a
 migration, that is a gap in this layer — raise it rather than patching around
 it, because the next migration will hit the same thing.

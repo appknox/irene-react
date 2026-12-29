@@ -1,21 +1,17 @@
 import { inject as service } from '@ember/service';
-import type Store from 'ember-data/store';
 
 import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
-import { ScrollToTop } from 'irene/utils/scroll-to-top';
-import type ProjectModel from 'irene/models/project';
 import type OrganizationService from 'irene/services/organization';
+import type { ProjectRouteQueryParams } from 'irene/routes/authenticated/dashboard/project';
 import type RouterService from '@ember/routing/router-service';
 import type MeService from 'irene/services/me';
+import type { ProjectSettingsScenarioModel } from 'irene/routes/authenticated/dashboard/project/settings/dast-automation-scenario-v2';
 
 export interface ProjectSettingsDastAutomationQueryParams {
   scenario_id: string;
 }
 
-export default class AuthenticatedDashboardProjectSettingsDastAutomationRoute extends ScrollToTop(
-  AkBreadcrumbsRoute
-) {
-  @service declare store: Store;
+export default class AuthenticatedDashboardProjectSettingsDastAutomationRoute extends AkBreadcrumbsRoute {
   @service declare organization: OrganizationService;
   @service declare router: RouterService;
   @service declare me: MeService;
@@ -38,15 +34,14 @@ export default class AuthenticatedDashboardProjectSettingsDastAutomationRoute ex
     }
   }
 
-  async model(params: ProjectSettingsDastAutomationQueryParams) {
-    const scenario = await this.store.findRecord(
-      'scan-parameter-group',
-      params?.scenario_id
-    );
+  // The page is drawn by the React app, which reads the scenario itself.
+  model(
+    params: ProjectSettingsDastAutomationQueryParams
+  ): ProjectSettingsScenarioModel {
+    const { projectid } = this.paramsFor(
+      'authenticated.dashboard.project'
+    ) as ProjectRouteQueryParams;
 
-    return {
-      project: this.modelFor('authenticated.dashboard.project') as ProjectModel,
-      scenario,
-    };
+    return { projectId: projectid, scenarioId: params.scenario_id };
   }
 }

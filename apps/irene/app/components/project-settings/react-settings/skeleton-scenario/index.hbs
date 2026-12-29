@@ -1,0 +1,56 @@
+<AkStack
+  @direction='column'
+  @alignItems='stretch'
+  @width='full'
+  local-class='scenario-skeleton'
+  data-test-projectSettings-react-skeleton-scenario
+  ...attributes
+>
+  <AkStack
+    @alignItems='center'
+    @justifyContent='space-between'
+    @width='full'
+    local-class='scenario-skeleton-header'
+    class='p-2 px-3'
+  >
+    <AkStack @alignItems='center' @justifyContent='flex-start' @spacing='6'>
+      <AkStack @direction='column' @spacing='1'>
+        <AkSkeleton @width='70px' @height='16px' />
+
+        <AkSkeleton @width='180px' @height='17px' />
+      </AkStack>
+
+      <AkStack @direction='column' @spacing='1.5'>
+        <AkSkeleton @width='50px' @height='16px' />
+
+        <AkSkeleton @width='44px' @height='22px' />
+      </AkStack>
+    </AkStack>
+
+    <AkSkeleton @width='21px' @height='21px' />
+  </AkStack>
+
+  <AkStack @direction='column' @alignItems='stretch' @width='full'>
+    <div local-class='scenario-skeleton-columns'>
+      <AkSkeleton @width='90px' @height='16px' />
+
+      <AkSkeleton @width='90px' @height='16px' />
+    </div>
+
+    <div local-class='scenario-skeleton-add'>
+      <AkSkeleton @width='260px' @height='36px' />
+
+      <AkSkeleton @width='260px' @height='36px' />
+
+      <AkSkeleton @width='60px' @height='36px' />
+    </div>
+
+    {{#each this.parameterRows}}
+      <div local-class='scenario-skeleton-row'>
+        <AkSkeleton @width='120px' @height='16px' />
+
+        <AkSkeleton @width='200px' @height='20px' />
+      </div>
+    {{/each}}
+  </AkStack>
+</AkStack>

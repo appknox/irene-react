@@ -14,7 +14,7 @@ describe('the pages a host may render', () => {
     expect(findEmbeddablePage('NoSuchScreen')).toBeUndefined();
   });
 
-  /* A host names the page at runtime, so a name off the prototype must not resolve to a page. */
+  // A host names the page at runtime, so a name off the prototype must not resolve to a page.
   it('finds nothing for a name that is a property of every object', () => {
     expect(findEmbeddablePage('constructor')).toBeUndefined();
     expect(findEmbeddablePage('toString')).toBeUndefined();

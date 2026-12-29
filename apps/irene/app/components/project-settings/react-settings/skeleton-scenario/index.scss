@@ -1,0 +1,49 @@
+.scenario-skeleton {
+  // The gutters the screen draws above the card and below the last parameter.
+  padding: 1.5em 0 2em;
+  gap: 1.4286em;
+}
+
+.scenario-skeleton-header {
+  background-color: var(--background-main);
+  border: 1px solid var(--project-settings-header-border-color);
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow-8);
+}
+
+.scenario-skeleton-columns,
+.scenario-skeleton-add,
+.scenario-skeleton-row {
+  display: grid;
+  grid-template-columns: 260px 260px 80px 1fr;
+  column-gap: 2.1428em;
+  align-items: center;
+  min-width: 800px;
+  padding-left: 1.5em;
+  padding-right: 1.5em;
+  box-sizing: border-box;
+}
+
+.scenario-skeleton-columns {
+  padding-top: 0.7857em;
+  padding-bottom: 0.7857em;
+}
+
+.scenario-skeleton-add {
+  padding-top: 1em;
+  padding-bottom: 1em;
+  margin-bottom: 1.5em;
+  background-color: var(--neutral-grey-100);
+  border: 1px solid var(--border-color-1);
+}
+
+.scenario-skeleton-row {
+  min-height: 60px;
+  background-color: var(--background-main);
+  border-bottom: 1px solid var(--neutral-grey-100);
+
+  // The gutter the parameter's name carries inside its own cell.
+  > :first-child {
+    margin-left: 0.5714em;
+  }
+}

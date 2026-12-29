@@ -64,17 +64,17 @@ status change today, irene included.
 
 ## Tearing the embed down
 
-When `/dashboard/projects` becomes React's own:
+The whole VAPT module is handed over at once, and the steps are in
+[../README.md](../README.md). What is this screen's own:
 
-1. Add it to `REACT_OWNED_PATHS` in `packages/ember-bridge/src/migrated-routes.ts`.
-2. Add a route file under `apps/dashboard/src/routes/` that renders
-   `ProjectListPage` directly, carrying `staticData.pageTitle`, which the host's
-   `{{page-title 'Projects'}}` sets while the screen is embedded.
-3. Replace `openThroughHost` and `requestHostNavigation` in
-   `features/projects/` with the router's own `Link` and `navigate`, as those
-   pages are migrated.
-4. Delete this directory, its entry in `pages/index.ts`, and irene's
-   `project-list/react-list` component and `projects.hbs`.
+- The route file that replaces this declaration renders `ProjectListPage` and
+  carries `staticData.pageTitle`, which the host's `{{page-title 'Projects'}}`
+  sets while the screen is embedded.
+- `openThroughHost` and `requestHostNavigation` in `project-list/index.tsx`,
+  `project-actions-menu.tsx`, `project-card.tsx` and `knoxiq-card/index.tsx`
+  become the router's own `Link` and `navigate`.
+- `project-list/index.tsx` returns its skeleton unconditionally once no host
+  draws the wait, so `hostDrawsTheWait` and `useHoldScreenWhile` go with it.
 
 ### What comes out with the KnoxIQ card
 
@@ -87,7 +87,7 @@ the card is replaced, all of it comes out together:
    that card's two sections.
 3. `packages/api/src/services/knoxiq/`, and `getFileExploitability` with its
    endpoint and type in `services/file/`.
-4. The KnoxIQ relations in `relations/project.ts` — `knoxIqScanProgress`,
+4. The KnoxIQ relations in `relations/project.ts` — `getKnoxIqScanProgress`,
    `offersKnoxIqScan`, the four scan-status predicates and the
    `exploitability` relation in `useProject`.
 5. `--color-knoxiq-*` and `--color-exploitability-*` in

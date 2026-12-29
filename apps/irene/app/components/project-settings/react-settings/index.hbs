@@ -1,0 +1,154 @@
+<ReactComponent @name='ProjectSettings' data-test-projectSettings-react>
+  {{#if @isStepsScenario}}
+    <ProjectSettings::DastAutomation::ScenarioViewV2::SkeletonLoader
+      data-test-projectSettings-react-skeleton
+    />
+  {{else}}
+    {{! Stretched, because a stack starts its children at the line rather than across it. }}
+    <AkStack
+      @direction='column'
+      @alignItems='stretch'
+      data-test-projectSettings-react-skeleton
+    >
+      <AkStack local-class='react-settings-skeleton-breadcrumbs'>
+        <AkSkeleton
+          @width={{if @isScenarioPage '420px' '260px'}}
+          @height='16px'
+        />
+      </AkStack>
+
+      {{#if @isScenarioPage}}
+        <ProjectSettings::ReactSettings::SkeletonScenario />
+      {{else}}
+        <AkStack
+          @direction='column'
+          local-class='react-settings-skeleton-heading'
+        >
+          <AkSkeleton @width='70px' @height='19px' />
+          <AkSkeleton @width='342px' @height='16px' />
+        </AkStack>
+
+        <AkStack
+          @alignItems='center'
+          @justifyContent='space-between'
+          local-class='react-settings-skeleton-project'
+        >
+          <AkStack @alignItems='center' @spacing='3' @width='full'>
+            <AkSkeleton @width='38px' @height='38px' />
+
+            <AkStack @direction='column' @width='full'>
+              <AkSkeleton @width='180px' @height='17px' />
+              <AkSkeleton @width='125px' @height='17px' />
+            </AkStack>
+          </AkStack>
+
+          <AkSkeleton @width='21px' @height='21px' />
+        </AkStack>
+
+        <AkStack
+          @alignItems='center'
+          local-class='react-settings-skeleton-tabs'
+        >
+          <AkSkeleton @width='137px' @height='40px' />
+          <AkSkeleton @width='144px' @height='40px' />
+          <AkSkeleton @width='111px' @height='40px' />
+          <AkSkeleton @width='140px' @height='40px' />
+        </AkStack>
+
+        <AkStack @direction='column' local-class='react-settings-skeleton-body'>
+          <AkStack
+            @direction='column'
+            local-class='react-settings-skeleton-block is-full-width'
+          >
+            <AkStack
+              @direction='column'
+              local-class='react-settings-skeleton-block-text'
+            >
+              <AkSkeleton @width='150px' @height='19px' />
+              <AkSkeleton @width='380px' @height='16px' />
+            </AkStack>
+
+            <AkStack @alignItems='center' @spacing='1.5'>
+              <AkSkeleton @width='250px' @height='34px' />
+              <AkSkeleton @width='120px' @height='34px' />
+              <AkSkeleton @width='90px' @height='34px' />
+            </AkStack>
+          </AkStack>
+
+          <div local-class='react-settings-skeleton-divider'></div>
+
+          <AkStack
+            @direction='column'
+            local-class='react-settings-skeleton-block'
+          >
+            <AkStack
+              @direction='column'
+              local-class='react-settings-skeleton-block-text'
+            >
+              <AkSkeleton @width='180px' @height='19px' />
+              <AkSkeleton @width='420px' @height='16px' />
+            </AkStack>
+
+            <AkStack @alignItems='center' @spacing='1.5'>
+              <AkSkeleton @width='600px' @height='36px' />
+              <AkSkeleton @width='100px' @height='36px' />
+            </AkStack>
+          </AkStack>
+
+          <div local-class='react-settings-skeleton-divider'></div>
+
+          <AkStack
+            @direction='column'
+            local-class='react-settings-skeleton-block'
+          >
+            <AkStack
+              @direction='column'
+              local-class='react-settings-skeleton-block-text'
+            >
+              <AkSkeleton @width='210px' @height='19px' />
+              <AkSkeleton @width='330px' @height='16px' />
+            </AkStack>
+
+            <AkSkeleton @width='280px' @height='34px' />
+          </AkStack>
+
+          <div local-class='react-settings-skeleton-divider'></div>
+
+          <AkStack
+            @direction='column'
+            local-class='react-settings-skeleton-block'
+          >
+            <AkStack
+              @alignItems='center'
+              @justifyContent='space-between'
+              @width='full'
+            >
+              <AkSkeleton @width='90px' @height='19px' />
+              <AkSkeleton @width='120px' @height='34px' />
+            </AkStack>
+
+            <ProjectSettings::ReactSettings::SkeletonTable />
+          </AkStack>
+
+          <div local-class='react-settings-skeleton-divider'></div>
+
+          <AkStack
+            @direction='column'
+            local-class='react-settings-skeleton-block'
+          >
+            <AkStack
+              @alignItems='center'
+              @justifyContent='space-between'
+              @width='full'
+            >
+              <AkSkeleton @width='140px' @height='19px' />
+              <AkSkeleton @width='175px' @height='34px' />
+            </AkStack>
+
+            <ProjectSettings::ReactSettings::SkeletonTable />
+          </AkStack>
+        </AkStack>
+      {{/if}}
+    </AkStack>
+  {{/if}}
+</ReactComponent>

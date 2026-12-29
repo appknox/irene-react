@@ -1,0 +1,27 @@
+.skeleton-table-header {
+  gap: 3.0357em;
+  height: 37px;
+  padding: 0 1.2143em;
+  box-sizing: border-box;
+  background: var(--neutral-grey-100);
+  border: 1px solid var(--border-color-1);
+}
+
+.skeleton-table-row {
+  gap: 3.0357em;
+  height: 45px;
+  padding: 0 1.2143em;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--divider);
+
+  &.is-last {
+    border-bottom: none;
+  }
+}
+
+.skeleton-table-pagination {
+  width: 100%;
+  height: 40px;
+  padding: 0 1.2143em;
+  box-sizing: border-box;
+}

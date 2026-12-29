@@ -1,14 +1,14 @@
 import Controller from '@ember/controller';
+import type { ProjectSettingsModel } from 'irene/routes/authenticated/dashboard/project/settings/index';
 import { service } from '@ember/service';
 
 import type IntlService from 'ember-intl/services/intl';
-import type ProjectModel from 'irene/models/project';
 import type { AkBreadcrumbsItemProps } from 'irene/services/ak-breadcrumbs';
 
-export default class AuthenticatedDashboardProjectSettingsIndexController extends Controller {
+export default class AuthenticatedDashboardProjectSettingsAnalysisController extends Controller {
   @service declare intl: IntlService;
 
-  declare model: ProjectModel;
+  declare model: ProjectSettingsModel;
 
   get breadcrumbs(): AkBreadcrumbsItemProps {
     const parentCrumb: AkBreadcrumbsItemProps['parentCrumb'] = {
@@ -18,9 +18,9 @@ export default class AuthenticatedDashboardProjectSettingsIndexController extend
     };
 
     const crumb: AkBreadcrumbsItemProps = {
-      title: `${this.intl.t('analysisSettings')} (${this.model.packageName})`,
+      title: this.intl.t('analysisSettings'),
       route: 'authenticated.dashboard.project.settings.analysis',
-      models: [this.model?.id],
+      models: [this.model?.projectId],
       siblingRoutes: [
         'authenticated.dashboard.project.settings.index',
         'authenticated.dashboard.project.settings.dast-automation',

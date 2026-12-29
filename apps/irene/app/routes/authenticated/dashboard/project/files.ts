@@ -1,6 +1,10 @@
+import { inject as service } from '@ember/service';
+import type Store from 'ember-data/store';
+
 import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
 import type ProjectModel from 'irene/models/project';
 import { ScrollToTop } from 'irene/utils/scroll-to-top';
+import type { ProjectRouteQueryParams } from 'irene/routes/authenticated/dashboard/project';
 
 export interface ProjectFilesQueryParams {
   files_limit: string;
@@ -27,12 +31,21 @@ export default class AuthenticatedDashboardProjectFilesRoute extends ScrollToTop
     },
   };
 
-  model(params: Partial<ProjectFilesQueryParams>): ProjectFilesModel {
+  @service declare store: Store;
+
+  async model(
+    params: Partial<ProjectFilesQueryParams>
+  ): Promise<ProjectFilesModel> {
     const { files_limit = '10', files_offset = '0' } = params;
 
-    const project = this.modelFor(
+    const { projectid } = this.paramsFor(
       'authenticated.dashboard.project'
-    ) as ProjectModel;
+    ) as ProjectRouteQueryParams;
+
+    const project = (await this.store.findRecord(
+      'project',
+      projectid
+    )) as ProjectModel;
 
     return { project, queryParams: { files_limit, files_offset } };
   }

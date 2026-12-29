@@ -1,0 +1,56 @@
+.react-settings-skeleton-breadcrumbs {
+  padding-top: 1em;
+}
+
+.react-settings-skeleton-heading {
+  margin: 1em 0;
+  // The gutter the heading carries below itself, which is half its own size.
+  gap: 8px;
+}
+
+.react-settings-skeleton-project {
+  padding: 1em;
+  background-color: var(--background-main);
+  border: 1px solid var(--project-settings-header-border-color);
+  border-radius: var(--project-settings-header-border-radius);
+  box-shadow: var(--project-settings-header-project-details-box-shadow);
+}
+
+.react-settings-skeleton-tabs {
+  // The tabs sit flush with each other and with the strip's own edges.
+  margin-top: 10px;
+  background-color: var(--background-main);
+  border: 1px solid var(--project-settings-header-border-color);
+  border-radius: var(--project-settings-header-border-radius)
+    var(--project-settings-header-border-radius) 0 0;
+  box-shadow: var(--project-settings-header-tabs-box-shadow);
+}
+
+.react-settings-skeleton-body {
+  margin-bottom: 1.5em;
+  background-color: var(--background-main);
+  border: 1px solid var(--project-settings-header-border-color);
+  // The tab strip above already draws this edge.
+  border-top: 0;
+}
+
+.react-settings-skeleton-block {
+  width: 75%;
+  gap: 1em;
+  padding: 1em 1.5em;
+  box-sizing: border-box;
+
+  &.is-full-width {
+    width: 100%;
+  }
+}
+
+.react-settings-skeleton-block-text {
+  gap: 3.5px;
+}
+
+.react-settings-skeleton-divider {
+  width: 100%;
+  height: 1px;
+  background-color: var(--neutral-grey-200);
+}

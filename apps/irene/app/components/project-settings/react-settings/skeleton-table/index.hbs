@@ -1,0 +1,27 @@
+<AkStack @direction='column' @width='full' ...attributes>
+  <AkStack @alignItems='center' local-class='skeleton-table-header'>
+    <AkSkeleton @width='110px' @height='17px' />
+    <AkSkeleton @width='90px' @height='17px' />
+    <AkSkeleton @width='70px' @height='17px' />
+  </AkStack>
+
+  {{#each this.rows as |row|}}
+    <AkStack
+      @alignItems='center'
+      local-class='skeleton-table-row {{if row.isLast "is-last"}}'
+    >
+      <AkSkeleton @width='160px' @height='17px' />
+      <AkSkeleton @width='120px' @height='17px' />
+      <AkSkeleton @width='24px' @height='24px' />
+    </AkStack>
+  {{/each}}
+
+  <AkStack
+    @alignItems='center'
+    @justifyContent='space-between'
+    local-class='skeleton-table-pagination'
+  >
+    <AkSkeleton @width='180px' @height='17px' />
+    <AkSkeleton @width='120px' @height='24px' />
+  </AkStack>
+</AkStack>

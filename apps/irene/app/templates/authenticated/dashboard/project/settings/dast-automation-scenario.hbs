@@ -1,11 +1,3 @@
 {{page-title 'DAST Automation Scenario'}}
 
-<ProjectSettings::Header
-  @project={{@model.project}}
-  @isDASTScenarioPage={{true}}
-/>
-
-<ProjectSettings::DastAutomation::ScenarioView
-  @project={{@model.project}}
-  @scenario={{@model.scenario}}
-/>
+<ProjectSettings::ReactSettings @isScenarioPage={{true}} />

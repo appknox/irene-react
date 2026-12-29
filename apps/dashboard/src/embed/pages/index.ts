@@ -15,6 +15,10 @@ export type EmbeddablePage = LazyExoticComponent<ComponentType<Record<string, un
 */
 export const EMBEDDABLE_PAGES = {
   ProjectList: lazy(async () => ({ default: (await import('./project-list')).ProjectList })),
+
+  ProjectSettings: lazy(async () => ({
+    default: (await import('./project-settings')).ProjectSettings,
+  })),
 } satisfies Record<string, EmbeddablePage>;
 
 /** The names a host may ask for. Read from the registry, so adding a page adds a name. */
