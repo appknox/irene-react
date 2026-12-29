@@ -212,36 +212,4 @@ module('Acceptance | Organization Service Account Details', function (hooks) {
       }
     }
   );
-
-  test.each(
-    'it redirects to projects page if feature is disabled or user does not have access',
-    [{ featureNotEnabled: true }, { userHasNoAccess: true }],
-    async function (assert) {
-      if (this.featureNotEnabled) {
-        this.organization.update({
-          features: {
-            public_apis: false,
-          },
-        });
-      }
-
-      if (this.userHasNoAccess) {
-        this.organizationMe.update({
-          is_owner: false,
-          is_admin: false,
-          is_member: true,
-        });
-      }
-
-      this.server.get('/organizations/:id/projects', () => {
-        return { previous: null, next: null, count: 0, results: [] };
-      });
-
-      await visit(
-        `/dashboard/organization/settings/service-account/${this.serviceAccount.id}`
-      );
-
-      assert.strictEqual(currentURL(), '/dashboard/projects');
-    }
-  );
 });

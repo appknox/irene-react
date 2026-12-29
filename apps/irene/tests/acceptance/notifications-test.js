@@ -45,7 +45,7 @@ module('Acceptance | notifications test', function (hooks) {
   });
 
   test('it redirects to notifications page', async function (assert) {
-    await visit('/dashboard/projects');
+    await visit('/dashboard/settings/general');
 
     assert.dom('[data-test-bell-icon]').exists();
 

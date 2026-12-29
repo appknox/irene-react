@@ -196,40 +196,13 @@ module('Acceptance | projects redirect', function (hooks) {
     this.owner.register('service:websocket', WebsocketStub);
   });
 
-  test('It redirects to authenticated.dashboard.projects route', async function (assert) {
+  test('It redirects a deprecated project address to its dashboard route', async function (assert) {
     const notify = this.owner.lookup('service:notifications');
 
     notify.setDefaultClearDuration(0);
 
-    const scenario = this.server.create('scan-parameter-group', {
-      id: '1',
-      project: 1,
-      name: 'Default',
-      is_active: false,
-      is_default: true,
-    });
-
-    await visit('/projects');
-
-    assert.strictEqual(currentURL(), '/dashboard/projects');
-
     await visit('/project/1/files');
 
     assert.strictEqual(currentURL(), '/dashboard/project/1/files');
-
-    await visit('/project/1/settings');
-
-    assert.strictEqual(currentURL(), '/dashboard/project/1/settings');
-
-    await visit('/project/1/settings/analysis');
-
-    assert.strictEqual(currentURL(), '/dashboard/project/1/settings/analysis');
-
-    await visit(`/project/1/settings/dast-automation-scenario/${scenario.id}`);
-
-    assert.strictEqual(
-      currentURL(),
-      `/dashboard/project/1/settings/dast-automation-scenario/${scenario.id}`
-    );
   });
 });

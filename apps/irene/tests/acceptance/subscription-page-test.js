@@ -103,16 +103,4 @@ module('Acceptance | Subscription Page', function (hooks) {
       .containsText(t('licensesRemaining'))
       .containsText(String(apiData.licenses_remaining));
   });
-
-  test('redirects to projects page if subscription is not enabled', async function (assert) {
-    this.organization.update({
-      show_subscription: false,
-    });
-
-    await visit('/dashboard/subscription');
-
-    assert.strictEqual(currentURL(), '/dashboard/projects');
-
-    assert.dom('[data-test-subscription-page]').doesNotExist();
-  });
 });

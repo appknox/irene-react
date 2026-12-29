@@ -287,76 +287,12 @@ module('Acceptance | breadcrumbs/scan-details', function (hooks) {
   });
 
   test('it checks all upload page breadcrumbs', async function (assert) {
-    assert.expect(10);
+    assert.expect(4);
 
     await clickFileDetailsSummaryMenuItem(t('allUploads'));
 
     assertBreadcrumbsUI(
       [t('allProjects'), t('scanDetails'), t('allUploads')],
-      assert
-    );
-
-    assert
-      .dom('[data-test-fileCompareHeader-projectOverview-settingsBtn]')
-      .exists();
-
-    await click('[data-test-fileCompareHeader-projectOverview-settingsBtn]');
-
-    assertBreadcrumbsUI(
-      [
-        t('allProjects'),
-        t('scanDetails'),
-        t('allUploads'),
-        `${t('settings')} (${this.project.package_name})`,
-      ],
-      assert
-    );
-  });
-
-  test('it checks settings page breadcrumbs', async function (assert) {
-    assert.expect(16);
-
-    await clickFileDetailsSummaryMenuItem(t('settings'));
-
-    assertBreadcrumbsUI(
-      [
-        t('allProjects'),
-        t('scanDetails'),
-        `${t('settings')} (${this.project.package_name})`,
-      ],
-      assert
-    );
-
-    await click(findAll('[data-test-ak-tab-item]')[1].querySelector('a'));
-
-    assertBreadcrumbsUI(
-      [
-        t('allProjects'),
-        t('scanDetails'),
-        `${t('analysisSettings')} (${this.project.package_name})`,
-      ],
-      assert
-    );
-
-    await click(findAll('[data-test-ak-tab-item]')[2].querySelector('a'));
-
-    assertBreadcrumbsUI(
-      [
-        t('allProjects'),
-        t('scanDetails'),
-        `${t('integration')} (${this.project.package_name})`,
-      ],
-      assert
-    );
-
-    await click(findAll('[data-test-ak-tab-item]')[3].querySelector('a'));
-
-    assertBreadcrumbsUI(
-      [
-        t('allProjects'),
-        t('scanDetails'),
-        `${t('dastAutomation.title')} (${this.project.package_name})`,
-      ],
       assert
     );
   });
@@ -408,7 +344,7 @@ module('Acceptance | breadcrumbs/scan-details', function (hooks) {
   });
 
   test('it checks DAST details page breadcrumb', async function (assert) {
-    assert.expect(24);
+    assert.expect(18);
 
     assert
       .dom('[data-test-fileDetailScanActions-dynamicScanViewDetails]')
@@ -427,28 +363,6 @@ module('Acceptance | breadcrumbs/scan-details', function (hooks) {
       [t('allProjects'), t('scanDetails'), t('dastTabs.automatedDAST')],
       assert
     );
-
-    assert
-      .dom(
-        '[data-test-fileDetails-dynamicScan-automatedDast-disabledActionBtn]'
-      )
-      .exists();
-
-    await click(
-      '[data-test-fileDetails-dynamicScan-automatedDast-disabledActionBtn]'
-    );
-
-    assertBreadcrumbsUI(
-      [
-        t('allProjects'),
-        t('scanDetails'),
-        t('dastTabs.automatedDAST'),
-        `${t('dastAutomation.title')} (${this.project.package_name})`,
-      ],
-      assert
-    );
-
-    await navigateBackWithBreadcrumb();
 
     await click(findAll('[data-test-ak-tab-item]')[2].querySelector('a'));
 

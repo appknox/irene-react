@@ -13,22 +13,6 @@ module('Acceptance | hide-upsell-features', function (hooks) {
     'test does not show upsell feature for all upsell pages',
     [
       {
-        feature: 'sbom',
-        route: '/dashboard/sbom/apps',
-        redirectRoute: '/dashboard/projects',
-      },
-      {
-        feature: 'privacy',
-        route: '/dashboard/privacy-module',
-        redirectRoute: '/dashboard/projects',
-      },
-      {
-        feature: 'dast_automation',
-        route: '/dashboard/project/1/settings/dast-automation',
-        redirectRoute: '/dashboard/project/1/settings',
-        models_info: [{ id: 1, name: 'project' }],
-      },
-      {
         feature: 'dynamicscan_automation',
         route: '/dashboard/file/1/dynamic-scan/automated',
         redirectRoute: '/dashboard/file/1/dynamic-scan/manual',

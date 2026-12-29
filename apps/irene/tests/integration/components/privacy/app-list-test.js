@@ -357,21 +357,22 @@ module('Integration | Component | privacy/app-list', function (hooks) {
   });
 
   test('it renders privacy app list loading & empty state', async function (assert) {
-    this.server.get(
-      '/v2/privacy_project',
-      () => {
-        return { count: 0, next: null, previous: null, results: [] };
-      },
-      { timing: 500 }
-    );
+    // Held open so the loading row is still on screen when it is asserted,
+    // rather than racing a timed response.
+    let serveAppList;
+
+    this.server.get('/v2/privacy_project', () => {
+      return new Promise((resolve) => {
+        serveAppList = () =>
+          resolve({ count: 0, next: null, previous: null, results: [] });
+      });
+    });
 
     render(hbs`
       <PrivacyModule::AppList @queryParams={{this.queryParams}} />
     `);
 
-    await waitFor('[data-test-privacyModule-appListHeader-headingText]', {
-      timeout: 500,
-    });
+    await waitFor('[data-test-privacyModule-appListHeader-headingText]');
 
     assert
       .dom('[data-test-privacyModule-appListHeader-headingText]')
@@ -383,9 +384,13 @@ module('Integration | Component | privacy/app-list', function (hooks) {
       .exists()
       .hasText(t('privacyModule.description'));
 
+    await waitFor('[data-test-ak-table-loading-row]');
+
     assert.dom('[data-test-ak-table-loading-row]').exists();
 
-    await waitFor('[data-test-privacyModule-status-header]', { timeout: 500 });
+    serveAppList();
+
+    await waitFor('[data-test-privacyModule-status-header]');
 
     assert
       .dom('[data-test-privacyModule-status-header]')

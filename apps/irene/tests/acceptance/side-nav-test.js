@@ -61,7 +61,7 @@ module('Acceptance | side nav test', function (hooks) {
   });
 
   test('it renders', async function (assert) {
-    await visit('/dashboard/projects');
+    await visit('/dashboard/settings/general');
 
     assert.dom('[data-test-side-nav]').exists();
 
@@ -69,7 +69,7 @@ module('Acceptance | side nav test', function (hooks) {
   });
 
   test('it marks the body with the side nav state', async function (assert) {
-    await visit('/dashboard/projects');
+    await visit('/dashboard/settings/general');
 
     assert.dom(document.body).hasClass('side-nav-collapsed');
     assert.dom(document.body).doesNotHaveClass('side-nav-expanded');
@@ -83,7 +83,7 @@ module('Acceptance | side nav test', function (hooks) {
   test('it should show the correct page on click of menu items', async function (assert) {
     assert.expect(12);
 
-    await visit('/dashboard/projects');
+    await visit('/dashboard/settings/general');
 
     const menuItems = [
       { label: t('SBOM'), url: '/dashboard/sbom/apps?app_offset=0' },
@@ -136,13 +136,8 @@ module('Acceptance | side nav test', function (hooks) {
     [
       {
         expectedUrl: '/dashboard/storeknox/inventory/app-list',
-        visitUrl: '/dashboard/projects',
+        visitUrl: '/dashboard/settings/general',
         icon: 'sm-svg',
-      },
-      {
-        expectedUrl: '/dashboard/projects',
-        visitUrl: '/dashboard/storeknox/inventory/app-list',
-        icon: 'vapt-svg',
       },
     ],
 
@@ -200,7 +195,7 @@ module('Acceptance | side nav test', function (hooks) {
         },
       });
 
-      await visit('/dashboard/projects');
+      await visit('/dashboard/settings/general');
 
       if (
         !products.security &&

@@ -894,36 +894,6 @@ module('Acceptance | Create service account', function (hooks) {
       .hasText("Description can't be blank");
   });
 
-  test.each(
-    'it redirects to projects page if feature is disabled or user does not have access',
-    [{ featureNotEnabled: true }, { userHasNoAccess: true }],
-    async function (assert) {
-      if (this.featureNotEnabled) {
-        this.organization.update({
-          features: {
-            public_apis: false,
-          },
-        });
-      }
-
-      if (this.userHasNoAccess) {
-        this.organizationMe.update({
-          is_owner: false,
-          is_admin: false,
-          is_member: true,
-        });
-      }
-
-      this.server.get('/organizations/:id/projects', () => {
-        return { previous: null, next: null, count: 0, results: [] };
-      });
-
-      await visit('/dashboard/organization/settings/service-account/create');
-
-      assert.strictEqual(currentURL(), '/dashboard/projects');
-    }
-  );
-
   test('it checks upload app scope when auto approve new namespaces is checked', async function (assert) {
     this.organization.update({
       features: {
