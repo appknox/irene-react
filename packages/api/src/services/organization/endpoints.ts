@@ -8,6 +8,10 @@ export const OrganizationEndpoints = {
   me: (organizationId: number | string) =>
     `${API_NAMESPACES.v1}/organizations/${encodeURIComponent(organizationId)}/me` as const,
 
+  /** The people in an organization, which the add-collaborator drawer picks from. */
+  members: (organizationId: number | string) =>
+    `${API_NAMESPACES.v1}/organizations/${encodeURIComponent(organizationId)}/members` as const,
+
   /** One member's standing: their role, when they joined, and when they were last seen. */
   member: (organizationId: number | string, userId: number | string) =>
     `${API_NAMESPACES.v1}/organizations/${encodeURIComponent(organizationId)}/members/${encodeURIComponent(userId)}` as const,

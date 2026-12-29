@@ -6,6 +6,7 @@ import type {
   ApiOrganizationFeatures,
   ApiOrganizationMe,
   ApiOrganizationMembership,
+  ApiOrganizationUser,
   ApiStoreknoxOrganization,
 } from '@irene/api/services/organization';
 
@@ -13,6 +14,7 @@ const buildFeatures = (
   overrides: Partial<ApiOrganizationFeatures> = {}
 ): ApiOrganizationFeatures => ({
   app_monitoring: false,
+  automated_apiscan: false,
   dynamicscan_automation: false,
   manualscan: false,
   partner_dashboard: false,
@@ -99,5 +101,15 @@ export const buildStoreknoxOrganization = (
     use_ai_validation: false,
     third_party_scanning: false,
   },
+  ...overrides,
+});
+
+export const buildOrganizationUser = (
+  overrides: Partial<ApiOrganizationUser> = {}
+): ApiOrganizationUser => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  username: faker.internet.username(),
+  email: faker.internet.email(),
+  is_active: true,
   ...overrides,
 });

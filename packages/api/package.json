@@ -8,6 +8,7 @@
     "./normalization": "./src/normalization/index.ts",
     "./services/*": "./src/services/*/index.ts",
     "./services/*/endpoints": "./src/services/*/endpoints.ts",
+    "./services/*/types": "./src/services/*/types.ts",
     "./stores/*": "./src/stores/*/index.ts",
     "./utils/*": "./src/utils/*.ts",
     "./*": "./src/*.ts"

@@ -5,10 +5,12 @@ import type { ApiPageEnvelope } from '@irene/api/utils/pagination';
 import type {
   ApiOrganization,
   ApiOrganizationMe,
+  ApiOrganizationMemberListRequest,
   ApiOrganizationMembership,
   ApiOrganizationNamespace,
   ApiOrganizationTeam,
   ApiOrganizationTeamListRequest,
+  ApiOrganizationUser,
   ApiStoreknoxOrganization,
 } from '@irene/api/services/organization';
 
@@ -133,4 +135,42 @@ export default class OrganizationService {
 
     return transformPaginatedResponse(page).items[0] ?? null;
   };
+
+  /**
+   * Fetches a page of the people in an organization.
+   *
+   * @param organizationId - The organization to read.
+   * @param params - The page size, offset, and the text to filter names by.
+   * @returns The members on the page, and the total count.
+   */
+  public static readonly getOrganizationMembers = async (
+    organizationId: number | string,
+    params: ApiOrganizationMemberListRequest
+  ) => {
+    const page = await apiRequest.get<ApiPageEnvelope<ApiOrganizationMembership>>(
+      OrganizationEndpoints.members(organizationId),
+      { params, signal: AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS) }
+    );
+
+    return transformPaginatedResponse(page);
+  };
+
+  /**
+   * Fetches one account of an organization.
+   *
+   * The member list names an account by id alone, so a name or an address costs
+   * a request of its own. Read once per account and held, since neither changes
+   * while a drawer is open.
+   *
+   * @param organizationId - The organization the account belongs to.
+   * @param userId - The account to read.
+   * @returns Their name, address and whether the account is active.
+   */
+  public static readonly getOrganizationUser = (
+    organizationId: number | string,
+    userId: number | string
+  ) =>
+    apiRequest.get<ApiOrganizationUser>(OrganizationEndpoints.user(organizationId, userId), {
+      signal: AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS),
+    });
 }

@@ -69,6 +69,30 @@ describe('transformPaginatedResponse', () => {
     expect(page.items).toEqual([]);
     expect(page.count).toBe(0);
   });
+
+  it('reads a list the server does not page as all of its rows', () => {
+    const rows = [{ id: 1 }, { id: 2 }, { id: 3 }];
+
+    expect(transformPaginatedResponse(rows)).toEqual({
+      items: rows,
+      count: rows.length,
+      hasNext: false,
+      hasPrevious: false,
+      nextUrl: null,
+      previousUrl: null,
+    });
+  });
+
+  it('reads an unpaged empty list as no rows rather than as a missing wrapper', () => {
+    expect(transformPaginatedResponse([])).toEqual({
+      items: [],
+      count: 0,
+      hasNext: false,
+      hasPrevious: false,
+      nextUrl: null,
+      previousUrl: null,
+    });
+  });
 });
 
 describe('transformUserResponse', () => {

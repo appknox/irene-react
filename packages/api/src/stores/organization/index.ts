@@ -83,6 +83,7 @@ const NO_ORGANIZATION_SELECTED = { selected: null, me: null };
 /** Every feature off, for the stretch before an organization has arrived. */
 const NO_FEATURES: ApiOrganizationFeatures = {
   app_monitoring: false,
+  automated_apiscan: false,
   dynamicscan_automation: false,
   manualscan: false,
   partner_dashboard: false,

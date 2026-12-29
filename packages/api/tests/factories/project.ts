@@ -2,8 +2,10 @@ import { faker } from '@faker-js/faker';
 
 import type {
   ApiProject,
+  ApiProjectCollaborator,
   ApiProjectFileTag,
   ApiProjectLastFile,
+  ApiProjectTeam,
 } from '@irene/api/services/project';
 
 export const buildProjectFileTag = (
@@ -51,5 +53,24 @@ export const buildProject = (overrides: Partial<ApiProject> = {}): ApiProject =>
   updated_on: faker.date.recent().toISOString(),
   last_file_created_on: faker.date.recent().toISOString(),
   last_file: buildProjectLastFile(),
+  ...overrides,
+});
+
+export const buildProjectTeam = (overrides: Partial<ApiProjectTeam> = {}): ApiProjectTeam => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  name: faker.company.name(),
+  write: faker.datatype.boolean(),
+  members_count: faker.number.int({ min: 1, max: 99 }),
+  ...overrides,
+});
+
+export const buildProjectCollaborator = (
+  overrides: Partial<ApiProjectCollaborator> = {}
+): ApiProjectCollaborator => ({
+  id: faker.number.int({ min: 1, max: 9999 }),
+  username: faker.internet.username(),
+  email: faker.internet.email(),
+  write: faker.datatype.boolean(),
+  is_active: true,
   ...overrides,
 });

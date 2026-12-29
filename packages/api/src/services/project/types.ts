@@ -73,3 +73,49 @@ export interface ApiProjectListRequest {
   team?: string;
   scan_type?: number;
 }
+
+/**
+ * A team with access to one project.
+ *
+ * @interface ApiProjectTeam
+ * @property {number} id - The team's id.
+ * @property {string} name - The team's name.
+ * @property {boolean} write - Whether the team may change the project as well as read it.
+ * @property {number} members_count - How many people are in the team.
+ */
+export interface ApiProjectTeam {
+  id: number;
+  name: string;
+  write: boolean;
+  members_count: number;
+}
+
+/**
+ * A person with access to one project, given directly rather than through a team.
+ *
+ * @interface ApiProjectCollaborator
+ * @property {number} id - The collaboration's id, which is what access is changed against.
+ * @property {string} username - Who they are.
+ * @property {string} email - Their address.
+ * @property {boolean} write - Whether they may change the project as well as read it.
+ * @property {boolean} is_active - Whether their account is still active.
+ */
+export interface ApiProjectCollaborator {
+  id: number;
+  username: string;
+  email: string;
+  write: boolean;
+  is_active: boolean;
+}
+
+/**
+ * What the team and collaborator lists accept.
+ *
+ * @interface ApiProjectAccessListRequest
+ * @property {number} limit - How many rows to return.
+ * @property {number} [offset] - Where the page starts.
+ */
+export interface ApiProjectAccessListRequest {
+  limit: number;
+  offset?: number;
+}

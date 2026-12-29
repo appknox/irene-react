@@ -7,6 +7,7 @@
 /** All of the organization's features. */
 export interface ApiOrganizationFeatures {
   app_monitoring: boolean;
+  automated_apiscan: boolean;
   dynamicscan_automation: boolean;
   manualscan: boolean;
   partner_dashboard: boolean;
@@ -122,6 +123,8 @@ export interface ApiOrganizationTeamListRequest {
   limit: number;
   offset?: number;
   q?: string;
+  /** Leaves out the teams that already have access to this project. */
+  exclude_project?: number | string;
 }
 
 /** One namespace an organization has claimed, as the API sends it. */
@@ -134,4 +137,37 @@ export interface ApiOrganizationNamespace {
   platform: number;
   approved_by: number | null;
   requested_by: number | null;
+}
+
+/**
+ * An account of an organization: who they are, rather than their standing.
+ *
+ * The member list carries the account's id and nothing else about them, so a
+ * name or an address is read from here, one request per account.
+ *
+ * @interface ApiOrganizationUser
+ * @property {number} id - The account's id, which is what access is granted to.
+ * @property {string} username - What they are called.
+ * @property {string} email - Their address.
+ * @property {boolean} is_active - Whether the account is still active.
+ */
+export interface ApiOrganizationUser {
+  id: number;
+  username: string;
+  email: string;
+  is_active: boolean;
+}
+
+/**
+ * What the member list accepts. `q` filters by name.
+ *
+ * @interface ApiOrganizationMemberListRequest
+ * @property {number} limit - How many rows to return.
+ * @property {number} [offset] - Where the page starts.
+ * @property {string} [q] - Text to filter names by.
+ */
+export interface ApiOrganizationMemberListRequest {
+  limit: number;
+  offset?: number;
+  q?: string;
 }

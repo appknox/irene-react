@@ -1,5 +1,5 @@
 import type { ApiUser, ApiUserResponse } from '@irene/api/services/user';
-import type { ApiPage, ApiPageEnvelope } from '@irene/api/utils/pagination';
+import type { ApiListResponse, ApiPage } from '@irene/api/utils/pagination';
 
 import type {
   ApiVulnerability,
@@ -7,21 +7,38 @@ import type {
 } from '@irene/api/services/vulnerability';
 
 /**
- * Turns the server's list wrapper into the page shape the app reads. Every list
- * endpoint answers the same wrapper, so no service should be interpreting it for
- * itself.
+ * Turns the server's list response into the page shape the app reads.
+ *
+ * An endpoint that pages its list answers a wrapper carrying the total and the
+ * links either side; one that pages nothing answers the rows themselves. Which
+ * of the two an endpoint uses is the server's own choice, so both are read here
+ * rather than by each service: a service that expected only the wrapper would
+ * read an unpaged list as empty and draw its table with no rows at all.
  *
  * @param response - The list response exactly as the server sent it.
  * @returns The rows, the total, whether there is more either side, and the server's own page links.
  */
-export const transformPaginatedResponse = <T>(response: ApiPageEnvelope<T>): ApiPage<T> => ({
-  items: response.results ?? [],
-  count: response.count ?? 0,
-  hasNext: Boolean(response.next),
-  hasPrevious: Boolean(response.previous),
-  nextUrl: response.next ?? null,
-  previousUrl: response.previous ?? null,
-});
+export const transformPaginatedResponse = <T>(response: ApiListResponse<T>): ApiPage<T> => {
+  if (Array.isArray(response)) {
+    return {
+      items: response,
+      count: response.length,
+      hasNext: false,
+      hasPrevious: false,
+      nextUrl: null,
+      previousUrl: null,
+    };
+  }
+
+  return {
+    items: response?.results ?? [],
+    count: response?.count ?? 0,
+    hasNext: Boolean(response?.next),
+    hasPrevious: Boolean(response?.previous),
+    nextUrl: response?.next ?? null,
+    previousUrl: response?.previous ?? null,
+  };
+};
 
 /**
  * Takes the envelope off the account, and names the attributes the way the rest

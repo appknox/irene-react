@@ -7,6 +7,7 @@ import {
   buildOrganization,
   buildOrganizationMe,
   buildOrganizationMembership,
+  buildOrganizationUser,
   buildStoreknoxOrganization,
 } from '@tests/factories';
 
@@ -223,5 +224,57 @@ describe('OrganizationService.getOrganizationTeams', () => {
     }).catch((reason: unknown) => reason);
 
     expect(getApiErrorStatus(error)).toBe(HTTP_STATUS_CODES.FORBIDDEN);
+  });
+});
+
+describe('OrganizationService.getOrganizationMembers', () => {
+  const membersUrl = () => buildAPITestURL(OrganizationEndpoints.members(ORGANIZATION_ID));
+
+  it('returns the members on the page and the total count', async () => {
+    const membership = buildOrganizationMembership();
+
+    server.use(
+      http.get(membersUrl(), () => HttpResponse.json(buildDrfPage([membership], { count: 4 })))
+    );
+
+    const page = await OrganizationService.getOrganizationMembers(ORGANIZATION_ID, { limit: 10 });
+
+    expect(page.items).toEqual([membership]);
+    expect(page.count).toBe(4);
+  });
+
+  it('sends the page size, offset and search text', async () => {
+    let params = new URLSearchParams();
+
+    server.use(
+      http.get(membersUrl(), ({ request }) => {
+        params = new URL(request.url).searchParams;
+
+        return HttpResponse.json(buildDrfPage([]));
+      })
+    );
+
+    await OrganizationService.getOrganizationMembers(ORGANIZATION_ID, {
+      limit: 20,
+      offset: 40,
+      q: 'ada',
+    });
+
+    expect(params.get('limit')).toBe('20');
+    expect(params.get('offset')).toBe('40');
+    expect(params.get('q')).toBe('ada');
+  });
+});
+
+describe('OrganizationService.getOrganizationUser', () => {
+  it('returns the account named by the member list', async () => {
+    const user = buildOrganizationUser();
+    const url = buildAPITestURL(OrganizationEndpoints.user(ORGANIZATION_ID, user.id));
+
+    server.use(http.get(url, () => HttpResponse.json(user)));
+
+    await expect(
+      OrganizationService.getOrganizationUser(ORGANIZATION_ID, user.id)
+    ).resolves.toEqual(user);
   });
 });
