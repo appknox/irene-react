@@ -6,6 +6,7 @@ export class NfSbomVulnUpdateContext {
   affected_apps_count: number;
   name: string;
   advisory_urls: string[];
+  sources: string[];
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   constructor(input_json: any) {
@@ -16,5 +17,6 @@ export class NfSbomVulnUpdateContext {
     this.affected_apps_count = input_json.affected_apps_count;
     this.name = input_json.name ?? '';
     this.advisory_urls = input_json.advisory_urls ?? [];
+    this.sources = input_json.sources ?? [];
   }
 }

@@ -31,6 +31,7 @@ class WindowStub extends Service {
 const selectors = {
   primaryMessage: '[data-test-nf-sbom-vuln-update-primary-message]',
   componentName: '[data-test-nf-sbom-vuln-update-component-name]',
+  source: '[data-test-nf-sbom-vuln-update-source]',
   advisory: '[data-test-nf-sbom-vuln-update-advisory]',
   fixedVersion: '[data-test-nf-sbom-vuln-update-fixed-version]',
   affects: '[data-test-nf-sbom-vuln-update-affects]',
@@ -138,6 +139,31 @@ module(
         await this.renderMessage({ ...baseContext, ...overrides });
 
         assert.dom(selectors.componentName).hasText(expectedName);
+      }
+    );
+
+    test.each(
+      'it shows where the advisories come from',
+      [
+        [{ sources: ['NVD'], ghsa_ids: ['CVE-2026-1111'] }, 'NVD'],
+        [
+          { sources: ['NVD', 'GitHub Security Advisory'] },
+          'NVD, GitHub Security Advisory',
+        ],
+        // Alerts sent before the API had `sources`
+        [{ ghsa_ids: ['CVE-2026-1111'] }, 'NVD'],
+        [
+          { ghsa_ids: ['GHSA-aaaa-bbbb-cccc', 'GHSA-dddd-eeee-ffff'] },
+          'GitHub Security Advisory',
+        ],
+        [{ ghsa_ids: ['GHSA-1111'] }, 'GitHub Security Advisory'],
+      ],
+      async function (assert, [overrides, expectedSource]) {
+        await this.renderMessage({ ...baseContext, ...overrides });
+
+        assert
+          .dom(selectors.source)
+          .hasText(`${t('source')}: ${expectedSource}`);
       }
     );
 

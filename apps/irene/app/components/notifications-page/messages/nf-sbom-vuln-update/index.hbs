@@ -19,6 +19,22 @@
 
     <div local-class='component-details'>
       <AkTypography
+        data-test-nf-sbom-vuln-update-source
+        local-class='component-detail'
+        @tag='p'
+        @color='textSecondary'
+      >
+        {{t 'source'}}:
+        <AkTypography
+          @tag='span'
+          @color='textPrimary'
+          @fontWeight='bold'
+        >
+          {{this.sourcesDisplay}}
+        </AkTypography>
+      </AkTypography>
+
+      <AkTypography
         data-test-nf-sbom-vuln-update-advisory
         local-class='component-detail'
         @tag='p'

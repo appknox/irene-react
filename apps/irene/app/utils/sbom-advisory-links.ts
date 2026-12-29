@@ -1,3 +1,5 @@
+export const GITHUB_SOURCE_NAME = 'GitHub Security Advisory';
+
 const GHSA_ID = /^GHSA(-[0-9a-z]{4}){3}$/i;
 const CVE_ID = /\bCVE-\d{4}-\d{4,}\b/i;
 
@@ -49,7 +51,7 @@ export function sbomAdvisoryLinks(source: AdvisorySource): SbomAdvisoryLink[] {
 
   if (GHSA_ID.test(id)) {
     links.push({
-      name: 'GitHub Security Advisory',
+      name: GITHUB_SOURCE_NAME,
       label: id,
       url: `https://github.com/advisories/${id}`,
     });
