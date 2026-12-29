@@ -11,6 +11,53 @@ merge, the later ones a lint run will find for you.
 
 Nothing here is advice. Each line is a check with a verdict.
 
+## How to run this review
+
+A review that reads the diff alone finds only what the diff touched. The defects
+that survive to merge are in files the diff never opened: a form that was never
+converted, a helper left in its own file, a key that never reached `ja.json`.
+Run it this way instead.
+
+**1. Build the file list.** Not the diff — the screen.
+
+```
+git diff --name-only develop...HEAD
+```
+
+Then add, for the screen under review: every file under its
+`features/<area>/pages/<screen>/`, its `queries/`, `schemas/` and `relations/`,
+its embed adapter under `src/embed/pages/<screen>/`, any `ak-*` it added, and
+the irene source it was ported from. Write the list down before reading
+anything.
+
+**2. Read every file in the list, one after another, in full.** Not a grep, not
+the first fifty lines, not a sample of the ones that look risky. A file you
+skipped is a file you passed.
+
+**3. For each file, walk the whole checklist.** Every section below, against
+that one file, before moving to the next. Record one line per finding as
+`<file>:<line> — <section> — <what is wrong>`. A section that does not apply to
+a file is noted as not applicable, not skipped silently.
+
+**4. Report per file**, in the order you read them, with a verdict for each. A
+review that ends in a paragraph of general impressions has not been run.
+
+### Do not batch
+
+Do not read the files as a set and then check the set. Do not run one grep
+across the screen and call that a section. Do not check all the forms, then all
+the translations, then all the types. Every one of those reads a rule against a
+pile of files, and a rule read that way is answered from whichever file was
+loudest.
+
+One file. Every section of this checklist against it. Its verdict written down.
+Then the next file. The checklist is long on purpose: it is what you hold in
+mind while reading a single file, not a set of passes over the screen.
+
+A tool run is the exception only where it genuinely has no per-file form —
+`npx tsc --noEmit -p apps/dashboard` compiles a project, not a file. Run those
+once at the end to confirm, never in place of reading.
+
 ## 0. Before reading the diff
 
 - [ ] The irene source for the screen is open beside it. `appknox/irene` is the spec — not `migration/`, not the React code's own comments.
@@ -106,6 +153,26 @@ useWebsocketRecord('file-risk', () =>
 - [ ] `<form noValidate>`, submit through `handleSubmit`, and the submit control disabled while the mutation is pending.
 - [ ] The form unmounts with its container rather than being reset from outside, so the next opening starts clean.
 - [ ] Server-side field errors are mapped back onto the fields; a 429 is left to the rate-limit notice rather than toasted twice.
+- [ ] No form state in `useState`. A `useState` holding a typed value beside a save control is a form that was never converted.
+- [ ] A control that does not take `value`/`onChange` — `AkSelect`, `AkToggle`, anything Radix — is wired with `Controller`, not read out of a `useState` beside the form.
+- [ ] Reading a value during render goes through `useWatch`, never `form.watch()`, which the React Compiler refuses to memoise.
+- [ ] A submit control is disabled on `formState`, not on a hand-written emptiness check: `!isValid` for a required field, `!isDirty` where saving an unchanged value is pointless.
+- [ ] A dialog that cannot unmount resets with `form.reset(DEFAULTS)` on close, against a named constant rather than a literal repeated at each call.
+- [ ] The schema lives in the feature's `schemas/`; a form under `src/components` keeps it in a sibling file named for the form.
+
+### When the file in front of you holds an input
+
+An `AkInput`, `AkTextarea` or `AkSelect` in the file is the trigger: before
+leaving it, decide which of these it is.
+
+- A **form** — it has a save, add or submit control. Every item above applies.
+- A **search or filter box** that narrows a list as it is typed. No `useForm`.
+- An **inline cell editor** that commits one value on blur or Enter. No `useForm`.
+- A **read-only field** rendered as an input. No `useForm`.
+
+A form whose validation is reported by `akNotify.error` rather than under the
+field is a conversion with a user-visible consequence: record it as a decision
+with the screen's owner rather than changing it in a refactor.
 
 ## 6. Design system
 

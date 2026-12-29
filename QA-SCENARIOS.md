@@ -230,6 +230,202 @@ working the controls rather than by opening an address.
 | The request is refused             | An organization the account cannot see                                | The failure state, not an empty listing                                                |
 | Language                           | Switch to Japanese below the listing                                  | Headings, filter labels and the results line follow                                    |
 
+## Project settings
+
+React draws the header and all four tabs inside irene's own
+`/dashboard/project/:projectId/settings` routes, and the two DAST scenario
+screens inside their own routes beside them. Run `pnpm build:embed` and then
+`pnpm start-both`, and open
+`http://localhost:4200/dashboard/project/<id>/settings`. A hard reload picks up a
+rebuilt stylesheet.
+
+| Scenario                                 | How to get there                                       | Expected                                                                              |
+| ---------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| First paint                              | Open the page                                          | irene's own placeholder, then the screen in its place, never two placeholders at once |
+| The project header                       | Open the page                                          | The package name, `Project ID - <id>`, the last upload's icon and the platform mark   |
+| The trail                                | Open the page from the listing                         | All Projects, then `Settings (<package name>)`; the first step returns to the listing |
+| Move to the analysis tab                 | Press Analysis                                         | The analysis tab is drawn here; the address becomes it and Back returns to General    |
+| Move to the integrations tab             | Press Integrations                                     | The integrations tab is drawn here; the address becomes it and Back returns here      |
+| Move to the DAST Automation tab          | Press DAST Automation                                  | The tab is drawn here; the address becomes it and Back returns here                   |
+| Open a tab in a tab of its own           | Hold the platform modifier and press Integrations      | A new tab at that address; this screen stays as it was                                |
+| DAST Automation on an enterprise install | A deployment whose configuration reports `enterprise`  | The tab is withheld; the other three stand                                            |
+| DAST Automation withheld as an upsell    | An organization with the DAST upsell hidden            | The same                                                                              |
+| Set a proxy                              | Type a host and a port, press Save                     | Saved, and the proxy holds over a reload                                              |
+| The enable switch appears                | Type a valid host and port, save nothing               | The switch appears under the fields before anything is saved                          |
+| Turn the proxy on and off                | Work the switch                                        | A notice reading `Proxy turned ON` or `OFF`, and the state holds over a reload        |
+| A port out of range                      | Type a host and `70000`, press Save                    | `Port must be in the range 1 - 65535`, and nothing is sent                            |
+| Half a proxy                             | Type a host, leave the port empty, press Save          | `Port can't be empty`, and nothing is sent                                            |
+| Clear the proxy                          | Empty both fields, press Save                          | One `DELETE`, the fields stay empty and the switch goes                               |
+| Add a URL filter                         | Type a bare host, press Add Filter                     | The host joins the table, and the held filters are sent with it                       |
+| A filter that is not a host              | Type `https://api.test/users`, press Add Filter        | `is an invalid URL`, and nothing is sent                                              |
+| A filter already held                    | Type a host the table shows, press Add Filter          | `URL already exists`, and nothing is sent                                             |
+| Remove a URL filter                      | Press the bin on a row, confirm                        | The row goes, and the remaining hosts are sent                                        |
+| API scan automation withheld             | An organization without `automated_apiscan`            | The block is absent, and the rule above it with it                                    |
+| API scan automation turned               | An organization with the feature; work the switch      | `API scan automation settings updated`, and the state holds over a reload             |
+| Teams, none                              | A project no team has access to                        | The empty panel with its illustration                                                 |
+| Teams, listed                            | A project with teams                                   | A row per team: its name as a link, and how many people are in it                     |
+| Open a team                              | Press a team's name                                    | irene's organization team list, narrowed to that team                                 |
+| Change a team's access                   | Work the Edit Access box                               | `Permission changed`, written to `/teams/<team>/projects/<project>`                   |
+| Remove a team                            | Press the bin, confirm                                 | `Team removed`, and the row goes                                                      |
+| Teams as a member                        | An account that does not administer the organization   | No Add Team control, no Edit Access column and no bin                                 |
+| Collaborators as a member                | An account that does not administer the organization   | No Add Collaborator control, no Edit Access column and no bin                         |
+| Add a team                               | Press Add Team, pick one                               | `Project added to the team`, and the team joins the table below                       |
+| Add a team, none left                    | A project every team already has                       | The empty panel inside the drawer                                                     |
+| Search in the add-team drawer            | Type, then press the clear mark                        | The list narrows after the typing stops, then widens again                            |
+| Collaborators, none                      | A project nobody has access to directly                | The empty panel with its illustration                                                 |
+| Collaborators, listed                    | A project with collaborators                           | A row per person: their name and their address                                        |
+| Change a collaborator's access           | Work the Edit Access box                               | The box moves at once, then `Permission changed`                                      |
+| An access change refused                 | An account the server refuses the change from          | The box returns to where it was and the refusal is reported                           |
+| Remove a collaborator                    | Press the bin, confirm                                 | `Collaborator removed`, and the row goes                                              |
+| Add a collaborator                       | Press Add Collaborator, pick someone                   | `Collaborator added to project`, and they join the table below                        |
+| Add someone who already has access       | Pick a person the table already shows                  | Accepted and nothing changes; the members list has no filter for them                 |
+| Pagination                               | A project with more teams or collaborators than a page | The rows change, the count follows, and the page size can be changed                  |
+| The request is refused                   | A project the account cannot administer                | The refusal is reported; the rest of the screen stands                                |
+| An unmigrated address                    | Open `/dashboard/project` with no project named        | The reader is returned to the listing                                                 |
+| Language                                 | Switch to Japanese                                     | Headings, labels and notices follow; the three proxy validation messages stay English |
+
+### Analysis tab
+
+Open `http://localhost:4200/dashboard/project/<id>/settings/analysis`, or press
+Analysis on the strip.
+
+| Scenario                             | How to get there                                           | Expected                                                                             |
+| ------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| KnoxIQ preference withheld           | An organization without the `knoxiq` AI feature            | The block is absent, and the rule under it with it                                   |
+| KnoxIQ preference set                | An organization with KnoxIQ; pick Manual                   | `Successfully saved the preferences`, and the choice holds over a reload             |
+| Untested analysis turned             | Work the Show/Hide Untested Analysis switch                | `Successfully saved the preferences`; the project is re-read and the switch holds    |
+| Regulatory preference inherited      | A profile that sets none of its own                        | Eight plain boxes, each ticked as the organization has it                            |
+| Regulatory preference set            | Tick PCI DSS                                               | `PCI-DSS preference set to SHOW`, and the box is outlined with a clear control       |
+| Regulatory preference cleared        | Press the clear mark on an outlined box                    | `Reset preference to default`, the outline goes and the organization's answer stands |
+| Regulatory preference refused        | A profile the account cannot write to                      | The refusal is reported and the box returns to what the server holds                 |
+| Email notifications, none            | A profile with no addresses                                | The field, the Add Email control and no chips                                        |
+| Add an address                       | Type one, press Add Email                                  | `<address> added successfully`, and it joins the chips                               |
+| Add something that is not an address | Type `not-an-address`, press Add Email                     | `Please enter a valid email address`, and nothing is sent                            |
+| Add an address already held          | Type one the chips show, press Add Email                   | `Email already added.`, and nothing is sent                                          |
+| Remove an address                    | Press the cross on a chip                                  | `Email deleted`, and the chip goes                                                   |
+| The address list is refused          | A profile the account cannot read                          | `Problem while fetching notification emails`; the rest of the tab stands             |
+| Report preference, manual withheld   | A project that cannot be scanned by hand                   | The Manual Scan line is absent                                                       |
+| Report preference, KnoxIQ withheld   | An organization without the `knoxiq` AI feature            | The Include Vulnerabilities which need review line is absent                         |
+| Report preference ticked             | Tick API Scan                                              | A spinner beside it, then the whole set is sent and the tick holds over a reload     |
+| Overridden severities withheld       | An account that does not administer the organization       | The block is absent                                                                  |
+| Overridden severities listed         | An admin account                                           | The warning panel, then a row per vulnerability with its name and its action         |
+| A retired vulnerability              | A catalogue entry whose `is_active` is false               | The name is greyed, marked Deprecated, and its control is a disabled lock            |
+| Override a severity                  | Press the pencil, pick High, type a reason, press Save     | The confirmation panel, and the row shows a High tag with the override marker        |
+| Save without a reason                | Pick a severity, leave the reason empty                    | Save stays held; typing a reason releases it                                         |
+| Ignore a vulnerability               | Pick Ignore Vulnerability                                  | The note under the selects saying the severity becomes Passed                        |
+| Read an existing override            | Press the control on an overridden row                     | Override Details: what it was set to, for which analyses, the reason, who and when   |
+| Edit an existing override            | Press Edit on the details, change the severity, press Save | The drawer returns to the details, showing what was saved                            |
+| Clear an override                    | Press Reset Override, then Yes                             | The reset confirmation, and the row's tag goes                                       |
+| Leave the reset confirmation         | Press Reset Override, then Cancel                          | The details again, unchanged                                                         |
+| Walk back out of the form            | Press Edit, then the back arrow                            | The details again, unchanged                                                         |
+| Pagination                           | A catalogue longer than one page                           | The rows change, the count follows, and the page size can be changed                 |
+| An override is refused               | A profile the account cannot write to                      | The refusal is reported and the drawer stays on the form                             |
+| The browser tab's name               | Open General, press Analysis                               | The tab keeps naming General Setting until the page is reloaded (a recorded gap)     |
+| Language                             | Switch to Japanese                                         | Headings, labels and notices follow                                                  |
+
+### Integrations tab
+
+Open `http://localhost:4200/dashboard/project/<id>/settings/integrations`, or
+press Integrations on the strip.
+
+| Scenario                          | How to get there                                    | Expected                                                                          |
+| --------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Nothing connected                 | An organization with no integration set up          | A card per service, each saying it is not integrated and pointing at org settings |
+| The org settings link             | Press the link on an unconnected card               | irene's organization integrations page opens                                      |
+| Jira, no project chosen           | Jira connected, nothing picked for this project     | The search field and the project list, with the risk threshold hidden             |
+| Pick a Jira project               | Search, pick one, press the confirm control         | The chosen project with its key, and the risk threshold select beside it          |
+| Jira with no projects at all      | A Jira account the token can read no projects from  | The empty panel inside the picker, not a blank list                               |
+| Change the Jira risk threshold    | Work the threshold select                           | The threshold is saved and holds over a reload                                    |
+| Disconnect Jira from this project | Press the bin, confirm                              | The project is released and the picker returns                                    |
+| The integration vanished mid-save | Save against a project the server has since dropped | The panel closes and the list is read again                                       |
+| GitHub, no repository chosen      | GitHub connected, nothing picked                    | The repository search and list                                                    |
+| Pick a GitHub repository          | Search, pick one, confirm                           | The repository with its owner, and the risk threshold select                      |
+| ServiceNow, Splunk, Slack         | Each connected at the organization                  | A threshold select per service, saved on change                                   |
+| A service the organization lacks  | An organization without that integration            | The card stands and names what is missing                                         |
+| The request is refused            | A project the account cannot administer             | The refusal is reported; the other cards stand                                    |
+| Language                          | Switch to Japanese                                  | Card titles, thresholds and notices follow                                        |
+
+### DAST Automation tab
+
+Open `http://localhost:4200/dashboard/project/<id>/settings/dast-automation`, or
+press DAST Automation on the strip. The tab is withheld entirely on an
+enterprise install and for an organization with the upsell hidden.
+
+| Scenario                          | How to get there                                         | Expected                                                                     |
+| --------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| The upsell                        | An organization without automated DAST                   | The upsell panel and a request control, with no settings below it            |
+| Request automated DAST            | Press the request control                                | The request is sent, the control is spent, and it stays spent over a reload  |
+| Automation off                    | An organization with the feature, automation not enabled | The enable switch alone; the scan window, devices and scenarios are withheld |
+| Turn automation on                | Work the switch                                          | The scan window, device preferences and the scenario list appear             |
+| Scan window, every day            | Pick the all-days option                                 | One start and end time applies to all seven days                             |
+| Scan window, per day              | Pick the per-day option                                  | A start and end per day, each saved on change                                |
+| Timezone                          | Open the timezone select, type to narrow                 | Zones with their current offsets; the choice holds over a reload             |
+| Device preference, any device     | Pick the any-device option                               | The specific-device list is withheld                                         |
+| Device preference, a named device | Pick a platform version and a device                     | The choice is saved and holds over a reload                                  |
+| No devices available              | An organization whose device list is empty               | The empty panel inside the select                                            |
+| Scenarios, none                   | A project with no scenarios                              | The empty panel and the add control                                          |
+| Add a scenario                    | Press Add Scenario, name it, pick a type                 | The scenario joins the list and opens                                        |
+| Turn a scenario on and off        | Work a row's switch                                      | The state is saved and holds over a reload                                   |
+| Open a v1 scenario                | Press a row in the first-generation list                 | The scan parameter screen, with the trail reading Settings then the scenario |
+| Open a v2 scenario                | Press a row in the second-generation list                | The steps screen, with the same trail                                        |
+| The request is refused            | A project the account cannot administer                  | The refusal is reported; the rest of the tab stands                          |
+| Language                          | Switch to Japanese                                       | Headings, labels and notices follow                                          |
+
+### DAST scenario, first generation
+
+Open
+`http://localhost:4200/dashboard/project/<id>/settings/dast-automation-scenario/<scenarioId>`,
+or press a row in the first-generation list.
+
+| Scenario               | How to get there                          | Expected                                                              |
+| ---------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
+| First paint            | Open the page                             | No tab strip and no project card at any point, only the scenario      |
+| The trail              | Open from the tab                         | All Projects, Settings (<package name>), then the scenario            |
+| No parameters          | A scenario with none                      | The empty panel and the add form                                      |
+| Add a parameter        | Type a type and a value, press Add        | The parameter joins the list                                          |
+| Add with a field empty | Leave either field empty, press Add       | Add stays held                                                        |
+| A type already held    | Type one the list shows, press Add        | The server's refusal is shown on the type field                       |
+| Edit a parameter       | Press a value, change it, leave the field | The change is saved; the field keeps focus while it is being typed in |
+| Mask a parameter       | Press the mask control, confirm           | The value is masked and cannot be read back                           |
+| Delete a parameter     | Press the bin, confirm                    | The row goes                                                          |
+| Delete the scenario    | Press the scenario's bin, confirm         | The reader is returned to the DAST Automation tab                     |
+| The request is refused | A project the account cannot administer   | The refusal is reported; the list stands                              |
+| Language               | Switch to Japanese                        | Headings, labels and notices follow                                   |
+
+### DAST scenario, second generation
+
+Open
+`http://localhost:4200/dashboard/project/<id>/settings/dast-automation-scenario-v2/<scenarioId>`,
+or press a row in the second-generation list.
+
+| Scenario                        | How to get there                              | Expected                                                                       |
+| ------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
+| First paint                     | Open the page                                 | No tab strip and no project card at any point                                  |
+| No steps                        | A scenario with none                          | The empty panel and the add-steps control                                      |
+| Add a step                      | Open the add-steps popover, pick an action    | A row with that action, numbered after the last                                |
+| Every action                    | Add one of each of the eight actions          | Tap, Long Press, Enter Text, Select, Check, Swipe, Wait and Fetch OTP          |
+| The step limit                  | Add ten steps                                 | The add control is held at ten                                                 |
+| Reorder steps                   | Drag a row by its handle                      | The rows renumber as they land                                                 |
+| Delete a step                   | Press a row's bin                             | The row goes and the rest renumber                                             |
+| A secure value                  | Mark a step's value secure                    | The value is masked in the field and sent as secure                            |
+| Swipe direction                 | Add a Swipe step                              | The value cell is a direction select, not a text field                         |
+| Check step                      | Add a Check step                              | The value cell offers checked and unchecked                                    |
+| Wait step                       | Add a Wait step                               | A number and a unit                                                            |
+| Fetch OTP, an app               | Add a Fetch OTP step, pick an app             | Only the apps that platform has                                                |
+| Fetch OTP, another app          | Pick the other-app option                     | A field for the app's own identifier                                           |
+| Fetch OTP, an authenticator key | Pick the authenticator-key option             | A key field that refuses anything but base32                                   |
+| Login scenario, roles           | A login scenario                              | A role per set of steps, up to three                                           |
+| Add a role                      | Press the add-role control                    | A named role with its own steps                                                |
+| The role limit                  | Add three roles                               | The add-role control is held at three                                          |
+| Delete a role                   | Press a role's bin                            | The role and its steps go                                                      |
+| The worked example              | Press the example control on a login scenario | A drawer showing five fixed steps, read only                                   |
+| Save                            | Change anything, press Save                   | The scenario is saved and the draft starts again from what the server returned |
+| Save with a field empty         | Leave a value empty, press Save               | The field is marked and nothing is sent                                        |
+| Nothing to save                 | Open and press Save without changing anything | Save is held while the draft matches the server                                |
+| Delete the scenario             | Press the scenario's bin, confirm             | The reader is returned to the DAST Automation tab                              |
+| The request is refused          | A project the account cannot administer       | The refusal is reported; the draft is kept                                     |
+| Language                        | Switch to Japanese                            | Headings, actions and notices follow                                           |
+
 ## Mock scenarios
 
 Every scenario below runs from the dev server with no backend. Name one in the
