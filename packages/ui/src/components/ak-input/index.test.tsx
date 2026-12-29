@@ -70,7 +70,7 @@ describe('errors', () => {
 
     expect(input).toHaveAttribute('aria-invalid', 'true');
 
-    /* The box is drawn around the field and its controls, so it carries the error. */
+    // The box is drawn around the field and its controls, so it carries the error.
     expect(document.querySelector('[data-slot="input-field"]')).toHaveClass(
       'has-[input[aria-invalid=true]]:border-danger'
     );
@@ -109,6 +109,34 @@ describe('errors', () => {
 
     expect(container.firstChild).toHaveClass('gap-4');
     expect(screen.getByRole('textbox')).toHaveClass('h-12');
+  });
+});
+
+describe('adornments', () => {
+  it('renders a left adornment before the field', () => {
+    const { container } = render(<AkInput leftAdornment={<span>at</span>} />);
+
+    expect(container.querySelector('[data-slot="input-adornment-left"]')).toHaveTextContent('at');
+  });
+
+  it('renders a right adornment after the field', () => {
+    const { container } = render(<AkInput rightAdornment={<span>min</span>} />);
+
+    expect(container.querySelector('[data-slot="input-adornment"]')).toHaveTextContent('min');
+  });
+
+  it('renders neither adornment when none is given', () => {
+    const { container } = render(<AkInput />);
+
+    expect(container.querySelector('[data-slot="input-adornment-left"]')).toBeNull();
+    expect(container.querySelector('[data-slot="input-adornment"]')).toBeNull();
+  });
+
+  it('renders a right adornment in place of the reveal control on a password field', () => {
+    const { container } = render(<AkInput type="password" rightAdornment={<span>min</span>} />);
+
+    expect(container.querySelector('[data-slot="input-adornment"]')).toHaveTextContent('min');
+    expect(container.querySelector('[data-slot="input-reveal"]')).toBeNull();
   });
 });
 

@@ -8,6 +8,7 @@ type AkInputProps = ComponentProps<'input'> & {
   hasError?: boolean;
   errorMessage?: ReactNode;
   wrapperClassName?: string;
+  leftAdornment?: ReactNode;
   rightAdornment?: ReactNode;
 };
 
@@ -17,14 +18,18 @@ type AkInputProps = ComponentProps<'input'> & {
  * A `password` field carries a control that reveals what was typed, since a
  * field nobody can read is where typos go unnoticed. It is a button rather than
  * a toggle on the field itself, so the browser keeps treating the field as a
- * password until the user asks otherwise.
+ * password until the user asks otherwise. A field given a `rightAdornment`
+ * keeps that instead, since the trailing slot holds one control.
  *
  * @param props.hasError - Colours the border without showing a message.
  * @param props.errorMessage - The message under the field.
  * @param props.className - Classes for the field itself, inside the box drawn around it.
  * @param props.wrapperClassName - Classes for the wrapper, which is what lays the field out.
+ * @param props.leftAdornment - A control drawn inside the field's leading edge, such as a unit
+ * or an icon that names what the field holds.
  * @param props.rightAdornment - A control drawn inside the field's trailing edge, such as a
- * copy button. A password field draws its own reveal control there instead.
+ * copy button. It is drawn whatever the field's type, in place of the reveal control a
+ * password field would otherwise draw.
  */
 function AkInput({
   className,
@@ -32,6 +37,7 @@ function AkInput({
   type,
   hasError,
   errorMessage,
+  leftAdornment,
   rightAdornment,
   'aria-invalid': ariaInvalid,
   ...props
@@ -68,6 +74,12 @@ function AkInput({
           'dark:bg-input/30'
         )}
       >
+        {leftAdornment && (
+          <span data-slot="input-adornment-left" className="flex shrink-0 items-center pl-1">
+            {leftAdornment}
+          </span>
+        )}
+
         <input
           type={inputType}
           data-slot="input"
@@ -86,7 +98,7 @@ function AkInput({
           {...props}
         />
 
-        {isPassword && (
+        {isPassword && !rightAdornment && (
           <button
             type="button"
             onClick={() => setIsRevealed((revealed) => !revealed)}
@@ -106,7 +118,7 @@ function AkInput({
           </button>
         )}
 
-        {!isPassword && rightAdornment && (
+        {rightAdornment && (
           <span data-slot="input-adornment" className="flex shrink-0 items-center pr-1">
             {rightAdornment}
           </span>

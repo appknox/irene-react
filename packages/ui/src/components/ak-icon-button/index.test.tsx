@@ -86,6 +86,16 @@ describe('AkIconButton', () => {
     expect(screen.getByRole('button')).toHaveClass('p-1.25', '[&_svg]:size-4');
   });
 
+  it('keeps its own height, so a row that stretches what it holds leaves it alone', () => {
+    render(
+      <div className="flex items-stretch">
+        <AkIconButton aria-label="Refresh" />
+      </div>
+    );
+
+    expect(screen.getByRole('button')).toHaveClass('h-fit');
+  });
+
   it('takes classes of its own over the variant', () => {
     render(<AkIconButton aria-label="Refresh" className="rounded-full" />);
 

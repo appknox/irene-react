@@ -82,7 +82,7 @@ function AkTable<TData extends RowData>({
   const rows = table.getRowModel().rows;
   const leafColumns = table.getAllLeafColumns();
 
-  /* A table that sets any width lays out fixed, so every width is honoured exactly. */
+  // A table that sets any width lays out fixed, so every width is honoured exactly.
   const hasColumnWidths = leafColumns.some((column) => column.columnDef.meta?.width);
 
   /*
@@ -121,6 +121,7 @@ function AkTable<TData extends RowData>({
                 <th
                   key={header.id}
                   scope="col"
+                  style={{ minWidth: header.column.columnDef.meta?.minWidth }}
                   className={cn(
                     header.column.columnDef.meta?.align === 'center' && 'text-center',
                     header.column.columnDef.meta?.align === 'right' && 'text-right'

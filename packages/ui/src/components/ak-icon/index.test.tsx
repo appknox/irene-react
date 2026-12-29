@@ -62,3 +62,51 @@ describe('labelled use', () => {
     expect(screen.getByRole('img', { name: 'Passed' })).toBeInTheDocument();
   });
 });
+
+describe('the size the design system names', () => {
+  it('draws a small icon at the size irene gives it', () => {
+    const { container } = render(<AkIcon name="material-symbols:help" size="small" />);
+    const svg = container.querySelector('svg');
+
+    expect(svg).toHaveAttribute('width', '1.125rem');
+    expect(svg).toHaveAttribute('height', '1.125rem');
+  });
+
+  it('draws a medium icon at the size irene gives it', () => {
+    const { container } = render(<AkIcon name="material-symbols:help" size="medium" />);
+
+    expect(container.querySelector('svg')).toHaveAttribute('width', '1.5rem');
+  });
+
+  it('passes a CSS length straight through', () => {
+    const { container } = render(<AkIcon name="material-symbols:help" size="32px" />);
+
+    expect(container.querySelector('svg')).toHaveAttribute('width', '32px');
+  });
+
+  it('follows the surrounding text when no size is asked for', () => {
+    const { container } = render(<AkIcon name="material-symbols:help" />);
+
+    expect(container.querySelector('svg')).toHaveAttribute('width', '1em');
+  });
+});
+
+describe('the colour the design system names', () => {
+  it('tints the icon for the role it plays', () => {
+    const { container } = render(<AkIcon name="material-symbols:help" color="textSecondary" />);
+
+    expect(container.querySelector('svg')).toHaveClass('text-foreground-muted');
+  });
+
+  it('does not leak the role onto the element as a colour', () => {
+    const { container } = render(<AkIcon name="material-symbols:help" color="error" />);
+
+    expect(container.querySelector('svg')).not.toHaveAttribute('color');
+  });
+
+  it('inherits its surroundings when no colour is asked for', () => {
+    const { container } = render(<AkIcon name="material-symbols:help" />);
+
+    expect(container.querySelector('svg')).toHaveClass('text-inherit');
+  });
+});

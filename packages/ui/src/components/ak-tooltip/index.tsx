@@ -1,12 +1,12 @@
 import { Tooltip as TooltipPrimitive } from 'radix-ui';
-import { Fragment, type ComponentProps, type ReactNode } from 'react';
+import { Fragment, isValidElement, type ComponentProps, type ReactNode } from 'react';
 import { type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@irene/ui/cn';
 
 import { akTooltipVariants } from './variants';
 
-/* The content's own `title` attribute is dropped: this one is what it holds, markup and all. */
+// The content's own `title` attribute is dropped: this one is what it holds, markup and all.
 type AkTooltipProps = Omit<ComponentProps<typeof TooltipPrimitive.Content>, 'title'> &
   VariantProps<typeof akTooltipVariants> & {
     title: ReactNode;
@@ -21,7 +21,8 @@ type AkTooltipProps = Omit<ComponentProps<typeof TooltipPrimitive.Content>, 'tit
  *
  * The child is the trigger, so the tooltip wraps rather than takes a ref. A
  * disabled tooltip renders the child alone: a collapsed navigation needs the
- * label, an expanded one already shows it, and the same markup serves both.
+ * label, an expanded one already shows it, and the same markup serves both. A
+ * disabled child is wrapped in a span, which is what hears the pointer.
  *
  * @param props.title - What the trigger is.
  * @param props.children - The trigger. One element, which receives the handlers.
@@ -47,11 +48,19 @@ function AkTooltip({
     return <Fragment>{children}</Fragment>;
   }
 
+  /*
+    A disabled control fires no pointer events, so it cannot be the trigger
+    itself. It is wrapped in a span that can, which is what lets a tooltip
+    explain why the control under it is refused.
+  */
+  const isTriggerDisabled =
+    isValidElement<{ disabled?: boolean }>(children) && children.props.disabled === true;
+
   return (
     <TooltipPrimitive.Provider delayDuration={delayDuration}>
       <TooltipPrimitive.Root>
         <TooltipPrimitive.Trigger asChild data-slot="tooltip-trigger">
-          {children}
+          {isTriggerDisabled ? <span className="inline-flex">{children}</span> : children}
         </TooltipPrimitive.Trigger>
 
         <TooltipPrimitive.Portal>
@@ -61,6 +70,15 @@ function AkTooltip({
             arrowPadding={arrowPadding}
             className={cn(akTooltipVariants({ color }), className)}
             {...props}
+            /*
+              The content is portaled out of the DOM but stays a child in the
+              React tree, so without this a click on it reaches the handlers of
+              whatever it labels, such as a table row that navigates.
+            */
+            onClick={(event) => {
+              event.stopPropagation();
+              props.onClick?.(event);
+            }}
           >
             {title}
 

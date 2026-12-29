@@ -1,6 +1,6 @@
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { type VariantProps } from 'class-variance-authority';
-import { type ComponentProps } from 'react';
+import { type ComponentProps, type ReactNode } from 'react';
 
 import { AkAppbar } from '@irene/ui/ak-appbar';
 import { AkIcon } from '@irene/ui/ak-icon';
@@ -27,7 +27,7 @@ const isWithinToast = (target: EventTarget | null) =>
  * and is as wide as what it holds. Like the modal, it takes focus until it
  * closes, and is composed rather than configured.
  */
-function AkDrawer({ ...props }: ComponentProps<typeof DialogPrimitive.Root>) {
+function AkDrawer({ ...props }: Readonly<ComponentProps<typeof DialogPrimitive.Root>>) {
   return <DialogPrimitive.Root data-slot="drawer" {...props} />;
 }
 
@@ -99,6 +99,7 @@ function AkDrawerContent({
 type AkDrawerHeaderProps = Omit<ComponentProps<'header'>, 'color'> & {
   title: string;
   closeLabel: string;
+  leading?: ReactNode;
 };
 
 /**
@@ -109,16 +110,26 @@ type AkDrawerHeaderProps = Omit<ComponentProps<'header'>, 'color'> & {
  *
  * @param props.title - What the panel is for, read first by a screen reader.
  * @param props.closeLabel - Names the close control, which has no text of its own.
+ * @param props.leading - A control drawn before the title, such as the way back to the previous panel.
  */
-function AkDrawerHeader({ title, closeLabel, children, ...props }: AkDrawerHeaderProps) {
+function AkDrawerHeader({
+  title,
+  closeLabel,
+  leading,
+  className,
+  children,
+  ...props
+}: AkDrawerHeaderProps) {
   return (
     <AkAppbar
       color="light"
       data-slot="drawer-header"
-      className="h-14 shrink-0 justify-between px-5.25"
+      className={cn('h-14 shrink-0 justify-between px-5.25', className)}
       {...props}
     >
       <div className="flex items-center gap-2.5">
+        {leading}
+
         <DialogPrimitive.Title asChild>
           <AkTypography variant="h5" color="inherit">
             {title}

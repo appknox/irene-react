@@ -1,26 +1,38 @@
 import { Icon } from '@iconify/react';
+import { type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@irene/ui/cn';
 import type { IconName } from '@irene/ui/icons/sets';
 
 import '@irene/ui/icons/register';
 
-type AkIconProps = Omit<React.ComponentProps<typeof Icon>, 'icon'> & {
-  name: IconName;
-  size?: string;
-};
+import { AK_ICON_SIZES, akIconVariants } from './variants';
+
+// Looked up through a wider type so a CSS length passes straight through.
+const NAMED_SIZES: Record<string, string> = AK_ICON_SIZES;
+
+type AkIconProps = Omit<React.ComponentProps<typeof Icon>, 'icon' | 'color'> &
+  VariantProps<typeof akIconVariants> & {
+    name: IconName;
+    size?: keyof typeof AK_ICON_SIZES | (string & {});
+  };
 
 /**
  * Renders an icon from the bundled Iconify sets.
- * Colour follows `currentColor`, so a text colour on a parent tints the icon.
+ *
+ * @param props.name - Which icon to draw.
+ * @param props.size - One of the design system's two sizes, or any CSS length. Follows the surrounding text by default.
+ * @param props.color - The role the icon's colour plays, inherited from its surroundings by default.
  */
-function AkIcon({ name, size = '1em', className, ...props }: AkIconProps) {
+function AkIcon({ name, size = '1em', color, className, ...props }: AkIconProps) {
+  const cssLength = NAMED_SIZES[size] ?? size;
+
   return (
     <Icon
       icon={name}
-      width={size}
-      height={size}
-      className={cn('inline-block shrink-0 align-[-0.125em]', className)}
+      width={cssLength}
+      height={cssLength}
+      className={cn(akIconVariants({ color }), className)}
       aria-hidden
       {...props}
     />

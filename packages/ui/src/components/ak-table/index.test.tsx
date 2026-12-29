@@ -196,6 +196,31 @@ describe('column widths', () => {
     expect(screen.getByRole('columnheader', { name: 'Title' })).not.toHaveClass('text-center');
   });
 
+  it('renders a column’s minimum width on its header', () => {
+    const sized = column.columns([
+      column.accessor('title', { header: 'Title', meta: { minWidth: '300px' } }),
+      column.accessor('severity', { header: 'Severity' }),
+    ]);
+
+    render(<AkTable columns={sized} data={FINDINGS} />);
+
+    expect(screen.getByRole('columnheader', { name: 'Title' })).toHaveStyle({
+      minWidth: '300px',
+    });
+  });
+
+  it('leaves the table laid out automatically when a column only sets a minimum width', () => {
+    const sized = column.columns([
+      column.accessor('title', { header: 'Title', meta: { minWidth: '300px' } }),
+      column.accessor('severity', { header: 'Severity' }),
+    ]);
+
+    render(<AkTable columns={sized} data={FINDINGS} />);
+
+    expect(screen.getByRole('table')).not.toHaveClass('table-fixed');
+    expect(document.querySelector('colgroup')).not.toBeInTheDocument();
+  });
+
   it('renders table-layout fixed once any column sets a width', () => {
     const sized = column.columns([
       column.accessor('title', { header: 'Title', meta: { width: '70%' } }),
@@ -245,7 +270,7 @@ describe('grouped columns', () => {
       ]),
     }),
 
-    /* One level shallower, so the row beside 'What' holds a placeholder cell. */
+    // One level shallower, so the row beside 'What' holds a placeholder cell.
     column.group({
       id: 'severity',
       header: 'Severity',
@@ -275,7 +300,7 @@ describe('acting on a row', () => {
     expect(onRowClick).toHaveBeenCalledWith(FINDINGS[0], expect.anything());
   });
 
-  /* A row that can be acted on is reachable without a pointer. */
+  // A row that can be acted on is reachable without a pointer.
   it('acts on the focused row on Enter and on Space', async () => {
     const user = userEvent.setup();
     const onRowClick = vi.fn();

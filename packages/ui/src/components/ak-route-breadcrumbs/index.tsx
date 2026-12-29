@@ -4,10 +4,10 @@ import { useEffect, useMemo } from 'react';
 import { openThroughHost } from '@irene/ember-bridge/host-navigation';
 
 import {
-  declaredCrumb,
+  addressOfCrumb,
   saveTrail,
   trailFor,
-  type TrailCrumb,
+  type AkTrailCrumb,
 } from '@irene/ui/ak-route-breadcrumbs/helpers';
 
 import { AkBreadcrumbs, type AkBreadcrumb } from '@irene/ui/ak-breadcrumbs';
@@ -22,7 +22,7 @@ import { AkRouterLink } from '@irene/ui/ak-router-link';
  * the host draws itself. irene's controllers declare the same thing, and the
  * trail is built from them the same way: see `./helpers`.
  */
-export type RouteBreadcrumb = TrailCrumb;
+export type RouteBreadcrumb = AkTrailCrumb;
 
 /**
  * What a route is given to work out its own step.
@@ -62,15 +62,51 @@ declare module '@tanstack/react-router' {
 /** One of the matches the open page is made of. */
 type RouteMatch = ReturnType<typeof useMatches>[number];
 
+/** An address with any trailing slash taken off, so two spellings of one address compare equal. */
+const withoutTrailingSlash = (pathname: string) => pathname.replace(/\/$/, '');
+
+/**
+ * The address a route sits at, with the ids it was matched on written back in.
+ *
+ * @param pattern - The route's full path, which names its ids as `$name`.
+ * @param ids - The ids the address was matched on, by name.
+ * @returns The concrete address the route covers.
+ */
+function addressOfRoute(pattern: string, ids: Record<string, string>) {
+  return pattern
+    .split('/')
+    .map((segment) => (segment.startsWith('$') ? ids[segment.slice(1)] : segment))
+    .join('/');
+}
+
 /**
  * Whether this screen's own router holds the page at an address.
  *
  * A screen drawn inside the other app holds only its own pages, so what it
  * holds is what it may navigate to itself. Anything else belongs to a route of
  * the other app's and is handed back to it.
+ *
+ * The address is matched against the route tree rather than looked up among the
+ * paths, because a page that names a record is held under the pattern it is
+ * addressed by and no concrete address is ever one of those keys.
+ *
+ * A match is fuzzy: an address that merely starts with a page's own matches
+ * that page. The matched route is written back out with the ids it was matched
+ * on and compared, so only an address a page covers in full counts as its own.
  */
-const isOwnPage = (router: AnyRouter, address: string) =>
-  Object.hasOwn(router.routesByPath, address.split('?')[0]);
+function isOwnPage(router: AnyRouter, address: string) {
+  const pathname = address.split('?')[0] ?? '';
+  const [, rawParams, matched] = router.getMatchedRoutes(pathname);
+
+  if (matched === undefined) {
+    return false;
+  }
+
+  return (
+    withoutTrailingSlash(addressOfRoute(matched.fullPath, rawParams)) ===
+    withoutTrailingSlash(pathname)
+  );
+}
 
 /** What the open page declares about itself, which is the deepest route that declares anything. */
 function openCrumb(matches: RouteMatch[], contextOf: (match: RouteMatch) => RouteCrumbContext) {
@@ -108,7 +144,7 @@ export function AkRouteBreadcrumbs() {
   const trail = useMemo(
     () => (crumb === undefined ? [] : trailFor(crumb)),
 
-    /* The open page is what the trail turns on: which page it is, and which record it is of. */
+    // The open page is what the trail turns on: which page it is, and which record it is of.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [crumb?.route, crumb?.title, crumb?.to, of]
   );
@@ -129,10 +165,11 @@ export function AkRouteBreadcrumbs() {
 
   const items: AkBreadcrumb[] = trail.map((step) => {
     /*
-      A step the host recorded names only its own route, since that is all its record
-      carries; where this app draws that page, its declaration says where the step goes.
+      A step the host recorded names only its own route and the record it is of, since
+      that is all its record carries; where this app draws that page, it reads those
+      back into the address the step goes to.
     */
-    const to = step.to ?? declaredCrumb(step.route)?.to;
+    const to = addressOfCrumb(step);
 
     return {
       title: step.title,

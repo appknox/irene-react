@@ -19,6 +19,13 @@ Element.prototype.releasePointerCapture ??= () => {};
 
 Element.prototype.scrollIntoView ??= () => {};
 
+/*
+  jsdom lays nothing out, so every element measures zero and a virtualized list
+  draws no rows at all. The scroll container is given the height it has in a
+  browser, which is the measurement the virtualizer reads.
+*/
+Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 324 });
+
 globalThis.ResizeObserver ??= class {
   observe() {} //NOSONAR
   unobserve() {} //NOSONAR

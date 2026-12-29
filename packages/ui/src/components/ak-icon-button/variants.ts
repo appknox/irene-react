@@ -4,10 +4,15 @@ import { cva } from 'class-variance-authority';
   A control that is only an icon: transparent by default, outlined where it has
   to read as a control of its own. The hover outline is drawn as an inset
   shadow so the border thickens without the button changing size.
+
+  Its height is its own content, so a row that stretches what it holds leaves
+  the button at the size its padding gives it rather than drawing it as a tall
+  rule beside the text.
 */
 export const akIconButtonVariants = cva(
   [
-    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xs bg-transparent',
+    'inline-flex h-fit shrink-0 cursor-pointer items-center justify-center rounded-xs',
+    'bg-transparent',
     'align-middle text-foreground transition-colors outline-none select-none',
     'focus-visible:ring-3 focus-visible:ring-ring/50',
     'disabled:pointer-events-none disabled:cursor-default disabled:bg-transparent',

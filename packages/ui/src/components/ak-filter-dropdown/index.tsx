@@ -1,4 +1,4 @@
-import { Children, useState, type ComponentProps, type ReactNode } from 'react';
+import { Children, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
 import { AkFilterDropdownContext, useAkFilterDropdown } from '@irene/ui/ak-filter-dropdown/context';
 import { AkIcon } from '@irene/ui/ak-icon';
@@ -8,7 +8,7 @@ import { AkTypography } from '@irene/ui/ak-typography';
 import { cn } from '@irene/ui/cn';
 import type { IconName } from '@irene/ui/icons/sets';
 
-import { AkFilterDropdownSearch } from './search';
+export { AkFilterDropdownSearch } from './search';
 
 interface AkFilterDropdownProps {
   value?: string;
@@ -143,7 +143,7 @@ function AkFilterDropdownTrigger({
 function AkFilterDropdownContent({
   className,
   align = 'start',
-  sideOffset = 2,
+  sideOffset = 4,
   ...props
 }: Readonly<ComponentProps<typeof AkPopoverContent>>) {
   const { testId } = useAkFilterDropdown();
@@ -152,7 +152,7 @@ function AkFilterDropdownContent({
     <AkPopoverContent
       align={align}
       sideOffset={sideOffset}
-      className={cn('w-max min-w-max rounded-xs p-0 shadow-2', className)}
+      className={cn('w-max min-w-max rounded-xs border-0 p-0 shadow-2', className)}
       data-slot="filter-dropdown-content"
       data-test-ak-filter-dropdown-panel={testId}
       {...props}
@@ -243,9 +243,17 @@ function AkFilterDropdownItem({
 }: Readonly<AkFilterDropdownItemProps>) {
   const { value: chosen } = useAkFilterDropdown();
   const isSelected = chosen === value;
+  const row = useRef<HTMLLabelElement>(null);
+
+  useEffect(() => {
+    if (isSelected) {
+      row.current?.scrollIntoView({ block: 'center' });
+    }
+  }, [isSelected]);
 
   return (
     <label
+      ref={row}
       className={cn(
         'flex items-center gap-1.75 px-2.5 py-1.75',
         disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-hover-light',
@@ -281,6 +289,5 @@ export {
   AkFilterDropdownHeading,
   AkFilterDropdownItem,
   AkFilterDropdownList,
-  AkFilterDropdownSearch,
   AkFilterDropdownTrigger,
 };

@@ -1,5 +1,5 @@
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { type ComponentProps, type ReactNode } from 'react';
+import { type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 
 import { AkAppbar } from '@irene/ui/ak-appbar';
 import { AkIcon } from '@irene/ui/ak-icon';
@@ -14,7 +14,7 @@ import { cn } from '@irene/ui/cn';
  * reached while it is open. It is composed rather than configured: the header,
  * the body and the footer are written where they belong.
  */
-function AkModal({ ...props }: ComponentProps<typeof DialogPrimitive.Root>) {
+function AkModal({ ...props }: Readonly<ComponentProps<typeof DialogPrimitive.Root>>) {
   return <DialogPrimitive.Root data-slot="modal" {...props} />;
 }
 
@@ -60,11 +60,20 @@ function AkModalContent({
   children,
   blurOverlay = false,
   onInteractOutside,
+  onClick,
   ...props
 }: AkModalContentProps) {
+  /*
+    The panel is portaled out of the DOM but stays a child in the React tree, so
+    without this a click in it reaches the handlers of whatever opened it, such
+    as a table row that navigates.
+  */
+  const keepClickInside = (event: MouseEvent<HTMLElement>) => event.stopPropagation();
+
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
+        onClick={keepClickInside}
         data-slot="modal-overlay"
         className={cn(
           `
@@ -99,6 +108,10 @@ function AkModalContent({
           onInteractOutside?.(event);
         }}
         {...props}
+        onClick={(event) => {
+          keepClickInside(event);
+          onClick?.(event);
+        }}
       >
         {children}
       </DialogPrimitive.Content>

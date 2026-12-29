@@ -52,6 +52,34 @@ describe('AkTooltip', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
+  it('triggers from a wrapper around a refused control, which hears no pointer itself', () => {
+    render(
+      <AkTooltip title="A default scenario cannot be removed">
+        <button type="button" disabled>
+          Delete
+        </button>
+      </AkTooltip>
+    );
+
+    const control = screen.getByRole('button', { name: 'Delete' });
+
+    expect(control).not.toHaveAttribute('data-slot', 'tooltip-trigger');
+    expect(control.parentElement).toHaveAttribute('data-slot', 'tooltip-trigger');
+  });
+
+  it('triggers from the control itself while it is not refused', () => {
+    render(
+      <AkTooltip title="Remove this scenario">
+        <button type="button">Delete</button>
+      </AkTooltip>
+    );
+
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveAttribute(
+      'data-slot',
+      'tooltip-trigger'
+    );
+  });
+
   it('draws a pointer at the trigger when asked', async () => {
     render(
       <AkTooltip title="All projects" arrow>
@@ -77,7 +105,7 @@ describe('AkTooltip', () => {
     await userEvent.hover(screen.getByRole('button', { name: 'Open' }));
     await screen.findByRole('tooltip');
 
-    /* The pointer is a rotated square, so the surface colour sits on that square. */
+    // The pointer is a rotated square, so the surface colour sits on that square.
     await waitFor(() =>
       expect(document.querySelector('[data-slot="tooltip-arrow"] > div')).toHaveClass(
         'bg-background'

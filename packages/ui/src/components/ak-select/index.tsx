@@ -48,7 +48,11 @@ function AkSelectTrigger({
       {children}
       <SelectPrimitive.Icon asChild>
         {/* The caret takes the trigger's own colour, as the label does. */}
-        <AkIcon name="material-symbols:arrow-drop-down" className="size-6 text-current" />
+        <AkIcon
+          name="material-symbols:arrow-drop-down"
+          data-slot="select-icon"
+          className="size-6 text-current"
+        />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -77,7 +81,7 @@ function AkSelectContent({
         className={cn(
           'relative z-50 max-h-(--radix-select-content-available-height) min-w-28',
           'origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto',
-          'rounded-sm border bg-popover font-sans text-popover-foreground shadow-md',
+          'rounded-sm bg-popover font-sans text-popover-foreground shadow-2',
           'data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2',
           'data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
           'data-[state=closed]:animate-out data-[state=closed]:fade-out-0',
@@ -147,6 +151,8 @@ function AkSelectItem({
           text-base
         `,
         'outline-hidden select-none focus:bg-accent focus:text-accent-foreground',
+        // The chosen one is shaded, so a long list says where it stands without being read through.
+        'data-[state=checked]:bg-accent',
         'data-disabled:pointer-events-none data-disabled:opacity-50',
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "[&_svg:not([class*='text-'])]:text-muted-foreground",
