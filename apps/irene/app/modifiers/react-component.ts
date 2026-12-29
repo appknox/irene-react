@@ -64,8 +64,11 @@ export default class ReactComponentModifier extends Modifier<ReactComponentModif
   }
 
   modify(element: HTMLElement, _positional: [], named: ReactComponentArgs) {
+    /* Read here even when there is nothing to update yet: a change is only told of what was read. */
+    const { props } = named;
+
     if (this.#component) {
-      this.#component.update(named.props);
+      this.#component.update(props);
 
       return;
     }
