@@ -216,7 +216,7 @@ describe('the list', () => {
     const headers = (await screen.findAllByRole('columnheader')).map((th) => th.textContent);
 
     expect(headers).toEqual([
-      akMT('sbomModule.cbom.column.asset'),
+      akMT('sbomModule.cbom.column.name'),
       akMT('sbomModule.cbom.column.type'),
       akMT('sbomModule.cbom.column.source'),
       akMT('sbomModule.cbom.column.strength'),

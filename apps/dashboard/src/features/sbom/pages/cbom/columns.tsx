@@ -40,7 +40,7 @@ export const cryptoAssetColumns = (assetAddress: (assetId: number) => string) =>
   column.columns([
     column.accessor('name', {
       id: 'name',
-      header: () => akMT('sbomModule.cbom.column.asset'),
+      header: () => akMT('sbomModule.cbom.column.name'),
       meta: { width: COLUMN_WIDTHS.name },
       cell: ({ getValue }) => (
         <AkTypography tag="div" breakWord className="font-mono">

@@ -2448,7 +2448,7 @@
         }
       },
       "column": {
-        "asset": "Asset",
+        "name": "Component Name",
         "type": "Component Type",
         "source": "Source",
         "strength": "Current Strength",
