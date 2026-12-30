@@ -19,7 +19,7 @@ export function CbomSummaryBar({ summary }: Readonly<CbomSummaryBarProps>) {
 
   return (
     <ul
-      aria-label={akMT('sbomModule.cbom.totalAssets')}
+      aria-label={akMT('sbomModule.cbom.totalComponents')}
       className="
         flex w-full flex-wrap items-center gap-y-2 rounded-xs border border-border bg-background
         px-4.25 py-2.25
@@ -28,7 +28,7 @@ export function CbomSummaryBar({ summary }: Readonly<CbomSummaryBarProps>) {
     >
       <li className="flex items-center gap-1 whitespace-nowrap">
         <AkTypography tag="span" fontWeight="bold">
-          {akMT('sbomModule.cbom.totalAssets')}
+          {akMT('sbomModule.cbom.totalComponents')}
         </AkTypography>
 
         {' - '}

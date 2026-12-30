@@ -2402,7 +2402,7 @@
     "noComponentsFoundFilter": "No components found for the selected filter. Please try a different filter.",
     "cbom": {
       "title": "CBOM Components",
-      "totalAssets": "Total Crypto Assets",
+      "totalComponents": "Total Components",
       "assetType": {
         "algorithm": "Algorithm",
         "certificate": "Certificate",
@@ -2449,13 +2449,17 @@
       },
       "column": {
         "asset": "Asset",
-        "type": "Type",
+        "type": "Component Type",
         "source": "Source",
         "strength": "Current Strength",
         "quantum": "Quantum Security Resistance",
         "actions": "Actions"
       },
       "filter": {
+        "open": "Filter by {column}",
+        "applied": "Filter by {column}, now {value}",
+        "all": "All",
+        "clear": "Clear Filter",
         "keyMaterial": "Key material",
         "weak": "Weak or deprecated",
         "review": "Needs review",
@@ -2491,9 +2495,6 @@
         }
       },
       "searchPlaceholder": "Search assets, components, locations",
-      "allAssetTypes": "All asset types",
-      "allSources": "All sources",
-      "allStrengths": "All strength ratings",
       "viewDetails": "View details of {name}",
       "shownOfTotal": "Showing {shown, number} of {total, plural, one {# cryptographic asset} other {# cryptographic assets}}. Click a row to open its detail page.",
       "scope": "This list shows the cryptography found in the app file. Code that the app downloads or decrypts while it runs is not in the file, so it was not checked.",

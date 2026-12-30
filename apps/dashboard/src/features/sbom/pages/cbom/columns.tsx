@@ -4,8 +4,14 @@ import { createAkTableColumns } from '@irene/ui/ak-table/helpers';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiCryptoAsset } from '@irene/api/services/sbom';
 
+import {
+  QuantumHeader,
+  SourceHeader,
+  StrengthHeader,
+  TypeHeader,
+} from './components/column-headers';
+
 import { AssetStrengthChip, AssetTypeChip } from './components/asset-chips';
-import { QuantumHeader, SourceHeader, StrengthHeader } from './components/column-headers';
 import { QuantumResistance } from './components/quantum-resistance';
 import { sourcesLabel } from './labels';
 
@@ -13,11 +19,11 @@ const column = createAkTableColumns<ApiCryptoAsset>();
 
 /** How wide each column is, in their order, for the rows and for what stands in for them. */
 export const COLUMN_WIDTHS = {
-  name: '34%',
-  type: '12%',
-  source: '15%',
-  strength: '15%',
-  quantum: '20%',
+  name: '27%',
+  type: '17%',
+  source: '13%',
+  strength: '17%',
+  quantum: '22%',
   actions: '4%',
 } as const;
 
@@ -45,7 +51,7 @@ export const cryptoAssetColumns = (assetAddress: (assetId: number) => string) =>
 
     column.display({
       id: 'type',
-      header: () => akMT('sbomModule.cbom.column.type'),
+      header: () => <TypeHeader />,
       meta: { width: COLUMN_WIDTHS.type },
       cell: ({ row }) => <AssetTypeChip asset={row.original} />,
     }),

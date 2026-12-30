@@ -14,6 +14,7 @@ interface HintValue {
 
 interface HeaderWithHintProps {
   label: string;
+  filter?: ReactNode;
   summary: string;
   values: readonly HintValue[];
 }
@@ -25,12 +26,15 @@ interface HeaderWithHintProps {
  * holding still, and so that a keyboard and a touch screen reach it too.
  *
  * @param props.label - What the column is called.
+ * @param props.filter - What narrows the list by this column, before its name.
  * @param props.summary - What the column says about an asset.
  * @param props.values - The values it can hold, in the order they are explained.
  */
-export function HeaderWithHint({ label, summary, values }: Readonly<HeaderWithHintProps>) {
+export function HeaderWithHint({ label, filter, summary, values }: Readonly<HeaderWithHintProps>) {
   return (
-    <span className="inline-flex items-center gap-1.75 font-semibold whitespace-nowrap">
+    <span className="flex items-center gap-1.75 font-semibold whitespace-nowrap">
+      {filter && <span className="-mr-0.75 flex items-center">{filter}</span>}
+
       {label}
 
       <AkPopover>

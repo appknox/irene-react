@@ -15,8 +15,6 @@ export function CbomRowsSkeleton() {
       className="overflow-hidden"
       data-test-cbom-rows-skeleton
     >
-      <div className="h-9 min-w-280 border-y border-border bg-neutral-100" />
-
       {Array.from({ length: 10 }, (_, index) => (
         <div
           key={index}
@@ -43,8 +41,10 @@ export function CbomSkeleton() {
 
       <div className="w-full rounded-xs border border-border bg-background">
         <div className="px-4.25 py-3">
-          <AkSkeleton width="45rem" height="2.25rem" className="max-w-full" />
+          <AkSkeleton width="21.5rem" height="2.25rem" className="max-w-full" />
         </div>
+
+        <div className="h-9 border-y border-border bg-neutral-100" />
 
         <CbomRowsSkeleton />
       </div>

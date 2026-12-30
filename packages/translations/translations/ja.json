@@ -2402,7 +2402,7 @@
     "noComponentsFoundFilter": "No components found for the selected filter. Please try a different filter.",
     "cbom": {
       "title": "CBOM Components",
-      "totalAssets": "暗号要素の総数",
+      "totalComponents": "コンポーネントの総数",
       "assetType": {
         "algorithm": "アルゴリズム",
         "certificate": "証明書",
@@ -2449,13 +2449,17 @@
       },
       "column": {
         "asset": "暗号要素",
-        "type": "種類",
+        "type": "コンポーネント種別",
         "source": "ソース",
         "strength": "現在の強度",
         "quantum": "量子セキュリティ耐性",
         "actions": "操作"
       },
       "filter": {
+        "open": "{column}で絞り込む",
+        "applied": "{column}で絞り込む（現在：{value}）",
+        "all": "すべて",
+        "clear": "フィルターをクリア",
         "keyMaterial": "鍵データ",
         "weak": "弱い、または非推奨",
         "review": "要確認",
@@ -2491,9 +2495,6 @@
         }
       },
       "searchPlaceholder": "暗号要素、コンポーネント、場所を検索",
-      "allAssetTypes": "すべての種類",
-      "allSources": "すべてのソース",
-      "allStrengths": "すべての強度",
       "viewDetails": "{name} の詳細を表示",
       "shownOfTotal": "暗号要素 {total, number} 件中 {shown, number} 件を表示しています。行をクリックすると詳細ページが開きます。",
       "scope": "この一覧は、アプリファイル内で検出された暗号技術を示します。アプリが実行中にダウンロードまたは復号するコードはファイルに含まれないため、確認していません。",

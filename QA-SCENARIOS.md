@@ -337,9 +337,10 @@ An Ember page, `/dashboard/sbom/apps/<app>/scans/<file>`, whose third tab is dra
 
 | Scenario                 | How to get there                                             | Expected                                                                                   |
 | ------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| Open the tab             | Press "CBOM Components"                                      | Counts, filters and the list, weakest first; the URL gains `bom=cbom` and no more          |
+| Open the tab             | Press "CBOM Components"                                      | Counts, search and the list, weakest first; the URL gains `bom=cbom` and no more           |
 | Reload, Back and Forward | Move between the three tabs, then use the browser's controls | The tab the URL names is open each time                                                    |
-| Narrow the list          | Search, or pick a type, source or strength                   | Back to page one; "Clear filters" when nothing matches; the URL keeps it (`crypto_*`)      |
+| Narrow the list          | Search, or press the filter icon before a column's name      | Back to page one; the icon turns red, the headers stay; the URL keeps it (`crypto_*`)      |
+| Undo a filter            | Pick "All" or "Clear Filter" in the panel of that icon       | The whole list; "Clear Filter" is there only where one is set, "Clear filters" on no match |
 | Leave a narrowed list    | Open another tab, then come back                             | The `crypto_*` params are gone and the list is whole again                                 |
 | What a column means      | Press the ⓘ of Source, Current Strength or Quantum           | What the column says, then each value and its meaning; Escape closes it                    |
 | Under the list           | A file with up to 25 assets, then one with more              | "Showing 18 of 18 cryptographic assets…"; page controls only for the second                |

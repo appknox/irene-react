@@ -62,14 +62,28 @@ const findRow = async (name: string) => {
   return row;
 };
 
-const findSelect = (name: string) => screen.findByRole('combobox', { name });
+/** What opens the filter of a column, which says what it is set to where it is. */
+const findFilter = (column: string, value?: string) =>
+  screen.findByRole('button', {
+    name: value
+      ? akMT('sbomModule.cbom.filter.applied', { column, value })
+      : akMT('sbomModule.cbom.filter.open', { column }),
+  });
 
-/** Opens one of the toolbar's selects and takes an option from it. */
-async function choose(select: string, option: string) {
+/** Opens the filter in the header of a column, and takes an option from it. */
+async function filterBy(column: string, option: string) {
   const user = userEvent.setup();
 
-  await user.click(await findSelect(select));
-  await user.click(await screen.findByRole('option', { name: option }));
+  await user.click(await findFilter(column));
+  await user.click(await screen.findByRole('radio', { name: option }));
+}
+
+/** Sets how many rows a page holds. */
+async function setPageSize(size: number) {
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole('combobox', { name: akMT('recordPerPage') }));
+  await user.click(await screen.findByRole('option', { name: String(size) }));
 }
 
 /** Refuses a request until told to answer, so a retry can be seen to work. */
@@ -88,14 +102,14 @@ describe('the summary bar', () => {
     mockCryptoAssets([buildCryptoAsset()]);
     openCbom();
 
-    const bar = await screen.findByRole('list', { name: akMT('sbomModule.cbom.totalAssets') });
+    const bar = await screen.findByRole('list', { name: akMT('sbomModule.cbom.totalComponents') });
 
     const counts = within(bar)
       .getAllByRole('listitem')
       .map((item) => item.textContent);
 
     expect(counts).toEqual([
-      `${akMT('sbomModule.cbom.totalAssets')} - ${summary.total}`,
+      `${akMT('sbomModule.cbom.totalComponents')} - ${summary.total}`,
       `${akMT('sbomModule.cbom.assetType.algorithm')} - ${summary.by_type.algorithm}`,
       `${akMT('sbomModule.cbom.assetType.certificate')} - ${summary.by_type.certificate}`,
       `${akMT('sbomModule.cbom.assetType.protocol')} - ${summary.by_type.protocol}`,
@@ -108,7 +122,7 @@ describe('the summary bar', () => {
     mockCryptoAssets([buildCryptoAsset()]);
     openCbom();
 
-    const bar = await screen.findByRole('list', { name: akMT('sbomModule.cbom.totalAssets') });
+    const bar = await screen.findByRole('list', { name: akMT('sbomModule.cbom.totalComponents') });
 
     expect(bar).not.toHaveTextContent(akMT('sbomModule.cbom.assetType.protocol'));
   });
@@ -422,75 +436,119 @@ describe('the list', () => {
 });
 
 describe('narrowing the list', () => {
-  const FILTERS = [
-    [
-      akMT('sbomModule.cbom.column.type'),
-      akMT('sbomModule.cbom.filter.keyMaterial'),
-      akMT('sbomModule.cbom.allAssetTypes'),
-      ['asset_type', 'key_material'],
-    ],
-    [
-      akMT('sbomModule.cbom.column.source'),
-      akMT('sbomModule.cbom.source.thirdPartySdk'),
-      akMT('sbomModule.cbom.allSources'),
-      ['source', 'third_party_sdk'],
-    ],
-    [
-      akMT('sbomModule.cbom.column.strength'),
-      akMT('sbomModule.cbom.filter.weak'),
-      akMT('sbomModule.cbom.allStrengths'),
-      ['strength', 'weak'],
-    ],
-  ] as const;
+  const type = akMT('sbomModule.cbom.column.type');
+  const source = akMT('sbomModule.cbom.column.source');
+  const strength = akMT('sbomModule.cbom.column.strength');
 
-  it.each(FILTERS)(
-    'asks for one %s, and for all of them again',
-    async (select, option, all, [param, value]) => {
-      mockCryptoAssetSummary();
+  /** Opens the list on two assets that no filter lets through together. */
+  async function openTwoAssets() {
+    const asked = buildCryptoAsset({
+      asset_type: 'key_material',
+      sources: ['third_party_sdk'],
+      strength: 'weak',
+    });
 
-      const asked = buildCryptoAsset({
-        asset_type: 'key_material',
-        sources: ['third_party_sdk'],
-        strength: 'weak',
-      });
+    const other = buildCryptoAsset({
+      asset_type: 'protocol',
+      sources: ['open_source'],
+      strength: 'secure',
+    });
 
-      const other = buildCryptoAsset({
-        asset_type: 'protocol',
-        sources: ['open_source'],
-        strength: 'secure',
-      });
+    mockCryptoAssetSummary();
 
-      const requests = mockCryptoAssets([asked, other]);
+    const requests = mockCryptoAssets([asked, other]);
 
-      openCbom();
-      await findRow(other.name);
+    openCbom();
+    await findRow(other.name);
 
-      expect(await findSelect(select)).toHaveTextContent(all);
+    return { asked, other, requests };
+  }
 
-      await choose(select, option);
+  it.each([
+    [type, akMT('sbomModule.cbom.filter.keyMaterial'), 'asset_type', 'key_material'],
+    [source, akMT('sbomModule.cbom.source.thirdPartySdk'), 'source', 'third_party_sdk'],
+    [strength, akMT('sbomModule.cbom.filter.weak'), 'strength', 'weak'],
+  ])(
+    'asks for one %s from the header of its column, and for all of them again',
+    async (column, option, param, value) => {
+      const user = userEvent.setup();
+      const { asked, other, requests } = await openTwoAssets();
+
+      expect((await findFilter(column)).closest('th')).toHaveTextContent(column);
+
+      await filterBy(column, option);
       await waitFor(() => expect(screen.queryByText(other.name)).not.toBeInTheDocument());
 
       expect(await findRow(asked.name)).toBeInTheDocument();
       expect(requests.at(-1)?.get(param)).toBe(value);
 
-      await choose(select, all);
+      await user.click(await findFilter(column, option));
+
+      expect(await screen.findByRole('radio', { name: option })).toBeChecked();
+
+      await user.click(screen.getByRole('radio', { name: akMT('sbomModule.cbom.filter.all') }));
 
       expect(await findRow(other.name)).toBeInTheDocument();
+      expect(await findFilter(column)).toBeInTheDocument();
     }
   );
+
+  it('clears a filter from its own panel, which offers that only where it is set', async () => {
+    const user = userEvent.setup();
+    const { other } = await openTwoAssets();
+    const clear = { name: akMT('sbomModule.cbom.filter.clear') };
+
+    await user.click(await findFilter(strength));
+
+    expect(await screen.findByRole('dialog', { name: strength })).toBeInTheDocument();
+    expect(screen.queryByRole('button', clear)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: akMT('sbomModule.cbom.filter.weak') }));
+    await user.click(await findFilter(strength, akMT('sbomModule.cbom.filter.weak')));
+    await user.click(await screen.findByRole('button', clear));
+
+    expect(await findRow(other.name)).toBeInTheDocument();
+    expect(await findFilter(strength)).toBeInTheDocument();
+  });
+
+  it('gives the focus back to the filter once a value is chosen', async () => {
+    const { asked } = await openTwoAssets();
+
+    await filterBy(strength, akMT('sbomModule.cbom.filter.weak'));
+    await findRow(asked.name);
+
+    expect(await findFilter(strength, akMT('sbomModule.cbom.filter.weak'))).toHaveFocus();
+  });
+
+  it('keeps the filters within reach where they leave nothing', async () => {
+    const { other } = await openTwoAssets();
+    const user = userEvent.setup();
+
+    await filterBy(strength, akMT('sbomModule.cbom.filter.review'));
+
+    expect(await screen.findByText(akMT('sbomModule.cbom.noResults.title'))).toBeInTheDocument();
+
+    await user.click(await findFilter(strength, akMT('sbomModule.cbom.filter.review')));
+
+    await user.click(
+      await screen.findByRole('radio', { name: akMT('sbomModule.cbom.filter.secure') })
+    );
+
+    expect(await findRow(other.name)).toBeInTheDocument();
+  });
 
   it('words the strengths as what to look for, which the chips have no room to', async () => {
     const user = userEvent.setup();
 
-    mockCryptoAssetSummary();
-    mockCryptoAssets([buildCryptoAsset()]);
-    openCbom();
-    await user.click(await findSelect(akMT('sbomModule.cbom.column.strength')));
+    await openTwoAssets();
+    await user.click(await findFilter(strength));
 
-    const options = (await screen.findAllByRole('option')).map((option) => option.textContent);
+    const options = (await screen.findAllByRole('radio')).map(
+      (option) => option.closest('label')?.textContent
+    );
 
     expect(options).toEqual([
-      akMT('sbomModule.cbom.allStrengths'),
+      akMT('sbomModule.cbom.filter.all'),
       akMT('sbomModule.cbom.filter.weak'),
       akMT('sbomModule.cbom.filter.review'),
       akMT('sbomModule.cbom.filter.secure'),
@@ -554,7 +612,7 @@ describe('narrowing the list', () => {
     await user.click(screen.getByRole('button', { name: akMT('next') }));
     await findRow(assets[25].name);
 
-    await choose(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.filter.weak'));
+    await filterBy(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.filter.weak'));
     await findRow(assets[0].name);
 
     expect(requests.map((params) => params.get('offset'))).toEqual(['0', '25', '0']);
@@ -728,9 +786,12 @@ describe('the address of the list', () => {
       'aes'
     );
 
-    expect(await findSelect(akMT('sbomModule.cbom.column.strength'))).toHaveTextContent(
-      akMT('sbomModule.cbom.filter.review')
-    );
+    expect(
+      await findFilter(
+        akMT('sbomModule.cbom.column.strength'),
+        akMT('sbomModule.cbom.filter.review')
+      )
+    ).toBeInTheDocument();
   });
 
   it('reports every change of the page or the filters, and nothing before there is one', async () => {
@@ -751,7 +812,7 @@ describe('the address of the list', () => {
 
     expect(onRequestChange).toHaveBeenLastCalledWith({ limit: 25, offset: 25 });
 
-    await choose(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.filter.weak'));
+    await filterBy(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.filter.weak'));
     await findRow(assets[0].name);
 
     expect(onRequestChange).toHaveBeenLastCalledWith({ limit: 25, offset: 0, strength: 'weak' });
@@ -826,8 +887,8 @@ describe('under the list', () => {
     mockCryptoAssets([...weak, ...secure]);
     openCbom();
     await findRow(weak[0].name);
-    await choose(akMT('recordPerPage'), '10');
-    await choose(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.filter.weak'));
+    await setPageSize(10);
+    await filterBy(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.filter.weak'));
 
     expect(await screen.findByText(footer(10, 12))).toBeInTheDocument();
     expect(queryPages()).toBeInTheDocument();
@@ -860,7 +921,7 @@ describe('paging', () => {
     openCbom();
     await findRow(assets[24].name);
 
-    await choose(akMT('recordPerPage'), '10');
+    await setPageSize(10);
 
     await waitFor(() => expect(screen.queryByText(assets[24].name)).not.toBeInTheDocument());
 
@@ -912,7 +973,7 @@ describe('before there is a list', () => {
 
     expect(await screen.findByText(akMT('sbomModule.cbom.failed.title'))).toBeInTheDocument();
     expect(screen.queryByText(akMT('sbomModule.cbom.empty.title'))).not.toBeInTheDocument();
-    expect(screen.queryByText(akMT('sbomModule.cbom.totalAssets'))).not.toBeInTheDocument();
+    expect(screen.queryByText(akMT('sbomModule.cbom.totalComponents'))).not.toBeInTheDocument();
     expect(requests).toHaveLength(0);
 
     /* What it ran and could not look at is still worth reading, and may say why. */
@@ -982,11 +1043,13 @@ describe('a request that fails', () => {
       akMT('sbomModule.cbom.loadError.title')
     );
 
-    expect(screen.getByText(akMT('sbomModule.cbom.totalAssets'))).toBeInTheDocument();
+    expect(screen.getByText(akMT('sbomModule.cbom.totalComponents'))).toBeInTheDocument();
 
     expect(
       screen.getByPlaceholderText(akMT('sbomModule.cbom.searchPlaceholder'))
     ).toBeInTheDocument();
+
+    expect(await findFilter(akMT('sbomModule.cbom.column.strength'))).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: akMT('retry') }));
 

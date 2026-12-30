@@ -4,13 +4,7 @@
   </div>
 
   <div local-class='box'>
-    <AkStack @spacing='1.5' class='mb-2'>
-      <AkSkeleton @width='300px' @height='32px' />
-
-      {{#each (array 1 2 3)}}
-        <AkSkeleton @width='164px' @height='32px' />
-      {{/each}}
-    </AkStack>
+    <AkSkeleton @width='300px' @height='32px' class='mb-2' />
 
     {{#each (array 1 2 3 4 5 6 7 8 9 10)}}
       <AkStack @width='full' @spacing='4' local-class='row'>
