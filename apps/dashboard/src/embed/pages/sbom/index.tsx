@@ -32,8 +32,8 @@ import { useHostMount } from './use-host-mount';
  * The host serves each page from a route of its own, so `hostRouteOf` is the
  * address itself: moving between pages pushes, and narrowing a page, which
  * keeps the address, replaces. Every page's `beforeLoad` starts with
- * `handOverCrossing`, so a move between pages is the host's to make. Every SBOM
- * page but the upselling is here.
+ * `handOverCrossing`, so a move between pages is the host's to make. The
+ * upselling has no address of its own, so it is mounted by `sbom-upselling.tsx`.
  */
 const SbomScreen = createEmbeddedScreen({
   ...SCREEN_ADDRESSES,

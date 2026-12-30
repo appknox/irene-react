@@ -5,6 +5,7 @@ import { buildOrganization, buildOrganizationMe } from '@tests/factories';
 import { server } from '@tests/server';
 
 import type {
+  ApiOrganization,
   ApiOrganizationAiFeatures,
   ApiOrganizationFeatures,
   ApiOrganizationMe,
@@ -21,10 +22,12 @@ import type {
  *
  * @param features - Feature flags to enable, merged over `buildOrganization`'s defaults.
  * @param aiFeatures - AI feature flags to enable, merged the same way.
+ * @param overrides - Any other field of the organization, such as `hide_upsell_features`.
  */
 export function mockOrganizationFeatures(
   features: Partial<ApiOrganizationFeatures>,
-  aiFeatures: Partial<ApiOrganizationAiFeatures> = {}
+  aiFeatures: Partial<ApiOrganizationAiFeatures> = {},
+  overrides: Partial<Omit<ApiOrganization, 'features' | 'ai_features'>> = {}
 ) {
   const organization = buildOrganization();
 
@@ -37,6 +40,7 @@ export function mockOrganizationFeatures(
         results: [
           {
             ...organization,
+            ...overrides,
             features: { ...organization.features, ...features },
             ai_features: { ...organization.ai_features, ...aiFeatures },
           },

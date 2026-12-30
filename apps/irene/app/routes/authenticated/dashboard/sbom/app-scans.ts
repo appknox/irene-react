@@ -2,7 +2,7 @@ import { service } from '@ember/service';
 import SbomTrailRoute from 'irene/utils/sbom-trail-route';
 import type Store from 'ember-data/store';
 
-// Kept for the Ember list components, which nothing renders now and Task 15 removes.
+// Kept for the Ember list components, which nothing renders now and a later cleanup removes.
 export interface SbomAppScanQueryParam {
   scan_limit: string;
   scan_offset: string;

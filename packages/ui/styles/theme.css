@@ -71,7 +71,9 @@ Two layers, deliberately separate:
   --color-teal-500: #139ab5;
 
   --color-purple-50: #f7f3ff;
+  --color-purple-700: #6715d2;
   --color-purple-900: #3e0e8c;
+  --color-purple-950: #350b6c;
 
   /* ---------------------------------------------------------------------
      Semantic colours — what a colour means, not which colour it is.
@@ -185,6 +187,17 @@ Two layers, deliberately separate:
   --color-knoxiq-pending: #8b5cf6;
   --color-knoxiq-done: #4b0082;
   --color-knoxiq-run: #f4efff;
+
+  /* ---------------------------------------------------------------------
+     Gradients — filled in with `bg-<name>`.
+     --------------------------------------------------------------------- */
+
+  /* The band behind the picture on the page that introduces a module not yet bought. */
+  --background-image-upselling: linear-gradient(
+    0deg,
+    var(--color-purple-700) 0%,
+    var(--color-purple-950) 69.79%
+  );
 
   /* ---------------------------------------------------------------------
      Radius — none, six sizes and a capsule.

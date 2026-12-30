@@ -10,7 +10,7 @@ import {
 import SbomTrailRoute from 'irene/utils/sbom-trail-route';
 import type InventoryController from 'irene/controllers/authenticated/dashboard/sbom/component-inventory';
 
-// Kept for the Ember inventory component, which nothing renders now and Task 15 removes.
+// Kept for the Ember inventory component, which nothing renders now and a later cleanup removes.
 export interface SbomComponentInventoryQueryParam {
   component_limit: string;
   component_offset: string;

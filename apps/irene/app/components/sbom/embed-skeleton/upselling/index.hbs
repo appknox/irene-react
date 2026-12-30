@@ -1,0 +1,43 @@
+{{!
+  The frame the SBOM upselling sits in, while the React bundle is on its way.
+
+  It stands at the page's own measurements — the band with the picture, the two groups of
+  features and the footer — so nothing moves when the React screen takes over.
+}}
+<div local-class='container' data-test-sbom-embed-skeleton-upselling>
+  <div local-class='band' data-test-sbom-embed-skeleton-upselling-band>
+    <AkSkeleton @variant='rectangular' @width='434px' @height='274px' />
+  </div>
+
+  <div local-class='content'>
+    <AkSkeleton @width='400px' @height='25px' />
+
+    <AkSkeleton @width='100%' @height='42px' />
+
+    <AkDivider @color='dark' />
+
+    {{#each this.featureGroups as |group|}}
+      <div
+        local-class='group-title'
+        data-test-sbom-embed-skeleton-upselling-group
+      >
+        <AkSkeleton @width={{group.titleWidth}} @height='21px' />
+      </div>
+
+      {{#each group.featureWidths as |width|}}
+        <div
+          local-class='feature'
+          data-test-sbom-embed-skeleton-upselling-feature
+        >
+          <AkSkeleton @variant='circular' @width='21px' @height='21px' />
+
+          <AkSkeleton @width={{width}} @height='14px' />
+        </div>
+      {{/each}}
+    {{/each}}
+  </div>
+
+  <div local-class='footer' data-test-sbom-embed-skeleton-upselling-footer>
+    <AkSkeleton @variant='rectangular' @width='116px' @height='36px' />
+  </div>
+</div>

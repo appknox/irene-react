@@ -20,6 +20,11 @@ export const EMBEDDABLE_PAGES = {
   Sbom: lazy(async () => ({
     default: (await import('./sbom')).Sbom,
   })),
+
+  /* What the SBOM module is, which irene draws in place of those pages without the feature. */
+  SbomUpselling: lazy(async () => ({
+    default: (await import('./sbom-upselling')).SbomUpselling,
+  })),
 } satisfies Record<string, EmbeddablePage>;
 
 /** The names a host may ask for. Read from the registry, so adding a page adds a name. */

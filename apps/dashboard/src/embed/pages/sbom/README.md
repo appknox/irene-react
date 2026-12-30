@@ -16,8 +16,11 @@ These files exist only because irene still owns the address:
 | `inventory-step.ts`   | Leaves the inventory's search there too, and remembers it for the apps list        |
 | `*.test.tsx`          | Mount the screen the way the host does; `component-moves` under a stand-in router  |
 
-Every SBOM page is here but the upselling, which is still Ember's, with the `isSbomEnabled` gate
-that shows it. It joins in Task 15.
+Every SBOM page is React's. The upselling is a mount of its own, `../sbom-upselling.tsx`, which
+irene's `sbom.hbs` draws in place of the open page. It has no address of its own and needs no router.
+The `isSbomEnabled` gate that chooses between them, and the redirect of an organization that hides
+its upsells, are irene's. Once the feature was asked for, the page calls the `onRequested` prop, and
+irene's `controllers/authenticated/dashboard/sbom.ts` sends `FEATURE_REQUEST_EVENT`.
 
 The pages it renders, `SbomAppsPage`, `SbomComponentInventoryPage`, `SbomAppScansPage`,
 `SbomScanDetailsPage`, `SbomComponentDetailsPage` and `SbomComponentInsightsPage`, live in `features/sbom/pages/` and take plain props. Nothing in
@@ -122,6 +125,28 @@ entry.
 For how the mounting works, read [`../../README.md`](../../README.md). This file is
 only about taking it down.
 
+## irene's components that nothing draws
+
+Of irene's `components/sbom/`, these are drawn by nothing now. They can go in one change, whether or
+not the embed does, with their tests and their variables in `styles/_component-variables.scss`:
+
+- `app-list` (all but `filter-selected-item`), `app-platform`, `app-scan`, `scan-status` and
+  `summary-header`;
+- `scan-details` (all but `skeleton-loader`, `skeleton-loader-list` and `skeleton-loader-tree`);
+- `scan-report-drawer` and its `app-details`, but not its `report-list`;
+- `component-details` (all but `skeleton-loader`) and `component-insights`;
+- `component-inventory`, whose type `SbomComponentInventoryQueryParam` is all the inventory route
+  still exports for it;
+- `component-status` and `app-logo`, which only the inventory and the components above draw, so not
+  before those;
+- `reachability-status` and `reachability-pill`, which only the scan details, the component details
+  and the insights above draw, so not before those;
+- `upselling`, but not the `components/upselling-module/` it is drawn with: other modules' upsellings
+  use it, and the placeholder of this one its variables.
+
+`utils/sbom-remediation.ts`, which only `component-details` imports, goes with them. What is kept is
+drawn by the privacy module's list, a file's report drawer, or the mounts' own placeholders.
+
 ## Removing the embed after the migration
 
 When irene no longer serves `/dashboard/sbom`, the embed comes out in this order.
@@ -134,28 +159,33 @@ Delete, in `apps/irene/app/`:
 - `components/sbom/embed-skeleton/` — the placeholders the host keeps up
 - `<ReactComponent @name='Sbom'>` from `templates/authenticated/dashboard/sbom/apps.hbs`,
   `component-inventory.hbs`, `app-scans.hbs`, `scan-details.hbs`, `component-details.hbs` and
-  `component-insights.hbs`, then the module's Ember
-  routes, controllers and templates under
+  `component-insights.hbs`, and `<ReactComponent @name='SbomUpselling'>` from
+  `templates/authenticated/dashboard/sbom.hbs`, then the module's Ember
+  routes, controllers and templates: `sbom.{ts,hbs}` and everything under
   `routes|controllers|templates/authenticated/dashboard/sbom/`
 
 An embedded screen is deliberately **not** in `REACT_OWNED_PATHS`, because the address
 is still Ember's. Taking the embed out is what makes React own it, so this is the step
-that adds `/dashboard/sbom` to `packages/ember-bridge/src/migrated-routes.ts`.
+that adds `/dashboard/sbom` to `packages/ember-bridge/src/migrated-routes.ts`. The gate is then this
+app's own, in `routes/_authenticated/dashboard/sbom.tsx`, and nothing sends `FEATURE_REQUEST_EVENT`
+until this app has analytics.
 
 The host-wide mounting layer (`utils/react-embed.ts`, `modifiers/react-component.ts`,
 `components/react-component/`) stays until the **last** embedded module goes.
 
 ### 2. Unregister the screen
 
-In `../index.ts`, drop the `Sbom` entry from `EMBEDDABLE_PAGES`.
+In `../index.ts`, drop the `Sbom` and `SbomUpselling` entries from `EMBEDDABLE_PAGES`.
 
 ### 3. Delete this folder
 
-Every file in it. Nothing else in `apps/dashboard/src` imports them.
+Every file in it, and `../sbom-upselling.tsx` with its test. Nothing else in `apps/dashboard/src`
+imports them.
 
-### What Task 15 changes
+### What goes when irene's routes go
 
-The upselling joins the screen. Then no SBOM page is Ember's, and moving between pages can be the screen's own push again:
+The hand-over to irene stays while irene owns the routes and the trail, although every page is
+React's. Without those routes, moving between pages can be the router's own push again:
 
 - `host-crossing.ts` and its `beforeLoad` calls go, with `in-place-moves.ts`, `mount-path.ts`,
   `use-host-mount.ts`, `screen-addresses.ts`, `insights-step.ts`, `inventory-step.ts` and
@@ -167,23 +197,6 @@ The upselling joins the screen. Then no SBOM page is Ember's, and moving between
   `recordStepAddresses` and `recordedStepSearch` go. `services/sbom-inventory.ts` stays for the
   notifications, reduced to opening the address. What the host has to keep of
   the trail and the page titles then comes from the React pages.
-- Of irene's `components/sbom/`, these are drawn by nothing now and can go in one change, with their
-  tests and their variables in `styles/_component-variables.scss`:
-  - `app-list` (all but `filter-selected-item`), `app-platform`, `app-scan`, `scan-status` and
-    `summary-header`;
-  - `scan-details` (all but `skeleton-loader`, `skeleton-loader-list` and `skeleton-loader-tree`);
-  - `scan-report-drawer` and its `app-details`, but not its `report-list`;
-  - `component-details` (all but `skeleton-loader`) and `component-insights`;
-  - `component-inventory`, whose type `SbomComponentInventoryQueryParam` is all the inventory route
-    still exports for it;
-  - `component-status` and `app-logo`, which only the inventory and the components above draw, so not
-    before those;
-  - `reachability-status` and `reachability-pill`, which only the scan details, the component details
-    and the insights above draw, so not before those.
-
-  `utils/sbom-remediation.ts`, which only `component-details` imports, goes with them. What is kept is
-  drawn by the privacy module's list, a file's report drawer, the upselling, or the mounts' own
-  placeholders.
 
 ### 4. Unwind what the embed forced on the feature
 
@@ -193,11 +206,14 @@ The upselling joins the screen. Then no SBOM page is Ember's, and moving between
 - `SbomAppsPage`'s `params` and `onParamsChange` are props so that two hosts can
   supply them differently; one host means the page can read the router itself, and
   `route-screens.tsx` folds into its route file.
+- `onRequested` on `SbomUpsellingPage` and `SbomRequestFooter` is there for the host's analytics
+  alone. Nothing passes it once `../sbom-upselling.tsx` is gone, so it goes too, unless this app
+  sends `FEATURE_REQUEST_EVENT` itself by then.
 
 ### 5. Verify
 
 ```sh
-grep -rn "ReactComponent @name='Sbom'" apps/irene
+grep -rnE "@name='Sbom(Upselling)?'" apps/irene
 pnpm --filter @irene/dashboard test
 pnpm --filter @irene/dashboard type-check
 ```

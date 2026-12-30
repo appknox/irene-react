@@ -4,6 +4,13 @@
   {{#if @model.isSbomEnabled}}
     {{outlet}}
   {{else}}
-    <Sbom::Upselling />
+    {{! Without the feature the React app draws what SCA is, in place of every page below. It sends
+        the request itself and reports it here, since the analytics are this app's. }}
+    <ReactComponent
+      @name='SbomUpselling'
+      @props={{hash onRequested=this.trackFeatureRequest}}
+    >
+      <Sbom::EmbedSkeleton::Upselling />
+    </ReactComponent>
   {{/if}}
 </PageWrapper>

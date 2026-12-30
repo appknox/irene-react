@@ -18,6 +18,7 @@ export function setupReactEmbedStub(hooks) {
       mountIreneComponent(element, options) {
         const screen = {
           name: options.name,
+          props: options.props,
           navigate: options.onNavigate,
           element,
           destroyed: false,

@@ -1,4 +1,11 @@
-import { useChildMatches, useNavigate, useParams, useSearch } from '@tanstack/react-router';
+import {
+  Outlet,
+  useChildMatches,
+  useNavigate,
+  useParams,
+  useRouteContext,
+  useSearch,
+} from '@tanstack/react-router';
 
 import {
   appsSearch,
@@ -20,9 +27,11 @@ import { SbomComponentDetailsPage } from '@/features/sbom/pages/component-detail
 import { SbomComponentInsightsPage } from '@/features/sbom/pages/component-insights';
 import { SbomComponentInventoryPage } from '@/features/sbom/pages/component-inventory';
 import { SbomScanDetailsPage } from '@/features/sbom/pages/scan-details';
+import { SbomUpsellingPage } from '@/features/sbom/pages/upselling';
 import { inventorySearchSchema } from '@/features/sbom/utils/inventory-search-schema';
 import { scanDetailsSearchSchema } from '@/features/sbom/utils/scan-details-search-schema';
 
+const LAYOUT_ROUTE = '/_authenticated/dashboard/sbom';
 const APP_SCANS_ROUTE = '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans';
 const SCAN_ROUTE = '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans_/$sbomFileId';
 
@@ -31,6 +40,19 @@ const COMPONENT_ROUTE =
 
 const INSIGHTS_ROUTE =
   '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans_/$sbomFileId_/components/$sbomComponentId/$sbomComponentParentId_/insights';
+
+/**
+ * What this app's own SBOM routes draw: the open page, or the upselling in place of all of them
+ * for an organization without the feature.
+ *
+ * The answer is the route guard's and not the store's, which signing out empties while the page is
+ * still up.
+ */
+export function SbomLayoutRouteScreen() {
+  const { hasSbom } = useRouteContext({ from: LAYOUT_ROUTE });
+
+  return hasSbom ? <Outlet /> : <SbomUpsellingPage />;
+}
 
 /**
  * The apps list as this app's own route draws it.
