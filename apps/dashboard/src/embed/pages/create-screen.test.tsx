@@ -1,5 +1,5 @@
 import { Link, redirect } from '@tanstack/react-router';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -93,6 +93,72 @@ describe('a screen built from a declaration', () => {
     await screen.findByText('open the details');
 
     await waitFor(() => expect(document.title).toContain('the list'));
+  });
+
+  it('gives the browser tab back to the host when it is taken down', async () => {
+    document.title = 'the host';
+
+    const { unmount } = render(<ScreenUnderTest />);
+
+    await waitFor(() => expect(document.title).toBe('the list | the host'));
+
+    unmount();
+
+    expect(document.title).toBe('the host');
+  });
+
+  /* The host takes a screen down a tick late, once its next page is up. */
+  it('leaves the browser tab to the screen opened after it', async () => {
+    document.title = 'the host';
+
+    const { unmount } = render(<ScreenUnderTest />);
+
+    await waitFor(() => expect(document.title).toBe('the list | the host'));
+
+    document.title = 'the host';
+    render(<ScreenUnderTest />);
+
+    await waitFor(() => expect(document.title).toBe('the list | the host'));
+
+    unmount();
+
+    expect(document.title).toBe('the list | the host');
+  });
+
+  /* Back is heard by the screen being left too, which may open its page after the next is up. */
+  it('leaves the browser tab alone when it opens a page after the next screen is up', async () => {
+    document.title = 'the host';
+
+    const left = render(<ScreenUnderTest />);
+
+    await waitFor(() => expect(document.title).toBe('the list | the host'));
+
+    document.title = 'the host';
+    render(<ScreenUnderTest />);
+
+    await waitFor(() => expect(document.title).toBe('the list | the host'));
+
+    await userEvent.click(within(left.container).getByText('open the details'));
+    await within(left.container).findByText('the details');
+
+    expect(document.title).toBe('the list | the host');
+
+    left.unmount();
+
+    expect(document.title).toBe('the list | the host');
+  });
+
+  it('leaves the browser tab to the host page opened after it', async () => {
+    document.title = 'the host';
+
+    const { unmount } = render(<ScreenUnderTest />);
+
+    await waitFor(() => expect(document.title).toBe('the list | the host'));
+
+    document.title = 'the projects';
+    unmount();
+
+    expect(document.title).toBe('the projects');
   });
 
   /* An index that only redirects has no component of its own. */

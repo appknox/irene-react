@@ -14,6 +14,9 @@ import { holdScreen } from '@/embed/screen-wait';
 /* What sits between the open page and the page the host named, as this app's own tabs read. */
 const TITLE_SEPARATOR = ' | ';
 
+/** The router of the screen mounted last, which is the only one that names the browser tab. */
+let routerNamingTab: AnyRouter | undefined;
+
 /** Sends an address none of a screen's routes matches to its first page. */
 function RedirectToDefault({ to }: Readonly<{ to: string }>) {
   return <Navigate to={to} replace />;
@@ -167,22 +170,39 @@ export function EmbeddedScreen({
     otherwise stay on whichever page the screen opened at. Where a page carries
     irene's whole title, that is the whole name; otherwise what the host set is
     kept as the rest of it, so the tab still reads out to the product.
+
+    The host takes the screen down a tick after leaving it, when the next page may have
+    named the tab already. The tab belongs to the screen mounted last, so this one stops
+    naming it once another is up, and puts back what the host set only while the tab still
+    reads what this screen wrote.
   */
   useEffect(() => {
     const hostTitle = document.title;
+    let writtenTitle = hostTitle;
+
+    routerNamingTab = router;
+
+    const nameBrowserTab = (title: string) => {
+      if (routerNamingTab !== router) {
+        return;
+      }
+
+      document.title = title;
+      writtenTitle = title;
+    };
 
     const namePageInBrowserTab = () => {
       const page = openPageTitle(router);
 
       if (page === '') {
-        document.title = hostTitle;
+        nameBrowserTab(hostTitle);
 
         return;
       }
 
-      document.title = page.includes(TITLE_SEPARATOR)
-        ? page
-        : `${page}${TITLE_SEPARATOR}${hostTitle}`;
+      nameBrowserTab(
+        page.includes(TITLE_SEPARATOR) ? page : `${page}${TITLE_SEPARATOR}${hostTitle}`
+      );
     };
 
     namePageInBrowserTab();
@@ -191,7 +211,16 @@ export function EmbeddedScreen({
 
     return () => {
       stopFollowing();
-      document.title = hostTitle;
+
+      if (routerNamingTab !== router) {
+        return;
+      }
+
+      routerNamingTab = undefined;
+
+      if (document.title === writtenTitle) {
+        document.title = hostTitle;
+      }
     };
   }, [router]);
 

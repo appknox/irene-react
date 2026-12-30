@@ -113,6 +113,77 @@ describe('stopping the report', () => {
   });
 });
 
+/*
+  The host takes a screen down a tick late, so the next one has started its own wait by then.
+*/
+describe('a screen taken down after the next one has started', () => {
+  beforeEach(() => {
+    setHostDrawsTheWait(true);
+  });
+
+  it('leaves the report of the next screen in place', () => {
+    const stopReportingLeftScreen = onHoldsCleared(() => {});
+
+    setHostDrawsTheWait(true);
+
+    let cleared = 0;
+
+    const release = holdScreen();
+
+    onHoldsCleared(() => {
+      cleared += 1;
+    });
+
+    stopReportingLeftScreen();
+    release();
+
+    expect(cleared).toBe(1);
+  });
+
+  /* A screen left before it started asks for its report once the next one is up. */
+  it('leaves the report of the next screen in place when both are waiting on it', () => {
+    const release = holdScreen();
+    let cleared = 0;
+
+    onHoldsCleared(() => {
+      cleared += 1;
+    });
+
+    const stopReportingLeftScreen = onHoldsCleared(() => {});
+
+    stopReportingLeftScreen();
+    release();
+
+    expect(cleared).toBe(1);
+  });
+
+  it('leaves the next screen held when it is taken down still reading', () => {
+    const { unmount } = renderHook(() => useHoldScreenWhile(true));
+    const releaseLeftScreen = holdScreen();
+
+    setHostDrawsTheWait(true);
+
+    let cleared = 0;
+
+    const release = holdScreen();
+
+    onHoldsCleared(() => {
+      cleared += 1;
+    });
+
+    unmount();
+    releaseLeftScreen();
+
+    expect(isScreenHeld()).toBe(true);
+    expect(cleared).toBe(0);
+
+    release();
+
+    expect(isScreenHeld()).toBe(false);
+    expect(cleared).toBe(1);
+  });
+});
+
 describe('holding the wait while a screen reads', () => {
   beforeEach(() => {
     setHostDrawsTheWait(true);

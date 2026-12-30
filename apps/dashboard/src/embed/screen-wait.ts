@@ -21,11 +21,39 @@ let hostDraws = false;
 /** Whether the host has taken its placeholder down. */
 let hostPlaceholderIsDown = false;
 
-/** How many parts of the screen are still reading what they need. */
-let holds = 0;
+interface ScreenWait {
+  /** How many parts of the screen are still reading what they need. */
+  holds: number;
 
-/** What to call once nothing is holding the wait any more. */
-let reportReady: (() => void) | undefined;
+  /**
+   * What to call once nothing is holding the wait any more.
+   *
+   * More than one, because a screen left before it started asks for its report
+   * on the next screen's wait, and must neither replace nor remove that one's.
+   */
+  reports: Set<() => void>;
+}
+
+/** The wait of a screen nothing has been held for yet. */
+const createWait = (): ScreenWait => ({ holds: 0, reports: new Set() });
+
+/**
+ * The wait of the screen mounted last.
+ *
+ * Each screen gets one of its own. The host takes a screen down a tick after it
+ * leaves it, when the next one has already started, so what the old screen
+ * releases must not count against the new one.
+ */
+let wait = createWait();
+
+/** Releases one hold of a wait, and reports once it was the last. */
+function releaseHold(held: ScreenWait) {
+  held.holds -= 1;
+
+  if (held.holds === 0) {
+    held.reports.forEach((report) => report());
+  }
+}
 
 /**
  * Records whether the host draws the wait for this screen.
@@ -35,8 +63,7 @@ let reportReady: (() => void) | undefined;
 export function setHostDrawsTheWait(draws: boolean) {
   hostDraws = draws;
   hostPlaceholderIsDown = false;
-  holds = 0;
-  reportReady = undefined;
+  wait = createWait();
 }
 
 /** Records that the host has taken its placeholder down. */
@@ -51,7 +78,7 @@ export function hostDrawsTheWait() {
 
 /** Whether anything is still holding the wait open. */
 export function isScreenHeld() {
-  return holds > 0;
+  return wait.holds > 0;
 }
 
 /**
@@ -60,10 +87,12 @@ export function isScreenHeld() {
  * @param onCleared - Called once the last hold is released.
  */
 export function onHoldsCleared(onCleared: () => void) {
-  reportReady = onCleared;
+  const reported = wait;
+
+  reported.reports.add(onCleared);
 
   return () => {
-    reportReady = undefined;
+    reported.reports.delete(onCleared);
   };
 }
 
@@ -76,21 +105,18 @@ export function onHoldsCleared(onCleared: () => void) {
  * @returns What releases the hold.
  */
 export function holdScreen() {
-  holds += 1;
+  const held = wait;
+  let isReleased = false;
 
-  let held = true;
+  held.holds += 1;
 
   return () => {
-    if (!held) {
+    if (isReleased) {
       return;
     }
 
-    held = false;
-    holds -= 1;
-
-    if (holds === 0) {
-      reportReady?.();
-    }
+    isReleased = true;
+    releaseHold(held);
   };
 }
 
@@ -108,14 +134,10 @@ export function useHoldScreenWhile(isWaiting: boolean) {
       return;
     }
 
-    holds += 1;
+    const held = wait;
 
-    return () => {
-      holds -= 1;
+    held.holds += 1;
 
-      if (holds === 0) {
-        reportReady?.();
-      }
-    };
+    return () => releaseHold(held);
   }, [isWaiting]);
 }
