@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useRef,
   type ComponentProps,
   type KeyboardEvent,
@@ -15,6 +16,9 @@ import { AK_TABLE_FEATURES, type AkTableColumn } from './helpers';
 import { useScrollIndicators } from './use-scroll-indicators';
 import { akTableVariants } from './variants';
 
+/** Which way a table reports that it scrolls. */
+type AkTableScrollAxis = 'none' | 'horizontal' | 'vertical' | 'all';
+
 type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'children'> &
   VariantProps<typeof akTableVariants> & {
     columns: Array<AkTableColumn<TData>>;
@@ -23,7 +27,8 @@ type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'childr
     emptyState?: ReactNode;
     getRowId?: (row: TData, index: number) => string;
     wrapperClassName?: string;
-    scrollIndicators?: boolean;
+    scrollIndicators?: AkTableScrollAxis;
+    stickyHeader?: boolean;
     onRowClick?: (
       row: TData,
       event: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>
@@ -47,10 +52,14 @@ type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'childr
  * @param props.caption - Names the table for a screen reader, and on screen unless hidden.
  * @param props.emptyState - Shown in place of the body when there are no rows.
  * @param props.getRowId - Identifies a row, so React keeps its element across a reorder.
- * @param props.wrapperClassName - Classes for the element that scrolls.
- * @param props.scrollIndicators - Fades an edge in at either side while there is more table beyond
- * it, so a reader can tell the table scrolls sideways. The left edge sits where the first column
- * ends, which is where a table with a fixed first column needs it.
+ * @param props.wrapperClassName - Classes for the element that scrolls, where a table that is
+ * capped in height sets that cap and its `overflow-y`.
+ * @param props.scrollIndicators - Which edges fade in while there is more table beyond them, so a
+ * reader can tell the table scrolls: `horizontal` for the sides, `vertical` for above and below,
+ * `all` for both. The left edge sits where the first column ends, which is where a table with a
+ * fixed first column needs it, and the top edge sits under a pinned header.
+ * @param props.stickyHeader - Pins the header row while the rows scroll under it, for a table
+ * whose height is capped.
  * @param props.onRowClick - Called with the row behind the one acted on, which also makes the
  * rows reachable by keyboard. A control inside a row is acted on first, so a caller that has one
  * checks what the event came from.
@@ -68,15 +77,26 @@ function AkTable<TData extends RowData>({
   getRowId,
   className,
   wrapperClassName,
-  scrollIndicators = false,
+  scrollIndicators = 'none',
+  stickyHeader = false,
   onRowClick,
   ...props
 }: Readonly<AkTableProps<TData>>) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const leftEdgeRef = useRef<HTMLSpanElement>(null);
   const rightEdgeRef = useRef<HTMLSpanElement>(null);
+  const topEdgeRef = useRef<HTMLSpanElement>(null);
+  const bottomEdgeRef = useRef<HTMLSpanElement>(null);
 
-  useScrollIndicators(scrollerRef, leftEdgeRef, rightEdgeRef);
+  const showsSides = scrollIndicators === 'horizontal' || scrollIndicators === 'all';
+  const showsEnds = scrollIndicators === 'vertical' || scrollIndicators === 'all';
+
+  useScrollIndicators(scrollerRef, {
+    left: leftEdgeRef,
+    right: rightEdgeRef,
+    top: topEdgeRef,
+    bottom: bottomEdgeRef,
+  });
 
   const table = useTable({ features: AK_TABLE_FEATURES, columns, data, getRowId });
   const rows = table.getRowModel().rows;
@@ -114,7 +134,11 @@ function AkTable<TData extends RowData>({
           </colgroup>
         )}
 
-        <thead data-slot="table-head">
+        {/* Pinned on the cells as well, since a collapsed border is painted by them, not the row. */}
+        <thead
+          data-slot="table-head"
+          className={cn(stickyHeader && 'sticky top-0 z-20 [&_th]:sticky [&_th]:top-0')}
+        >
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
               {group.headers.map((header) => (
@@ -179,7 +203,7 @@ function AkTable<TData extends RowData>({
     </div>
   );
 
-  if (!scrollIndicators) {
+  if (scrollIndicators === 'none') {
     return scroller;
   }
 
@@ -192,27 +216,57 @@ function AkTable<TData extends RowData>({
     <div className="relative w-full">
       {scroller}
 
-      <span
-        ref={leftEdgeRef}
-        aria-hidden="true"
-        style={{ opacity: 0 }}
-        className="
-          pointer-events-none absolute top-0 z-30 h-full w-2 bg-linear-to-r from-scroll-indicator
-          to-transparent transition-opacity
-        "
-        data-slot="table-scroll-indicator-left"
-      />
+      {showsSides && (
+        <Fragment>
+          <span
+            ref={leftEdgeRef}
+            aria-hidden="true"
+            style={{ opacity: 0 }}
+            className="
+              pointer-events-none absolute top-0 z-30 h-full w-2 bg-linear-to-r
+              from-scroll-indicator to-transparent transition-opacity
+            "
+            data-slot="table-scroll-indicator-left"
+          />
 
-      <span
-        ref={rightEdgeRef}
-        aria-hidden="true"
-        style={{ opacity: 0 }}
-        className="
-          pointer-events-none absolute top-0 right-0 z-30 h-full w-2 bg-linear-to-l
-          from-scroll-indicator to-transparent transition-opacity
-        "
-        data-slot="table-scroll-indicator-right"
-      />
+          <span
+            ref={rightEdgeRef}
+            aria-hidden="true"
+            style={{ opacity: 0 }}
+            className="
+              pointer-events-none absolute top-0 right-0 z-30 h-full w-2 bg-linear-to-l
+              from-scroll-indicator to-transparent transition-opacity
+            "
+            data-slot="table-scroll-indicator-right"
+          />
+        </Fragment>
+      )}
+
+      {showsEnds && (
+        <Fragment>
+          <span
+            ref={topEdgeRef}
+            aria-hidden="true"
+            style={{ opacity: 0 }}
+            className="
+              pointer-events-none absolute inset-x-0 z-30 h-2 bg-linear-to-b from-scroll-indicator
+              to-transparent transition-opacity
+            "
+            data-slot="table-scroll-indicator-top"
+          />
+
+          <span
+            ref={bottomEdgeRef}
+            aria-hidden="true"
+            style={{ opacity: 0 }}
+            className="
+              pointer-events-none absolute inset-x-0 bottom-0 z-30 h-2 bg-linear-to-t
+              from-scroll-indicator to-transparent transition-opacity
+            "
+            data-slot="table-scroll-indicator-bottom"
+          />
+        </Fragment>
+      )}
     </div>
   );
 }

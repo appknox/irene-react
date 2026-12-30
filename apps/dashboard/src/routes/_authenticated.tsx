@@ -33,5 +33,12 @@ export const Route = createFileRoute('/_authenticated')({
     app opening, not a page swapping.
   */
   pendingMs: 200,
+
+  /*
+    The account and its organization are loaded once. Without this the loader
+    re-runs on every navigation, which puts this match back into `pending` and
+    draws the boot overlay over whatever the page being opened is showing.
+  */
+  staleTime: Infinity,
   component: AuthenticatedLayout,
 });

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
 
 import { patchPaginationItem } from '@irene/api/normalization';
 import { NotificationService, type ApiNotification } from '@irene/api/services/notification';
@@ -117,5 +117,7 @@ function MessageBody({ notification }: Readonly<NotificationMessageProps>) {
     return <NotificationErrorMessage messageCode={code} />;
   }
 
-  return NOTIFICATION_MAP[code as NotificationCode](notification.context, code);
+  return (
+    <Fragment>{NOTIFICATION_MAP[code as NotificationCode](notification.context, code)}</Fragment>
+  );
 }

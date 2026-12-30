@@ -10,6 +10,7 @@ import { storeknoxOrganizationOptions } from '@/queries/organization';
 import { STOREKNOX_PENDO_CONTAINER_ID } from '@/scripts/pendo';
 
 import { buildStoreknoxNavItems } from './nav-items';
+import { STOREKNOX_SCROLL_ID } from './scroll';
 
 /**
  * The layout every store monitoring page sits in.
@@ -47,7 +48,11 @@ export function StoreknoxLayout() {
           actions={<OnboardingGuides product="storeknox" />}
         />
 
-        <main className="flex-1 overflow-y-auto bg-background-subtle" data-test-storeknox-main>
+        <main
+          className="flex-1 overflow-y-auto bg-background-subtle"
+          data-scroll-restoration-id={STOREKNOX_SCROLL_ID}
+          data-test-storeknox-main
+        >
           <Outlet />
         </main>
       </div>

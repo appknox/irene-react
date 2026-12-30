@@ -1,7 +1,7 @@
 import { APPKNOX_SUPPORT_EMAIL } from '@irene/constants';
 import { AkMessageTranslate } from '@irene/translations/ak-message-translate';
+import { LoginFailureKind, type LoginFailure } from '@/features/auth/utils/login-error';
 import { useWhitelabel } from '@/hooks/use-whitelabel';
-import type { LoginFailure } from '@/features/auth/utils/login-error';
 
 interface LoginRefusalMessageProps {
   failure?: LoginFailure;
@@ -15,11 +15,11 @@ interface LoginRefusalMessageProps {
  * @returns The message, or nothing when the refusal belongs in a toast.
  */
 export function LoginRefusalMessage({ failure }: Readonly<LoginRefusalMessageProps>) {
-  if (failure?.kind === 'locked') {
+  if (failure?.kind === LoginFailureKind.LOCKED) {
     return <AccountLocked />;
   }
 
-  if (failure?.kind === 'credentials') {
+  if (failure?.kind === LoginFailureKind.CREDENTIALS) {
     return <AkMessageTranslate id="credentialsIncorrect" />;
   }
 

@@ -29,7 +29,7 @@ import { useWhitelabel } from '@/hooks/use-whitelabel';
  * @param props.error - What went wrong.
  * @param props.reset - Clears the router's error, so the route can be tried again.
  */
-export function RouteError({ error, reset }: ErrorComponentProps) {
+export function RouteError({ error, reset }: Readonly<ErrorComponentProps>) {
   const { isAppknoxUrl } = useWhitelabel();
   const router = useRouter();
   const queryErrors = useQueryErrorResetBoundary();

@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { organizationStore } from '@irene/api/stores/organization';
 import { akMT } from '@irene/translations/intl';
-import { setupUserAndOrgContext } from '@/actions/setup-user-context';
+import { loadOrganizationContext } from '@/actions/setup-user-context';
 import { HomePage } from '@/features/dashboard/pages/home';
 
 export const Route = createFileRoute('/_authenticated/dashboard_/home')({
@@ -14,13 +14,12 @@ export const Route = createFileRoute('/_authenticated/dashboard_/home')({
     dashboard is sent into `/dashboard/projects` rather than shown the page,
     since those two are what the guard reads for a second product.
 
-    `setupUserAndOrgContext` is awaited here rather than left to the parent's
-    loader, which runs after every guard: the decision reads `organizationStore`,
-    and the loader is what fills it. The queries behind it are cached, so the
-    parent's own call costs nothing.
+    The organization is loaded here rather than left to the parent's loader,
+    which runs after every guard: the decision reads `organizationStore`, and
+    the loader is what fills it.
   */
   beforeLoad: async ({ context }) => {
-    await setupUserAndOrgContext(context.queryClient, context.session.userId);
+    await loadOrganizationContext(context.queryClient, context.session.userId);
 
     const organization = organizationStore.getState();
     const securityDashboardEnabled = organization.hasSecurityPermission();

@@ -55,8 +55,9 @@ describe('the custom theme', () => {
   it('covers every shadow step the theme declares', () => {
     const theme = readFileSync(join(packageRoot, 'styles/theme.css'), 'utf8');
     const declared = [...theme.matchAll(/--shadow-([\w-]+):/g)].map((m) => m[1]);
+    const byName = (a: string, b: string) => a.localeCompare(b);
 
-    expect([...SHADOW_SCALE].sort()).toEqual([...declared].sort());
+    expect([...SHADOW_SCALE].sort(byName)).toEqual([...declared].sort(byName));
   });
 
   it('merges semantic text colours', () => {

@@ -32,7 +32,11 @@ describe('NOTIFICATION_MAP', () => {
   });
 
   it('pairs every registered code with a context builder', () => {
-    expect(Object.keys(NOTIFICATION_CONTEXT_BUILDERS).sort()).toEqual([...codes].sort());
+    const byName = (a: string, b: string) => a.localeCompare(b);
+
+    expect(Object.keys(NOTIFICATION_CONTEXT_BUILDERS).sort(byName)).toEqual(
+      [...codes].sort(byName)
+    );
   });
 
   it.each(codes)('renders %s from the context that notification carries', (code) => {

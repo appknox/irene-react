@@ -24,12 +24,12 @@ function TestForm({
   children = <AkInput />,
   labelAction,
   labelProps,
-}: {
+}: Readonly<{
   onValid?: (values: Values) => void;
   children?: ReactNode;
   labelAction?: ReactNode;
   labelProps?: AkFormLabelProps;
-}) {
+}>) {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { email: '' },

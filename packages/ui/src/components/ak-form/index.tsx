@@ -30,7 +30,7 @@ function AkFormItem({ className, ...props }: ComponentProps<'div'>) {
  */
 export type AkFormLabelProps = Omit<ComponentProps<typeof LabelPrimitive.Root>, 'htmlFor'>;
 
-function AkFormLabel({ className, ...props }: AkFormLabelProps) {
+function AkFormLabel({ className, ...props }: Readonly<AkFormLabelProps>) {
   const { error, formItemId } = useAkFormField();
 
   return (

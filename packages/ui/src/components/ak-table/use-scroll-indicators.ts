@@ -1,26 +1,40 @@
 import { useEffect, type RefObject } from 'react';
 
+/** The four edges a table can fade in, each left unset where the table does not draw it. */
+export interface AkTableScrollEdges {
+  left: RefObject<HTMLSpanElement | null>;
+  right: RefObject<HTMLSpanElement | null>;
+  top: RefObject<HTMLSpanElement | null>;
+  bottom: RefObject<HTMLSpanElement | null>;
+}
+
+/** Whether an element is pinned in place while its container scrolls under it. */
+function isSticky(element: Element) {
+  return getComputedStyle(element).position === 'sticky';
+}
+
 /**
- * Keeps a table's two scroll indicators in step with what it has scrolled past.
+ * Keeps a table's scroll indicators in step with what it has scrolled past.
  *
  * The edges change on every scroll event. Holding them in state re-rendered the
  * whole table that often, which is what made a fast drag stutter and the
  * indicators flicker, so they are written to directly instead and nothing above
- * them reconciles. It does nothing while neither edge is drawn.
+ * them reconciles. It does nothing while no edge is drawn.
  *
- * @param scrollerRef - The element that scrolls sideways.
- * @param leftRef - The edge the fixed column casts over what scrolls under it.
- * @param rightRef - The edge showing there is more to the right.
+ * @param scrollerRef - The element that scrolls.
+ * @param edges - The four edges, each holding null where that edge is not drawn.
  */
 export function useScrollIndicators(
   scrollerRef: RefObject<HTMLDivElement | null>,
-  leftRef: RefObject<HTMLSpanElement | null>,
-  rightRef: RefObject<HTMLSpanElement | null>
+  edges: AkTableScrollEdges
 ) {
+  const { left: leftRef, right: rightRef, top: topRef, bottom: bottomRef } = edges;
+
   useEffect(() => {
     const scroller = scrollerRef.current;
+    const drawn = [leftRef, rightRef, topRef, bottomRef].some((edge) => edge.current !== null);
 
-    if (scroller === null || (leftRef.current === null && rightRef.current === null)) {
+    if (scroller === null || !drawn) {
       return undefined;
     }
 
@@ -39,18 +53,35 @@ export function useScrollIndicators(
 
         rightRef.current.style.opacity = beyond > 1 ? '1' : '0';
       }
+
+      if (topRef.current) {
+        topRef.current.style.opacity = scroller.scrollTop > 0 ? '1' : '0';
+      }
+
+      if (bottomRef.current) {
+        const below = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+
+        bottomRef.current.style.opacity = below > 1 ? '1' : '0';
+      }
     };
 
     /*
-      Where the fixed column ends, which is only measured when the table is
-      laid out again. Measuring it per frame would force a layout on every one
-      of them, which is the cost a fast drag cannot carry.
+      Where the fixed column ends and where a pinned header ends, both of which
+      are only measured when the table is laid out again. Measuring them per
+      frame would force a layout on every one of them, which is the cost a fast
+      drag cannot carry.
     */
-    const placeLeftEdge = () => {
+    const placeEdges = () => {
       const fixedColumn = scroller.querySelector('thead th:first-child');
+      const header = scroller.querySelector('thead');
 
       if (leftRef.current && fixedColumn instanceof HTMLElement) {
         leftRef.current.style.left = `${fixedColumn.offsetWidth}px`;
+      }
+
+      /* A header that scrolls away with the rows leaves the edge at the top of the table. */
+      if (topRef.current && header instanceof HTMLElement) {
+        topRef.current.style.top = isSticky(header) ? `${header.offsetHeight}px` : '0px';
       }
     };
 
@@ -60,11 +91,11 @@ export function useScrollIndicators(
     };
 
     const relayout = () => {
-      placeLeftEdge();
+      placeEdges();
       schedule();
     };
 
-    placeLeftEdge();
+    placeEdges();
     read();
     scroller.addEventListener('scroll', schedule, { passive: true });
 
@@ -77,5 +108,5 @@ export function useScrollIndicators(
       scroller.removeEventListener('scroll', schedule);
       observer.disconnect();
     };
-  }, [scrollerRef, leftRef, rightRef]);
+  }, [scrollerRef, leftRef, rightRef, topRef, bottomRef]);
 }

@@ -27,7 +27,7 @@ const isWithinToast = (target: EventTarget | null) =>
  * and is as wide as what it holds. Like the modal, it takes focus until it
  * closes, and is composed rather than configured.
  */
-function AkDrawer({ ...props }: ComponentProps<typeof DialogPrimitive.Root>) {
+function AkDrawer({ ...props }: Readonly<ComponentProps<typeof DialogPrimitive.Root>>) {
   return <DialogPrimitive.Root data-slot="drawer" {...props} />;
 }
 

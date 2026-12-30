@@ -316,6 +316,8 @@ describe('acting on a row', () => {
 describe('scroll indicators', () => {
   const leftEdge = () => document.querySelector('[data-slot="table-scroll-indicator-left"]');
   const rightEdge = () => document.querySelector('[data-slot="table-scroll-indicator-right"]');
+  const topEdge = () => document.querySelector('[data-slot="table-scroll-indicator-top"]');
+  const bottomEdge = () => document.querySelector('[data-slot="table-scroll-indicator-bottom"]');
 
   it('draws no edges unless the caller asks for them', () => {
     renderTable();
@@ -325,29 +327,76 @@ describe('scroll indicators', () => {
   });
 
   it('draws both edges when it does', () => {
-    renderTable({ scrollIndicators: true });
+    renderTable({ scrollIndicators: 'horizontal' });
 
     expect(leftEdge()).toBeInTheDocument();
     expect(rightEdge()).toBeInTheDocument();
   });
 
   it('hides the edges from assistive technology and from the pointer', () => {
-    renderTable({ scrollIndicators: true });
+    renderTable({ scrollIndicators: 'horizontal' });
 
     expect(leftEdge()).toHaveAttribute('aria-hidden', 'true');
     expect(leftEdge()).toHaveClass('pointer-events-none');
   });
 
   it('draws neither edge over a table that has not been scrolled', () => {
-    renderTable({ scrollIndicators: true });
+    renderTable({ scrollIndicators: 'horizontal' });
 
     expect(leftEdge()).toHaveStyle({ opacity: '0' });
     expect(rightEdge()).toHaveStyle({ opacity: '0' });
   });
 
   it('keeps the edges outside what scrolls, so they stay over it', () => {
-    renderTable({ scrollIndicators: true });
+    renderTable({ scrollIndicators: 'horizontal' });
 
     expect(leftEdge()?.closest('.overflow-x-auto')).toBeNull();
+  });
+
+  it('draws only the sides for a table that scrolls sideways', () => {
+    renderTable({ scrollIndicators: 'horizontal' });
+
+    expect(topEdge()).not.toBeInTheDocument();
+    expect(bottomEdge()).not.toBeInTheDocument();
+  });
+
+  it('draws only the ends for a table that scrolls down', () => {
+    renderTable({ scrollIndicators: 'vertical' });
+
+    expect(topEdge()).toBeInTheDocument();
+    expect(bottomEdge()).toBeInTheDocument();
+    expect(leftEdge()).not.toBeInTheDocument();
+  });
+
+  it('draws all four for a table that scrolls both ways', () => {
+    renderTable({ scrollIndicators: 'all' });
+
+    expect(leftEdge()).toBeInTheDocument();
+    expect(rightEdge()).toBeInTheDocument();
+    expect(topEdge()).toBeInTheDocument();
+    expect(bottomEdge()).toBeInTheDocument();
+  });
+
+  it('draws neither end over a table that has not been scrolled down', () => {
+    renderTable({ scrollIndicators: 'vertical' });
+
+    expect(topEdge()).toHaveStyle({ opacity: '0' });
+    expect(bottomEdge()).toHaveStyle({ opacity: '0' });
+  });
+});
+
+describe('a pinned header', () => {
+  const header = () => document.querySelector('[data-slot="table-head"]');
+
+  it('scrolls away with the rows unless the caller pins it', () => {
+    renderTable();
+
+    expect(header()).not.toHaveClass('sticky');
+  });
+
+  it('stays in place while the rows scroll under it', () => {
+    renderTable({ stickyHeader: true });
+
+    expect(header()).toHaveClass('sticky');
   });
 });

@@ -12,7 +12,7 @@ import { cn } from '@irene/ui/cn';
  *
  * @param props.className - Sets the size and the colour, which default to the text size and the primary.
  */
-function AkSpinner({ className, ...props }: Omit<ComponentProps<typeof AkIcon>, 'name'>) {
+function AkSpinner({ className, ...props }: Readonly<Omit<ComponentProps<typeof AkIcon>, 'name'>>) {
   return (
     <AkIcon
       name="lucide:loader-circle"

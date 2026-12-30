@@ -6,7 +6,7 @@ import { type ComponentProps } from 'react';
 import { AkTabs, AkTabsBadge, AkTabsContent, AkTabsList, AkTabsTrigger } from '@irene/ui/ak-tabs';
 
 type RenderTabsOptions = ComponentProps<typeof AkTabs> & {
-  variant?: ComponentProps<typeof AkTabsList>['variant'];
+  variant?: NonNullable<ComponentProps<typeof AkTabsList>['variant']>;
 };
 
 const renderTabs = ({ variant, ...props }: RenderTabsOptions = {}) =>
