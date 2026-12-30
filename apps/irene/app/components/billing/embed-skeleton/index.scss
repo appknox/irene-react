@@ -1,0 +1,99 @@
+/* The background and height PageWrapper gives a dashboard page, which the React screen draws itself. */
+.page {
+  width: 100%;
+  min-height: calc(100vh - 56px);
+  background-color: var(--background-light);
+  padding: 16px 24px 24px 24px;
+  box-sizing: border-box;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* The heading card, which carries the page's name and the line under it. */
+.header-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 20px;
+  background-color: var(--background-main);
+  border: 1px solid var(--border-color-1);
+  border-radius: 4px;
+  box-shadow: var(--box-shadow-3);
+  box-sizing: border-box;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+  padding: 21px;
+  background-color: var(--background-main);
+  border: 1px solid var(--border-color-1);
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* The four figures of the subscription, which fall to two columns and then one as the page narrows. */
+.figure-grid {
+  display: grid;
+  gap: 21px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.table {
+  border: 1px solid var(--border-color-1);
+  border-radius: 4px;
+}
+
+/* The row of column names, which the table shades. */
+.table-header {
+  background-color: var(--neutral-grey-100);
+}
+
+.table-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-color-1);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.table-cell {
+  flex: 1;
+}
+
+@media (max-width: 1024px) {
+  .figure-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .figure-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

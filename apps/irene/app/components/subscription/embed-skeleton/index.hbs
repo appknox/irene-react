@@ -1,0 +1,29 @@
+{{!
+  The subscription page while the React bundle is on its way: the heading band
+  and the four figures below it, in the one block the screen draws them in.
+
+  Drawn the moment the route is entered, so the wait has a picture from the
+  first paint rather than after a bundle has been fetched and parsed. The React
+  screen takes the whole thing down once it has content.
+}}
+<div local-class='page' data-test-subscription-embed-skeleton>
+  <div local-class='card'>
+    <div local-class='card-heading'>
+      <AkSkeleton @width='8rem' @height='20px' />
+
+      <AkSkeleton @width='26rem' @height='14px' />
+    </div>
+
+    <div local-class='card-body'>
+      <div local-class='figure-grid'>
+        {{#each this.figures}}
+          <div local-class='figure-tile'>
+            <AkSkeleton @width='8rem' @height='14px' />
+
+            <AkSkeleton @width='5rem' @height='20px' />
+          </div>
+        {{/each}}
+      </div>
+    </div>
+  </div>
+</div>
