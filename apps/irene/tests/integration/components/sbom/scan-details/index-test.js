@@ -832,7 +832,6 @@ module('Integration | Component | sbom/scan-details', function (hooks) {
 
         await render(TEMPLATE);
 
-        // The API returns components here: none may show for an unfinished run.
         assert.dom(selectors.sbomComponentRow).doesNotExist();
         assert.dom(selectors.componentSearchInput).doesNotExist();
 

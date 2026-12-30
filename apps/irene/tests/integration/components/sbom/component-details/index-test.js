@@ -5,6 +5,10 @@ import { setupIntl } from 'ember-intl/test-support';
 import { setupRenderingTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 
+const selectors = {
+  title: '[data-test-sbomComponentDetails-headerTitleValue]',
+};
+
 module('Integration | Component | sbom/component-details', function (hooks) {
   setupRenderingTest(hooks);
   setupMirage(hooks);
@@ -74,9 +78,7 @@ module('Integration | Component | sbom/component-details', function (hooks) {
         <Sbom::ComponentDetails @sbomComponent={{this.sbomComponent}} />
       `);
 
-      assert
-        .dom('[data-test-sbomComponentDetails-headerTitleValue]')
-        .hasText(title);
+      assert.dom(selectors.title).hasText(title);
     }
   );
 });

@@ -170,7 +170,6 @@ module(
       'it labels unsupported findings as not supported, not inconclusive',
       [
         [{ unknown_count: 1, unsupported_count: 1 }],
-        // Scans stored before `unsupported_count` existed.
         [{ unknown_count: 1, verdict: ReachabilityVerdict.UNSUPPORTED }],
       ],
       async function (assert, [counts]) {

@@ -1,10 +1,4 @@
-/**
- * Query params for opening a scan from a listing. Ember remembers the last
- * params per scan, so without this a reopened scan would restore the old tab
- * and filters instead of landing on Reachability insights.
- *
- * Values match the scan-details controller defaults, which keeps the URL clean.
- */
+/** The scan-details controller defaults, passed so Ember does not restore the scan's last tab and filters. */
 export const SBOM_SCAN_LANDING_QUERY = {
   tab: null,
   view_type: 'tree',

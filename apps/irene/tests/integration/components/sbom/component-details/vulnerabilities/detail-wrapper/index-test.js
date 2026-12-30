@@ -1,4 +1,4 @@
-import { click, render } from '@ember/test-helpers';
+import { click, findAll, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
@@ -296,8 +296,8 @@ module(
 
         assert.dom(selectors.sourceLink).exists({ count: 2 });
 
-        const texts = this.element.querySelectorAll(selectors.sourceText);
-        const links = this.element.querySelectorAll(selectors.sourceLink);
+        const texts = findAll(selectors.sourceText);
+        const links = findAll(selectors.sourceLink);
 
         assert
           .dom(texts[0])

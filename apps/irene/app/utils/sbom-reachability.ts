@@ -73,8 +73,7 @@ export function unresolvedReachabilityCounts(
 ): { inconclusive: number; unsupported: number } {
   const total = reachability?.unknown_count ?? 0;
 
-  // Older scans have no `unsupported_count`. Inconclusive outranks unsupported
-  // in the rollup, so an unsupported component has only unsupported findings.
+  // Older scans have no `unsupported_count`; their UNSUPPORTED verdict means every finding is unsupported.
   const unsupported =
     reachability?.unsupported_count ??
     (reachability?.verdict === ReachabilityVerdict.UNSUPPORTED ? total : 0);

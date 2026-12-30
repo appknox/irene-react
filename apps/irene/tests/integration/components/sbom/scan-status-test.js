@@ -7,6 +7,8 @@ import { module, test } from 'qunit';
 
 import { ReachabilityScanStatus, SbomScanStatus } from 'irene/models/sbom-file';
 
+const selectors = { status: '[data-test-sbom-scanStatus]' };
+
 module('Integration | Component | sbom/scan-status', function (hooks) {
   setupRenderingTest(hooks);
   setupMirage(hooks);
@@ -79,7 +81,7 @@ module('Integration | Component | sbom/scan-status', function (hooks) {
       `);
 
       assert
-        .dom('[data-test-sbom-scanStatus]')
+        .dom(selectors.status)
         .hasText(t(`chipStatus.${label}`))
         .hasClass(RegExp(`ak-chip-color-${color}`));
     }

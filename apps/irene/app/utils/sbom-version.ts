@@ -11,22 +11,21 @@ function parseVersion(version?: string | null) {
   );
 }
 
-/**
- * True only when `version` is certainly older than `latest`. Versions that
- * cannot be compared (dates, hashes, four segments) are never called outdated.
- */
+/** Dates, hashes and four-segment versions cannot be compared, so they are never outdated. */
 export function isOutdatedVersion(
   version?: string | null,
   latest?: string | null
 ): boolean {
-  if (semver.valid(version) && semver.valid(latest)) {
-    return semver.lt(version as string, latest as string);
+  const validVersion = semver.valid(version);
+  const validLatest = semver.valid(latest);
+
+  if (validVersion && validLatest) {
+    return semver.lt(validVersion, validLatest);
   }
 
   const current = parseVersion(version);
   const newest = parseVersion(latest);
 
-  // Suffixes such as `-jre` are not pre-releases, so for padded versions only
-  // the numbers decide.
+  // A suffix such as `-jre` is not a pre-release, so only the numbers are compared.
   return Boolean(current && newest && current.compareMain(newest) < 0);
 }

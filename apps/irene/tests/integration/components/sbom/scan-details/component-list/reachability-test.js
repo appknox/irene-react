@@ -180,7 +180,7 @@ module(
     );
 
     test('it shows the reason on hover for an unsupported component', async function (assert) {
-      const summary = 'This app build is encrypted.';
+      const summary = faker.lorem.sentence();
 
       setupCell(this, {
         fileAttrs: { reachability_status: ReachabilityScanStatus.COMPLETED },

@@ -21,6 +21,7 @@ interface AdvisorySource {
   advisories?: SbomAdvisory[] | null;
 }
 
+/** The backend sends a GitHub advisory's CVE id only in `advisories`, as `CVE: CVE-2013-4437`. */
 function cveIdOf({ vulnerabilityId, advisories }: AdvisorySource) {
   const candidates = [
     vulnerabilityId,
@@ -38,12 +39,7 @@ function cveIdOf({ vulnerabilityId, advisories }: AdvisorySource) {
   return null;
 }
 
-/**
- * Exact advisory pages for a vulnerability: GitHub for a GHSA id, NVD for a
- * CVE id, both when it has both. The CVE id of a GitHub advisory is only sent
- * in `advisories` ("CVE: CVE-2013-4437"). Ids from any other source keep the
- * general source link sent by the backend.
- */
+/** Links a GHSA id to GitHub and a CVE id to NVD; any other id keeps the backend's `sourceUrl`. */
 export function sbomAdvisoryLinks(source: AdvisorySource): SbomAdvisoryLink[] {
   const id = source.vulnerabilityId?.trim() ?? '';
   const cveId = cveIdOf(source);

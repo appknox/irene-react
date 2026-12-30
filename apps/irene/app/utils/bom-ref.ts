@@ -4,10 +4,7 @@ interface BomRefItem {
   version?: string | null;
 }
 
-/**
- * Splits a bom-ref (`<ecosystem>::<group>:<name>`) into its ecosystem and group.
- * Swift packages are named by repository: `swift::github.com/<owner>/<name>`.
- */
+/** Reads `<ecosystem>::<group>:<name>`, or `swift::github.com/<owner>/<name>` for Swift. */
 export function parseBomRef(bomRef?: string | null) {
   const ref = bomRef ?? '';
   const ecosystem = ref.split(':')[0] ?? '';

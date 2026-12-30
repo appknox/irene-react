@@ -150,7 +150,6 @@ module(
           { sources: ['NVD', 'GitHub Security Advisory'] },
           'NVD, GitHub Security Advisory',
         ],
-        // Alerts sent before the API had `sources`
         [{ ghsa_ids: ['CVE-2026-1111'] }, 'NVD'],
         [
           { ghsa_ids: ['GHSA-aaaa-bbbb-cccc', 'GHSA-dddd-eeee-ffff'] },

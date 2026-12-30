@@ -58,7 +58,6 @@ export default class SbomComponentDetailsSummaryReachabilityComponent extends Co
       },
     ];
 
-    // Rare, so it is only listed when it applies.
     if (unresolved.unsupported > 0) {
       items.push({
         key: 'unsupported',
