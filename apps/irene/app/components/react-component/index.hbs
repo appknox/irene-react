@@ -1,3 +1,32 @@
-<div ...attributes {{react-component name=@name props=@props}}>
-  {{yield}}
-</div>
+{{#if this.hasFailed}}
+  <AkStack
+    ...attributes
+    @direction='column'
+    @alignItems='center'
+    @justifyContent='center'
+    @spacing='2'
+    @width='full'
+    class='p-3'
+    role='alert'
+    data-test-reactComponent-failure
+  >
+    <AkTypography data-test-reactComponent-failureText>
+      {{t 'errorCouldNotLoadData'}}
+    </AkTypography>
+
+    <AkButton
+      @variant='outlined'
+      {{on 'click' this.reload}}
+      data-test-reactComponent-reloadBtn
+    >
+      {{t 'cyod.viewer.retry'}}
+    </AkButton>
+  </AkStack>
+{{else}}
+  <div
+    ...attributes
+    {{react-component name=@name props=@props onFail=this.showFailure}}
+  >
+    {{yield}}
+  </div>
+{{/if}}

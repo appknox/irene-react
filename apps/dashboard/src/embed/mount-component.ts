@@ -36,6 +36,13 @@ export interface ComponentMountOptions {
   onReady?: () => void;
 
   /**
+   * Called when the page cannot be drawn: its code could not be fetched, or it
+   * threw where nothing caught it. React has emptied the element by then, so
+   * the host says so in its place.
+   */
+  onFail?: () => void;
+
+  /**
    * Asks the host to open an address itself.
    *
    * A screen that spans several of the host's own routes calls this when it
@@ -101,14 +108,19 @@ export function mountIreneComponent(
 
   element.dataset.reactRoot = '';
 
-  const root: Root = createRoot(element);
+  const { onReady, onFail } = options;
+
+  const root: Root = createRoot(element, {
+    onUncaughtError: (error) => {
+      reportError(error);
+      onFail?.();
+    },
+  });
 
   /*
     A page with a placeholder of its own draws the whole wait, so Suspense shows it. Otherwise
     `onReady` means the host is keeping its own up, and Suspense is handed nothing to draw.
   */
-  const { onReady } = options;
-
   let fallback: ReactNode = null;
 
   if (ownSkeleton) {

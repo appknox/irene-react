@@ -1,6 +1,6 @@
 import { waitFor } from '@testing-library/react';
 import { act, lazy } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mountIreneComponent } from './mount-component';
 import type { EmbeddablePage } from './pages';
@@ -30,9 +30,20 @@ vi.mock('./pages', async () => {
     return isReading ? null : 'read';
   };
 
+  /* Draws, then fails when it is handed new props. */
+  const BreakingPage = ({ isBroken }: Record<string, unknown>) => {
+    if (isBroken) {
+      throw new Error('the page broke');
+    }
+
+    return 'whole';
+  };
+
   const pages = new Map<string, EmbeddablePage>([
     ['TestPage', lazy(async () => ({ default: TestPage }))],
     ['ReadingPage', lazy(async () => ({ default: ReadingPage }))],
+    ['MissingPage', lazy(() => Promise.reject(new Error('the chunk is gone')))],
+    ['BreakingPage', lazy(async () => ({ default: BreakingPage }))],
   ]);
 
   return {
@@ -187,5 +198,53 @@ describe('a host that draws the placeholder itself', () => {
     });
 
     expect(element.querySelector('[data-test-embed-page-skeleton]')).toBeNull();
+  });
+});
+
+describe('a screen that cannot be drawn', () => {
+  const report = vi.fn();
+
+  /* `act` keeps an uncaught error for itself, so these mount outside it, as a host does. */
+  beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
+    vi.stubGlobal('reportError', report);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    report.mockReset();
+  });
+
+  /* A deploy takes the old chunks away from a document that is still open. */
+  it('tells the host when its code cannot be fetched, rather than leaving the placeholder up', async () => {
+    const element = document.createElement('div');
+    const onReady = vi.fn();
+    const onFail = vi.fn();
+
+    mountIreneComponent(element, { name: 'MissingPage', onReady, onFail });
+
+    await waitFor(() => expect(onFail).toHaveBeenCalledOnce());
+
+    expect(onReady).not.toHaveBeenCalled();
+    expect(report).toHaveBeenCalledWith(expect.objectContaining({ message: 'the chunk is gone' }));
+  });
+
+  it('tells the host when it breaks after it was drawn, rather than leaving an empty page', async () => {
+    const element = document.createElement('div');
+    const onFail = vi.fn();
+
+    const mounted = mountIreneComponent(element, {
+      name: 'BreakingPage',
+      onReady: vi.fn(),
+      onFail,
+    });
+
+    await waitFor(() => expect(element.textContent).toBe('whole'));
+
+    expect(onFail).not.toHaveBeenCalled();
+
+    mounted.update({ isBroken: true });
+
+    await waitFor(() => expect(onFail).toHaveBeenCalledOnce());
   });
 });

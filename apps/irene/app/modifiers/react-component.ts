@@ -6,8 +6,11 @@ import type RouterService from '@ember/routing/router-service';
 import ENV from 'irene/config/environment';
 import {
   loadReactEmbed,
+  type EmbedComponentOptions,
   type EmbedMountedComponent,
 } from 'irene/utils/react-embed';
+
+import type LoggerService from 'irene/services/logger';
 
 interface ReactComponentArgs {
   /** Which React component to render. */
@@ -15,6 +18,14 @@ interface ReactComponentArgs {
 
   /** What to render it with. */
   props?: Record<string, unknown>;
+
+  /** Called when the component cannot be drawn, so the caller can say so in its place. */
+  onFail?: () => void;
+}
+
+interface MountOptions extends EmbedComponentOptions {
+  /** Called when the other app fails to fetch or draw the component. */
+  onFail?: () => void;
 }
 
 interface ReactComponentModifierSignature {
@@ -31,6 +42,7 @@ interface ReactComponentModifierSignature {
  */
 export default class ReactComponentModifier extends Modifier<ReactComponentModifierSignature> {
   @service declare router: RouterService;
+  @service declare logger: LoggerService;
 
   #component?: EmbedMountedComponent;
   #loading = false;
@@ -78,7 +90,13 @@ export default class ReactComponentModifier extends Modifier<ReactComponentModif
 
     registerDestructor(this, () => this.#component?.destroy());
 
-    void loadReactEmbed().then(({ mountIreneComponent }) => {
+    const fail = () => {
+      if (!isDestroyed(this)) {
+        named.onFail?.();
+      }
+    };
+
+    const mount = loadReactEmbed().then(({ mountIreneComponent }) => {
       if (isDestroyed(this)) {
         return;
       }
@@ -93,12 +111,13 @@ export default class ReactComponentModifier extends Modifier<ReactComponentModif
 
       element.append(container);
 
-      this.#component = mountIreneComponent(container, {
+      const options: MountOptions = {
         name: named.name,
         props: named.props,
         config: this.buildConfig(),
         version: String(ENV.version),
         onReady: () => this.#takeDownPlaceholder(element, container),
+        onFail: fail,
 
         /*
           A screen may cover several of this app's routes. When it opens one this app
@@ -111,7 +130,14 @@ export default class ReactComponentModifier extends Modifier<ReactComponentModif
             this.router.transitionTo(address);
           }
         },
-      });
+      };
+
+      this.#component = mountIreneComponent(container, options);
+    });
+
+    mount.catch((error: unknown) => {
+      this.logger.error(error);
+      fail();
     });
   }
 }

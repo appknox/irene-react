@@ -66,14 +66,15 @@ if (account.isPending) {
 
 `mountIreneComponent` takes:
 
-| Option       | Meaning                                                                        |
-| ------------ | ------------------------------------------------------------------------------ |
-| `name`       | Which screen, by its key in `EMBEDDABLE_PAGES`                                 |
-| `props`      | Passed through to the screen; `update(props)` re-renders without remounting    |
-| `config`     | irene's resolved runtime config, read through `@irene/config`                  |
-| `version`    | The host's build, so a new one is not served the last one's stylesheet         |
-| `onReady`    | Present means the host is drawing the wait. Called once the screen has content |
-| `onNavigate` | Asks the host to transition — for a link **out** of the screen                 |
+| Option       | Meaning                                                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `name`       | Which screen, by its key in `EMBEDDABLE_PAGES`                                                                                     |
+| `props`      | Passed through to the screen; `update(props)` re-renders without remounting                                                        |
+| `config`     | irene's resolved runtime config, read through `@irene/config`                                                                      |
+| `version`    | The host's build, so a new one is not served the last one's stylesheet                                                             |
+| `onReady`    | Present means the host is drawing the wait. Called once the screen has content                                                     |
+| `onFail`     | Called when the screen cannot be drawn: its code could not be fetched, or it broke. irene shows a message and a Retry in its place |
+| `onNavigate` | Asks the host to transition: out of the screen, or between its own routes                                                          |
 
 ### Configuration
 
@@ -83,18 +84,39 @@ side never reads it directly: `vite.embed.config.ts` maps it onto
 needs a new irene env key adds it to `CONFIG_KEYS` in `packages/config` — which
 `parity.test.ts` guards — and touches nothing here.
 
-### `onNavigate` is for leaving, not for moving around
+### Who makes a move between the host's routes
 
 A screen may span several of the host's routes — a list and the page about one
-of its rows, say. Moving between those is the screen's own business: it draws
-the page and writes the address, pushing when it crosses one of the host's route
-boundaries so Back returns to the list. Handing that back to the host would make
-it swap templates and mount the screen again from nothing.
+of its rows, say. There are two ways to move between them, and a screen picks
+one.
 
-`onNavigate` is for an address this screen has no route for at all — a link to a
-page still on Ember. `openThroughHost` in `ember-bridge/host-navigation.ts` is
-the click handler for it; it keeps the anchor real, so a modifier-click still
-opens a tab.
+**The screen moves by itself.** It draws the page and writes the address,
+pushing when it crosses one of the host's route boundaries (`hostRouteOf`) so
+Back returns to the list. The host is not told: it keeps the one mount, and its
+router stays on the route the screen was opened from. This is the default. Use
+it where the host needs nothing from the move: it records no trail for these
+pages, keeps no state of theirs that another page returns to, and links into
+them from nowhere while they are open.
+
+**The host makes the move.** Each page's `beforeLoad` asks the host for the
+address through `requestHostNavigation` and never settles, so the screen draws
+and writes nothing before the host takes it down and mounts it again at the next
+page. It costs a mount, and the screen has to leave the host whatever the host
+returns to. Use it where the host's router has to know which page is open: its
+routes record the trail, its controllers hold the view a link returns to, or its
+sidebar and notifications open these pages while the screen is up. A router
+that still believes it is on the old route drops a request for that route and
+draws the wrong trail.
+
+SBOM does the second, because irene still owns its trail and its routes. The
+rule is in `pages/sbom/host-crossing.ts`, and `pages/sbom/README.md` says what
+it takes. Moves the host cannot tell apart, such as a tab of the same record,
+stay with the screen there too.
+
+Either way, an address the screen has no route for at all — a link to a page
+still on Ember — goes to the host. `openThroughHost` in
+`ember-bridge/host-navigation.ts` is the click handler for it; it keeps the
+anchor real, so a modifier-click still opens a tab.
 
 ## Declaring a screen
 

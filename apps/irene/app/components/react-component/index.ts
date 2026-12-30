@@ -1,4 +1,7 @@
 import Component from '@glimmer/component';
+import { action } from '@ember/object';
+import { service } from '@ember/service';
+import { tracked } from '@glimmer/tracking';
 
 export interface ReactComponentSignature {
   Element: HTMLDivElement;
@@ -28,8 +31,26 @@ export interface ReactComponentSignature {
  * has content — its bundle fetched and its data loaded. One placeholder covers
  * the whole wait that way, rather than this one being swapped for that app's
  * own halfway through.
+ *
+ * Where the screen cannot be drawn, because its files could not be fetched or it
+ * broke, a message takes its place. The document is loaded again on Retry: after
+ * a deploy the one that is open asks for files that are gone.
  */
-export default class ReactComponent extends Component<ReactComponentSignature> {}
+export default class ReactComponent extends Component<ReactComponentSignature> {
+  @service('browser/window') declare window: Window;
+
+  @tracked hasFailed = false;
+
+  @action
+  showFailure() {
+    this.hasFailed = true;
+  }
+
+  @action
+  reload() {
+    this.window.location.reload();
+  }
+}
 
 declare module '@glint/environment-ember-loose/registry' {
   export default interface Registry {
