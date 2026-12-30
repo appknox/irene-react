@@ -1,5 +1,4 @@
 import { akMT } from '@irene/translations/intl';
-import { AkChip } from '@irene/ui/ak-chip';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTypography } from '@irene/ui/ak-typography';
 
@@ -14,7 +13,29 @@ const LEVEL_MEANINGS = [
 ] as const;
 
 /**
+ * The level of this asset and what it stands for. Left out where the asset has none.
+ *
+ * @param props.level - The level of the asset, or null where it has none.
+ */
+export function NistLevelOfAsset({ level }: Readonly<{ level: number | null }>) {
+  const meaning = level === null ? undefined : LEVEL_MEANINGS[level];
+
+  if (meaning === undefined) {
+    return null;
+  }
+
+  return (
+    <AkTypography breakWord>
+      <strong>{akMT('sbomModule.cbom.quantum.nist.ofAsset', { level })}</strong> {akMT(meaning)}
+    </AkTypography>
+  );
+}
+
+/**
  * What the levels of NIST stand for, with the one of this asset marked.
+ *
+ * The bold of that row is set on its cells, because the styles of the Ember app give every
+ * cell a weight of its own.
  *
  * @param props.level - The level of the asset, or null where it has none.
  */
@@ -44,7 +65,7 @@ export function NistLevels({ level }: Readonly<{ level: number | null }>) {
 
         <table className="w-full text-left text-md">
           <thead>
-            <tr className="bg-neutral-100 text-foreground-muted">
+            <tr className="border-b border-border bg-neutral-100 text-foreground-muted">
               <th scope="col" className="w-24 px-2.75 py-2 font-semibold">
                 {akMT('sbomModule.cbom.quantum.nist.level')}
               </th>
@@ -56,35 +77,26 @@ export function NistLevels({ level }: Readonly<{ level: number | null }>) {
           </thead>
 
           <tbody>
-            {LEVEL_MEANINGS.map((meaning, value) => {
-              const isOfAsset = value === level;
-
-              return (
-                <tr
-                  key={meaning}
-                  aria-current={isOfAsset || undefined}
+            {LEVEL_MEANINGS.map((meaning, value) => (
+              <tr
+                key={meaning}
+                aria-current={value === level || undefined}
+                className="group/level border-b border-border aria-[current=true]:bg-neutral-100"
+              >
+                <td
                   className="
-                    border-b border-border
-                    aria-[current=true]:bg-neutral-50 aria-[current=true]:font-semibold
+                    px-2.75 py-2 align-top font-mono
+                    group-aria-[current=true]/level:font-semibold
                   "
                 >
-                  <td className="px-2.75 py-2 align-top font-mono">{value}</td>
+                  {value}
+                </td>
 
-                  <td className="px-2.75 py-2">
-                    <span className="mr-2">{akMT(meaning)}</span>
-
-                    {isOfAsset && (
-                      <AkChip
-                        variant="outlined"
-                        size="small"
-                        label={akMT('sbomModule.cbom.quantum.nist.current')}
-                        className="inline-flex"
-                      />
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
+                <td className="px-2.75 py-2 group-aria-[current=true]/level:font-semibold">
+                  {akMT(meaning)}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

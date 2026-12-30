@@ -71,6 +71,8 @@ Two layers, deliberately separate:
   --color-teal-500: #139ab5;
 
   --color-purple-50: #f7f3ff;
+  --color-purple-100: #efe9fd;
+  --color-purple-600: #6a3fd1;
   --color-purple-900: #3e0e8c;
 
   /* ---------------------------------------------------------------------
@@ -148,6 +150,10 @@ Two layers, deliberately separate:
   /* The beta tag. */
   --color-beta: var(--color-blue-800);
   --color-beta-surface: var(--color-blue-100);
+
+  /* What a quantum computer could break: a warning for later, so not in the red of what is weak today. */
+  --color-quantum-vulnerable: var(--color-purple-600);
+  --color-quantum-vulnerable-surface: var(--color-purple-100);
 
   /* What StoreKnox marks a suspected copy with: brand abuse in blue, a fake app in crimson. */
   --color-brand-abuse: #114db5;

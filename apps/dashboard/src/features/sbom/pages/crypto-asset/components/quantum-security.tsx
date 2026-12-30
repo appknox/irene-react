@@ -1,13 +1,13 @@
 import { akMT } from '@irene/translations/intl';
-import { AkChip } from '@irene/ui/ak-chip';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiCryptoAssetDetail, ApiCryptoReference } from '@irene/api/services/sbom';
 
-import { quantumResistanceLabel, quantumStatusLabel } from '@/features/sbom/pages/cbom/labels';
+import { AssetQuantumChip } from '@/features/sbom/pages/cbom/components/asset-chips';
+import { quantumVerdict } from '@/features/sbom/pages/cbom/labels';
 import { quantumMeaningOf } from '@/features/sbom/pages/cbom/meanings';
 
 import { DetailSection } from './detail-section';
-import { NistLevels } from './nist-levels';
+import { NistLevelOfAsset, NistLevels } from './nist-levels';
 import { ReferenceLink } from './references';
 
 /* The document behind the levels, for a result whose own texts are missing. */
@@ -29,24 +29,14 @@ export function QuantumSecurity({ asset }: Readonly<{ asset: ApiCryptoAssetDetai
   return (
     <DetailSection
       title={akMT('sbomModule.cbom.column.quantum')}
-      rating={
-        <AkChip
-          variant="outlined"
-          size="small"
-          label={quantumResistanceLabel(asset)}
-          labelColor="textSecondary"
-          className="border-border uppercase"
-          data-test-crypto-asset-quantum={asset.quantum_status}
-        />
-      }
+      rating={<AssetQuantumChip asset={asset} />}
     >
       <div className="flex flex-col gap-3 p-3.5">
         <AkTypography breakWord>
-          <strong>
-            {akMT('sbomModule.cbom.quantum.verdict', { verdict: quantumStatusLabel(asset) })}
-          </strong>{' '}
-          {texts?.explanation ?? quantumMeaningOf(asset)}
+          <strong>{quantumVerdict(asset)}</strong> {texts?.explanation ?? quantumMeaningOf(asset)}
         </AkTypography>
+
+        <NistLevelOfAsset level={asset.quantum_level} />
 
         {texts && texts.advice !== '' && <AkTypography breakWord>{texts.advice}</AkTypography>}
 

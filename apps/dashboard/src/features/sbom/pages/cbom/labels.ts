@@ -95,6 +95,29 @@ export function quantumStatusLabel({
 }
 
 /**
+ * The verdict on an asset as the sentence its explanation starts with, in the active language.
+ *
+ * On its own, "Safe" or "Vulnerable" reads as the strength of today, so these two name what
+ * they are about.
+ *
+ * @param asset - The asset it is about.
+ * @returns The sentence for it.
+ */
+export function quantumVerdict(
+  asset: Pick<ApiCryptoAsset, 'asset_type' | 'quantum_status'>
+): string {
+  if (asset.quantum_status === 'safe') {
+    return akMT('sbomModule.cbom.quantum.verdict.safe');
+  }
+
+  if (asset.quantum_status === 'vulnerable') {
+    return akMT('sbomModule.cbom.quantum.verdict.vulnerable');
+  }
+
+  return akMT('sbomModule.cbom.quantum.verdict.other', { verdict: quantumStatusLabel(asset) });
+}
+
+/**
  * How an asset holds up against a quantum computer, on one line and in the active language.
  *
  * @param asset - The asset it is about.

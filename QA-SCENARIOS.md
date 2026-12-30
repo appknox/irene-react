@@ -362,6 +362,7 @@ An Ember page, `/dashboard/sbom/apps/<app>/scans/<file>/crypto-assets/<id>`, dra
 | ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | Read an asset          | Press a row of the CBOM list                                 | What it is, an overview, where it was found and how strong it is today                      |
 | Quantum Security       | Press the second tab                                         | The verdict, the NIST level among all six, and what to move to; the URL gains `tab=quantum` |
+| Colour of the level    | That tab of a safe, a vulnerable and a weak asset            | Green, purple and grey; the level is also said in words and its row is grey and bold        |
 | Reload and Back        | Reload on the second tab, then press Back                    | The same tab; Back goes to the list, not to the first tab                                   |
 | Found in many places   | A hash such as SHA-256 in a large app                        | Each different call once, with how often it is made; the rest behind "Show More"            |
 | In a library           | An asset whose source is a library                           | A request to send to the library's makers, with a button that copies it                     |

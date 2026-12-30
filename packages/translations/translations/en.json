@@ -2427,7 +2427,11 @@
         "unknown": "Unknown",
         "dependsOnServer": "Depends on server",
         "level": "Level {level}",
-        "verdict": "{verdict}.",
+        "verdict": {
+          "safe": "Quantum-safe.",
+          "vulnerable": "Quantum-vulnerable.",
+          "other": "{verdict}."
+        },
         "nist": {
           "title": "What the NIST quantum security level means",
           "description": "NIST does not rate post-quantum strength in bits. It defines five security strength categories, each anchored to a well-understood reference: breaking the algorithm must be at least as hard, for classical and quantum attackers alike, as breaking that reference. Higher is stronger.",
@@ -2439,7 +2443,7 @@
           "level3": "A key search on AES-192.",
           "level4": "A collision search on SHA-384.",
           "level5": "A key search on AES-256.",
-          "current": "This asset",
+          "ofAsset": "NIST quantum security level {level}:",
           "informational": "Informational: this does not affect the Current Strength rating."
         }
       },

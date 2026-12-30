@@ -20,6 +20,7 @@ import {
 } from '@tests/factories';
 
 import { isScreenHeld, setHostDrawsTheWait } from '@/embed/screen-wait';
+import { quantumResistanceLabel } from '@/features/sbom/pages/cbom/labels';
 import { cryptoAssetOptions } from '@/queries/sbom';
 import { renderWithProviders } from '@tests/render';
 import { mockCryptoAsset } from '@tests/sbom';
@@ -579,7 +580,10 @@ describe('the quantum security resistance', () => {
       `${akMT('sbomModule.cbom.quantum.level', { level: 0 })} · ${akMT('sbomModule.cbom.quantum.vulnerable')}`
     );
 
-    expect(quantum()).toHaveTextContent(guide.quantum.explanation);
+    expect(quantum()).toHaveTextContent(
+      `${akMT('sbomModule.cbom.quantum.verdict.vulnerable')} ${guide.quantum.explanation}`
+    );
+
     expect(quantum()).toHaveTextContent(guide.quantum.advice);
     expect(quantum()).toHaveTextContent(akMT('sbomModule.cbom.quantum.nist.informational'));
 
@@ -615,17 +619,79 @@ describe('the quantum security resistance', () => {
     ]);
 
     expect(rows.filter((row) => row.getAttribute('aria-current') === 'true')).toEqual([rows[3]]);
-    expect(rows[3]).toHaveTextContent(akMT('sbomModule.cbom.quantum.nist.current'));
   });
 
-  it('marks no level for an asset that has none', async () => {
-    await openPageOf(
-      mockCryptoAsset({ quantum_status: 'not_applicable', quantum_level: null }),
-      'quantum'
+  it.each([
+    [0, akMT('sbomModule.cbom.quantum.nist.level0')],
+    [5, akMT('sbomModule.cbom.quantum.nist.level5')],
+  ])('says beside the verdict what level %s of this asset stands for', async (level, meaning) => {
+    await openPageOf(mockCryptoAsset({ quantum_level: level }), 'quantum');
+
+    expect(quantum()).toHaveTextContent(
+      `${akMT('sbomModule.cbom.quantum.nist.ofAsset', { level })} ${meaning}`
+    );
+  });
+
+  it.each([
+    ['none', null],
+    ['one that is newer than this page', 6],
+  ])('states and marks no level for an asset that has %s', async (_, quantum_level) => {
+    await openPageOf(mockCryptoAsset({ quantum_status: 'safe', quantum_level }), 'quantum');
+
+    [0, 1, 2, 3, 4, 5, 6].forEach((level) =>
+      expect(quantum()).not.toHaveTextContent(
+        akMT('sbomModule.cbom.quantum.nist.ofAsset', { level })
+      )
     );
 
-    expect(quantum()).not.toHaveTextContent(akMT('sbomModule.cbom.quantum.nist.current'));
+    expect(
+      within(quantum())
+        .getAllByRole('row')
+        .filter((row) => row.hasAttribute('aria-current'))
+    ).toEqual([]);
   });
+
+  it.each([
+    ['green', 'safe', 5, 'text-success', akMT('sbomModule.cbom.quantum.verdict.safe')],
+    [
+      'purple',
+      'vulnerable',
+      0,
+      'text-quantum-vulnerable',
+      akMT('sbomModule.cbom.quantum.verdict.vulnerable'),
+    ],
+    [
+      'grey',
+      'not_applicable',
+      null,
+      'border-border',
+      akMT('sbomModule.cbom.quantum.verdict.other', {
+        verdict: akMT('sbomModule.cbom.quantum.notApplicable'),
+      }),
+    ],
+    [
+      'grey',
+      'unknown',
+      null,
+      'border-border',
+      akMT('sbomModule.cbom.quantum.verdict.other', {
+        verdict: akMT('sbomModule.cbom.quantum.unknown'),
+      }),
+    ],
+  ] as const)(
+    'rates in %s an asset that is %s',
+    async (_, quantum_status, quantum_level, color, verdict) => {
+      const asset = mockCryptoAsset({ asset_type: 'algorithm', quantum_status, quantum_level });
+
+      await openPageOf(asset, 'quantum');
+
+      expect(
+        within(quantum()).getByText(quantumResistanceLabel(asset)).closest('[data-slot="chip"]')
+      ).toHaveClass(color);
+
+      expect(within(quantum()).getByText(verdict, { selector: 'strong' })).toBeInTheDocument();
+    }
+  );
 
   it.each([
     ['algorithm', 'not_applicable', null, akMT('sbomModule.cbom.hint.quantum.notApplicable')],
