@@ -155,7 +155,7 @@ module.exports = function (environment) {
   var ENV = {
     ENVHandlerCONST: ENVHandlerCONST,
     productVersions: {
-      appknox: '26.12.3',
+      appknox: '26.12.4',
       storeknox: '26.9',
     },
     version: Date.now(),
