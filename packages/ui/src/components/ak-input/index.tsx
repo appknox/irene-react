@@ -8,6 +8,7 @@ type AkInputProps = ComponentProps<'input'> & {
   hasError?: boolean;
   errorMessage?: ReactNode;
   wrapperClassName?: string;
+  leftAdornment?: ReactNode;
   rightAdornment?: ReactNode;
 };
 
@@ -23,6 +24,8 @@ type AkInputProps = ComponentProps<'input'> & {
  * @param props.errorMessage - The message under the field.
  * @param props.className - Classes for the field itself, inside the box drawn around it.
  * @param props.wrapperClassName - Classes for the wrapper, which is what lays the field out.
+ * @param props.leftAdornment - What is drawn inside the field's leading edge, such as the icon of a
+ * search field.
  * @param props.rightAdornment - A control drawn inside the field's trailing edge, such as a
  * copy button. A password field draws its own reveal control there instead.
  */
@@ -32,6 +35,7 @@ function AkInput({
   type,
   hasError,
   errorMessage,
+  leftAdornment,
   rightAdornment,
   'aria-invalid': ariaInvalid,
   ...props
@@ -68,6 +72,12 @@ function AkInput({
           'dark:bg-input/30'
         )}
       >
+        {leftAdornment && (
+          <span data-slot="input-adornment" className="flex shrink-0 items-center pl-1.75">
+            {leftAdornment}
+          </span>
+        )}
+
         <input
           type={inputType}
           data-slot="input"

@@ -17,6 +17,15 @@ describe('rendering', () => {
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
   });
 
+  it('renders the left adornment before the field, inside the box around both', () => {
+    render(<AkInput aria-label="Search" leftAdornment={<span>icon</span>} />);
+
+    const box = screen.getByRole('textbox').closest('[data-slot="input-field"]');
+
+    expect(box?.firstElementChild).toHaveTextContent('icon');
+    expect(box?.lastElementChild).toBe(screen.getByRole('textbox'));
+  });
+
   it('renders a data attribute on the input', () => {
     render(<AkInput aria-label="Search" />);
 

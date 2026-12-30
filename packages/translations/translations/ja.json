@@ -2452,8 +2452,7 @@
         "type": "コンポーネント種別",
         "source": "ソース",
         "strength": "現在の強度",
-        "quantum": "量子セキュリティ耐性",
-        "actions": "操作"
+        "quantum": "量子セキュリティ耐性"
       },
       "filter": {
         "open": "{column}で絞り込む",
@@ -2494,9 +2493,7 @@
           "unknown": "レベルを判定するのに十分な情報をスキャンで得られませんでした。"
         }
       },
-      "searchPlaceholder": "暗号要素、コンポーネント、場所を検索",
-      "viewDetails": "{name} の詳細を表示",
-      "shownOfTotal": "暗号要素 {total, number} 件中 {shown, number} 件を表示しています。行をクリックすると詳細ページが開きます。",
+      "searchPlaceholder": "コンポーネント、場所を検索",
       "scope": "この一覧は、アプリファイル内で検出された暗号技術を示します。アプリが実行中にダウンロードまたは復号するコードはファイルに含まれないため、確認していません。",
       "incomplete": {
         "title": "不完全な結果",

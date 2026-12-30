@@ -18,7 +18,7 @@ export function CbomRowsSkeleton() {
       {Array.from({ length: 10 }, (_, index) => (
         <div
           key={index}
-          className="flex h-10 min-w-280 items-center border-b border-divider last:border-b-0"
+          className="flex h-12.5 min-w-280 items-center border-b border-divider last:border-b-0"
         >
           {Object.entries(COLUMN_WIDTHS).map(([column, width]) => (
             <div key={column} className="px-4.25" style={{ width }}>
@@ -35,16 +35,16 @@ export function CbomRowsSkeleton() {
 export function CbomSkeleton() {
   return (
     <div className="flex w-full flex-col gap-4 pt-4" data-test-cbom-skeleton>
-      <div className="w-full rounded-xs border border-border bg-background px-4.25 py-2.25">
+      <div className="w-full rounded-xs border border-border bg-background px-3.5 py-1.75">
         <AkSkeleton width="35rem" height="1.5rem" className="max-w-full" />
       </div>
 
       <div className="w-full rounded-xs border border-border bg-background">
-        <div className="px-4.25 py-3">
-          <AkSkeleton width="21.5rem" height="2.25rem" className="max-w-full" />
+        <div className="px-3.5 py-2.5">
+          <AkSkeleton width="270px" height="35px" className="max-w-full" />
         </div>
 
-        <div className="h-9 border-y border-border bg-neutral-100" />
+        <div className="h-10.75 border-y border-border bg-neutral-100" />
 
         <CbomRowsSkeleton />
       </div>

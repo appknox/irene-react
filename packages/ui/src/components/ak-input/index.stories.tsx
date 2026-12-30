@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { AkIcon } from '@irene/ui/ak-icon';
 import { AkInput } from '@irene/ui/ak-input';
 import { AkLabel } from '@irene/ui/ak-label';
 
@@ -111,6 +112,16 @@ export const Errors: Story = {
 };
 
 export const Default: Story = {};
+
+/** An icon inside the leading edge, as a search field has. */
+export const WithLeftAdornment: Story = {
+  args: {
+    type: 'search',
+    placeholder: 'Search projects',
+    leftAdornment: <AkIcon name="material-symbols:search" className="size-4.5" />,
+    className: 'pl-1.75',
+  },
+};
 
 export const Disabled: Story = { args: { disabled: true } };
 

@@ -117,6 +117,22 @@ describe('the summary bar', () => {
     ]);
   });
 
+  it('puts an icon of its own before each count, as the SBOM and AI BoM bars do', async () => {
+    mockCryptoAssetSummary();
+    mockCryptoAssets([buildCryptoAsset()]);
+    openCbom();
+
+    const bar = await screen.findByRole('list', { name: akMT('sbomModule.cbom.totalComponents') });
+
+    const icons = within(bar)
+      .getAllByRole('listitem')
+      .map((item) => item.firstElementChild)
+      .filter((first) => first instanceof SVGElement)
+      .map((icon) => icon.innerHTML);
+
+    expect(new Set(icons).size).toBe(5);
+  });
+
   it('leaves out a type the file has none of, as the AI BoM bar does', async () => {
     mockCryptoAssetSummary({ by_type: { protocol: 0 } });
     mockCryptoAssets([buildCryptoAsset()]);
@@ -221,7 +237,6 @@ describe('the list', () => {
       akMT('sbomModule.cbom.column.source'),
       akMT('sbomModule.cbom.column.strength'),
       akMT('sbomModule.cbom.column.quantum'),
-      akMT('sbomModule.cbom.column.actions'),
     ]);
   });
 
@@ -248,14 +263,16 @@ describe('the list', () => {
     ['certificate', akMT('sbomModule.cbom.assetType.certificate')],
     ['protocol', akMT('sbomModule.cbom.assetType.protocol')],
     ['key_material', akMT('sbomModule.cbom.assetType.keyMaterial')],
-  ] as const)('labels the type %s as %s', async (asset_type, label) => {
+  ] as const)('writes the type %s as plain text, %s', async (asset_type, label) => {
     const asset = buildCryptoAsset({ asset_type });
 
     mockCryptoAssetSummary();
     mockCryptoAssets([asset]);
     openCbom();
 
-    expect(within(await findRow(asset.name)).getByText(label)).toBeInTheDocument();
+    const type = within(await findRow(asset.name)).getByText(label);
+
+    expect(type.closest('[data-slot="chip"]')).toBeNull();
   });
 
   it.each([
@@ -345,12 +362,7 @@ describe('the list', () => {
     const row = await findRow(asset.name);
 
     expect(row.querySelector('img')).toBeNull();
-
-    expect(
-      within(row)
-        .getAllByRole('link')
-        .map((link) => link.getAttribute('href'))
-    ).toEqual([assetAddress(asset.id)]);
+    expect(within(row).queryByRole('link')).not.toBeInTheDocument();
   });
 
   const level = (value: number, verdict: string) =>
@@ -652,26 +664,23 @@ describe('opening an asset', () => {
     mockCryptoAssets([asset]);
     openCbom();
 
-    const row = await findRow(asset.name);
-
-    const link = within(row).getByRole('link', {
-      name: akMT('sbomModule.cbom.viewDetails', { name: asset.name }),
-    });
-
-    return { row, link, address: assetAddress(asset.id) };
+    return { row: await findRow(asset.name), address: assetAddress(asset.id) };
   }
 
-  it('has the host open its page, once, from anywhere on its row and from the arrow', async () => {
+  it('has the host open its page, once, from anywhere on its row', async () => {
     const openAddress = mockHost();
-    const { row, link, address } = await openListWith();
+    const { row, address } = await openListWith();
 
-    await userEvent.click(row);
+    await userEvent.click(within(row).getAllByRole('cell')[4]);
 
     expect(openAddress.mock.calls).toEqual([[address]]);
+  });
 
-    await userEvent.click(link);
+  it('draws nothing in a row that opens the page by itself, as on the other tabs', async () => {
+    const { row } = await openListWith();
 
-    expect(openAddress.mock.calls).toEqual([[address], [address]]);
+    expect(within(row).queryByRole('link')).not.toBeInTheDocument();
+    expect(within(row).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it.each(['{Enter}', ' '])(
@@ -712,38 +721,21 @@ describe('opening an asset', () => {
   });
 
   it.each(['Meta', 'Control', 'Shift', 'Alt'])(
-    'opens its page in a tab of its own where %s is held, as a link does',
+    'opens its page in a tab of its own where %s is held',
     async (key) => {
       const user = userEvent.setup();
       const openAddress = mockHost();
       const openTab = vi.spyOn(window, 'open').mockReturnValue(null);
-      const { row, link, address } = await openListWith();
-      const isLeftToBrowser = vi.fn<(isLeft: boolean) => void>();
 
-      /* The last to hear of a click, and what keeps the page of the test from being left. */
-      const watchClicks = (event: Event) => {
-        isLeftToBrowser(!event.defaultPrevented);
-        event.preventDefault();
-      };
+      onTestFinished(() => openTab.mockRestore());
 
-      document.addEventListener('click', watchClicks);
-
-      onTestFinished(() => {
-        document.removeEventListener('click', watchClicks);
-        openTab.mockRestore();
-      });
+      const { row, address } = await openListWith();
 
       await user.keyboard(`{${key}>}`);
       await user.click(row);
-
-      expect(openTab.mock.calls).toEqual([[address, '_blank', 'noopener']]);
-
-      /* The browser follows the arrow by itself. */
-      await user.click(link);
       await user.keyboard(`{/${key}}`);
 
-      expect(isLeftToBrowser).toHaveBeenLastCalledWith(true);
-      expect(openTab).toHaveBeenCalledOnce();
+      expect(openTab.mock.calls).toEqual([[address, '_blank', 'noopener']]);
       expect(openAddress).not.toHaveBeenCalled();
     }
   );
@@ -845,21 +837,21 @@ describe('the address of the list', () => {
 });
 
 describe('under the list', () => {
-  const footer = (shown: number, total: number) =>
-    akMT('sbomModule.cbom.shownOfTotal', { shown, total });
+  const findRange = (start: number, end: number, total: number) =>
+    screen.findByText(
+      akMT('paginationRange', { start, end, total, label: akMT('sbomModule.cbom.title') })
+    );
 
-  const queryPages = () => screen.queryByRole('button', { name: akMT('next') });
-
-  it('counts the rows, and offers no pages to a list that fits on one', async () => {
+  it('counts the rows as the other tabs do, also of a list that fits on one page', async () => {
     const assets = Array.from({ length: 18 }, () => buildCryptoAsset());
 
     mockCryptoAssetSummary();
     mockCryptoAssets(assets);
     openCbom();
-    await findRow(assets[17].name);
 
-    expect(screen.getByText(footer(18, 18))).toBeInTheDocument();
-    expect(queryPages()).not.toBeInTheDocument();
+    expect(await findRange(1, 18, 18)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: akMT('next') })).toBeDisabled();
+    expect(screen.getByRole('button', { name: akMT('previous') })).toBeDisabled();
   });
 
   it('counts the rows of the page that is open out of them all', async () => {
@@ -869,29 +861,21 @@ describe('under the list', () => {
     mockCryptoAssetSummary();
     mockCryptoAssets(assets);
     openCbom();
-    await findRow(assets[0].name);
 
-    expect(screen.getByText(footer(25, 30))).toBeInTheDocument();
+    expect(await findRange(1, 25, 30)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: akMT('next') }));
-    await findRow(assets[25].name);
 
-    expect(screen.getByText(footer(5, 30))).toBeInTheDocument();
+    expect(await findRange(26, 30, 30)).toBeInTheDocument();
   });
 
-  it('keeps the pages while the reader has chosen shorter ones', async () => {
-    const weak = Array.from({ length: 12 }, () => buildCryptoAsset({ strength: 'weak' }));
-    const secure = Array.from({ length: 18 }, () => buildCryptoAsset({ strength: 'secure' }));
-
+  it('has no pages where nothing matched', async () => {
     mockCryptoAssetSummary();
-    mockCryptoAssets([...weak, ...secure]);
-    openCbom();
-    await findRow(weak[0].name);
-    await setPageSize(10);
-    await filterBy(akMT('sbomModule.cbom.column.strength'), akMT('sbomModule.cbom.filter.weak'));
+    mockCryptoAssets([buildCryptoAsset({ strength: 'secure' })]);
+    openCbom({ strength: 'weak' });
 
-    expect(await screen.findByText(footer(10, 12))).toBeInTheDocument();
-    expect(queryPages()).toBeInTheDocument();
+    expect(await screen.findByText(akMT('sbomModule.cbom.noResults.title'))).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: akMT('next') })).not.toBeInTheDocument();
   });
 });
 

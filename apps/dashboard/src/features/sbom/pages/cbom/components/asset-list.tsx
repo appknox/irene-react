@@ -5,12 +5,10 @@ import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkPagination } from '@irene/ui/ak-pagination';
 import { AkTable } from '@irene/ui/ak-table';
-import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiCryptoAsset } from '@irene/api/services/sbom';
 import type { ApiPage } from '@irene/api/utils/pagination';
 
 import {
-  DEFAULT_PAGE_SIZE,
   PAGE_SIZES,
   type useCryptoAssetFilters,
 } from '@/features/sbom/pages/cbom/hooks/use-crypto-asset-filters';
@@ -44,16 +42,13 @@ export function AssetList({ assets, filters, assetAddress }: Readonly<AssetListP
   const { request, searchText, narrow, search, clear, openPage } = filters;
   const total = assets.data?.count ?? 0;
 
-  /* A reader who chose shorter pages keeps the control, or could not get the longer ones back. */
-  const hasPages = total > Math.min(request.limit, DEFAULT_PAGE_SIZE);
-
   return (
     <CryptoAssetFiltersContext value={{ filters: request, narrow }}>
       <CbomToolbar searchText={searchText} onSearch={search} />
 
       <AssetRows assets={assets} assetAddress={assetAddress} onClearFilters={clear} />
 
-      {hasPages && (
+      {total > 0 && (
         <AkPagination
           totalItems={total}
           limit={request.limit}
@@ -97,16 +92,11 @@ function AssetRows({ assets, assetAddress, onClearFilters }: Readonly<AssetRowsP
         <AkTable
           columns={columns}
           data={rows}
-          dense
           hoverable
           caption={akMT('sbomModule.cbom.title')}
           getRowId={(asset) => String(asset.id)}
           onRowClick={(asset, event) => openAsset(assetAddress(asset.id), event)}
-          className="
-            min-w-280
-            [&_th]:font-semibold [&_th]:text-foreground-muted
-            [&_thead_tr]:border-x-0
-          "
+          className="min-w-280 [&_th]:font-semibold [&_thead_tr]:border-x-0"
           data-test-cbom-table
         />
       </div>
@@ -114,19 +104,19 @@ function AssetRows({ assets, assetAddress, onClearFilters }: Readonly<AssetRowsP
       {isWaiting ? (
         <CbomRowsSkeleton />
       ) : (
-        <UnderTheRows assets={assets} onClearFilters={onClearFilters} />
+        <NoRowsNotice assets={assets} onClearFilters={onClearFilters} />
       )}
     </Fragment>
   );
 }
 
 /**
- * How many rows there are, or why there are none.
+ * Why there are no rows, where there are none.
  *
  * @param props.assets - The page of the list, once it was read or could not be.
  * @param props.onClearFilters - Called from the notice that nothing matched.
  */
-function UnderTheRows({
+function NoRowsNotice({
   assets,
   onClearFilters,
 }: Readonly<Pick<AssetRowsProps, 'assets' | 'onClearFilters'>>) {
@@ -134,30 +124,19 @@ function UnderTheRows({
     return <LoadErrorNotice isRetrying={assets.isFetching} onRetry={() => void assets.refetch()} />;
   }
 
-  if (assets.data.items.length === 0) {
-    return (
-      <CbomNotice
-        title={akMT('sbomModule.cbom.noResults.title')}
-        description={akMT('sbomModule.cbom.noResults.description')}
-        action={
-          <AkButton variant="outlined" onClick={onClearFilters}>
-            {akMT('clearFilters')}
-          </AkButton>
-        }
-      />
-    );
+  if (assets.data.items.length > 0) {
+    return null;
   }
 
   return (
-    <AkTypography
-      variant="body2"
-      color="textSecondary"
-      className="border-t border-border px-4.25 py-2.25"
-    >
-      {akMT('sbomModule.cbom.shownOfTotal', {
-        shown: assets.data.items.length,
-        total: assets.data.count,
-      })}
-    </AkTypography>
+    <CbomNotice
+      title={akMT('sbomModule.cbom.noResults.title')}
+      description={akMT('sbomModule.cbom.noResults.description')}
+      action={
+        <AkButton variant="outlined" onClick={onClearFilters}>
+          {akMT('clearFilters')}
+        </AkButton>
+      }
+    />
   );
 }

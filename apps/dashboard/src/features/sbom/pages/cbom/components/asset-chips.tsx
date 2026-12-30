@@ -1,13 +1,8 @@
 import type { ComponentProps } from 'react';
 
-import {
-  assetTypeLabel,
-  quantumResistanceLabel,
-  strengthLabel,
-} from '@/features/sbom/pages/cbom/labels';
-
 import { AkChip } from '@irene/ui/ak-chip';
 import { cn } from '@irene/ui/cn';
+import { quantumResistanceLabel, strengthLabel } from '@/features/sbom/pages/cbom/labels';
 
 import type {
   ApiCryptoAsset,
@@ -44,24 +39,6 @@ const QUANTUM_LOOKS = {
   not_applicable: NO_QUANTUM_VERDICT,
   unknown: NO_QUANTUM_VERDICT,
 } as const satisfies Record<ApiCryptoQuantumStatus, ChipLook>;
-
-/**
- * What kind of cryptography an asset is.
- *
- * @param props.asset - The asset it is about.
- */
-export function AssetTypeChip({ asset }: Readonly<{ asset: Pick<ApiCryptoAsset, 'asset_type'> }>) {
-  return (
-    <AkChip
-      variant="outlined"
-      size="small"
-      label={assetTypeLabel(asset.asset_type)}
-      labelColor="textSecondary"
-      className="border-border tracking-wide uppercase"
-      data-test-cbom-asset-type
-    />
-  );
-}
 
 /**
  * How an asset holds up against today's attacks.

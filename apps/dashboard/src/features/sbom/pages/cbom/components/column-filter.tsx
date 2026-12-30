@@ -59,7 +59,7 @@ export function ColumnFilter<TValue extends string>({
         )}
         data-test-cbom-filter
       >
-        <AkIcon name="material-symbols:filter-list" className="size-5" />
+        <AkIcon name="material-symbols:filter-list" className="size-5.25" />
       </AkPopoverTrigger>
 
       <AkFilterDropdownContent aria-label={column} className="min-w-44 overflow-hidden">

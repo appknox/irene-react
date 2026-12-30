@@ -343,9 +343,9 @@ An Ember page, `/dashboard/sbom/apps/<app>/scans/<file>`, whose third tab is dra
 | Undo a filter            | Pick "All" or "Clear Filter" in the panel of that icon       | The whole list; "Clear Filter" is there only where one is set, "Clear filters" on no match |
 | Leave a narrowed list    | Open another tab, then come back                             | The `crypto_*` params are gone and the list is whole again                                 |
 | What a column means      | Press the ⓘ of Source, Current Strength or Quantum           | What the column says, then each value and its meaning; Escape closes it                    |
-| Under the list           | A file with up to 25 assets, then one with more              | "Showing 18 of 18 cryptographic assets…"; page controls only for the second                |
-| Open an asset            | Press a row, its arrow, or Enter on it                       | Its own page, `…/crypto-assets/<id>`; Back returns to the list as it was left, at that row |
-| Open one beside the list | ⌘ or Ctrl while pressing a row or its arrow                  | The page opens in a new browser tab and the list stays                                     |
+| Under the list           | A file with up to 25 assets, then one with more              | "1-18 of 18 CBOM Components" beside the page controls, as on the other two tabs            |
+| Open an asset            | Press a row, or Enter on it                                  | Its own page, `…/crypto-assets/<id>`; Back returns to the list as it was left, at that row |
+| Open one beside the list | ⌘ or Ctrl while pressing a row                               | The page opens in a new browser tab and the list stays                                     |
 | How it was detected      | Open the section under the list                              | The tools with their versions, and what the scan could not check                           |
 | Code that was not read   | An app with packed code, such as Facebook for Android        | "Incomplete result" above the counts; which code is under "How this was detected"          |
 | Cryptography scan failed | A file whose CBOM scan failed                                | The tab says the scan did not finish; no counts, and no CBOM rows under View Report        |

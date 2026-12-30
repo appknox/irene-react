@@ -1,5 +1,4 @@
 import { akMT } from '@irene/translations/intl';
-import { AkIcon } from '@irene/ui/ak-icon';
 import { createAkTableColumns } from '@irene/ui/ak-table/helpers';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiCryptoAsset } from '@irene/api/services/sbom';
@@ -11,9 +10,8 @@ import {
   TypeHeader,
 } from './components/column-headers';
 
-import { AssetStrengthChip, AssetTypeChip } from './components/asset-chips';
-import { QuantumResistance } from './components/quantum-resistance';
-import { sourcesLabel } from './labels';
+import { AssetStrengthChip } from './components/asset-chips';
+import { assetTypeLabel, quantumResistanceLabel, sourcesLabel } from './labels';
 
 const column = createAkTableColumns<ApiCryptoAsset>();
 
@@ -21,18 +19,16 @@ const column = createAkTableColumns<ApiCryptoAsset>();
 export const COLUMN_WIDTHS = {
   name: '27%',
   type: '17%',
-  source: '13%',
+  source: '16%',
   strength: '17%',
-  quantum: '22%',
-  actions: '4%',
+  quantum: '23%',
 } as const;
 
 /**
- * The columns of the list, as the design lays them out.
+ * The columns of the list, as the design lays them out and as the SBOM and AI BoM tabs look.
  *
- * The arrow at the end is a link, so the address of an asset can be copied and opened in a tab
- * of its own. The row opens the asset too, from anywhere on it, and takes the keyboard's focus,
- * so the arrow does not take it twice.
+ * The name carries the address of the asset's page, which is how the row that was opened is
+ * found again when the reader returns.
  *
  * @param assetAddress - Gives the address of an asset's page.
  */
@@ -42,8 +38,8 @@ export const cryptoAssetColumns = (assetAddress: (assetId: number) => string) =>
       id: 'name',
       header: () => akMT('sbomModule.cbom.column.name'),
       meta: { width: COLUMN_WIDTHS.name },
-      cell: ({ getValue }) => (
-        <AkTypography tag="div" breakWord className="font-mono">
+      cell: ({ getValue, row }) => (
+        <AkTypography tag="div" breakWord data-asset-address={assetAddress(row.original.id)}>
           {getValue()}
         </AkTypography>
       ),
@@ -53,7 +49,9 @@ export const cryptoAssetColumns = (assetAddress: (assetId: number) => string) =>
       id: 'type',
       header: () => <TypeHeader />,
       meta: { width: COLUMN_WIDTHS.type },
-      cell: ({ row }) => <AssetTypeChip asset={row.original} />,
+      cell: ({ row }) => (
+        <AkTypography tag="span">{assetTypeLabel(row.original.asset_type)}</AkTypography>
+      ),
     }),
 
     column.display({
@@ -74,22 +72,8 @@ export const cryptoAssetColumns = (assetAddress: (assetId: number) => string) =>
       id: 'quantum',
       header: () => <QuantumHeader />,
       meta: { width: COLUMN_WIDTHS.quantum },
-      cell: ({ row }) => <QuantumResistance asset={row.original} />,
-    }),
-
-    column.display({
-      id: 'actions',
-      header: () => <span className="sr-only">{akMT('sbomModule.cbom.column.actions')}</span>,
-      meta: { width: COLUMN_WIDTHS.actions, align: 'right' },
       cell: ({ row }) => (
-        <a
-          href={assetAddress(row.original.id)}
-          tabIndex={-1}
-          aria-label={akMT('sbomModule.cbom.viewDetails', { name: row.original.name })}
-          className="inline-flex text-foreground-muted hover:text-foreground"
-        >
-          <AkIcon name="material-symbols:chevron-right" className="size-5" />
-        </a>
+        <AkTypography tag="span">{quantumResistanceLabel(row.original)}</AkTypography>
       ),
     }),
   ]);

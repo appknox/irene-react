@@ -6,7 +6,6 @@ interface OpeningEvent {
   ctrlKey: boolean;
   shiftKey: boolean;
   altKey: boolean;
-  target: EventTarget;
   preventDefault(): void;
 }
 
@@ -16,19 +15,14 @@ let openedAddress: string | undefined;
 /**
  * Opens the page of the asset whose row was acted on.
  *
- * The host opens it in place. With a key held it goes to a tab of its own, as a link does. The
- * arrow in the row is a link itself, which the browser follows in that case.
+ * The host opens it in place. With a key held it goes to a tab of its own, as a link does.
  *
  * @param address - Where the page of the asset is.
  * @param event - The click or the key press on the row.
  */
 export function openAsset(address: string, event: OpeningEvent) {
-  const isOnLink = event.target instanceof Element && event.target.closest('a') !== null;
-
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-    if (!isOnLink) {
-      window.open(address, '_blank', 'noopener');
-    }
+    window.open(address, '_blank', 'noopener');
 
     return;
   }
@@ -53,9 +47,9 @@ export function returnToOpenedRow(list: HTMLElement | null) {
   const address = openedAddress;
   openedAddress = undefined;
 
-  const arrow = [...list.querySelectorAll('a')].find(
-    (link) => link.getAttribute('href') === address
+  const name = [...list.querySelectorAll<HTMLElement>('[data-asset-address]')].find(
+    (candidate) => candidate.dataset.assetAddress === address
   );
 
-  arrow?.closest('tr')?.focus();
+  name?.closest('tr')?.focus();
 }

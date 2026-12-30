@@ -121,6 +121,7 @@ export const materialSymbols = [
   'integration-instructions',
   'inventory-2',
   'key',
+  'key-outline',
   'keyboard-arrow-down',
   'keyboard-arrow-up',
   'keyboard-backspace',
@@ -178,6 +179,7 @@ export const materialSymbols = [
   'stop',
   'stop-circle',
   'subdirectory-arrow-right',
+  'summarize-outline',
   'supervisor-account',
   'supervisor-account-outline',
   'support',
@@ -227,7 +229,7 @@ export const mdi = [
 ] as const;
 
 /** https://icon-sets.iconify.design/hugeicons/ */
-export const hugeicons = ['ai-brain-04', 'ai-magic', 'api', 'image-03'] as const;
+export const hugeicons = ['ai-brain-04', 'ai-magic', 'algorithm', 'api', 'image-03'] as const;
 
 /** https://icon-sets.iconify.design/fa-brands/ */
 export const faBrands = ['apple'] as const;
@@ -245,7 +247,7 @@ export const ph = ['diamonds-four'] as const;
 export const mynaui = ['frame'] as const;
 
 /** https://icon-sets.iconify.design/solar/ */
-export const solar = ['library-linear', 'play-bold'] as const;
+export const solar = ['library-linear', 'play-bold', 'shield-network-linear'] as const;
 
 /** https://icon-sets.iconify.design/iconoir/ */
 export const iconoir = ['screenshot'] as const;
