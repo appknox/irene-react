@@ -1,4 +1,4 @@
-import type { ComponentType, LazyExoticComponent } from 'react';
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
 /** What a page rendered inside a host may be handed. */
 export type EmbeddablePage = LazyExoticComponent<ComponentType<Record<string, unknown>>>;
@@ -16,7 +16,15 @@ export type EmbeddablePage = LazyExoticComponent<ComponentType<Record<string, un
   A screen that needs more than its own component — its own router for tabs,
   say — gets a file of its own in this directory and is registered from there.
 */
-export const EMBEDDABLE_PAGES = {} satisfies Record<string, EmbeddablePage>;
+export const EMBEDDABLE_PAGES = {
+  AccountSettings: lazy(async () => ({
+    default: (await import('./account-settings')).AccountSettings,
+  })),
+
+  HomePage: lazy(async () => ({
+    default: (await import('@/features/dashboard/pages/home')).HomePage,
+  })),
+} satisfies Record<string, EmbeddablePage>;
 
 /** The names a host may ask for. Read from the registry, so adding a page adds a name. */
 export type EmbeddablePageName = keyof typeof EMBEDDABLE_PAGES;
