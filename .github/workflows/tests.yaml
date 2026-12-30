@@ -143,9 +143,20 @@ jobs:
           # Fonts emitted as files rather than inlined as base64.
           ls ./*.woff2 >/dev/null
 
+      # The Ember app loads this bundle from its own assets, so an acceptance
+      # test that visits an embedded route fails without it. Built here rather
+      # than in the Ember build, whose dist is cached on the Ember tree alone
+      # and would serve a bundle built from other sources.
+      - name: Upload the bundle for the test jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: embed-dist
+          path: apps/dashboard/embed-dist
+          retention-days: 1
+
   ember-test:
     name: Ember ${{ matrix.tests.type }}
-    needs: [ember-build]
+    needs: [ember-build, embed]
     runs-on: [ubuntu-latest]
     strategy:
       fail-fast: false
@@ -195,6 +206,15 @@ jobs:
         with:
           name: ember-dist
           path: apps/irene/dist
+
+      # Where the Ember app's own assets put it, which is where its routes ask
+      # for it: `apps/irene/public/assets/embed` is not committed, so the build
+      # above carries nothing there.
+      - name: Download the embed bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: embed-dist
+          path: apps/irene/dist/assets/embed
 
       # --wmmf writes the per-module metadata the summary below reads.
       - name: Run ${{ matrix.tests.type }}
