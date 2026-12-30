@@ -24,6 +24,7 @@ import {
 } from '@tests/factories';
 
 import { mockOrganizationFeatures } from '@tests/organization';
+import { rateLimitToasts } from '@tests/rate-limit';
 import { renderAtRoute } from '@tests/render';
 import { mockSbomModule } from '@tests/sbom';
 import { buildAPITestURL, server } from '@tests/server';
@@ -148,6 +149,10 @@ describe('SBOM apps list', () => {
     await waitFor(() => expect(rows()).toHaveLength(2));
 
     expect(document.querySelectorAll('[data-test-sbom-apps-stale-icon]')).toHaveLength(1);
+
+    expect(screen.getByRole('button', { name: akMT('sbomModule.staleFileTooltip') })).toBe(
+      element('sbom-apps-stale-icon')
+    );
 
     await user.hover(element('sbom-apps-stale-icon'));
 
@@ -580,9 +585,60 @@ describe('SBOM apps list', () => {
 
     await renderAtRoute(APPS);
 
-    await waitFor(() => expect(notify).toHaveBeenCalledWith('Refused'));
+    await waitFor(() => expect(notify).toHaveBeenCalledExactlyOnceWith('Refused'));
 
-    expect(await screen.findByText(akMT('sbomModule.sbomAppEmptyText.title'))).toBeVisible();
+    expect(await screen.findByText(akMT('errorCouldNotLoadData'))).toBeVisible();
+    expect(screen.queryByText(akMT('sbomModule.sbomAppEmptyText.title'))).toBeNull();
+    expect(screen.queryByText(akMT('sbomModule.sbomAppEmptyText.description'))).toBeNull();
+    expect(document.querySelector('[data-slot="pagination"]')).toBeNull();
+  });
+
+  it('leaves a rate limit to the countdown, and still says the list could not be loaded', async () => {
+    const notify = vi.spyOn(akNotify, 'error').mockReturnValue('');
+
+    mockSbomModule();
+
+    server.use(
+      http.get(buildAPITestURL(SbomEndpoints.projects()), () =>
+        HttpResponse.json(
+          { detail: 'Too many requests' },
+          { status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS }
+        )
+      )
+    );
+
+    await renderAtRoute(APPS);
+
+    expect(await screen.findByText(akMT('errorCouldNotLoadData'))).toBeVisible();
+    await waitFor(() => expect(rateLimitToasts(notify).hasCountdown).toBe(true));
+    expect(rateLimitToasts(notify).others).toEqual([]);
+  });
+
+  it('keeps the pages when a later one is refused, so the reader can go back', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(akNotify, 'error').mockReturnValue('');
+    mockSbomModule({ projects: Array.from({ length: 12 }, () => appWithScan()) });
+
+    await renderAtRoute(APPS);
+    await waitFor(() => expect(rows()).toHaveLength(10));
+
+    server.use(
+      http.get(buildAPITestURL(SbomEndpoints.projects()), ({ request }) =>
+        new URL(request.url).searchParams.get('offset') === '10'
+          ? new HttpResponse(null, { status: HTTP_STATUS_CODES.FORBIDDEN })
+          : undefined
+      )
+    );
+
+    await user.click(screen.getByRole('button', { name: akMT('next') }));
+
+    expect(await screen.findByText(akMT('errorCouldNotLoadData'))).toBeVisible();
+    expect(rows()).toHaveLength(0);
+    expect(paginationBar()).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: akMT('previous') }));
+    await waitFor(() => expect(rows()).toHaveLength(10));
   });
 
   it('falls back to the retry message when the refusal names no reason', async () => {

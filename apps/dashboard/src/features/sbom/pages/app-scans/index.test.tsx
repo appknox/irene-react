@@ -289,7 +289,36 @@ describe('SBOM past analyses', () => {
 
     await renderAtRoute(`/dashboard/sbom/apps/${built.project.id}/scans`);
 
-    await waitFor(() => expect(notify).toHaveBeenCalledWith('Refused'));
-    expect(await screen.findByText(akMT('sbomModule.appScanEmptyText.title'))).toBeVisible();
+    await waitFor(() => expect(notify).toHaveBeenCalledExactlyOnceWith('Refused'));
+    expect(await screen.findByText(akMT('errorCouldNotLoadData'))).toBeVisible();
+    expect(screen.queryByText(akMT('sbomModule.appScanEmptyText.title'))).toBeNull();
+    expect(screen.queryByText(akMT('sbomModule.appScanEmptyText.description'))).toBeNull();
+  });
+
+  it('keeps the pages when a later one is refused, so the reader can go back', async () => {
+    const user = userEvent.setup();
+    const built = buildApp(Array.from({ length: 12 }, () => COMPLETED));
+
+    vi.spyOn(akNotify, 'error').mockReturnValue('');
+    mockApp(built);
+
+    await renderAtRoute(`/dashboard/sbom/apps/${built.project.id}/scans`);
+    await waitFor(() => expect(rows()).toHaveLength(10));
+
+    server.use(
+      http.get(buildAPITestURL(SbomEndpoints.projectFiles('*')), ({ request }) =>
+        new URL(request.url).searchParams.get('offset') === '10'
+          ? new HttpResponse(null, { status: HTTP_STATUS_CODES.FORBIDDEN })
+          : undefined
+      )
+    );
+
+    await user.click(screen.getByRole('button', { name: akMT('next') }));
+
+    expect(await screen.findByText(akMT('errorCouldNotLoadData'))).toBeVisible();
+    expect(rows()).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: akMT('previous') }));
+    await waitFor(() => expect(rows()).toHaveLength(10));
   });
 });

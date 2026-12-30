@@ -30,6 +30,7 @@ import {
   searchBox,
 } from '@tests/sbom-component-inventory';
 
+import { rateLimitToasts } from '@tests/rate-limit';
 import { buildComponentPage, mockComponentPage } from '@tests/sbom-component-details';
 import { trailSteps } from '@tests/sbom-component-insights';
 import { element, setUpScanDetailsSession } from '@tests/sbom-scan-details';
@@ -231,6 +232,28 @@ describe('opening an app from the SBOM component inventory', () => {
     await opened.user.click(appRows()[0]);
 
     await waitFor(() => expect(notify).toHaveBeenCalledWith(message()));
+    expect(opened.router.state.location.pathname).toBe(INVENTORY);
+  });
+
+  it('leaves a rate limit to the countdown', async () => {
+    const notify = watchErrors();
+    const asked = vi.fn();
+    const opened = await openApps(buildApiSbomInventoryComponent(), [buildApiSbomProject()]);
+
+    server.use(
+      http.get(buildAPITestURL(SbomEndpoints.fileComponents('*')), () => {
+        asked();
+
+        return HttpResponse.json(null, { status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS });
+      })
+    );
+
+    await opened.user.click(appRows()[0]);
+
+    await waitFor(() => expect(asked).toHaveBeenCalled());
+    await waitFor(() => expect(opened.queryClient.isFetching()).toBe(0));
+    await waitFor(() => expect(rateLimitToasts(notify).hasCountdown).toBe(true));
+    expect(rateLimitToasts(notify).others).toEqual([]);
     expect(opened.router.state.location.pathname).toBe(INVENTORY);
   });
 

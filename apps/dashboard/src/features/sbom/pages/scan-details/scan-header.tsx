@@ -53,7 +53,12 @@ export function SbomScanHeader({
 
           {file.isStale && (
             <AkTooltip title={akMT('sbomModule.staleFileTooltip')} arrow side="bottom">
-              <button type="button" className="flex" data-test-sbom-scan-stale-icon>
+              <button
+                type="button"
+                aria-label={akMT('sbomModule.staleFileTooltip')}
+                className="flex"
+                data-test-sbom-scan-stale-icon
+              >
                 <AkIcon name="mdi:clock-alert-outline" className="size-4 text-warning" />
               </button>
             </AkTooltip>

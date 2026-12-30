@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
 
-/* irene's thresholds: how far the box must overflow, and how far a row must be outside it. */
+/* The scroll thresholds: how far the box must overflow, and how far a row must be outside it. */
 const OVERFLOW_BUFFER_PX = 10;
 const OUT_OF_VIEW_PX = 50;
 

@@ -13,8 +13,8 @@ const isEmpty = (value?: string | null) =>
 /**
  * Reads a version range as the words the affected-versions table shows.
  *
- * The backend stores an inclusive bound under `less_than_equal`, and irene
- * also reads `less_than_or_equal`, so both are read. The fix is the exclusive
+ * An inclusive bound arrives under `less_than_equal` or `less_than_or_equal`,
+ * so both are read. The fix is the exclusive
  * bound, else the patched version.
  *
  * @param range - The range as the server stored it.

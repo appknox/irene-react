@@ -46,6 +46,19 @@ export const currentProduct = () =>
  */
 export const REQUEST_ABORT_TIMEOUT_MS = 30_000;
 
+/**
+ * The signal of a request a screen waits on: the default timeout, joined by the
+ * caller's own signal when it has one, so a query that can be cancelled still
+ * gives up on a server that never answers.
+ *
+ * @param signal - Cancels the request before the timeout does.
+ */
+export function withAbortTimeout(signal?: AbortSignal) {
+  const timeout = AbortSignal.timeout(REQUEST_ABORT_TIMEOUT_MS);
+
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
 /*
   The endpoints that answer 401 as part of their own job: a wrong password, a
   refused SSO token, a spent reset link. Each is reported where the user is

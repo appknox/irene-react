@@ -18,9 +18,8 @@ function Expander({ isExpanded }: Readonly<{ isExpanded: boolean }>) {
 
   return (
     /*
-      irene disables every expander while any node is loading. Its queries cannot
-      overwrite each other here, but the guard is ported; pending, unlike
-      disabled, keeps the focus where it is.
+      Every expander is held while any node is loading, although the queries cannot
+      overwrite each other; pending, unlike disabled, keeps the focus where it is.
     */
     <Button
       slot="chevron"

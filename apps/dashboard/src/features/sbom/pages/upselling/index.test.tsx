@@ -80,7 +80,13 @@ describe('the SBOM upselling page', () => {
   it('introduces SCA with the SBOM and the AI-BOM features', () => {
     renderWithProviders(<SbomUpsellingPage />);
 
-    expect(screen.getByAltText('sbom-feature-request')).toHaveAttribute('src', sbomUpsellingImage);
+    /* Decorative, so a screen reader is not read a name for it. */
+    expect(document.querySelector('[data-test-sbom-upselling-image]')).toHaveAttribute(
+      'src',
+      sbomUpsellingImage
+    );
+
+    expect(screen.queryByRole('img', { name: /./ })).toBeNull();
     expect(query('sbom-upselling-title')).toHaveTextContent(akMT('sbomModule.introducingSCA'));
     expect(query('sbom-upselling-subtitle')).toHaveTextContent(akMT('sbomModule.scaOverview'));
 

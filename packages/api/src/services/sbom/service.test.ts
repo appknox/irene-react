@@ -1,5 +1,5 @@
-import { http, HttpResponse, type JsonBodyType } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { delay, http, HttpResponse, type JsonBodyType } from 'msw';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HTTP_STATUS_CODES } from '@irene/constants';
 
@@ -24,7 +24,7 @@ import {
 } from '@tests/factories';
 
 import { API_RECORD_TYPE_FIELD } from '@irene/api/normalization';
-import { getApiErrorStatus } from '@irene/api/utils/errors';
+import { getApiErrorStatus, isAbortedRequest } from '@irene/api/utils/errors';
 import { buildAPITestURL, server } from '@tests/server';
 import { recordRequestConfigs } from '@tests/utils';
 
@@ -78,7 +78,9 @@ describe('SbomEndpoints', () => {
   });
 
   it('encodes an id that is not a plain number', () => {
-    expect(SbomEndpoints.report('a/b')).toBe('api/v2/sb_reports/a%2Fb');
+    expect(SbomEndpoints.reportDownloadUrl('a/b', 'pdf')).toBe(
+      'api/v2/sb_reports/a%2Fb/pdf/download_url'
+    );
   });
 });
 
@@ -449,6 +451,46 @@ describe('SbomService components', () => {
   });
 });
 
+describe('SbomService records the server leaves a part out of', () => {
+  it('keeps an audit without a vulnerability as an unnamed one of unknown severity', async () => {
+    const named = buildApiSbomVulnerabilityAudit();
+    const unnamed = { ...buildApiSbomVulnerabilityAudit(), sb_vulnerability: null };
+
+    serveGet(SbomEndpoints.vulnerabilityAudits(9), {
+      count: 2,
+      next: null,
+      previous: null,
+      results: [JSON.parse(JSON.stringify(unnamed)), JSON.parse(JSON.stringify(named))],
+    });
+
+    const { items } = await SbomService.listVulnerabilityAudits(9, { limit: 10, offset: 0 });
+
+    expect(items[0]).toMatchObject({
+      id: String(unnamed.id),
+      vulnerability: {
+        vulnerabilityId: '',
+        sourceUrl: '',
+        ratings: [],
+        score: '',
+        severity: SBOM_VULNERABILITY_SEVERITY.UNKNOWN,
+      },
+    });
+
+    expect(items[1]?.vulnerability.vulnerabilityId).toBe(named.sb_vulnerability.vulnerability_id);
+  });
+
+  it('reads a component without a type as one of an empty type', async () => {
+    const component = { ...buildApiSbomComponent(), type: null };
+
+    serveGet(SbomEndpoints.component(component.id), JSON.parse(JSON.stringify(component)));
+
+    await expect(SbomService.getComponent(component.id)).resolves.toMatchObject({
+      id: String(component.id),
+      type: '',
+    });
+  });
+});
+
 describe('SbomService reports', () => {
   it('lists the reports of a file, whether the server pages them or not', async () => {
     const report = buildApiSbomReport();
@@ -469,15 +511,14 @@ describe('SbomService reports', () => {
     });
   });
 
-  it('reads the sample report from the id "sample"', async () => {
-    const sample = buildApiSbomReport({ sb_file: null, generated_on: null });
+  it('reads a report of no scan that has not been generated', async () => {
+    serveGet(SbomEndpoints.fileReports(4), [
+      buildApiSbomReport({ sb_file: null, generated_on: null }),
+    ]);
 
-    serveGet(SbomEndpoints.report('sample'), sample);
+    const page = await SbomService.listFileReports(4);
 
-    await expect(SbomService.getSampleReport()).resolves.toMatchObject({
-      fileId: null,
-      generatedOn: null,
-    });
+    expect(page.items[0]).toMatchObject({ fileId: null, generatedOn: null });
   });
 
   it('asks for the download URL of a report by type', async () => {
@@ -584,7 +625,7 @@ describe('SbomService.requestFeature', () => {
 });
 
 describe('SbomService writes carry a signal', () => {
-  it('passes the caller signal, or a timeout signal, to every POST', async () => {
+  it('gives every POST a timeout signal, which the caller signal aborts when there is one', async () => {
     servePost(SbomEndpoints.reportGenerate(1, 'pdf'), { success: true });
     servePost(SbomEndpoints.inventoryExport(1), { id: 1, status: 1, download_url: null });
     servePost(SbomEndpoints.featureRequest(), {});
@@ -603,17 +644,18 @@ describe('SbomService writes carry a signal', () => {
     const withDefault = recorder.configs.slice(3).map((config) => config.signal);
     recorder.stop();
 
-    expect(withSignal).toEqual([controller.signal, controller.signal, controller.signal]);
-    expect(withDefault).toHaveLength(3);
+    controller.abort();
 
-    withDefault.forEach((signal) => {
-      expect(signal).toBeInstanceOf(AbortSignal);
-      expect(signal).not.toBe(controller.signal);
-    });
+    expect(withSignal.map((signal) => signal?.aborted)).toEqual([true, true, true]);
+    expect(withDefault.map((signal) => signal?.aborted)).toEqual([false, false, false]);
   });
 });
 
 describe('SbomService errors and cancellation', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('reports a refused request through getApiErrorStatus', async () => {
     server.use(
       http.get(buildAPITestURL(SbomEndpoints.component(404)), () =>
@@ -626,19 +668,32 @@ describe('SbomService errors and cancellation', () => {
     expect(getApiErrorStatus(error)).toBe(HTTP_STATUS_CODES.NOT_FOUND);
   });
 
-  it('carries the caller signal in place of the default timeout', async () => {
-    const component = buildApiSbomComponent();
-    const controller = new AbortController();
+  it.each(['the caller cancels it', 'the timeout runs out'])(
+    'gives up on a request the server never answers when %s',
+    async (reason) => {
+      const caller = new AbortController();
+      const timeout = new AbortController();
+      const asked = vi.fn();
 
-    serveGet(SbomEndpoints.component(component.id), component);
+      vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal);
 
-    const recorder = recordRequestConfigs();
+      server.use(
+        http.get(buildAPITestURL(SbomEndpoints.component('*')), async () => {
+          asked();
+          await delay('infinite');
+        })
+      );
 
-    await SbomService.getComponent(component.id, controller.signal);
-    recorder.stop();
+      const component = SbomService.getComponent(buildApiSbomComponent().id, caller.signal).catch(
+        (error: unknown) => error
+      );
 
-    expect(recorder.latest()?.signal).toBe(controller.signal);
-  });
+      await vi.waitFor(() => expect(asked).toHaveBeenCalled());
+      (reason === 'the caller cancels it' ? caller : timeout).abort();
+
+      expect(isAbortedRequest(await component)).toBe(true);
+    }
+  );
 
   it('falls back to a timeout signal when the caller passes none', async () => {
     const component = buildApiSbomComponent();

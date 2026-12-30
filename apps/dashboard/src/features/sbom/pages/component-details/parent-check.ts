@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
+import { isRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 import type { SbomComponent } from '@irene/api/services/sbom';
@@ -25,7 +26,8 @@ interface ParentCheckTarget {
  * Reads a component's parents and checks the one in the address against them.
  * A parent that is not one of them, or parents that cannot be read, say so and
  * open the component under parent `0`, replacing the entry so that Back does
- * not return to the bad address.
+ * not return to the bad address. Parents that a rate limit kept from being read
+ * say nothing about the address, so the parent in it is kept.
  *
  * @param target - The component, the parent asked for and where they are.
  * @returns The parents, the one the tree starts from, the others to list and
@@ -45,13 +47,13 @@ export function useParentCheck({ component, parentId, projectId, fileId }: Paren
   const isSettled = parents.isFetchedAfterMount;
   const list = parents.isError ? [] : (parents.data ?? []);
 
-  /* The route has both ids, so the first test is never false; irene guards it. */
+  /* The route has both ids, so the first test is never false; it guards against an empty id. */
   const isVerified =
     Boolean(componentId && parentId) &&
     !parents.isError &&
     (parentId === '0' || list.some((parent) => parent.id === parentId));
 
-  const isRejected = isSettled && !isVerified;
+  const isRejected = isSettled && !isVerified && !isRateLimited(parents.error);
   const hasSaid = useRef(false);
 
   useEffect(() => {

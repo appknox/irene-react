@@ -5,7 +5,6 @@ import { SBOM_REACHABILITY_SCAN_STATUS } from '@irene/api/services/sbom';
 import { buildSbomFile } from '@tests/factories';
 
 import {
-  appScansSearch,
   appsListParams,
   appsSearch,
   inventoryListParams,
@@ -51,13 +50,8 @@ describe('apps list', () => {
 });
 
 describe('past analyses', () => {
-  it('fills limit 10 and offset 0 and writes both to the search', () => {
+  it('fills limit 10 and offset 0', () => {
     expect(readAppScansParams({})).toEqual({ limit: 10, offset: 0 });
-
-    expect(appScansSearch({ limit: 25, offset: 0 })).toEqual({
-      scan_limit: 25,
-      scan_offset: 0,
-    });
   });
 });
 

@@ -16,8 +16,15 @@ const isPlainClick = (event: MouseEvent) =>
  *
  * @param props.href - Where the link goes.
  * @param props.onOpen - Called for a plain click.
+ * @param props.onClick - Called for every click, such as by the menu the link is an item of.
  */
-export function SbomAnchor({ href, onOpen, children, ...props }: Readonly<SbomAnchorProps>) {
+export function SbomAnchor({
+  href,
+  onOpen,
+  onClick,
+  children,
+  ...props
+}: Readonly<SbomAnchorProps>) {
   return (
     <a
       {...props}
@@ -27,6 +34,8 @@ export function SbomAnchor({ href, onOpen, children, ...props }: Readonly<SbomAn
           event.preventDefault();
           onOpen();
         }
+
+        onClick?.(event);
       }}
     >
       {children}

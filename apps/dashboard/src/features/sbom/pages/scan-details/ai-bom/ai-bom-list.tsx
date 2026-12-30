@@ -18,6 +18,7 @@ import type { ScanDetailsChange } from '@/features/sbom/utils/scan-details-chang
 
 import { ComponentSearch } from '../component-search';
 import { ScanFiltersContext } from '../filters-context';
+import { ListRefused } from '../list-refused';
 import { useScanComponents, type ScanComponents } from '../use-scan-components';
 import { SbomAiBomDrawer } from './ai-bom-drawer';
 import { SbomAiBomNewFeature } from './ai-bom-new-feature';
@@ -59,6 +60,8 @@ function Listing({
   onOpen,
   onChange,
 }: Readonly<ListingProps>) {
+  const isFiltered = isAiBomListFiltered(params);
+
   return (
     <ScanFiltersContext value={{ params, onChange }}>
       <SbomAiBomSummary summary={summary} />
@@ -79,23 +82,29 @@ function Listing({
         components={list.items}
         isPending={isPending}
         isEmpty={isEmpty}
+        /* Under a filter the headings stay, which are what takes the filter off again. */
+        isRefused={list.isRefused && !isFiltered}
         onOpen={onOpen}
       />
 
       {!isPending && !isEmpty && (
         <div>
-          {list.total === 0 && <NoMatches />}
+          {list.isRefused && isFiltered && <ListRefused />}
 
-          <AkPagination
-            totalItems={list.total}
-            limit={params.limit}
-            offset={params.offset}
-            itemPerPageOptions={SBOM_PAGE_SIZES}
-            onPageChange={({ limit, offset }) => onChange({ limit, offset })}
-            onItemPerPageChange={({ limit }) => onChange({ limit, offset: 0 })}
-            tableItemLabel={akMT('sbomModule.aiBomComponents')}
-            perPageLabel={akMT('recordPerPage')}
-          />
+          {!list.isRefused && list.total === 0 && <NoMatches />}
+
+          {!(list.isRefused && list.total === 0) && (
+            <AkPagination
+              totalItems={list.total}
+              limit={params.limit}
+              offset={params.offset}
+              itemPerPageOptions={SBOM_PAGE_SIZES}
+              onPageChange={({ limit, offset }) => onChange({ limit, offset })}
+              onItemPerPageChange={({ limit }) => onChange({ limit, offset: 0 })}
+              tableItemLabel={akMT('sbomModule.aiBomComponents')}
+              perPageLabel={akMT('recordPerPage')}
+            />
+          )}
         </div>
       )}
     </ScanFiltersContext>
@@ -125,7 +134,8 @@ export function SbomAiBomList({ file, params, onChange }: Readonly<SbomAiBomList
   const summary = useQuery({ ...sbomAiSummaryQuery(file.id), refetchOnMount: 'always' });
   const list = useScanComponents(file.id, params);
 
-  const isEmpty = !list.isLoading && list.total === 0 && !isAiBomListFiltered(params);
+  const isEmpty =
+    !list.isLoading && !list.isRefused && list.total === 0 && !isAiBomListFiltered(params);
 
   /* A summary that failed is `null`, which counts as supporting AI detection. */
   const isUnsupported = summary.data?.aibomSupported === false;

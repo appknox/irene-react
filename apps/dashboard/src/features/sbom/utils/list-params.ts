@@ -17,15 +17,11 @@ export const SBOM_SEARCH_DEBOUNCE_MS = 500;
 /** The component inventory asks for nothing below this many characters. */
 export const INVENTORY_MIN_SEARCH_LENGTH = 3;
 
-/** The roots the dependency tree loads at a time, and the children it loads under one. */
-export const TREE_ROOT_PAGE_SIZE = 25;
-export const TREE_CHILD_PAGE_SIZE = 15;
-
 type SearchValue = string | number | boolean | null | undefined;
 
 /*
   Every key is optional: a filter that has been cleared is left out of the
-  address rather than written back as its default. The names are the Ember
+  address rather than written back as its default. The names are the host app's
   query parameters, so a link works in either app.
 */
 export interface AppsSearchInput {
@@ -71,7 +67,7 @@ const COMPONENT_TYPE_NAMES: Record<number, string | undefined> =
 
 /** A number from an address: the router may hand over text or a number. */
 const readNumber = (value: SearchValue, fallback: number) => {
-  // Only an absent key takes the default; an empty one is Number('') = 0, as in irene.
+  // Only an absent key takes the default; an empty one is Number('') = 0.
   if (value === null || value === undefined) {
     return fallback;
   }
@@ -137,12 +133,6 @@ export const readAppScansParams = (search: AppScansSearch): AppScansParams => ({
   limit: readNumber(search.scan_limit, 10),
   offset: readNumber(search.scan_offset, 0),
 });
-
-export const appScansSearch = (params: Partial<AppScansParams>): AppScansSearch =>
-  withoutBlanks({
-    scan_limit: params.limit,
-    scan_offset: params.offset,
-  });
 
 export interface InventoryParams {
   limit: number;
@@ -238,7 +228,7 @@ export function readScanDetailsParams(
   const asksInsights = addressTab === null ? opensOnInsights : addressTab === 'insights';
   const view: ScanDetailsView = asksInsights && hasReachability(file) ? 'insights' : 'complete';
 
-  // Anything but "tree" is read as the list, since irene's request treats every other value so.
+  // Anything but "tree" is read as the list: every other value means the list.
   const sbomViewType: ScanDetailsViewType =
     isNotOutdated && (search.view_type ?? 'tree') === 'tree' ? 'tree' : 'list';
 
@@ -295,7 +285,7 @@ export const scanDetailsSearch = (
     component_query: params.query,
     component_type:
       params.componentType !== undefined && params.componentType > -1 ? params.componentType : null,
-    /* Booleans, so the router does not quote them in an address Ember also reads. */
+    /* Booleans, so the router does not quote them in an address the host app also reads. */
     is_dependency: asBoolean(params.isDependency),
     view_type: params.viewType,
     is_ai_component: asBoolean(params.isAiComponent),
@@ -315,8 +305,7 @@ export const isScanListFiltered = (params: ScanDetailsParams) =>
 
 /**
  * Whether the search or the AI type narrows the AI-BOM list. The SBOM tab's
- * filters an address may still carry are sent with the request, as irene sends
- * them, but do not count.
+ * filters an address may still carry are sent with the request, but do not count.
  */
 export const isAiBomListFiltered = (params: ScanDetailsParams) =>
   params.query.trim() !== '' || params.aiArtifactClass !== null;

@@ -1,12 +1,20 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
-import { SBOM_REACHABILITY_SCAN_STATUS } from '@irene/api/services/sbom';
+import { SBOM_REACHABILITY_SCAN_STATUS, SbomEndpoints } from '@irene/api/services/sbom';
 import { akMT } from '@irene/translations/intl';
 
+import {
+  buildComponentPage,
+  mockComponentPage,
+  openComponent,
+} from '@tests/sbom-component-details';
+
 import { buildApiSbomAiComponent, buildApiSbomComponent } from '@tests/factories';
-import { buildComponentPage, openComponent } from '@tests/sbom-component-details';
+import { renderAtRoute } from '@tests/render';
 import { element, query, setUpScanDetailsSession } from '@tests/sbom-scan-details';
+import { buildAPITestURL, server } from '@tests/server';
 
 setUpScanDetailsSession();
 
@@ -47,6 +55,24 @@ describe('SbomComponentDetailsPage', () => {
 
     expect(query('sbom-component-tab', 'overview')).not.toBeNull();
     expect(query('sbom-component-tab', 'vulnerabilities')).toBeNull();
+  });
+
+  it('shows a dash for the type of a component the server sends without one', async () => {
+    const page = buildComponentPage();
+    const { path, component } = page;
+
+    mockComponentPage(page);
+
+    server.use(
+      http.get(buildAPITestURL(SbomEndpoints.component('*')), () =>
+        HttpResponse.json({ ...component, type: null })
+      )
+    );
+
+    await renderAtRoute(path);
+
+    expect(await element('sbom-component-title')).toHaveTextContent(component.name);
+    expect(rowValue('type')).toHaveTextContent('-');
   });
 
   it('lists type, dependency type, version, latest version, author, licences and locations "first (+N more)" when present', async () => {

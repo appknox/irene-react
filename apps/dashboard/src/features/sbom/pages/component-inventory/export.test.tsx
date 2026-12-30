@@ -22,6 +22,7 @@ import {
 } from '@tests/sbom-component-inventory';
 
 import { buildApiSbomComponentExport, buildApiSbomInventoryComponent } from '@tests/factories';
+import { rateLimitToasts } from '@tests/rate-limit';
 import { buildGate } from '@tests/sbom-component-tree';
 import { element, query, rows, setUpScanDetailsSession } from '@tests/sbom-scan-details';
 import { buildAPITestURL, server } from '@tests/server';
@@ -180,6 +181,26 @@ describe('exporting an SBOM inventory component', () => {
     );
 
     await waitFor(async () => expect(await button()).toBeEnabled());
+  });
+
+  it('leaves a rate limit to the countdown, and can be asked again', async () => {
+    const { user } = await openInventoryDrawer(buildApiSbomInventoryComponent());
+    const asked = vi.fn();
+
+    server.use(
+      http.post(buildAPITestURL(SbomEndpoints.inventoryExport('*')), () => {
+        asked();
+
+        return HttpResponse.json(null, { status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS });
+      })
+    );
+
+    await user.click(await button());
+
+    await waitFor(() => expect(asked).toHaveBeenCalledOnce());
+    await waitFor(async () => expect(await button()).toBeEnabled());
+    await waitFor(() => expect(rateLimitToasts(notify).hasCountdown).toBe(true));
+    expect(rateLimitToasts(notify).others).toEqual([]);
   });
 
   it('runs one export at a time, whichever component is open, and outlives the drawer', async () => {

@@ -15,11 +15,7 @@ import { ComponentVulnerabilities } from './vulnerabilities';
 
 /** Props for the `SbomComponentInsightsPage` component. */
 interface SbomComponentInsightsPageProps {
-  /** The SBOM project, scan, component and parent in the address; parent `'0'` for none. */
-  projectId: string;
-  fileId: string;
   componentId: string;
-  parentId: string;
   /** The vulnerability in the address. */
   vulnerabilityId?: string;
   onVulnerabilityChange: (vulnerabilityId: string) => void;

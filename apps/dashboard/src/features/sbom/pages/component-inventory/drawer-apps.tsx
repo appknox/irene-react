@@ -13,11 +13,10 @@ import type { SbomProject } from '@irene/api/services/sbom';
 
 import { SbomAppLogo } from '@/features/sbom/components/app-logo';
 import { SbomListState } from '@/features/sbom/components/list-state';
+import { useListAnswer } from '@/features/sbom/hooks/use-list-answer';
 import { sbomInventoryProjectsQuery } from '@/features/sbom/queries/sbom';
 import { SBOM_PAGE_SIZES } from '@/features/sbom/utils/list-params';
 import { dependencyTypeLabel, lastAnalysedAt, useSbomProject } from '@/relations/sbom';
-
-import { useListAnswer } from './use-list-answer';
 
 const column = createAkTableColumns<SbomProject>();
 
@@ -29,7 +28,7 @@ function AppIcon({ app }: Readonly<{ app: SbomProject }>) {
   return <SbomAppLogo project={app} lastFile={project?.last_file} />;
 }
 
-/* irene's table gives every column that sets no width 100px, so the four are of one width. */
+/* Every column is 100px, so the four are of one width. */
 const columns = column.columns([
   column.display({
     id: 'app',
@@ -153,13 +152,10 @@ export function SbomInventoryDrawerApps({
 
       <div className="p-5.25">
         <SbomListState
-          isEmpty={total === 0 || isRefused}
+          isEmpty={total === 0}
           isPending={isLoading}
-          emptyTitle={
-            isRefused
-              ? akMT('errorCouldNotLoadData')
-              : akMT('sbomModule.componentInventory.noAppsFound')
-          }
+          isRefused={isRefused}
+          emptyTitle={akMT('sbomModule.componentInventory.noAppsFound')}
           emptyTitleVariant="body1"
           emptyTextClassName="mt-0 text-foreground-muted"
           illustration={<EmptyLoadingList aria-hidden className="h-15 w-auto" />}

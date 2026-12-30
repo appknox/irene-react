@@ -17,6 +17,7 @@ import { isReachabilityRunning } from '@/relations/sbom';
 
 import { SbomComponentTable } from './component-table';
 import { ScanFiltersContext } from './filters-context';
+import { ListRefused } from './list-refused';
 import type { ScanComponents } from './use-scan-components';
 
 /** Under the table, when the search or a filter leaves nothing. */
@@ -91,7 +92,7 @@ export function SbomComponentList({
   const navigation = useSbomNavigation();
   const isInsights = params.view === 'insights';
   const isFiltered = isScanListFiltered(params);
-  const isEmpty = !list.isLoading && list.total === 0 && !isFiltered;
+  const isEmpty = !list.isLoading && !list.isRefused && list.total === 0 && !isFiltered;
 
   const open = (component: SbomComponent) => {
     const target = {
@@ -118,6 +119,8 @@ export function SbomComponentList({
           components={list.items}
           isPending={list.isLoading}
           isEmpty={isEmpty}
+          /* Under a filter the headings stay, which are what takes the filter off again. */
+          isRefused={list.isRefused && !isFiltered}
           empty={emptyText(file, isInsights && showReachability, () =>
             onChange(viewTabChange('complete', params))
           )}
@@ -126,18 +129,22 @@ export function SbomComponentList({
 
         {!list.isLoading && !isEmpty && (
           <div>
-            {list.total === 0 && <NoMatches query={params.query} />}
+            {list.isRefused && isFiltered && <ListRefused />}
 
-            <AkPagination
-              totalItems={list.total}
-              limit={params.limit}
-              offset={params.offset}
-              itemPerPageOptions={SBOM_PAGE_SIZES}
-              onPageChange={({ limit, offset }) => onChange({ limit, offset })}
-              onItemPerPageChange={({ limit }) => onChange({ limit, offset: 0 })}
-              tableItemLabel={akMT('sbomModule.components')}
-              perPageLabel={akMT('recordPerPage')}
-            />
+            {!list.isRefused && list.total === 0 && <NoMatches query={params.query} />}
+
+            {!(list.isRefused && list.total === 0) && (
+              <AkPagination
+                totalItems={list.total}
+                limit={params.limit}
+                offset={params.offset}
+                itemPerPageOptions={SBOM_PAGE_SIZES}
+                onPageChange={({ limit, offset }) => onChange({ limit, offset })}
+                onItemPerPageChange={({ limit }) => onChange({ limit, offset: 0 })}
+                tableItemLabel={akMT('sbomModule.components')}
+                perPageLabel={akMT('recordPerPage')}
+              />
+            )}
           </div>
         )}
       </div>

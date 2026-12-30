@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HTTP_STATUS_CODES } from '@irene/constants';
 
@@ -10,6 +10,10 @@ import { buildAPITestURL, server } from '@tests/server';
 import { recordRequestConfigs } from '@tests/utils';
 
 describe('FileService.getFile', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("reads a file's id, version and version code", async () => {
     const file = buildFile();
 
@@ -38,9 +42,12 @@ describe('FileService.getFile', () => {
     expect(getApiErrorStatus(error)).toBe(HTTP_STATUS_CODES.NOT_FOUND);
   });
 
-  it('carries the caller signal in place of the default timeout', async () => {
+  it('gives up when the caller cancels, and carries a timeout besides', async () => {
     const file = buildFile();
-    const controller = new AbortController();
+    const caller = new AbortController();
+    const timeout = new AbortController();
+
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal);
 
     server.use(
       http.get(buildAPITestURL(FileEndpoints.file(file.id)), () => HttpResponse.json(file))
@@ -48,9 +55,17 @@ describe('FileService.getFile', () => {
 
     const recorder = recordRequestConfigs();
 
-    await FileService.getFile(file.id, controller.signal);
+    await FileService.getFile(file.id, caller.signal);
+    await FileService.getFile(file.id, new AbortController().signal);
     recorder.stop();
 
-    expect(recorder.latest()?.signal).toBe(controller.signal);
+    const [cancelled, unanswered] = recorder.configs.map(({ signal }) => signal);
+
+    caller.abort();
+    expect(cancelled?.aborted).toBe(true);
+    expect(unanswered?.aborted).toBe(false);
+
+    timeout.abort();
+    expect(unanswered?.aborted).toBe(true);
   });
 });

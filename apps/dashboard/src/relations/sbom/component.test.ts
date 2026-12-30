@@ -19,7 +19,6 @@ import {
   inventoryDisplayVersion,
   inventoryTypeLabel,
   isComponentOutdated,
-  isComponentStale,
   isComponentVulnerable,
   isMLModel,
   isPlatformManagedAi,
@@ -219,13 +218,9 @@ describe('evidence and links', () => {
 });
 
 describe('flags', () => {
-  it('reads vulnerable, stale and the reachability summary', () => {
+  it('reads vulnerable and the reachability summary', () => {
     expect(isComponentVulnerable({ vulnerabilitiesCount: 1 })).toBe(true);
     expect(isComponentVulnerable({ vulnerabilitiesCount: 0 })).toBe(false);
-
-    expect(isComponentStale({ isStaleVulnData: true, isStaleVersionData: false })).toBe(true);
-    expect(isComponentStale({ isStaleVulnData: false, isStaleVersionData: true })).toBe(true);
-    expect(isComponentStale({ isStaleVulnData: false, isStaleVersionData: false })).toBe(false);
 
     expect(hasReachabilitySummary({ reachability: reachability('REACHABLE') })).toBe(true);
     expect(hasReachabilitySummary({ reachability: reachability('UNKNOWN') })).toBe(false);

@@ -74,6 +74,7 @@ export function SbomComponentTree({
       <SbomListState
         isEmpty
         isPending={false}
+        isRefused={roots.isRefused}
         height={focus ? '200px' : '500px'}
         illustration={<NoResult aria-hidden />}
         emptyTitle={akMT('sbomModule.componentListEmptyText.title')}

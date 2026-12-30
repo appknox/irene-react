@@ -30,7 +30,7 @@ export const sbomAppScansTitle = () => `${akMT('sbomModule.appScansPageTitle')} 
  * An app's past analyses, named by the app's last file, under the list of apps.
  *
  * @param projectId - The SBOM project the page is of.
- * @param appName - The name of the app's last file. Without one the title reads `(undefined)`, as irene's does.
+ * @param appName - The name of the app's last file. Without one the title reads `(undefined)`.
  * @returns The step the page stands for.
  */
 export const sbomAppScansCrumb = (projectId: string, appName?: string): RouteBreadcrumb => ({
@@ -51,7 +51,7 @@ export const sbomScanDetailsTitle = () => `${akMT('scanDetails')} | ${akMT('SBOM
  *
  * @param projectId - The SBOM project the scan is of.
  * @param fileId - The scan.
- * @param appName - The name of the app's last file. Without one the title reads `(undefined)`, as irene's does.
+ * @param appName - The name of the app's last file. Without one the title reads `(undefined)`.
  * @returns The step the page stands for.
  */
 export const sbomScanDetailsCrumb = (
@@ -150,8 +150,8 @@ export const sbomComponentInventoryTitle = () =>
   `${akMT('sbomModule.componentInventory.title')} | ${akMT('SBOM')}`;
 
 /**
- * The components of every app, under the list of apps. irene's controller calls
- * the step above "Component Search", but its trail draws the apps route's own.
+ * The components of every app, under the list of apps. The step above it is the
+ * apps route's own.
  *
  * @returns The step the page stands for.
  */

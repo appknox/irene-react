@@ -1,25 +1,28 @@
 import { transformPaginatedResponse } from '@irene/api/utils/transforms';
 import type { ApiPage, ApiPageEnvelope } from '@irene/api/utils/pagination';
 
-import type {
-  ApiSbomAiSummary,
-  ApiSbomComponent,
-  ApiSbomFile,
-  ApiSbomInventoryComponent,
-  ApiSbomProject,
-  ApiSbomReport,
-  ApiSbomScanSummary,
-  ApiSbomVulnerabilityAudit,
-  SbomAiSummary,
-  SbomComponent,
-  SbomFile,
-  SbomInventoryComponent,
-  SbomProject,
-  SbomReport,
-  SbomScanSummary,
-  SbomVersionRange,
-  SbomVulnerabilityAudit,
-  SbomVulnerabilityAuditVersion,
+import {
+  SBOM_VULNERABILITY_SEVERITY,
+  type ApiSbomAiSummary,
+  type ApiSbomComponent,
+  type ApiSbomFile,
+  type ApiSbomInventoryComponent,
+  type ApiSbomProject,
+  type ApiSbomReport,
+  type ApiSbomScanSummary,
+  type ApiSbomVulnerability,
+  type ApiSbomVulnerabilityAudit,
+  type SbomAiSummary,
+  type SbomComponent,
+  type SbomFile,
+  type SbomInventoryComponent,
+  type SbomProject,
+  type SbomReport,
+  type SbomScanSummary,
+  type SbomVersionRange,
+  type SbomVulnerability,
+  type SbomVulnerabilityAudit,
+  type SbomVulnerabilityAuditVersion,
 } from './types';
 
 /** Reads an id the server may send as a number or a string. */
@@ -31,7 +34,7 @@ const asOptionalId = (value: number | string | null | undefined) =>
 
 /**
  * Takes the envelope off a list, and tolerates a server that answers a list
- * with a bare array, as the Ember serializer did.
+ * with a bare array.
  *
  * @param response - The list exactly as the server sent it.
  * @param transform - Normalises one row.
@@ -99,7 +102,8 @@ export const transformSbomComponent = (component: ApiSbomComponent): SbomCompone
   id: asId(component.id),
   fileId: asId(component.sb_file),
   name: component.name,
-  type: component.type,
+  /* The server leaves the type out of some components, which its type does not say. */
+  type: component.type ?? '',
   author: component.author,
   licenses: component.licenses,
   version: component.version,
@@ -176,29 +180,34 @@ function transformAuditVersions(
   });
 }
 
+/**
+ * Normalises the vulnerability of an audit. An audit the server sends without
+ * one, which its type does not say, is kept as an unnamed vulnerability of
+ * unknown severity, so one record does not lose the rest of the list.
+ */
+const transformSbomVulnerability = (
+  vulnerability: ApiSbomVulnerability | null | undefined
+): SbomVulnerability => ({
+  id: asOptionalId(vulnerability?.id) ?? '',
+  vulnerabilityId: vulnerability?.vulnerability_id ?? '',
+  description: vulnerability?.description ?? '',
+  detail: vulnerability?.detail ?? '',
+  recommendation: vulnerability?.recommendation ?? '',
+  sourceName: vulnerability?.source_name ?? '',
+  sourceUrl: vulnerability?.source_url ?? '',
+  ratings: vulnerability?.ratings ?? [],
+  score: vulnerability?.score ?? '',
+  severity: vulnerability?.severity ?? SBOM_VULNERABILITY_SEVERITY.UNKNOWN,
+});
+
 export const transformSbomVulnerabilityAudit = (
   audit: ApiSbomVulnerabilityAudit
-): SbomVulnerabilityAudit => {
-  const vulnerability = audit.sb_vulnerability;
-
-  return {
-    id: asId(audit.id),
-    vulnerability: {
-      id: asId(vulnerability.id),
-      vulnerabilityId: vulnerability.vulnerability_id,
-      description: vulnerability.description,
-      detail: vulnerability.detail,
-      recommendation: vulnerability.recommendation,
-      sourceName: vulnerability.source_name,
-      sourceUrl: vulnerability.source_url,
-      ratings: vulnerability.ratings,
-      score: vulnerability.score,
-      severity: vulnerability.severity,
-    },
-    versions: transformAuditVersions(audit.versions),
-    reachability: audit.reachability ?? null,
-  };
-};
+): SbomVulnerabilityAudit => ({
+  id: asId(audit.id),
+  vulnerability: transformSbomVulnerability(audit.sb_vulnerability),
+  versions: transformAuditVersions(audit.versions),
+  reachability: audit.reachability ?? null,
+});
 
 export const transformSbomReport = (report: ApiSbomReport): SbomReport => ({
   id: asId(report.id),

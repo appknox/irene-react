@@ -2,7 +2,7 @@ import { akMT } from '@irene/translations/intl';
 import { AkSkeleton } from '@irene/ui/ak-skeleton';
 import { cn } from '@irene/ui/cn';
 
-/** Stands in for the tree while its first nodes are read, as irene's tree skeleton does. */
+/** Stands in for the tree while its first nodes are read. */
 export function SbomTreeSkeleton({ isFocused }: Readonly<{ isFocused: boolean }>) {
   const rows = Array.from({ length: isFocused ? 3 : 12 }, (_, index) => index);
 

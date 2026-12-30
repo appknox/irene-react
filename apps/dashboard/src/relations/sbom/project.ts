@@ -1,16 +1,22 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 
 import { SBOM_SCAN_STATUS, type SbomProject } from '@irene/api/services/sbom';
+import { sbomFileQuery } from '@/features/sbom/queries/sbom';
 import { projectOptions } from '@/queries/project';
 import { relationState } from '@/relations/relation-state';
 
-/** Whether the app's latest scan found a vulnerability. */
-export const isSbomProjectVulnerable = (project: Pick<SbomProject, 'status'>) =>
-  project.status === 'VULNERABLE';
+type LatestScan = Pick<SbomProject, 'latestSbFile' | 'latestSbFileId'>;
 
-/** Whether the app has a latest scan. A record without an id counts as none, as irene's `isEmpty` does. */
-export const hasSbomScan = (project: Pick<SbomProject, 'latestSbFile'>) =>
-  Boolean(project.latestSbFile?.id);
+/** The id of the app's latest scan, which an older server sends without the scan itself. */
+export const latestScanId = (project: LatestScan) =>
+  project.latestSbFile?.id ?? project.latestSbFileId;
+
+/** Whether the app has a latest scan. A record without an id counts as none. */
+export const hasSbomScan = (project: LatestScan) => Boolean(latestScanId(project));
+
+/** Whether the app has a latest scan of which only the id is known. */
+export const isLatestScanUnread = (project: LatestScan) =>
+  project.latestSbFile === null && hasSbomScan(project);
 
 /** Whether the app's latest scan has completed. */
 export const isSbomScanCompleted = (project: Pick<SbomProject, 'latestSbFile'>) =>
@@ -41,19 +47,33 @@ export const sbomProjectNeedsApp = (
  *
  * @param project - The SBOM project, or nothing while it loads.
  * @param relations.app - Reads the app the SBOM belongs to, for its package name, platform and last file.
+ * @param relations.latestScan - Reads the latest scan of a project that came with only its
+ *   id, and fills it in on the project returned.
  */
 export function useSbomProject(
   project: SbomProject | undefined,
-  relations: { app?: boolean } = {}
+  relations: { app?: boolean; latestScan?: boolean } = {}
 ) {
   const fetchApp = relations.app === true && project !== undefined;
+
+  const fetchScan =
+    relations.latestScan === true && project !== undefined && isLatestScanUnread(project);
 
   const app = useQuery({
     ...projectOptions(project?.projectId ?? ''),
     enabled: fetchApp,
   });
 
-  return { project, app: app.data, ...relationState([app]) };
+  const scan = useQuery({
+    ...sbomFileQuery(project?.latestSbFileId ?? ''),
+    enabled: fetchScan,
+  });
+
+  return {
+    project: fetchScan && scan.data ? { ...project, latestSbFile: scan.data } : project,
+    app: app.data,
+    ...relationState([app, scan]),
+  };
 }
 
 /**
@@ -61,8 +81,8 @@ export function useSbomProject(
  * component renders, such as a route's trail. Reads the app through the query
  * `useSbomProject` uses, so what a page then renders is already cached.
  *
- * A request that fails rejects, as irene's route `model()` did. An app with no
- * uploaded file has no name, which irene's trail prints as `undefined`.
+ * A request that fails rejects. An app with no uploaded file has no name, which
+ * the trail prints as `undefined`.
  *
  * @param queryClient - The cache to read and fill.
  * @param project - The SBOM project.

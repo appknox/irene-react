@@ -37,6 +37,8 @@ function GeneratedOnCell({ file }: Readonly<{ file: SbomFile }>) {
 interface SbomAppScansTableProps {
   files: SbomFile[];
   isPending: boolean;
+  /** Whether the server refused the page. */
+  isRefused: boolean;
   onViewReport: (file: SbomFile) => void;
   onOpenScan: (file: SbomFile) => void;
 }
@@ -50,17 +52,19 @@ interface SbomAppScansTableProps {
  *
  * @param props.files - The page of scans.
  * @param props.isPending - Whether the page is being read.
+ * @param props.isRefused - Whether the server refused the page.
  * @param props.onViewReport - Called with the scan whose report was asked for.
  * @param props.onOpenScan - Called with the scan whose row was opened.
  */
 export function SbomAppScansTable({
   files,
   isPending,
+  isRefused,
   onViewReport,
   onOpenScan,
 }: Readonly<SbomAppScansTableProps>) {
   /*
-    irene's widths, with the 100px its table gives a column that sets none. They
+    A column with no width of its own is given 100px. The widths
     add up to less than the table, which shares the rest out in proportion, so
     every column needs one: a column without would take all of it.
   */
@@ -121,6 +125,7 @@ export function SbomAppScansTable({
     <SbomListState
       isEmpty={!isPending && files.length === 0}
       isPending={isPending}
+      isRefused={isRefused}
       emptyTitle={akMT('sbomModule.appScanEmptyText.title')}
       emptyDescription={akMT('sbomModule.appScanEmptyText.description')}
       emptyDescriptionClassName="w-[600px] max-w-full text-center"

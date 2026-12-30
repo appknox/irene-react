@@ -14,13 +14,13 @@ import {
   subscribeToWebsocketSignal,
 } from '@irene/websocket/signals';
 
+import { buildApiSbomComponentExport } from '@tests/factories/sbom-component-export';
+
 import type {
   WebsocketMessage,
   WebsocketRecord,
   WebsocketUnreadCount,
 } from '@irene/websocket/types';
-
-import { buildApiSbomComponentExport } from '@tests/factories/sbom-component-export';
 
 import { createWebsocketDispatch, type WebsocketDispatchOptions } from './dispatch';
 
@@ -314,15 +314,6 @@ describe('a record the server named rather than sent', () => {
     vi.advanceTimersByTime(DEBOUNCE_MS);
 
     expect(cache.readQueriesHolding).toHaveBeenCalledWith('file', 1);
-  });
-
-  it('refreshes a cached sbom-component-export when the server names it in an object event', () => {
-    const exported = buildApiSbomComponentExport();
-
-    handlers[WEBSOCKET_EVENTS.object]({ id: exported.id, type: 'sbom-component-exports' });
-    vi.advanceTimersByTime(DEBOUNCE_MS);
-
-    expect(cache.readQueriesHolding).toHaveBeenCalledWith('sbom-component-export', exported.id);
   });
 
   it('writes a sbom-component-export the server sends, in the server shape', () => {

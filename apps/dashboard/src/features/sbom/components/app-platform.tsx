@@ -4,10 +4,10 @@ import { AkPlatformIcon } from '@irene/ui/ak-platform-icon';
 /**
  * The platform of an app, as its mark in a 40px square.
  *
- * Ported from irene: an iOS app draws the Apple mark and every other platform,
- * Windows and unknown ones included, draws the Android mark. irene falls back
- * to the app's own platform when the SBOM project has none; the caller
- * resolves that and passes `platform`.
+ * An iOS app draws the Apple mark and every other platform, Windows and unknown
+ * ones included, draws the Android mark. Nothing is drawn while no platform is
+ * known. The caller falls back to the app's own platform when the SBOM project
+ * has none, and passes the result as `platform`.
  *
  * @param props.platform - The platform, as the API numbers it.
  * @param props.bordered - Draws a border around the square.
@@ -16,6 +16,10 @@ export function SbomAppPlatform({
   platform,
   bordered = false,
 }: Readonly<{ platform: number | null | undefined; bordered?: boolean }>) {
+  if (platform === null || platform === undefined) {
+    return null;
+  }
+
   const mark = platform === ENUMS.PLATFORM.IOS ? ENUMS.PLATFORM.IOS : ENUMS.PLATFORM.ANDROID;
 
   return (

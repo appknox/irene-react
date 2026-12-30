@@ -25,7 +25,7 @@ export function SbomScanPageSkeleton() {
         </div>
       </div>
 
-      {/* irene draws the spinner alone, with no illustration above it. */}
+      {/* The spinner is drawn alone, with no illustration above it. */}
       <SbomListState
         isEmpty={false}
         isPending

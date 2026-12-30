@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 
-import { getApiErrorMessage } from '@irene/api/utils/errors';
+import { getApiErrorMessage, unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 
@@ -10,6 +10,11 @@ type ListQuery = Pick<
   UseQueryResult<{ count: number }>,
   'data' | 'error' | 'isFetchedAfterMount' | 'isLoadingError' | 'isPlaceholderData'
 >;
+
+/** Says why a page was refused, except for a rate limit, which its countdown tells. */
+const sayRefused = unlessRateLimited((error: unknown, refusal?: string) =>
+  akNotify.error(refusal ?? getApiErrorMessage(error) ?? akMT('pleaseTryAgain'))
+);
 
 /**
  * How many rows a list has, and whether its page was refused, which is said in
@@ -21,8 +26,9 @@ type ListQuery = Pick<
  *
  * @param list - The query of the page being shown.
  * @param listKey - What tells one list from another whatever its page; the count starts over with it.
+ * @param refusal - What the toast says of every refusal, in place of the server's own reason.
  */
-export function useListAnswer(list: ListQuery, listKey: string) {
+export function useListAnswer(list: ListQuery, listKey: string, refusal?: string) {
   const { data, error, isFetchedAfterMount, isLoadingError, isPlaceholderData } = list;
   const [held, setHeld] = useState({ listKey, total: 0 });
   let total = held.listKey === listKey ? held.total : 0;
@@ -37,9 +43,9 @@ export function useListAnswer(list: ListQuery, listKey: string) {
 
   useEffect(() => {
     if (error && isFetchedAfterMount) {
-      akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'));
+      sayRefused(error, refusal);
     }
-  }, [error, isFetchedAfterMount]);
+  }, [error, isFetchedAfterMount, refusal]);
 
   return { total, isRefused: isLoadingError };
 }

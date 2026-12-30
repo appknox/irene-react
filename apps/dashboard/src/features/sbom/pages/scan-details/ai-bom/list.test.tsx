@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -14,6 +15,7 @@ import {
   mockScan,
   openScan,
   query,
+  searchesOf,
   setUpScanDetailsSession,
 } from '@tests/sbom-scan-details';
 
@@ -143,6 +145,7 @@ describe('AI-BOM component table', () => {
     await user.type(box, 'abc');
 
     await waitFor(() => expect(lastRequest(spies)).toMatchObject({ q: 'abc', offset: '0' }));
+    expect(searchesOf(spies)).toEqual(['abc']);
     expect(router.state.location.search).toMatchObject({ component_query: 'abc' });
   });
 
@@ -216,7 +219,30 @@ describe('AI-BOM component table', () => {
       expect(notify).toHaveBeenCalledWith(akMT('sbomModule.componentsLoadFailed'))
     );
 
-    expect(await element('sbom-list-state-empty-title')).toBeInTheDocument();
+    expect(await element('sbom-list-state-empty-title')).toHaveTextContent(
+      akMT('errorCouldNotLoadData')
+    );
+
     expect(query('sbom-ai-bom-table')).toBeNull();
+  });
+
+  it('says a search could not be loaded when it is refused, not that nothing matches', async () => {
+    vi.spyOn(akNotify, 'error').mockReturnValue('');
+
+    const { user } = await openAiBom(buildAiScan());
+
+    server.use(
+      http.get(buildAPITestURL(SbomEndpoints.fileComponents('*')), ({ request }) =>
+        new URL(request.url).searchParams.has('q')
+          ? new HttpResponse(null, { status: HTTP_STATUS_CODES.FORBIDDEN })
+          : undefined
+      )
+    );
+
+    await user.type(await element('sbom-scan-search'), faker.string.alpha(3));
+
+    expect(await element('sbom-list-refused')).toHaveTextContent(akMT('errorCouldNotLoadData'));
+    expect(query('sbom-ai-bom-no-matches')).toBeNull();
+    expect(query('sbom-ai-bom-table')).toBeInTheDocument();
   });
 });

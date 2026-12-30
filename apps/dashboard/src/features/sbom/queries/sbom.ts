@@ -158,14 +158,6 @@ export const sbomComponentQuery = (componentId: Id) =>
     staleTime: Infinity,
   });
 
-/** A page of the components one component depends on. */
-export const sbomDependenciesQuery = (componentId: Id, params: SbomPageParams) =>
-  queryOptions({
-    queryKey: sbomKeys.dependencies(componentId, params),
-    queryFn: ({ signal }) => SbomService.listComponentDependencies(componentId, params, signal),
-    placeholderData: keepPreviousData,
-  });
-
 /** How many parents of a component are asked for at a time. */
 const PARENT_PAGE_SIZE = 100;
 
@@ -250,13 +242,6 @@ export const sbomFileReportsQuery = (fileId: Id) =>
   queryOptions({
     queryKey: sbomKeys.fileReports(fileId),
     queryFn: ({ signal }) => SbomService.listFileReports(fileId, signal),
-  });
-
-/** The sample report every account can open. */
-export const sbomSampleReportQuery = () =>
-  queryOptions({
-    queryKey: sbomKeys.sampleReport(),
-    queryFn: ({ signal }) => SbomService.getSampleReport(signal),
   });
 
 /**

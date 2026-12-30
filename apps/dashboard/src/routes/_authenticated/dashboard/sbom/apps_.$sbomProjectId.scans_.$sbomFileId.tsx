@@ -18,7 +18,7 @@ export const Route = createFileRoute(
 
   validateSearch: scanDetailsSearchSchema,
 
-  /* irene reads the three records before the page paints, and a refused one fails the route. */
+  /* The three records are read before the page paints, and a refused one fails the route. */
   beforeLoad: async ({ context, params }) => ({
     appName: context.hasSbom
       ? await loadSbomScanDetails(params.sbomProjectId, params.sbomFileId)

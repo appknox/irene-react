@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
 
 import { akMT } from '@irene/translations/intl';
-import { akNotify } from '@irene/ui/notify';
 import type { SbomComponent } from '@irene/api/services/sbom';
 
 import {
@@ -10,6 +8,7 @@ import {
   type ScanDetailsParams,
 } from '@/features/sbom/utils/list-params';
 
+import { useListAnswer } from '@/features/sbom/hooks/use-list-answer';
 import { sbomFileComponentsQuery } from '@/features/sbom/queries/sbom';
 
 /** A page of a scan's components as the list draws it. */
@@ -17,6 +16,8 @@ export interface ScanComponents {
   items: SbomComponent[];
   total: number;
   isLoading: boolean;
+  /** Whether the server refused the page, so an empty list is not one with nothing in it. */
+  isRefused: boolean;
 }
 
 /**
@@ -24,7 +25,7 @@ export interface ScanComponents {
  * which reads its own nodes.
  *
  * A refused request says so and empties the list, so the page of another filter
- * is never left on screen.
+ * is never left on screen. The count of the pages before it stands.
  *
  * @param fileId - The scan.
  * @param params - What the address narrows the view to.
@@ -32,22 +33,20 @@ export interface ScanComponents {
 export function useScanComponents(fileId: string, params: ScanDetailsParams): ScanComponents {
   const isListShown = params.viewType === 'list';
 
-  const list = useQuery({
-    ...sbomFileComponentsQuery(fileId, scanDetailsComponentQuery(params)),
-    enabled: isListShown,
-  });
+  const query = scanDetailsComponentQuery(params);
 
-  useEffect(() => {
-    if (list.isError) {
-      akNotify.error(akMT('sbomModule.componentsLoadFailed'));
-    }
-  }, [list.isError, list.errorUpdatedAt]);
+  const list = useQuery({ ...sbomFileComponentsQuery(fileId, query), enabled: isListShown });
 
-  const page = list.isError ? undefined : list.data;
+  const { total, isRefused } = useListAnswer(
+    list,
+    JSON.stringify([fileId, { ...query, limit: undefined, offset: undefined }]),
+    akMT('sbomModule.componentsLoadFailed')
+  );
 
   return {
-    items: page?.items ?? [],
-    total: page?.count ?? 0,
+    items: list.data?.items ?? [],
+    total,
+    isRefused,
     isLoading: isListShown && (list.isPending || list.isPlaceholderData),
   };
 }

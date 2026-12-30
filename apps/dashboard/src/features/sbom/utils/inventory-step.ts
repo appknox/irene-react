@@ -6,7 +6,7 @@ import type { InventorySearch } from '@/features/sbom/utils/list-params';
 
 /**
  * Leaves the inventory's search in its own step of the recorded trail, so "All
- * Components" returns to it from the page opened next, as irene's link does.
+ * Components" returns to it from the page opened next.
  *
  * Called as the inventory is left, since the drawn trail records itself again
  * on every render. A trail that does not end at the inventory is left as it is.

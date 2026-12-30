@@ -196,7 +196,7 @@ export function SbomComponentInsightsRouteScreen() {
     <SbomNavigationProvider value={navigation}>
       <SbomComponentInsightsPage
         key={`${sbomComponentId}:${sbomComponentParentId}`}
-        {...address}
+        componentId={sbomComponentId}
         vulnerabilityId={vuln}
         onVulnerabilityChange={(vulnerabilityId) =>
           navigation.open(

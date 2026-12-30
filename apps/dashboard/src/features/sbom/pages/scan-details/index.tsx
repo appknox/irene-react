@@ -76,7 +76,7 @@ function ScanContents({
     return sbom;
   }
 
-  /* Each tab answers a click even while it is the active one, which clears its filters as irene does. */
+  /* Each tab answers a click even while it is the active one, which clears its filters. */
   return (
     <AkTabs value={params.tab} activationMode="manual" className="mt-3.5 gap-0">
       <AkTabsList>

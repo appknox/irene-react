@@ -18,7 +18,7 @@ import {
 import { aiPurposeText, aiTypeText } from '@/features/sbom/utils/ai-labels';
 import { isWebUrl } from '@/features/sbom/utils/web-url';
 
-/* irene keeps the first four locations on screen and hides the rest. */
+/* The first four locations stay on screen and the rest are hidden. */
 const VISIBLE_LOCATIONS = 4;
 
 /** A location under the first one, in line with the values. */

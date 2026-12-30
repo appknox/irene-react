@@ -1,5 +1,4 @@
 import { faker } from '@faker-js/faker';
-
 import type { ApiSbomComponentExport } from '@irene/api/services/sbom';
 
 export const buildApiSbomComponentExport = (

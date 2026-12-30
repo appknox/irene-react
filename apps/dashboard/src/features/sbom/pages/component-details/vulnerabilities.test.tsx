@@ -217,7 +217,7 @@ describe('the vulnerabilities of a component', () => {
     expect(query('sbom-vulnerability-head')).toBeNull();
   });
 
-  it('toasts a refused request and shows the empty state', async () => {
+  it('says a refused request could not be loaded, and never that there are none', async () => {
     const said = vi.spyOn(akNotify, 'error');
     const page = buildComponentPage();
     const opened = await openComponent(page);
@@ -231,7 +231,11 @@ describe('the vulnerabilities of a component', () => {
 
     await opened.user.click(await element('sbom-component-tab', 'vulnerabilities'));
 
-    expect(await element('sbom-list-state-empty-title')).toBeInTheDocument();
+    expect(await element('sbom-list-state-empty-title')).toHaveTextContent(
+      akMT('errorCouldNotLoadData')
+    );
+
+    expect(query('sbom-list-state-empty-description')).toBeNull();
     await waitFor(() => expect(said).toHaveBeenCalledExactlyOnceWith(akMT('pleaseTryAgain')));
   });
 
@@ -254,23 +258,61 @@ describe('the vulnerabilities of a component', () => {
     expect(query('sbom-vulnerability-detail')).toBeNull();
   });
 
-  it('keeps the page it has when the next one is refused', async () => {
+  it('keeps the paging when the next page is refused, and leaves no rows under its range', async () => {
     const found = Array.from({ length: 11 }, () => audit());
     const { user } = await openVulnerabilities(found);
 
     await waitFor(() => expect(rows()).toHaveLength(10));
 
     server.use(
-      http.get(
-        buildAPITestURL(SbomEndpoints.vulnerabilityAudits('*')),
-        () => new HttpResponse(null, { status: HTTP_STATUS_CODES.NOT_FOUND })
+      http.get(buildAPITestURL(SbomEndpoints.vulnerabilityAudits('*')), ({ request }) =>
+        new URL(request.url).searchParams.get('offset') === '10'
+          ? new HttpResponse(null, { status: HTTP_STATUS_CODES.NOT_FOUND })
+          : undefined
       )
     );
 
     const said = vi.spyOn(akNotify, 'error');
+    const list = within(await element('sbom-vulnerabilities'));
 
-    await user.click(within(await element('sbom-vulnerabilities')).getByText(akMT('next')));
+    await user.click(list.getByText(akMT('next')));
     await waitFor(() => expect(said).toHaveBeenCalled());
+
+    expect(await element('sbom-list-state-empty-title')).toHaveTextContent(
+      akMT('errorCouldNotLoadData')
+    );
+
+    expect(rows()).toHaveLength(0);
+
+    await user.click(list.getByText(akMT('previous')));
     await waitFor(() => expect(rows()).toHaveLength(10));
+  });
+
+  it('lists an audit the server sends without a vulnerability beside the others', async () => {
+    const [unnamed, named] = [audit(), audit({ severity: SEVERITY.HIGH, score: '7.1' })];
+    const page = buildComponentPage();
+    const opened = await openComponent(page);
+
+    server.use(
+      http.get(buildAPITestURL(SbomEndpoints.vulnerabilityAudits('*')), () =>
+        HttpResponse.json({
+          count: 2,
+          next: null,
+          previous: null,
+          results: [{ ...unnamed, sb_vulnerability: null }, named],
+        })
+      )
+    );
+
+    await opened.user.click(await element('sbom-component-tab', 'vulnerabilities'));
+    await waitFor(() => expect(rows()).toHaveLength(2));
+
+    const [first, second] = rows();
+
+    expect(part(first, 'id')).toBeEmptyDOMElement();
+    expect(part(first, 'severity')).toHaveTextContent(akMT('unknown'));
+    expect(part(first, 'score')).toHaveTextContent('-');
+    expect(within(first).getByRole('button', { name: akMT('unknown') })).toBeVisible();
+    expect(part(second, 'id')).toHaveTextContent(named.sb_vulnerability.vulnerability_id);
   });
 });

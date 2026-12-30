@@ -44,7 +44,7 @@ interface SbomInventoryTypeFilterProps {
  * type chosen, and "Component Type" while none is.
  *
  * A type it does not know still counts as a filter: the icon is coloured and
- * "Clear filter" shows, but no choice is marked, as in irene.
+ * "Clear filter" shows, but no choice is marked.
  *
  * @param props.type - The name of the type chosen.
  * @param props.onTypeChange - Called with the name chosen, empty for every type.

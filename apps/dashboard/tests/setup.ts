@@ -12,6 +12,7 @@ import {
 
 import { queryClient } from '@irene/api/query-client';
 import { configurationStore } from '@irene/api/stores/configuration';
+import { rateLimitStore } from '@irene/api/stores/rate-limit';
 import { setLocale } from '@irene/translations/intl';
 import { DEFAULT_LOCALE } from '@irene/translations/locale';
 import { akNotify } from '@irene/ui/notify';
@@ -146,6 +147,9 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   reset();
+
+  // A rate limit one test runs into would otherwise count down through the next.
+  rateLimitStore.getState().clearThrottle();
   server.resetHandlers();
 
   // Toasts live in a module-level store that outlives the DOM, so one raised

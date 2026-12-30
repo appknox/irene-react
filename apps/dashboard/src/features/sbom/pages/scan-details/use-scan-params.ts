@@ -6,8 +6,7 @@ import type { SbomFile } from '@irene/api/services/sbom';
 
 /**
  * The scan details params. The view of an address without `tab` is decided from
- * the reachability status first read of each scan, as irene's constructor does,
- * so a status that changes under the user does not move them.
+ * the reachability status first read of each scan, so a status that changes under the user does not move them.
  *
  * @param search - The address's search.
  * @param file - The scan, or nothing while it loads.

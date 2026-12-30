@@ -17,6 +17,7 @@ import {
 } from '@tests/sbom-component-inventory';
 
 import { buildApiSbomInventoryComponent, buildApiSbomProject } from '@tests/factories';
+import { rateLimitToasts } from '@tests/rate-limit';
 import { element, query, rows, setUpScanDetailsSession } from '@tests/sbom-scan-details';
 import { buildAPITestURL, server } from '@tests/server';
 
@@ -29,14 +30,18 @@ const watchErrors = () => vi.spyOn(akNotify, 'error').mockReturnValue('');
 /** Refuses a request, or only the page at one offset; every other page is still answered. */
 const refuse = (
   path: string,
-  { offset, body = { detail: REASON } }: { offset?: string; body?: { detail: string } | null } = {}
+  {
+    offset,
+    body = { detail: REASON },
+    status = HTTP_STATUS_CODES.FORBIDDEN,
+  }: { offset?: string; body?: { detail: string } | null; status?: number } = {}
 ) =>
   server.use(
     http.get(buildAPITestURL(path), ({ request }) => {
       const asked = new URL(request.url).searchParams.get('offset');
 
       return offset === undefined || asked === offset
-        ? HttpResponse.json(body, { status: HTTP_STATUS_CODES.FORBIDDEN })
+        ? HttpResponse.json(body, { status })
         : undefined;
     })
   );
@@ -80,6 +85,20 @@ describe('a refused search of the SBOM component inventory', () => {
     expect(screen.queryByText(akMT('sbomModule.componentInventory.noResultsTitle'))).toBeNull();
     expect(rows()).toHaveLength(0);
     expect(pagination(container)).toBeNull();
+  });
+
+  it('leaves a rate limit to the countdown', async () => {
+    const notify = watchErrors();
+    const { user } = await openInventory(inventoryPath('junit'), { inventory: components(2) });
+
+    await waitFor(() => expect(rows()).toHaveLength(2));
+
+    refuse(SbomEndpoints.inventory(), { status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS });
+    await user.type(await searchBox(), '5');
+
+    expect(await screen.findByText(akMT('errorCouldNotLoadData'))).toBeVisible();
+    await waitFor(() => expect(rateLimitToasts(notify).hasCountdown).toBe(true));
+    expect(rateLimitToasts(notify).others).toEqual([]);
   });
 
   it('keeps the pages when only a later one is refused, so the reader can go back', async () => {

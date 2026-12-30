@@ -115,11 +115,6 @@ export const hasIdentifiedModelName = (
 export const isComponentVulnerable = (component: Pick<SbomComponent, 'vulnerabilitiesCount'>) =>
   component.vulnerabilitiesCount > 0;
 
-/** Whether the server holds newer vulnerability or version data than the component's scan. */
-export const isComponentStale = (
-  component: Pick<SbomComponent, 'isStaleVulnData' | 'isStaleVersionData'>
-) => component.isStaleVulnData || component.isStaleVersionData;
-
 /**
  * Whether there is nothing to analyse for reachability: only vulnerable
  * components are analysed, and a completed analysis without a summary passed
@@ -142,8 +137,7 @@ export const hasReachabilitySummary = (component: Pick<SbomComponent, 'reachabil
 
 /**
  * The message id for the AI type of a component, `null` when it has no AI
- * class. A class the map does not know also gives `null`, as irene's
- * `key ? t(key) : '-'` does.
+ * class. A class the map does not know also gives `null`.
  */
 export const aiTypeLabelKey = (component: AiClassed): AiTypeLabelKey | null => {
   const key: AiTypeLabelKey | undefined = component.aiArtifactClass
@@ -190,7 +184,7 @@ export const hasFoundLocations = (component: Pick<SbomComponent, 'evidence'>) =>
 
 /** The first place the component was found, `null` only if there were none to list. */
 export const primaryEvidenceLocation = (component: Pick<SbomComponent, 'evidence'>) =>
-  // `evidenceLocations` is never empty, so the `null` is unreachable; kept because irene guards it.
+  // `evidenceLocations` is never empty, so the `null` is unreachable; it guards an empty value.
   evidenceLocations(component)[0] ?? null;
 
 /** The component's links; a dash when it has none. */
@@ -202,7 +196,7 @@ export const externalReferenceLinks = (component: Pick<SbomComponent, 'externalR
 
 /** The first link of the component, `null` only if there were none to list. */
 export const primaryLink = (component: Pick<SbomComponent, 'externalReferences'>) =>
-  // `externalReferenceLinks` is never empty, so the `null` is unreachable; kept because irene guards it.
+  // `externalReferenceLinks` is never empty, so the `null` is unreachable; it guards an empty value.
   externalReferenceLinks(component)[0] ?? null;
 
 /** Whether both versions are real semver versions, so that they can be compared. */

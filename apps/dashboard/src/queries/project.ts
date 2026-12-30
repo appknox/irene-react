@@ -10,8 +10,8 @@ export const projectKeys = {
 /**
  * Builds the query for one project.
  *
- * Held indefinitely: a package name and platform do not change under a screen
- * that is only naming the project beside something else.
+ * Read again once it is stale: the name and icon of its last file change with
+ * each upload.
  *
  * @param projectId - The project to read.
  * @returns Query options resolving to the project.
@@ -20,5 +20,4 @@ export const projectOptions = (projectId: number | string) =>
   queryOptions({
     queryKey: projectKeys.detail(projectId),
     queryFn: () => ProjectService.getProject(projectId),
-    staleTime: Infinity,
   });

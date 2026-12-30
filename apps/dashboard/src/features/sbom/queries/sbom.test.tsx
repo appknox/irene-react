@@ -28,7 +28,6 @@ import {
   sbomAiSummaryQuery,
   sbomAllVulnerabilitiesQuery,
   sbomComponentQuery,
-  sbomDependenciesQuery,
   sbomFileComponentsQuery,
   sbomFileQuery,
   sbomFileReportsQuery,
@@ -39,7 +38,6 @@ import {
   sbomProjectFilesQuery,
   sbomProjectQuery,
   sbomProjectsQuery,
-  sbomSampleReportQuery,
   sbomScanSummaryQuery,
   sbomVulnerabilitiesQuery,
   useDownloadSbomReport,
@@ -65,12 +63,10 @@ describe('sbomKeys', () => {
       sbomKeys.fileComponents(1, page),
       sbomKeys.aiSummary(1),
       sbomKeys.component(1),
-      sbomKeys.dependencies(1, page),
       sbomKeys.parents(1),
       sbomKeys.vulnerabilities(1, page),
       sbomKeys.allVulnerabilities(1),
       sbomKeys.fileReports(1),
-      sbomKeys.sampleReport(),
       sbomKeys.inventory({ ...page, q: 'abc' }),
       sbomKeys.inventoryProjects(1, page),
     ];
@@ -132,13 +128,12 @@ describe('queries', () => {
     expect(spies.fileComponents.mock.calls[0]?.[0].params.get('type')).toBe('1');
   });
 
-  it('reads a component, what it depends on, what depends on it and its vulnerabilities', async () => {
+  it('reads a component, what depends on it and its vulnerabilities', async () => {
     const component = buildApiSbomComponent();
     const audit = buildApiSbomVulnerabilityAudit();
 
     mockSbomModule({
       component,
-      dependencies: [component],
       parents: [component],
       vulnerabilities: [audit],
     });
@@ -146,11 +141,6 @@ describe('queries', () => {
     expect((await queryClient.fetchQuery(sbomComponentQuery(component.id))).name).toBe(
       component.name
     );
-
-    expect(
-      (await queryClient.fetchQuery(sbomDependenciesQuery(component.id, { limit: 10, offset: 0 })))
-        .count
-    ).toBe(1);
 
     expect(await queryClient.fetchQuery(sbomParentsQuery(component.id))).toHaveLength(1);
 
@@ -163,17 +153,14 @@ describe('queries', () => {
     );
   });
 
-  it('reads the reports of a scan and the sample report', async () => {
+  it('reads the reports of a scan', async () => {
     const report = buildApiSbomReport();
-    const sample = buildApiSbomReport();
 
-    mockSbomModule({ reports: [report], sampleReport: sample });
+    mockSbomModule({ reports: [report] });
 
     expect((await queryClient.fetchQuery(sbomFileReportsQuery(1))).items[0]?.id).toBe(
       String(report.id)
     );
-
-    expect((await queryClient.fetchQuery(sbomSampleReportQuery())).id).toBe(String(sample.id));
   });
 
   it('reads the components of the inventory and the apps holding one', async () => {

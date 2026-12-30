@@ -37,7 +37,10 @@ describe('SBOM scan details header', () => {
     ).toBeVisible();
 
     expect(await element('sbom-scan-package-name')).toHaveTextContent(scan.app.package_name);
-    expect(await element('sbom-scan-stale-icon')).toBeVisible();
+
+    expect(await element('sbom-scan-stale-icon')).toHaveAccessibleName(
+      akMT('sbomModule.staleFileTooltip')
+    );
 
     expect(await element('sbom-scan-past-analyses')).toHaveAttribute(
       'href',

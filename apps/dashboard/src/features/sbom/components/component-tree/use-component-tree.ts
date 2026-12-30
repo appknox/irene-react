@@ -19,7 +19,7 @@ export const focusRootId = ({ componentId, parentId }: SbomTreeFocus) =>
  * The roots of the tree: the scan's, a page at a time, or in focus mode the one
  * component it starts from.
  *
- * A refused request says so. A refused first page leaves the tree empty; a
+ * A refused request says so. A refused first page leaves nothing to draw; a
  * refused later page keeps the roots already read.
  *
  * @param fileId - The scan.
@@ -43,6 +43,8 @@ export function useComponentTree(fileId: string, focus?: SbomTreeFocus) {
   return {
     components: focus ? focusedRoots : loaded,
     isPending: source.isPending,
+    /** Whether nothing could be read, so an empty tree is not one without components. */
+    isRefused: source.isLoadingError,
     hasMore: !focus && roots.hasNextPage,
     isLoadingMore: roots.isFetchingNextPage,
     loadMore: () => void roots.fetchNextPage(),

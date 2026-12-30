@@ -130,7 +130,10 @@ export const buildApiSbomAiSummary = (
   overrides: Partial<ApiSbomAiSummary> = {}
 ): ApiSbomAiSummary => ({
   total: faker.number.int({ min: 0, max: 50 }),
-  by_type: { model: faker.number.int({ min: 0, max: 10 }), library: faker.number.int({ min: 0, max: 10 }) },
+  by_type: {
+    model: faker.number.int({ min: 0, max: 10 }),
+    library: faker.number.int({ min: 0, max: 10 }),
+  },
   aibom_supported: true,
   ...overrides,
 });

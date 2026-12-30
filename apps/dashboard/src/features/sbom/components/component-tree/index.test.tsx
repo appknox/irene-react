@@ -134,7 +134,7 @@ describe('SbomComponentTree', () => {
     expect(query('sbom-tree')).toBeNull();
   });
 
-  it('says the components could not be loaded and shows the empty state when refused', async () => {
+  it('says the components could not be loaded, and not that there are none, when refused', async () => {
     const notify = vi.spyOn(akNotify, 'error').mockReturnValue('');
     const scan = buildScan();
 
@@ -152,7 +152,11 @@ describe('SbomComponentTree', () => {
       expect(notify).toHaveBeenCalledWith(akMT('sbomModule.componentsLoadFailed'))
     );
 
-    expect(await element('sbom-list-state-empty-title')).toBeVisible();
+    expect(await element('sbom-list-state-empty-title')).toHaveTextContent(
+      akMT('errorCouldNotLoadData')
+    );
+
+    expect(query('sbom-list-state-empty-description')).toBeNull();
   });
 
   it('offers view more at the foot when there are more than 25 roots', async () => {

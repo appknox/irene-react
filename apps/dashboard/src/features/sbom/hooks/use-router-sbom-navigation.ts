@@ -6,8 +6,7 @@ import type { SbomNavigation } from '@/features/sbom/contexts/navigation-context
 
 /**
  * How the standalone routes link to and open SBOM pages: through this app's
- * router, by path, so a page whose route is not built yet still has its
- * address.
+ * router, by path.
  *
  * @returns The navigation `SbomNavigationProvider` takes.
  */

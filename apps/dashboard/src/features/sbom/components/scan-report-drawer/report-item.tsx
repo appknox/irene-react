@@ -1,4 +1,4 @@
-import { getApiErrorMessage } from '@irene/api/utils/errors';
+import { getApiErrorMessage, unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkIcon } from '@irene/ui/ak-icon';
@@ -14,12 +14,17 @@ import { canGenerateReport, isReportGenerating } from '@/relations/sbom';
 
 import type { SbomReportDetails } from './report-details';
 
+/** Says why the server refused, except for a rate limit, which its countdown tells. */
+const sayRefused = unlessRateLimited((error: unknown) =>
+  akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'))
+);
+
 /**
  * One report of a scan: generate it, watch it build, or copy its password and
  * download it.
  *
- * Ported from irene, which acts on the row's record and answers a missing one
- * with "please try again" rather than hiding the control.
+ * The controls act on the row's record and answer a missing one with "please try
+ * again" rather than hiding the control.
  *
  * @param props.fileId - The scan the report is of.
  * @param props.details - The row to draw.
@@ -45,10 +50,7 @@ export function SbomReportItem({
       return;
     }
 
-    generate.mutate(
-      { reportId: report.id, type },
-      { onError: (error) => akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain')) }
-    );
+    generate.mutate({ reportId: report.id, type }, { onError: sayRefused });
   };
 
   const handleDownload = () => {
@@ -62,7 +64,7 @@ export function SbomReportItem({
       { reportId: report.id, type },
       {
         onSuccess: (data) => window.open(data.url, '_blank'),
-        onError: (error) => akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain')),
+        onError: sayRefused,
       }
     );
   };

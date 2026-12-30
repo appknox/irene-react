@@ -66,7 +66,9 @@ describe('findUnsupportedTags', () => {
   it('accepts every tag that has a renderer', () => {
     expect(
       findUnsupportedTags({
-        en: { a: '<b>b</b><strong>s</strong><em>e</em><code>c</code><span>x</span><kbd>k</kbd>a<br></br>b' },
+        en: {
+          a: '<b>b</b><strong>s</strong><em>e</em><code>c</code><span>x</span><kbd>k</kbd>a<br></br>b',
+        },
       })
     ).toEqual([]);
   });

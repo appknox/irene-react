@@ -14,18 +14,30 @@ import { SbomAppLogo } from '@/features/sbom/components/app-logo';
 import { SbomAppPlatform } from '@/features/sbom/components/app-platform';
 import { SbomListState } from '@/features/sbom/components/list-state';
 import { SbomScanStatus } from '@/features/sbom/components/scan-status';
-import { sbomProjectNeedsApp, useSbomProject } from '@/relations/sbom';
+import { isLatestScanUnread, sbomProjectNeedsApp, useSbomProject } from '@/relations/sbom';
 
 import { SbomAppsRowActions } from './row-actions';
 
 const column = createAkTableColumns<SbomProject>();
 
-/** The app a row is about, read only where the SBOM project leaves a field out. */
-const useRowApp = (project: SbomProject) =>
-  useSbomProject(project, { app: sbomProjectNeedsApp(project) }).app;
+/**
+ * A row's app and latest scan, each read only where the list leaves it out: the
+ * app for a missing field, the scan for a server that sends its id alone.
+ */
+function useRow(listed: SbomProject) {
+  const { project = listed, app } = useSbomProject(listed, {
+    app: sbomProjectNeedsApp(listed),
+    latestScan: true,
+  });
 
-function PlatformCell({ project }: Readonly<{ project: SbomProject }>) {
-  const app = useRowApp(project);
+  return { project, app };
+}
+
+/** Props of every cell: the app as the list answered it. */
+type CellProps = Readonly<{ listed: SbomProject }>;
+
+function PlatformCell({ listed }: CellProps) {
+  const { project, app } = useRow(listed);
 
   return <SbomAppPlatform platform={project.platform ?? app?.platform} />;
 }
@@ -34,8 +46,8 @@ function PlatformCell({ project }: Readonly<{ project: SbomProject }>) {
  * The app's logo, its package name with a clock where its latest scan is stale,
  * and the name of its latest file.
  */
-function ApplicationCell({ project }: Readonly<{ project: SbomProject }>) {
-  const app = useRowApp(project);
+function ApplicationCell({ listed }: CellProps) {
+  const { project, app } = useRow(listed);
 
   const packageName = project.packageName ?? app?.package_name;
   const name = project.latestFileName ?? app?.last_file?.name;
@@ -57,9 +69,14 @@ function ApplicationCell({ project }: Readonly<{ project: SbomProject }>) {
 
           {project.latestSbFile?.isStale && (
             <AkTooltip title={akMT('sbomModule.staleFileTooltip')} arrow side="bottom">
-              <span className="flex" data-test-sbom-apps-stale-icon>
+              <button
+                type="button"
+                aria-label={akMT('sbomModule.staleFileTooltip')}
+                className="flex"
+                data-test-sbom-apps-stale-icon
+              >
                 <AkIcon name="mdi:clock-alert-outline" className="size-4.5 text-warning" />
-              </span>
+              </button>
             </AkTooltip>
           )}
         </div>
@@ -73,16 +90,35 @@ function ApplicationCell({ project }: Readonly<{ project: SbomProject }>) {
 }
 
 /** The latest scan's completion date, or a dash while the app has no completed scan to date. */
-function LastAnalysedCell({ project }: Readonly<{ project: SbomProject }>) {
+function LastAnalysedCell({ listed }: CellProps) {
+  const { project } = useRow(listed);
   const completedOn = formatDateTime(project.latestSbFile?.completedAt, 'dayMonthYear');
 
   return <AkTypography data-test-sbom-apps-last-analysed-on>{completedOn || '-'}</AkTypography>;
+}
+
+function StatusCell({ listed }: CellProps) {
+  const { project } = useRow(listed);
+
+  return <SbomScanStatus file={project.latestSbFile} isUnread={isLatestScanUnread(project)} />;
+}
+
+/** The row's menu, which is given the latest scan once it is read, for its report. */
+function ActionCell({
+  listed,
+  onViewReport,
+}: CellProps & Readonly<{ onViewReport: (project: SbomProject) => void }>) {
+  const { project } = useRow(listed);
+
+  return <SbomAppsRowActions project={project} onViewReport={onViewReport} />;
 }
 
 /** Props for the `SbomAppsTable` component. */
 interface SbomAppsTableProps {
   projects: SbomProject[];
   isPending: boolean;
+  /** Whether the server refused the page. */
+  isRefused: boolean;
   onViewReport: (project: SbomProject) => void;
   onOpenProject: (project: SbomProject) => void;
 }
@@ -96,17 +132,19 @@ interface SbomAppsTableProps {
  *
  * @param props.projects - The page of apps.
  * @param props.isPending - Whether the page is being read.
+ * @param props.isRefused - Whether the server refused the page.
  * @param props.onViewReport - Called with the app whose report was asked for.
  * @param props.onOpenProject - Called with the app whose row was opened.
  */
 export function SbomAppsTable({
   projects,
   isPending,
+  isRefused,
   onViewReport,
   onOpenProject,
 }: Readonly<SbomAppsTableProps>) {
   /*
-    irene's widths, with the 100px its table gives a column that sets none. They
+    A column with no width of its own is given 100px. The widths
     add up to less than the table, which shares the rest out in proportion, so
     every column needs one: a column without would take all of it.
   */
@@ -117,37 +155,35 @@ export function SbomAppsTable({
           id: 'platform',
           header: () => akMT('platform'),
           meta: { width: '40px' },
-          cell: ({ row }) => <PlatformCell project={row.original} />,
+          cell: ({ row }) => <PlatformCell listed={row.original} />,
         }),
 
         column.display({
           id: 'application',
           header: () => akMT('sbomModule.applicationName'),
           meta: { width: '200px' },
-          cell: ({ row }) => <ApplicationCell project={row.original} />,
+          cell: ({ row }) => <ApplicationCell listed={row.original} />,
         }),
 
         column.display({
           id: 'last-analysed-on',
           header: () => akMT('sbomModule.lastSbomAnalysisOn'),
           meta: { width: '100px', align: 'center' },
-          cell: ({ row }) => <LastAnalysedCell project={row.original} />,
+          cell: ({ row }) => <LastAnalysedCell listed={row.original} />,
         }),
 
         column.display({
           id: 'status',
           header: () => akMT('status'),
           meta: { width: '100px', align: 'center' },
-          cell: ({ row }) => <SbomScanStatus file={row.original.latestSbFile} />,
+          cell: ({ row }) => <StatusCell listed={row.original} />,
         }),
 
         column.display({
           id: 'action',
           header: () => akMT('action'),
           meta: { width: '40px', align: 'center' },
-          cell: ({ row }) => (
-            <SbomAppsRowActions project={row.original} onViewReport={onViewReport} />
-          ),
+          cell: ({ row }) => <ActionCell listed={row.original} onViewReport={onViewReport} />,
         }),
       ]),
     [onViewReport]
@@ -157,6 +193,7 @@ export function SbomAppsTable({
     <SbomListState
       isEmpty={!isPending && projects.length === 0}
       isPending={isPending}
+      isRefused={isRefused}
       emptyTitle={akMT('sbomModule.sbomAppEmptyText.title')}
       emptyDescription={akMT('sbomModule.sbomAppEmptyText.description')}
       illustration={<OrgNamespaceEmpty aria-hidden data-test-sbom-apps-empty-svg />}

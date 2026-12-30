@@ -10,7 +10,7 @@ import { SbomTreeGuides } from './connectors';
 import { useSbomTree } from './tree-context';
 import { useIsOutOfView } from './use-box-scroll';
 
-/* irene offers the way back only to a parent with this many dependencies on screen. */
+/* The way back is offered only to a parent with this many dependencies on screen. */
 const GO_TO_PARENT_MIN_CHILDREN = 9;
 
 /** Scrolls the box, and only the box, to the parent's row, and leaves the focus on it. */

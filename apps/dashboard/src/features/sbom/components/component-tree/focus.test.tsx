@@ -152,6 +152,11 @@ describe('SbomComponentTree focused on a component', () => {
     open();
 
     expect(await element('sbom-list-state')).toHaveStyle({ height: '200px' });
+
+    expect(await element('sbom-list-state-empty-title')).toHaveTextContent(
+      akMT('errorCouldNotLoadData')
+    );
+
     expect(notify).toHaveBeenCalledWith(akMT('sbomModule.componentsLoadFailed'));
   });
 });

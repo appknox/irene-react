@@ -1,11 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 
-import { getApiErrorMessage } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { AkPagination } from '@irene/ui/ak-pagination';
 import { AkRouteBreadcrumbs } from '@irene/ui/ak-route-breadcrumbs';
-import { akNotify } from '@irene/ui/notify';
 import type { SbomFile, SbomProject } from '@irene/api/services/sbom';
 
 import {
@@ -17,8 +15,10 @@ import {
 
 import { SbomScanReportDrawer } from '@/features/sbom/components/scan-report-drawer';
 import { useSbomNavigation } from '@/features/sbom/contexts/navigation-context';
+import { useListAnswer } from '@/features/sbom/hooks/use-list-answer';
 import { sbomProjectsQuery } from '@/features/sbom/queries/sbom';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { latestScanId, useSbomScanListUpdates } from '@/relations/sbom';
 
 import { SbomAppsHeader } from './apps-header';
 import { SbomAppsTable } from './apps-table';
@@ -73,11 +73,12 @@ export function SbomAppsPage({ params, onParamsChange }: Readonly<SbomAppsPagePr
 
   const projects = useQuery(sbomProjectsQuery(appsListParams(params)));
 
-  useEffect(() => {
-    if (projects.error) {
-      akNotify.error(getApiErrorMessage(projects.error) ?? akMT('pleaseTryAgain'));
-    }
-  }, [projects.error]);
+  const { total, isRefused } = useListAnswer(
+    projects,
+    JSON.stringify([params.query, params.platform])
+  );
+
+  useSbomScanListUpdates();
 
   const openReport = useCallback((project: SbomProject) => {
     if (project.latestSbFile) {
@@ -86,7 +87,7 @@ export function SbomAppsPage({ params, onParamsChange }: Readonly<SbomAppsPagePr
   }, []);
 
   const openProject = (project: SbomProject) => {
-    const fileId = project.latestSbFile?.id;
+    const fileId = latestScanId(project);
 
     if (fileId) {
       navigation.open({ page: 'scanDetails', projectId: project.id, fileId });
@@ -98,8 +99,6 @@ export function SbomAppsPage({ params, onParamsChange }: Readonly<SbomAppsPagePr
   /* One handler for both: the bar reports the page it wants, however the reader asked for it. */
   const openPage = ({ limit, offset }: { limit: number; offset: number }) =>
     onParamsChange({ ...params, limit, offset });
-
-  const total = projects.data?.count ?? 0;
 
   /* Drawn while the first answer and every later page or filter is read, as the list is replaced. */
   const isLoading = projects.isPending || projects.isPlaceholderData;
@@ -123,6 +122,7 @@ export function SbomAppsPage({ params, onParamsChange }: Readonly<SbomAppsPagePr
       <SbomAppsTable
         projects={projects.data?.items ?? []}
         isPending={isLoading}
+        isRefused={isRefused}
         onViewReport={openReport}
         onOpenProject={openProject}
       />

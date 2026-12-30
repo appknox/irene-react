@@ -24,7 +24,6 @@ import {
   buildApiSbomComponentExport,
   buildApiSbomFile,
   buildApiSbomProject,
-  buildApiSbomReport,
   buildApiSbomScanSummary,
 } from '@tests/factories';
 
@@ -45,9 +44,6 @@ export interface SbomFixture {
   parents: ApiSbomComponent[];
   vulnerabilities: ApiSbomVulnerabilityAudit[];
   reports: ApiSbomReport[];
-  /** Any report other than the sample. */
-  report: ApiSbomReport;
-  sampleReport: ApiSbomReport;
   reportDownloadUrl: SbomReportDownloadUrl;
   inventory: ApiSbomInventoryComponent[];
   inventoryProjects: ApiSbomProject[];
@@ -167,14 +163,6 @@ export function mockSbomModule(fixture: Partial<SbomFixture> = {}) {
     ),
     http.get(at(SbomEndpoints.inventory()), list('inventory', fixture.inventory)),
     http.post(at(SbomEndpoints.featureRequest()), record('featureRequest', {})),
-    http.get(
-      at(SbomEndpoints.report('sample')),
-      record('report', fixture.sampleReport ?? buildApiSbomReport())
-    ),
-    http.get(
-      at(SbomEndpoints.report('*')),
-      record('report', fixture.report ?? buildApiSbomReport())
-    ),
     http.get(
       at(SbomEndpoints.component('*')),
       record('component', fixture.component ?? buildApiSbomComponent())

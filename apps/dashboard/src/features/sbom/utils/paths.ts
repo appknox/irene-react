@@ -1,13 +1,12 @@
 import type { SbomTarget } from '@/features/sbom/contexts/navigation-context';
 
 /**
- * The address of an SBOM page in the standalone app, which is also irene's own.
+ * The address of an SBOM page in the standalone app, which is also the host app's.
  *
- * Plain strings rather than `FileRouteTypes['to']`: the app-scans and component-details routes
- * are added by later tasks, and these paths exist before them.
+ * Plain strings rather than `FileRouteTypes['to']`, since the ids are filled in here.
  *
  * @param target - The page.
- * @returns Its path, whether or not this app has a route for it yet.
+ * @returns Its path.
  */
 export function sbomPath(target: SbomTarget): string {
   switch (target.page) {

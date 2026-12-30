@@ -14,10 +14,12 @@ import {
   choose,
   element,
   lastRequest,
+  listRows,
   mockScan,
   openScan,
   query,
   rows,
+  searchesOf,
   setUpScanDetailsSession,
 } from '@tests/sbom-scan-details';
 
@@ -27,6 +29,16 @@ import { buildAPITestURL, server } from '@tests/server';
 
 setUpScanDetailsSession();
 
+/** Refuses the component requests whose params are the ones asked about; the rest are still answered. */
+const refuseComponents = (isRefused: (params: URLSearchParams) => boolean) =>
+  server.use(
+    http.get(buildAPITestURL(SbomEndpoints.fileComponents('*')), ({ request }) =>
+      isRefused(new URL(request.url).searchParams)
+        ? new HttpResponse(null, { status: HTTP_STATUS_CODES.FORBIDDEN })
+        : undefined
+    )
+  );
+
 describe('SBOM component list', () => {
   it('searches once the typing stops, from the first page', async () => {
     const { user, spies } = await openScan(buildScan(), '?view_type=list&component_offset=25');
@@ -34,6 +46,7 @@ describe('SBOM component list', () => {
     await user.type(await element('sbom-scan-search'), 'abc');
 
     await waitFor(() => expect(lastRequest(spies)).toMatchObject({ q: 'abc', offset: '0' }));
+    expect(searchesOf(spies)).toEqual(['abc']);
   });
 
   it('filters by component type without offering ML model', async () => {
@@ -172,6 +185,53 @@ describe('SBOM component list', () => {
       expect(notify).toHaveBeenCalledWith(akMT('sbomModule.componentsLoadFailed'))
     );
 
-    expect(await element('sbom-list-state-empty-title')).toBeVisible();
+    expect(await element('sbom-list-state-empty-title')).toHaveTextContent(
+      akMT('errorCouldNotLoadData')
+    );
+
+    expect(query('sbom-list-state-empty-description')).toBeNull();
+    expect(document.querySelector('[data-slot="pagination"]')).toBeNull();
+  });
+
+  it('keeps the pages when a later one is refused, so the reader can go back', async () => {
+    vi.spyOn(akNotify, 'error').mockReturnValue('');
+
+    const components = Array.from({ length: 12 }, () => buildApiSbomComponent());
+
+    const { user } = await openScan(
+      buildScan({}, components),
+      '?view_type=list&component_limit=10'
+    );
+
+    await waitFor(() => expect(listRows()).toHaveLength(10));
+
+    refuseComponents((params) => params.get('offset') === '10');
+    await user.click(screen.getByRole('button', { name: akMT('next') }));
+
+    expect(await screen.findByText(akMT('errorCouldNotLoadData'))).toBeVisible();
+    expect(query('sbom-component-table')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: akMT('previous') }));
+    await waitFor(() => expect(listRows()).toHaveLength(10));
+  });
+
+  it('keeps the column filters when a filtered list is refused, so the filter can be taken off', async () => {
+    vi.spyOn(akNotify, 'error').mockReturnValue('');
+
+    const { user } = await openScan(buildScan(), '?view_type=list');
+
+    await waitFor(() => expect(listRows()).toHaveLength(1));
+
+    refuseComponents((params) => params.has('component_type'));
+    await choose(user, 'type', String(ENUMS.SBOM_COMPONENT_TYPE.LIBRARY));
+
+    expect(await element('sbom-list-refused')).toHaveTextContent(akMT('errorCouldNotLoadData'));
+    expect(query('sbom-component-no-matches-title')).toBeNull();
+
+    await user.click(await element('sbom-column-filter', 'type'));
+    await user.click(await element('sbom-column-filter-clear', 'type'));
+
+    await waitFor(() => expect(listRows()).toHaveLength(1));
+    expect(query('sbom-list-refused')).toBeNull();
   });
 });

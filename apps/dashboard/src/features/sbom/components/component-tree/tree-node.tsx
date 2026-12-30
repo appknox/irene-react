@@ -66,7 +66,7 @@ export function SbomTreeNode({
   const purl = componentPurl(component);
   const hasDependencies = component.dependencyCount > 0;
   const isExpanded = hasDependencies && expandedKeys.has(key);
-  /* irene marks the focused component only within its parent's first page. */
+  /* The focused component is marked only within its parent's first page. */
   const isHighlighted = highlightedKey === key && position < SBOM_TREE_CHILD_PAGE_SIZE;
 
   const dependencies = useNodeChildren(component.id, isExpanded);

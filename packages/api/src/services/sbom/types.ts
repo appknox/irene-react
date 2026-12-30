@@ -90,7 +90,7 @@ export type SbomStatus = 'VULNERABLE' | 'SECURE';
  * ============================================================
  */
 
-/** The reachability of one vulnerability. Passed through as the server sends it, as irene does. */
+/** The reachability of one vulnerability. Passed through as the server sends it. */
 export interface SbomReachabilityFinding {
   verdict: string;
   exposure?: string;
@@ -119,7 +119,7 @@ export interface SbomReachabilityFinding {
   }[];
 }
 
-/** The reachability roll-up of a component. Passed through as the server sends it, as irene does. */
+/** The reachability roll-up of a component. Passed through as the server sends it. */
 export interface SbomComponentReachability {
   verdict: string;
   exposure?: string;
@@ -135,17 +135,17 @@ export interface SbomComponentProperty {
   [key: string]: string;
 }
 
-/** Where a component was found. Passed through as the server sends it, as irene does. */
+/** Where a component was found. Passed through as the server sends it. */
 export interface SbomComponentEvidence {
   occurrences: { location: string[] };
 }
 
-/** A component's links. Passed through as the server sends it, as irene does. */
+/** A component's links. Passed through as the server sends it. */
 export interface SbomComponentExternalReferences {
   website: string[];
 }
 
-/** A vulnerability's rating. Passed through as the server sends it, as irene does. */
+/** A vulnerability's rating. Passed through as the server sends it. */
 export interface SbomVulnerabilityRating {
   source: { url: string; name: string };
   score?: number;

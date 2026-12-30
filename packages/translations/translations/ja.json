@@ -2577,14 +2577,7 @@
     "staleVulnDataTooltip": "脆弱性情報が古い可能性があります。再スキャンを推奨します。",
     "supportingArtifact": "Supporting Artifact",
     "componentsLoadFailed": "Failed to load SBOM components. Please try again later.",
-    "stale": "古いデータ",
-    "cloudEndpoint": "Cloud Endpoint",
-    "secret": "Secret",
-    "config": "Config",
-    "platformManagedAI": "Platform Managed AI",
-    "aiRuntime": "AI Runtime",
-    "aiBomDownloadPdfPrimaryText": "AI BoM - Detailed Report (pdf)",
-    "aiComponents": "AIコンポーネント"
+    "aiBomDownloadPdfPrimaryText": "AI BoM - Detailed Report (pdf)"
   },
   "scan": "診断",
   "scanned": "scanned",

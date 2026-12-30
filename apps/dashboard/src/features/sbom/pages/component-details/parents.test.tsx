@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SbomEndpoints } from '@irene/api/services/sbom';
+import { HTTP_STATUS_CODES } from '@irene/constants';
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 
@@ -102,6 +103,28 @@ describe('the parent of a component', () => {
     expect(notFoundToasts()).toHaveLength(1);
     expect(router.state.location.pathname).toBe(page.path);
     expect(spies.componentParents).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the parent in the address when a rate limit stops it from being checked', async () => {
+    const held = parent();
+    const page = buildComponentPage({ component: { is_dependency: true } });
+    const path = `${page.base}/${held.id}/overview`;
+
+    mockComponentPage(page, { parents: [held] });
+
+    server.use(
+      http.get(buildAPITestURL(SbomEndpoints.componentParents('*')), () =>
+        HttpResponse.json(null, { status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS })
+      )
+    );
+
+    const { router } = await renderAtRoute(path);
+
+    await element('sbom-tree');
+
+    expect(labels()).toEqual([purlOf(held)]);
+    expect(router.state.location.pathname).toBe(path);
+    expect(notFoundToasts()).toHaveLength(0);
   });
 
   it('draws the tree header over the skeleton until the check settles', async () => {

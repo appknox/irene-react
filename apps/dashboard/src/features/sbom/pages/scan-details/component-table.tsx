@@ -57,7 +57,7 @@ const statusColumn = () =>
   });
 
 /*
-  irene's widths, with the 100px its table gives a column that sets none. Every row on
+  A column with no width of its own is given 100px. Every row on
   insights is a vulnerable library, so it has no type column and names a row by its purl.
 */
 const insightsColumns = (file: SbomFile) =>
@@ -132,6 +132,8 @@ interface SbomComponentTableProps {
   components: SbomComponent[];
   isPending: boolean;
   isEmpty: boolean;
+  /** The server refused the page, and no filter needs the headings to be taken off. */
+  isRefused: boolean;
   /** What an empty list with no filter says. */
   empty: Pick<
     ComponentProps<typeof SbomListState>,
@@ -150,6 +152,7 @@ interface SbomComponentTableProps {
  * @param props.components - The page.
  * @param props.isPending - Whether the page is being read.
  * @param props.isEmpty - Whether there is nothing to list and no filter to blame.
+ * @param props.isRefused - Whether to say that the page could not be loaded, in place of the table.
  * @param props.empty - What that empty list says.
  * @param props.onOpen - Called with the component whose row was opened.
  */
@@ -160,6 +163,7 @@ export function SbomComponentTable({
   components,
   isPending,
   isEmpty,
+  isRefused,
   empty,
   onOpen,
 }: Readonly<SbomComponentTableProps>) {
@@ -176,6 +180,7 @@ export function SbomComponentTable({
       {...empty}
       isPending={isPending}
       isEmpty={isEmpty}
+      isRefused={isRefused}
       emptyDescriptionClassName="w-[600px] max-w-full text-center"
       illustration={<NoResult aria-hidden data-test-sbom-component-empty-svg />}
       skeletonColumns={columns}

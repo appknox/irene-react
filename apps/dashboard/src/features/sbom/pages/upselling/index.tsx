@@ -83,7 +83,7 @@ export function SbomUpsellingPage({ onRequested }: Readonly<SbomUpsellingPagePro
       <div className="flex h-93.75 w-full items-center justify-center bg-upselling">
         <img
           src={sbomUpsellingImage}
-          alt="sbom-feature-request"
+          alt=""
           className="h-68.5 w-108.5 max-w-full"
           data-test-sbom-upselling-image
         />

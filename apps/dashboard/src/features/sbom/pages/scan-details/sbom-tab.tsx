@@ -82,7 +82,11 @@ export function SbomTab({
   const isInsights = params.view === 'insights';
 
   const isInsightsEmpty =
-    isInsights && !list.isLoading && list.total === 0 && !isScanListFiltered(params);
+    isInsights &&
+    !list.isLoading &&
+    !list.isRefused &&
+    list.total === 0 &&
+    !isScanListFiltered(params);
 
   const showSearch = isInsights ? !isInsightsEmpty : params.viewType === 'list';
   const showToolbar = !file.isOutdated && (showSearch || !isInsights);

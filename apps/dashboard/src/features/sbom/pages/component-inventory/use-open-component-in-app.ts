@@ -1,17 +1,22 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
-import { getApiErrorMessage } from '@irene/api/utils/errors';
+import { getApiErrorMessage, unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 import type { SbomComponent, SbomInventoryComponent, SbomProject } from '@irene/api/services/sbom';
 
 import { useSbomNavigation } from '@/features/sbom/contexts/navigation-context';
 import { sbomFileComponentsQuery } from '@/features/sbom/queries/sbom';
-import { cleanVersion } from '@/relations/sbom';
+import { cleanVersion, latestScanId } from '@/relations/sbom';
 
 /** How many of a scan's components are looked through at a time. */
 const LOOKUP_PAGE_SIZE = 100;
+
+/** Says why the server refused, except for a rate limit, which its countdown tells. */
+const sayRefused = unlessRateLimited((error: unknown) =>
+  akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'))
+);
 
 type ReadPage = (offset: number) => Promise<{ count: number; items: SbomComponent[] }>;
 
@@ -19,13 +24,13 @@ type ReadPage = (offset: number) => Promise<{ count: number; items: SbomComponen
  * The scan and the project a row leads to.
  *
  * A row of the history is one past scan and names its project by the app's own
- * id, where a row of the latest scans goes by its SBOM project's id. irene
- * reads the two so, and it is ported as it is.
+ * id, where a row of the latest scans goes by its SBOM project's id, so the two
+ * are read differently.
  */
 const scanOf = (app: SbomProject, hasHistory: boolean) =>
   hasHistory
     ? { fileId: app.sbFileId, projectId: app.projectId }
-    : { fileId: app.latestSbFile?.id ?? app.latestSbFileId, projectId: app.id };
+    : { fileId: latestScanId(app), projectId: app.id };
 
 /**
  * The scan's own component that an inventory component stands for: the one of
@@ -122,7 +127,7 @@ export function useOpenComponentInApp(component: SbomInventoryComponent | null) 
       });
     } catch (error) {
       if (!signal.aborted) {
-        akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'));
+        sayRefused(error);
       }
     }
   };

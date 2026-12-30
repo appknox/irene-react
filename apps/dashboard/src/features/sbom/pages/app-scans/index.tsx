@@ -1,12 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { getApiErrorMessage } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { AkPagination } from '@irene/ui/ak-pagination';
 import { AkRouteBreadcrumbs } from '@irene/ui/ak-route-breadcrumbs';
 import { AkTypography } from '@irene/ui/ak-typography';
-import { akNotify } from '@irene/ui/notify';
 import type { SbomFile } from '@irene/api/services/sbom';
 
 import { SbomAppLogo } from '@/features/sbom/components/app-logo';
@@ -14,9 +12,10 @@ import { SbomAppPlatform } from '@/features/sbom/components/app-platform';
 import { SbomScanReportDrawer } from '@/features/sbom/components/scan-report-drawer';
 import { SbomSummaryHeader } from '@/features/sbom/components/summary-header';
 import { useSbomNavigation } from '@/features/sbom/contexts/navigation-context';
+import { useListAnswer } from '@/features/sbom/hooks/use-list-answer';
 import { sbomProjectFilesQuery, sbomProjectQuery } from '@/features/sbom/queries/sbom';
 import { SBOM_PAGE_SIZES } from '@/features/sbom/utils/list-params';
-import { useSbomProject } from '@/relations/sbom';
+import { useSbomProject, useSbomScanListUpdates } from '@/relations/sbom';
 
 import { SbomAppScansTable } from './scans-table';
 
@@ -62,16 +61,12 @@ export function SbomAppScansPage({
   const { app } = useSbomProject(sbomProject.data, { app: true });
   const files = useQuery(sbomProjectFilesQuery(projectId, params));
 
-  useEffect(() => {
-    if (files.error) {
-      akNotify.error(getApiErrorMessage(files.error) ?? akMT('pleaseTryAgain'));
-    }
-  }, [files.error]);
+  const { total, isRefused } = useListAnswer(files, projectId);
+
+  useSbomScanListUpdates();
 
   /* One handler for both: the bar reports the page it wants, however the reader asked for it. */
   const openPage = ({ limit, offset }: SbomAppScansParams) => onParamsChange({ limit, offset });
-
-  const total = files.data?.count ?? 0;
 
   /* Drawn while the first answer and every later page is read, as the list is replaced. */
   const isLoading = files.isPending || files.isPlaceholderData;
@@ -113,6 +108,7 @@ export function SbomAppScansPage({
           <SbomAppScansTable
             files={files.data?.items ?? []}
             isPending={isLoading}
+            isRefused={isRefused}
             onViewReport={setReportFor}
             onOpenScan={(file) =>
               navigation.open({ page: 'scanDetails', projectId, fileId: file.id })

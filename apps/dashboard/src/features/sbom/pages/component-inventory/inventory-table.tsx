@@ -22,7 +22,7 @@ function TextCell({ value }: Readonly<{ value: string }>) {
 }
 
 /*
-  irene's widths, with the 100px its table gives a column that sets none. They are
+  A column with no width of its own is given 100px. The widths are
   shared out in proportion over the whole table.
 */
 const columns = column.columns([
@@ -86,16 +86,11 @@ export function SbomInventoryTable({
 }: Readonly<SbomInventoryTableProps>) {
   return (
     <SbomListState
-      isEmpty={isEmpty || isRefused}
+      isEmpty={isEmpty}
       isPending={isPending}
-      emptyTitle={
-        isRefused
-          ? akMT('errorCouldNotLoadData')
-          : akMT('sbomModule.componentInventory.noResultsTitle')
-      }
-      emptyDescription={
-        isRefused ? undefined : akMT('sbomModule.componentInventory.noResultsDescription')
-      }
+      isRefused={isRefused}
+      emptyTitle={akMT('sbomModule.componentInventory.noResultsTitle')}
+      emptyDescription={akMT('sbomModule.componentInventory.noResultsDescription')}
       emptyDescriptionClassName="w-150 max-w-full text-center"
       illustration={<ComponentSearch aria-hidden data-test-sbom-inventory-empty-svg />}
     >

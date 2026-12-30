@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { SBOM_REPORT_STATUS } from '@irene/api/services/sbom';
-import { getApiErrorMessage } from '@irene/api/utils/errors';
+import { getApiErrorMessage, unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { AkSpinner } from '@irene/ui/ak-spinner';
 import { AkTypography } from '@irene/ui/ak-typography';
@@ -17,6 +17,11 @@ import { hasAiBomComponents, latestReport } from '@/relations/sbom';
 
 import { SbomReportItem } from './report-item';
 import type { SbomReportDetails } from './report-details';
+
+/** Says why the server refused, except for a rate limit, which its countdown tells. */
+const sayRefused = unlessRateLimited((error: unknown) =>
+  akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'))
+);
 
 /**
  * The reports of one scan: the SBOM PDF, the AI-BOM PDF when the scan has AI
@@ -39,7 +44,7 @@ export function SbomReportList({ fileId }: Readonly<{ fileId: string }>) {
 
   useEffect(() => {
     if (reports.isError) {
-      akNotify.error(getApiErrorMessage(reports.error) ?? akMT('pleaseTryAgain'));
+      sayRefused(reports.error);
     }
   }, [reports.isError, reports.error]);
 
@@ -53,6 +58,9 @@ export function SbomReportList({ fileId }: Readonly<{ fileId: string }>) {
 
   const items = reports.data?.items ?? [];
 
+  /* Reports that could not be read are not a scan without any. */
+  const isRefused = reports.isLoadingError;
+
   // The count is the server's total, so a drawer opened on an empty scan shows the empty state.
   if ((reports.data?.count ?? 0) === 0) {
     return (
@@ -61,16 +69,20 @@ export function SbomReportList({ fileId }: Readonly<{ fileId: string }>) {
 
         <div className="mt-3.5 flex flex-col items-center gap-1.75">
           <AkTypography variant="h5" data-test-sbom-report-list-empty-title>
-            {akMT('sbomModule.scanReportEmptyText.title')}
+            {isRefused
+              ? akMT('errorCouldNotLoadData')
+              : akMT('sbomModule.scanReportEmptyText.title')}
           </AkTypography>
 
-          <AkTypography
-            color="textSecondary"
-            align="center"
-            data-test-sbom-report-list-empty-description
-          >
-            {akMT('sbomModule.scanReportEmptyText.description')}
-          </AkTypography>
+          {!isRefused && (
+            <AkTypography
+              color="textSecondary"
+              align="center"
+              data-test-sbom-report-list-empty-description
+            >
+              {akMT('sbomModule.scanReportEmptyText.description')}
+            </AkTypography>
+          )}
         </div>
       </div>
     );

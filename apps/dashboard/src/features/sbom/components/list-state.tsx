@@ -12,6 +12,8 @@ import { TableSkeleton } from '@/components/table-skeleton';
 interface SbomListStateProps {
   isEmpty: boolean;
   isPending: boolean;
+  /** The server refused the list, which is said in place of the empty text. */
+  isRefused?: boolean;
   emptyTitle: string;
   /** The title's type style, `h5` by default. */
   emptyTitleVariant?: 'h5' | 'h6' | 'body1';
@@ -28,22 +30,24 @@ interface SbomListStateProps {
   skeletonColumns?: ComponentProps<typeof TableSkeleton>['columns'];
   /** A CSS height for the state's box; 500px by default. */
   height?: string;
-  /** The loading illustration's CSS height; 40% of the box by default, as irene's. */
+  /** The loading illustration's CSS height; 40% of the box by default. */
   loadingIllustrationHeight?: string;
-  /** Replaces the loading illustration, as irene's `loadingSvg` block does. */
+  /** Replaces the loading illustration. */
   loadingIllustration?: ReactNode;
   children?: ReactNode;
 }
 
 /**
- * Stands in for a list that is loading or has nothing to show, and is the list
- * itself otherwise.
+ * Stands in for a list that is loading, was refused or has nothing to show, and
+ * is the list itself otherwise.
  *
  * Loading draws a skeleton of the table's columns when it is given them, else
- * an illustration with a spinner. Empty draws the illustration and the title.
+ * an illustration with a spinner. Empty draws the illustration and the title. A
+ * refused list says that it could not be loaded, never that there is nothing.
  *
  * @param props.isEmpty - The list has no rows, once it has loaded.
  * @param props.isPending - The list is loading.
+ * @param props.isRefused - The list could not be read, whatever `isEmpty` says.
  * @param props.emptyTitle - What an empty list says.
  * @param props.emptyTitleVariant - The title's type style.
  * @param props.emptyTextClassName - Classes for the text block.
@@ -59,6 +63,7 @@ interface SbomListStateProps {
 export function SbomListState({
   isEmpty,
   isPending,
+  isRefused = false,
   emptyTitle,
   emptyTitleVariant = 'h5',
   emptyTextClassName,
@@ -72,7 +77,7 @@ export function SbomListState({
   loadingIllustration,
   children,
 }: Readonly<SbomListStateProps>) {
-  if (!isEmpty && !isPending) {
+  if (!isEmpty && !isRefused && !isPending) {
     return children;
   }
 
@@ -117,10 +122,10 @@ export function SbomListState({
 
           <div className={cn('mt-3.5 flex flex-col items-center gap-1.75', emptyTextClassName)}>
             <AkTypography variant={emptyTitleVariant} data-test-sbom-list-state-empty-title>
-              {emptyTitle}
+              {isRefused ? akMT('errorCouldNotLoadData') : emptyTitle}
             </AkTypography>
 
-            {emptyDescription && (
+            {!isRefused && emptyDescription && (
               <AkTypography
                 color="textSecondary"
                 className={emptyDescriptionClassName}
@@ -130,7 +135,7 @@ export function SbomListState({
               </AkTypography>
             )}
 
-            {emptyAction}
+            {!isRefused && emptyAction}
           </div>
         </div>
       )}

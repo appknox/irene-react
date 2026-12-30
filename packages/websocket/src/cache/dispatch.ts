@@ -51,13 +51,6 @@ const _RECORD_TYPE_BY_OBJECT_TYPE: Partial<Record<string, ApiRecordType>> = {
   analyses: 'analysis',
   submissions: 'submission',
   dynamicscan: 'dynamicscan',
-
-  /*
-    irene singularizes whatever type arrives and looks the model up by that, so
-    it takes the plural and the singular alike. Both are listed for the same reason.
-  */
-  'sbom-component-exports': 'sbom-component-export',
-  'sbom-component-export': 'sbom-component-export',
 };
 
 /** How long ids are collected before the queries holding them are read again. */

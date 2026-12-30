@@ -18,7 +18,7 @@ const STATUS_LABEL_KEY = {
 const STALE_VERSION_LABEL = () =>
   getIntl().formatMessage({ id: 'sbomModule.staleVersionDataTooltip' }, { br: () => ' ' });
 
-/** The colour of each status; a vulnerable component reads in the primary colour, as irene's does. */
+/** The colour of each status; a vulnerable component reads in the primary colour. */
 const STATUS_COLOR = { unknown: 'default', vulnerable: 'primary', secure: 'success' } as const;
 
 /**

@@ -19,7 +19,7 @@ const Text = ({ value }: Readonly<{ value: string }>) => (
   </AkTypography>
 );
 
-/* irene sets no widths, so each column takes its table's default of 100px. */
+/* No column has a width of its own, so each takes the default of 100px. */
 const columns = column.columns([
   column.display({
     id: 'name',
@@ -45,6 +45,8 @@ const columns = column.columns([
 interface SbomAiBomTableProps {
   components: SbomComponent[];
   isPending: boolean;
+  /** The server refused the page, and no filter needs the headings to be taken off. */
+  isRefused: boolean;
   /** Nothing to list and no filter to blame. */
   isEmpty: boolean;
   onOpen: (component: SbomComponent) => void;
@@ -57,18 +59,21 @@ interface SbomAiBomTableProps {
  * @param props.components - The page.
  * @param props.isPending - Whether the page is being read.
  * @param props.isEmpty - Whether there is nothing to list and no filter to blame.
+ * @param props.isRefused - Whether to say that the page could not be loaded, in place of the table.
  * @param props.onOpen - Called with the component whose row was opened.
  */
 export function SbomAiBomTable({
   components,
   isPending,
   isEmpty,
+  isRefused,
   onOpen,
 }: Readonly<SbomAiBomTableProps>) {
   return (
     <SbomListState
       isPending={isPending}
       isEmpty={isEmpty}
+      isRefused={isRefused}
       emptyTitle={akMT('sbomModule.componentListEmptyText.title')}
       emptyTitleVariant="h6"
       emptyTextClassName="mt-5.25"

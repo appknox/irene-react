@@ -5,7 +5,7 @@ import {
   type ApiSbomComponentExport,
 } from '@irene/api/services/sbom';
 
-import { getApiErrorMessage } from '@irene/api/utils/errors';
+import { getApiErrorMessage, unlessRateLimited } from '@irene/api/utils/errors';
 import { akMT } from '@irene/translations/intl';
 import { akNotify } from '@irene/ui/notify';
 import { useWebsocketRecord } from '@irene/websocket';
@@ -24,6 +24,11 @@ interface ExportRun {
 
 const isRunning = ({ status }: ApiSbomComponentExport) =>
   status === PENDING || status === IN_PROGRESS;
+
+/** Says why the server refused, except for a rate limit, which its countdown tells. */
+const sayRefused = unlessRateLimited((error: unknown) =>
+  akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'))
+);
 
 /** Opens the file of a finished export, or says that it failed. */
 function deliver({ status, download_url: url }: ApiSbomComponentExport) {
@@ -93,7 +98,7 @@ export function useInventoryExport() {
       },
       onError: (error) => {
         end();
-        akNotify.error(getApiErrorMessage(error) ?? akMT('pleaseTryAgain'));
+        sayRefused(error);
       },
     });
   };

@@ -11,7 +11,7 @@ import { useSbomProject } from '@/relations/sbom';
  * what the drawer is for.
  *
  * The name is the app's last uploaded file's, and the platform falls back to
- * the app's own when the SBOM project has none, as irene's does.
+ * the app's own when the SBOM project has none.
  *
  * @param props.project - The SBOM project the scan belongs to.
  */

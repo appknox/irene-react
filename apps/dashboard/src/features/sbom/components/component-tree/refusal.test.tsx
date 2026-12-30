@@ -1,5 +1,5 @@
 import { renderHook, screen, waitFor } from '@testing-library/react';
-import { AxiosError } from 'axios';
+import { AxiosError, AxiosHeaders } from 'axios';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -169,6 +169,26 @@ describe('SbomComponentTree refused dependencies', () => {
     await press(root.id);
 
     await waitFor(() => expect(nodeRows()).toHaveLength(2));
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('leaves a rate limit to the countdown', () => {
+    const limited = new AxiosError(
+      'Too many requests',
+      AxiosError.ERR_BAD_REQUEST,
+      undefined,
+      null,
+      {
+        data: null,
+        status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS,
+        statusText: '',
+        headers: {},
+        config: { headers: new AxiosHeaders() },
+      }
+    );
+
+    renderHook(() => useLoadFailedToast(limited));
+
     expect(notify).not.toHaveBeenCalled();
   });
 

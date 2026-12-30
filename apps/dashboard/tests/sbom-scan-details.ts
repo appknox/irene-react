@@ -109,6 +109,10 @@ export function mockScan(
 export const lastRequest = (spies: ReturnType<typeof mockScan>) =>
   Object.fromEntries(spies.fileComponents.mock.calls.at(-1)?.[0].params ?? []);
 
+/** Every text the component requests searched for, in the order they were sent. */
+export const searchesOf = (spies: ReturnType<typeof mockScan>) =>
+  spies.fileComponents.mock.calls.flatMap(([{ params }]) => params.get('q') ?? []);
+
 export async function openScan(scan: Scan, search = '') {
   const spies = mockScan(scan);
   const rendered = await renderAtRoute(`${scan.path}${search}`);

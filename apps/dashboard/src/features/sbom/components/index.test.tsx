@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { SBOM_SCAN_STATUS } from '@irene/api/services/sbom';
 import { ENUMS } from '@irene/enums';
@@ -198,7 +198,7 @@ describe('SbomAppPlatform', () => {
     expect(screen.getByRole('img', { name: akMT('iOS') })).toBeInTheDocument();
   });
 
-  it.each([ENUMS.PLATFORM.ANDROID, ENUMS.PLATFORM.WINDOWS, null, undefined, 99])(
+  it.each([ENUMS.PLATFORM.ANDROID, ENUMS.PLATFORM.WINDOWS, 99])(
     'draws the Android mark for platform %s, as irene does for anything that is not iOS',
     (platform) => {
       renderWithProviders(<SbomAppPlatform platform={platform} />);
@@ -206,6 +206,13 @@ describe('SbomAppPlatform', () => {
       expect(screen.getByRole('img', { name: akMT('android') })).toBeInTheDocument();
     }
   );
+
+  it.each([null, undefined])('draws no mark while the platform is %s', (platform) => {
+    renderWithProviders(<SbomAppPlatform platform={platform} />);
+
+    expect(document.querySelector('[data-test-sbom-app-platform]')).not.toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
 
   it('marks the square as bordered only when asked', () => {
     const { rerender } = renderWithProviders(
@@ -302,44 +309,6 @@ describe('SbomSummaryBar', () => {
     expect(document.querySelectorAll(`[data-test-sbom-summary-bar-item="${label}"]`)).toHaveLength(
       2
     );
-  });
-
-  it('makes a value a button when it has a click handler', async () => {
-    const onValueClick = vi.fn();
-    const value = faker.number.int({ min: 1, max: 99 });
-
-    renderWithProviders(
-      <SbomSummaryBar
-        items={[
-          { iconName: 'material-symbols:apps', label: faker.lorem.word(), value, onValueClick },
-        ]}
-      />
-    );
-
-    await userEvent.click(screen.getByRole('button', { name: String(value) }));
-
-    expect(onValueClick).toHaveBeenCalledOnce();
-  });
-
-  it('flags a new feature with a named, focusable icon and its tooltip', async () => {
-    renderWithProviders(
-      <SbomSummaryBar
-        items={[
-          {
-            iconName: 'material-symbols:apps',
-            label: faker.lorem.word(),
-            value: 1,
-            isNewFeature: true,
-          },
-        ]}
-      />
-    );
-
-    const icon = screen.getByRole('button', { name: akMT('sbomModule.newFeature') });
-
-    await userEvent.hover(icon);
-
-    expect(await screen.findByRole('tooltip')).toHaveTextContent(akMT('sbomModule.newFeature'));
   });
 });
 

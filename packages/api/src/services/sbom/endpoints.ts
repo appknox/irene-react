@@ -1,5 +1,4 @@
 import { API_NAMESPACES } from '@irene/api/namespaces';
-
 import type { SbomReportType } from './types';
 
 const V2 = API_NAMESPACES.v2;
@@ -27,7 +26,8 @@ export const SbomEndpoints = {
     `${V2}/sb_files/${id(fileId)}/sb_file_components/ai_summary` as const,
 
   /** One component. The server names this resource in the singular. */
-  component: (componentId: number | string) => `${V2}/sb_file_component/${id(componentId)}` as const,
+  component: (componentId: number | string) =>
+    `${V2}/sb_file_component/${id(componentId)}` as const,
   componentDependencies: (componentId: number | string) =>
     `${V2}/sb_file_component/${id(componentId)}/dependencies` as const,
   componentParents: (componentId: number | string) =>
@@ -37,8 +37,6 @@ export const SbomEndpoints = {
 
   fileReports: (fileId: number | string) => `${V2}/sb_files/${id(fileId)}/sb_reports` as const,
 
-  /** One report. 'sample' is the id of the sample report. */
-  report: (reportId: number | string) => `${V2}/sb_reports/${id(reportId)}` as const,
   reportGenerate: (reportId: number | string, type: SbomReportType) =>
     `${V2}/sb_reports/${id(reportId)}/${type}/generate` as const,
   reportDownloadUrl: (reportId: number | string, type: SbomReportType) =>

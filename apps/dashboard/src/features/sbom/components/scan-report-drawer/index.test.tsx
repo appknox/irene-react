@@ -342,7 +342,7 @@ describe('SbomScanReportDrawer', () => {
     expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 
-  it('shows the empty state and reports when the reports cannot be read', async () => {
+  it('says the reports could not be loaded, and not that there are none, when they cannot be read', async () => {
     mockSbomModule();
 
     server.use(
@@ -354,8 +354,21 @@ describe('SbomScanReportDrawer', () => {
 
     renderDrawer();
 
-    expect(await screen.findByText(akMT('sbomModule.scanReportEmptyText.title'))).toBeVisible();
+    expect(await screen.findByText(akMT('errorCouldNotLoadData'))).toBeVisible();
+    expect(screen.queryByText(akMT('sbomModule.scanReportEmptyText.title'))).toBeNull();
+    expect(screen.queryByText(akMT('sbomModule.scanReportEmptyText.description'))).toBeNull();
     expect(akNotify.error).toHaveBeenCalledWith(akMT('pleaseTryAgain'));
+  });
+
+  it('leaves a rate limit to the countdown when the reports cannot be read', async () => {
+    const limited = () => new HttpResponse(null, { status: HTTP_STATUS_CODES.TOO_MANY_REQUESTS });
+
+    mockSbomModule();
+    server.use(http.get(buildAPITestURL(SbomEndpoints.fileReports('*')), limited));
+    renderDrawer();
+
+    expect(await screen.findByText(akMT('errorCouldNotLoadData'))).toBeVisible();
+    expect(akNotify.error).not.toHaveBeenCalled();
   });
 
   it('shows a loader while the reports load', () => {

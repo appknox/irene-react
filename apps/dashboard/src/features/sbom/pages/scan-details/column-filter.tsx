@@ -30,7 +30,7 @@ interface SbomColumnFilterProps {
   /** The chosen value; `null` is no filter. */
   selected: string | null;
   onSelect: (value: string | null) => void;
-  /** Classes for the panel of choices, for a filter irene draws wider than the rest. */
+  /** Classes for the panel of choices, for a filter drawn wider than the rest. */
   panelClassName?: string;
 }
 

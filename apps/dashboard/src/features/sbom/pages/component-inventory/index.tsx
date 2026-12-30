@@ -15,6 +15,7 @@ import {
   type InventoryParams,
 } from '@/features/sbom/utils/list-params';
 
+import { useListAnswer } from '@/features/sbom/hooks/use-list-answer';
 import { sbomInventoryQuery } from '@/features/sbom/queries/sbom';
 
 import { SbomInventoryDetailsDrawer } from './details-drawer';
@@ -23,7 +24,6 @@ import { SbomInventorySearchBar } from './search-bar';
 import { SbomInventoryTypeFilter } from './type-filter';
 import { useInventoryExport } from './use-inventory-export';
 import { useInventoryView } from './use-inventory-view';
-import { useListAnswer } from './use-list-answer';
 
 /** What stands in for the list until there is enough to search for. */
 function SearchPrompt() {
