@@ -9,9 +9,10 @@ description: Bring the vendored Ember app under apps/irene up to a newer irene r
 this repo. It is not a submodule and has no `.git` of its own, so an update is a
 file sync followed by re-applying what this repo adds to it.
 
-**Ten files are this repo's and must survive the sync.** Seven more are
-upstream's with a local change in each. Everything else is upstream's and is
-replaced wholesale.
+**The files in the first table are this repo's and must survive the sync.** The
+ones in the second are upstream's with a local change in each. Both kinds are
+listed again under [Migrated screens](#migrated-screens) for the pages React now
+draws. Everything else is upstream's and is replaced wholesale.
 
 | This repo's own files                        | What they do                       |
 | -------------------------------------------- | ---------------------------------- |
@@ -37,6 +38,36 @@ replaced wholesale.
 | `app/components/sbom/component-details/vulnerabilities/detail-wrapper/reachability/index.ts` | Annotates the mapped segment as `ReasoningSegmentView`                            |
 | `tests/integration/components/cyod/device-table-test.js`                                     | Waits on the row with `waitFor` and `settled` rather than polling the loader away |
 
+### Migrated screens
+
+A page React draws inside irene leaves changes in its Ember route. **A sync that
+overwrites them brings the Ember page back without an error**, since the Ember
+components are still there. A migration adds its files here in the commit that
+mounts the page.
+
+SBOM (SCA), whose reasons are in `apps/dashboard/src/embed/pages/sbom/README.md`:
+
+| This repo's own files                                                                               | What they do                                                  |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `app/components/sbom/embed-skeleton/**`                                                             | The placeholders shown until React has drawn                  |
+| `app/controllers/authenticated/dashboard/sbom.ts`                                                   | Sends the feature request to analytics for the upselling page |
+| `app/services/sbom-inventory.ts`                                                                    | Opens the inventory from irene's notifications                |
+| `app/utils/sbom-{insights-vuln,inventory-view,list-view,scan-details-view}.ts`                      | Read what React left in the address back into the controllers |
+| `app/utils/sbom-trail-route.ts`                                                                     | Records the trail's steps with their addresses                |
+| `tests/helpers/{react-embed,sbom-insights-embed,sbom-inventory-embed,sbom-lists-embed}-utils.js`    | Stand in for the React bundle                                 |
+| `tests/acceptance/sbom-*embed-test.js`, `tests/integration/components/sbom/embed-skeleton/**`       | Cover the mounts                                              |
+| `tests/integration/components/react-component/failure-test.js`                                      | Covers the message for a screen that cannot be drawn          |
+| `tests/unit/utils/sbom-*-view-test.js`, `tests/unit/services/ak-breadcrumbs-step-addresses-test.js` | Cover the utilities and the service change                    |
+
+| Upstream files with a local change                                                                                             | The change                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `app/templates/authenticated/dashboard/sbom.hbs` and every template under `sbom/`                                              | Mount `<ReactComponent>` in place of the Ember component, trail and title |
+| `app/routes/authenticated/dashboard/sbom/**/*.ts`                                                                              | Drop what only the Ember page read; read React's view back on leaving     |
+| `app/controllers/authenticated/dashboard/sbom/*.ts`, all but `component-insights.ts`                                           | Declare the query params and name the trail's steps                       |
+| `app/services/ak-breadcrumbs.ts`                                                                                               | `recordStepAddresses`, `recordedStepSearch` and a crumb's `to`            |
+| `app/components/notifications-page/messages/nf-sbom-{comp,vuln}-update/index.ts`                                               | Open the inventory through `sbom-inventory`                               |
+| `tests/acceptance/{sbom-test,breadcrumbs/sbom-test}.js`, `tests/unit/routes/authenticated/dashboard/sbom/scan-details-test.js` | Expect the React mounts rather than Ember markup                          |
+
 ---
 
 ## 1. Find the release to move to
@@ -56,12 +87,24 @@ on it. Everything below that names a tag takes a commit just as well.
 
 ## 2. Record what is local
 
+`migrated_changes` lists the upstream files the migrated screens changed, asked
+of the current tag so that none is missed.
+
 ```
+migrated_changes() {
+  (cd apps/irene && git ls-files 'app/**sbom**' 'tests/**sbom**' app/services/ak-breadcrumbs.ts) |
+    while read -r f; do
+      git -C ../irene cat-file -e "<current-tag>:$f" 2>/dev/null &&
+        ! git -C ../irene show "<current-tag>:$f" | cmp -s - "apps/irene/$f" &&
+        echo "$f"
+    done
+}
+
 for f in app/authenticators/base.ts app/routes/application.ts ember-cli-build.js \
          .eslintignore .stylelintignore app/models/sbom-component.ts \
          app/components/sbom/component-details/vulnerabilities/detail-wrapper/reachability/index.ts \
-         tests/integration/components/cyod/device-table-test.js; do
-  git -C ../irene show "<current-tag>:$f" | diff - "apps/irene/$f" > "/tmp/irene-$(basename $f).patch"
+         tests/integration/components/cyod/device-table-test.js $(migrated_changes); do
+  git -C ../irene show "<current-tag>:$f" | diff - "apps/irene/$f" > "/tmp/irene-$(echo "$f" | tr / _).patch"
 done
 ```
 
@@ -74,8 +117,8 @@ table above in the same commit.
 git -C ../irene archive <new-tag> | tar -x -C apps/irene
 ```
 
-`tar` writes only what the archive holds, so the ten local files are untouched
-and the seven patched files are reset to upstream.
+`tar` writes only what the archive holds, so this repo's own files are untouched
+and every patched file is reset to upstream.
 
 ## 4. Re-apply the local changes
 
@@ -86,7 +129,9 @@ patch: upstream may have moved the code it hooks into.
 git -C ../irene show "<new-tag>:app/authenticators/base.ts" | diff - apps/irene/app/authenticators/base.ts
 ```
 
-Each of the seven must show its change and nothing else.
+Each patched file must show its change and nothing else. For a migrated screen,
+also read what the release changed in the Ember page it replaced, under
+`app/components/<area>`: React has to follow it.
 
 ## 5. Check what the sync brought
 
@@ -96,7 +141,7 @@ git diff --stat apps/irene | tail -5
 ```
 
 A deleted upstream file is not removed by `tar` — delete any file the new tag no
-longer holds. An untracked file that is neither upstream's nor one of the ten
+longer holds. An untracked file that is neither upstream's nor listed above
 is drift: read it before keeping it.
 
 ## 6. Verify
