@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { act, lazy } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { mountIreneComponent } from './mount-component';
+import { mountIreneComponent, type MountedComponent } from './mount-component';
 import { PageSkeleton } from './page-skeleton';
 
 /*
@@ -38,15 +38,32 @@ describe('while a page is still arriving', () => {
     the only mount in this file: a second one would render straight away and
     never suspend.
   */
-  it("holds the skeleton rather than the app's own cold-start screen", () => {
+  it("holds the skeleton rather than the app's own cold-start screen", async () => {
     const element = document.createElement('div');
 
     document.body.append(element);
 
+    let mounted: MountedComponent | undefined;
+
     act(() => {
-      mountIreneComponent(element, { name: 'TestPage' });
+      mounted = mountIreneComponent(element, { name: 'TestPage' });
     });
 
     expect(element.querySelector('[data-test-embed-page-skeleton]')).not.toBeNull();
+
+    /*
+      The page resolves after the assertion and `destroy` defers its unmount by
+      a tick, so both are flushed here. Left pending, React runs them once the
+      file has finished and the environment it reads `window` from is gone.
+    */
+    await act(async () => {});
+
+    mounted?.destroy();
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    element.remove();
   });
 });

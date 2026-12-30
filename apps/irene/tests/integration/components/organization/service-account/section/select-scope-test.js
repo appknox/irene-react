@@ -541,6 +541,20 @@ module(
     );
 
     test('unchecking the APIs parent after checking it clears every API sub-scope (regression)', async function (assert) {
+      // The factory draws each scope at random, and the APIs parent renders
+      // checked only when all seven are on. Starting from a known-off state
+      // keeps the first click a check rather than an uncheck.
+      this.serviceAccount.setProperties({
+        scopePublicApiProjectRead: false,
+        scopePublicApiScanResultVa: false,
+        scopePublicApiUserRead: false,
+        scopePublicApiUserWrite: false,
+        scopePublicApiUploadApp: false,
+        scopeAutoApproveNewNameSpaces: false,
+        scopePublicApiTeamOperations: false,
+        scopePublicApiStoreReleaseReadiness: false,
+      });
+
       await render(hbs`<Organization::ServiceAccount::Section::SelectScope
         @serviceAccount={{this.serviceAccount}}
       />`);
