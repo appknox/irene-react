@@ -215,6 +215,22 @@ export default class AkBreadcrumbsService extends Service {
   }
 
   /**
+   * The query string of the address React left in the step the recorded trail ends at.
+   *
+   * @param {string} routeName - The route of the page being left.
+   * @returns {string | undefined} The query string, or nothing where the trail does not end at the
+   * page or its step has no address.
+   */
+  recordedStepSearch(routeName: string): string | undefined {
+    const recorded = this._getCrumbsTransInfoFromLStorage();
+    const last = recorded?.items.at(-1);
+
+    return last?.route === routeName && last.to
+      ? new URL(last.to, 'https://irene').search
+      : undefined;
+  }
+
+  /**
    * Retrieves stored breadcrumbs from either fallback crumbs or local storage if available
    *
    * @param {Route} originRouteClass - The route class instance.

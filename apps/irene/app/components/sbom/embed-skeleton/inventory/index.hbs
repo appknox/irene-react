@@ -1,0 +1,44 @@
+{{!
+  The frame the component inventory sits in, while the React bundle is on its way.
+
+  It stands at the page's own measurements — the trail, the heading card, the search row and
+  the area below — so nothing moves when the React screen takes over. That area is as high for
+  the prompt as for a search that is loading.
+}}
+<div data-test-sbom-embed-skeleton-inventory>
+  <div
+    local-class='trail'
+    data-test-sbom-embed-skeleton-inventory-trail
+  >
+    <AkSkeleton @width='160px' @height='19.5px' />
+  </div>
+
+  <div
+    local-class='heading'
+    data-test-sbom-embed-skeleton-inventory-heading
+  >
+    <AkSkeleton @width='190px' @height='25px' />
+
+    <AkSkeleton @width='420px' @height='19.5px' />
+  </div>
+
+  <div
+    local-class='search'
+    data-test-sbom-embed-skeleton-inventory-search
+  >
+    <AkSkeleton @variant='rectangular' @width='360px' @height='36px' />
+
+    <AkSkeleton @variant='rectangular' @width='175px' @height='36px' />
+  </div>
+
+  <div
+    local-class='results'
+    data-test-sbom-embed-skeleton-inventory-results
+  >
+    <AkSkeleton @variant='rectangular' @width='180px' @height='140px' />
+
+    <AkSkeleton @width='240px' @height='20px' />
+
+    <AkSkeleton @width='420px' @height='14px' />
+  </div>
+</div>

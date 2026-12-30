@@ -9,6 +9,18 @@ export interface RouteCrossing {
 const withoutTrailingSlash = (pathname: string) => pathname.replace(/\/$/, '');
 
 /**
+ * Whether the address names a page, whatever the page is narrowed to.
+ *
+ * After Back or Forward it may name one of the host's while the screen is still
+ * up, since the host leaves it there until the next page is read. A change made
+ * in the page meanwhile, or typed just before, is then too late to be written.
+ *
+ * @param pathname - The page.
+ */
+export const isAddressOf = (pathname: string) =>
+  withoutTrailingSlash(pathname) === withoutTrailingSlash(window.location.pathname);
+
+/**
  * Hands the host a move to a page other than the one the address names.
  *
  * The host serves each SBOM page from a route of its own and does not hear of a
@@ -22,10 +34,7 @@ const withoutTrailingSlash = (pathname: string) => pathname.replace(/\/$/, '');
  * @returns A promise that never settles, where the host took the move.
  */
 export function handOverCrossing({ location, preload }: RouteCrossing) {
-  const isHere =
-    withoutTrailingSlash(location.pathname) === withoutTrailingSlash(window.location.pathname);
-
-  if (preload || isHere || !requestHostNavigation(location.href)) {
+  if (preload || isAddressOf(location.pathname) || !requestHostNavigation(location.href)) {
     return undefined;
   }
 

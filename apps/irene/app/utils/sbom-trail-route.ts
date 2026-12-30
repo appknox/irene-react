@@ -3,19 +3,26 @@ import type Transition from '@ember/routing/transition';
 
 import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
 import { insightsVulnFromAddress } from 'irene/utils/sbom-insights-vuln';
+import {
+  inventoryViewFromAddress,
+  inventoryViewOf,
+} from 'irene/utils/sbom-inventory-view';
 import { scanDetailsQueryOf } from 'irene/utils/sbom-scan-details-view';
 import type { AkBreadcrumbsItemProps } from 'irene/services/ak-breadcrumbs';
 import type InsightsController from 'irene/controllers/authenticated/dashboard/sbom/component-insights';
+import type InventoryController from 'irene/controllers/authenticated/dashboard/sbom/component-inventory';
 import type ScanDetailsController from 'irene/controllers/authenticated/dashboard/sbom/scan-details';
 
 const SCAN_DETAILS_ROUTE = 'authenticated.dashboard.sbom.scan-details';
 const INSIGHTS_ROUTE = 'authenticated.dashboard.sbom.component-insights';
+const INVENTORY_ROUTE = 'authenticated.dashboard.sbom.component-inventory';
 
 /**
- * A route whose page, trail included, is drawn by the React SBOM screen below a scan's step.
+ * A route whose page, trail included, is drawn by the React SBOM screen.
  *
- * The steps are recorded with their addresses, the scan's with the view the reader left it in and
- * the insights' with the vulnerability, so that the trail returns there as irene's own link does.
+ * The steps are recorded with their addresses, the scan's with the view the reader left it in, the
+ * insights' with the vulnerability and the inventory's with the search, so that the trail returns
+ * there as irene's own link does.
  * They are written on every entry, or an address recorded by an earlier page would outlive the view.
  */
 export default class SbomTrailRoute extends AkBreadcrumbsRoute {
@@ -50,6 +57,12 @@ export default class SbomTrailRoute extends AkBreadcrumbsRoute {
         : this.#vulnHeldFor(models);
 
       return vuln ? { vuln } : {};
+    }
+
+    if (route === INVENTORY_ROUTE) {
+      return to
+        ? inventoryViewFromAddress(new URL(to, 'https://irene').search)
+        : inventoryViewOf(this.controllerFor(route) as InventoryController);
     }
 
     return {};

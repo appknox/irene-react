@@ -1,7 +1,7 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import { action } from '@ember/object';
-import type RouterService from '@ember/routing/router-service';
+import type SbomInventoryService from 'irene/services/sbom-inventory';
 
 import { type NfSbomVulnUpdateContext } from './context';
 
@@ -12,7 +12,7 @@ export interface NotificationsPageMessagesNfSbomVulnUpdateComponentArgs {
 }
 
 export default class NotificationsPageMessagesNfSbomVulnUpdateComponent extends Component<NotificationsPageMessagesNfSbomVulnUpdateComponentArgs> {
-  @service declare router: RouterService;
+  @service('sbom-inventory') declare sbomInventory: SbomInventoryService;
   @service('browser/window') declare window: Window;
 
   get displayName() {
@@ -49,10 +49,7 @@ export default class NotificationsPageMessagesNfSbomVulnUpdateComponent extends 
 
   @action
   viewComponent() {
-    this.router.transitionTo(
-      'authenticated.dashboard.sbom.component-inventory',
-      { queryParams: { component_query: this.args.context.component_name } }
-    );
+    this.sbomInventory.openSearch(this.args.context.component_name);
   }
 
   @action

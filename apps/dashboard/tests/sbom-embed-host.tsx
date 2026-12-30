@@ -6,17 +6,36 @@ import { setHostNavigation } from '@irene/ember-bridge/host-navigation';
 
 import { Sbom } from '@/embed/pages/sbom';
 import { renderWithProviders } from '@tests/render';
+import { INVENTORY, inventoryPath } from '@tests/sbom-component-inventory';
 
 const COMPONENT_PAGE = /\/components\/([^/]+)\/([^/]+)\/(?:overview|vulnerabilities)$/;
 
-/** The SBOM addresses irene draws itself. */
-const isDrawnByHost = (pathname: string) => pathname.endsWith('/component-inventory');
+/** Whether irene draws the page at an address itself. */
+const isDrawnByHost = (pathname: string) => !pathname.startsWith('/dashboard/sbom/');
 
-/** What irene keys its mount by: the component and parent for both tabs of the details, else the page. */
-const mountKeyOf = (pathname: string) => {
+/**
+ * What irene keys its mount by: the component and parent for both tabs of the details, the move
+ * that led there for the inventory, else the page.
+ */
+const mountKeyOf = (pathname: string, moves: number) => {
   const [, componentId, parentId] = COMPONENT_PAGE.exec(pathname) ?? [];
 
+  if (pathname === INVENTORY) {
+    return `${pathname}:${moves}`;
+  }
+
   return componentId ? `${componentId}:${parentId}` : pathname;
+};
+
+/** A text as irene writes it into the address: quoted where React's router would read it as JSON. */
+const asAddressText = (text: string) => {
+  try {
+    JSON.parse(text);
+
+    return JSON.stringify(text);
+  } catch {
+    return text;
+  }
 };
 
 const currentAddress = () => `${window.location.pathname}${window.location.search}`;
@@ -31,32 +50,42 @@ const currentAddress = () => `${window.location.pathname}${window.location.searc
  * - it keeps the mount until its own key changes.
  *
  * @param address - Where irene is when it mounts the screen.
- * @returns What irene believes, what it was asked for and how often it mounted the screen.
+ * @returns What irene believes, what it was asked for, how often it mounted the screen and what
+ * presses a notification of a component.
  */
 export function mountUnderHost(address: string) {
   let believed = address;
   const redraw = vi.fn<(address: string) => void>();
+  let moves = 0;
 
   const mounted = vi.fn<(key: string) => void>();
 
   const enter = (next: string) => {
     believed = next;
+    moves += 1;
     redraw(next);
   };
 
-  const asked = vi.fn((next: string) => {
-    if (next === believed) {
-      return;
-    }
-
+  /* Moves to an address, whatever irene believes. */
+  const moveTo = (next: string) => {
     if (window.history.state?.path !== next) {
       window.history.pushState({ path: next }, '', next);
     }
 
     act(() => enter(next));
+  };
+
+  const asked = vi.fn((next: string) => {
+    if (next !== believed) {
+      moveTo(next);
+    }
   });
 
-  const followBrowser = () => act(() => enter(currentAddress()));
+  const followBrowser = () => {
+    if (currentAddress() !== believed) {
+      act(() => enter(currentAddress()));
+    }
+  };
 
   function MountedSbom({ mountKey }: Readonly<{ mountKey: string }>) {
     useEffect(() => mounted(mountKey), [mountKey]);
@@ -65,11 +94,11 @@ export function mountUnderHost(address: string) {
   }
 
   function Host() {
-    const [url, setUrl] = useState(address);
+    const [{ url, move }, setPage] = useState({ url: address, move: moves });
     const { pathname } = new URL(url, window.location.origin);
-    const key = mountKeyOf(pathname);
+    const key = mountKeyOf(pathname, move);
 
-    redraw.mockImplementation(setUrl);
+    redraw.mockImplementation((next) => setPage({ url: next, move: moves }));
 
     return isDrawnByHost(pathname) ? (
       <p data-test-host-page={pathname} />
@@ -91,6 +120,9 @@ export function mountUnderHost(address: string) {
     asked,
     mounted,
     believes: () => believed,
+
+    /** Presses irene's notification of a component, which searches the inventory for it (`services/sbom-inventory.ts`). */
+    pressNotification: (component: string) => moveTo(inventoryPath(asAddressText(component))),
 
     /** Takes irene and the screen down. */
     leave: () => {

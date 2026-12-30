@@ -1,5 +1,11 @@
-{{page-title (t 'sbomModule.componentInventory.title')}}
-
-<AkBreadcrumbs::AutoTrail class='pt-2 pb-3' />
-
-<Sbom::ComponentInventory @queryParams={{@model.queryParams}} />
+{{! The component inventory is one page of the React SBOM screen, which draws the page, names the
+    browser tab and draws the trail. This route is kept for the trail and for the links into the
+    page: its controller names the page's step and holds the search both return to.
+    Keyed by the model, which is a new object each time irene is asked for the page, so a
+    notification pressed while the page is open mounts the screen again at its address. A search, a
+    type or a page is React's own and keeps the screen. }}
+{{#each (array @model) key='@identity'}}
+  <ReactComponent @name='Sbom'>
+    <Sbom::EmbedSkeleton::Inventory />
+  </ReactComponent>
+{{/each}}

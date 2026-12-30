@@ -159,21 +159,21 @@ describe('crossing from one of the host’s SBOM routes to another', () => {
   });
 
   /* irene draws these, its not-found page the first, so stepping to one must not send the reader anywhere else. */
-  it.each([
-    () => `${scan.path}/components/7/0/unknown`,
-    () => '/dashboard/sbom/component-inventory',
-  ])('leaves an address irene draws as it is when the browser steps to it', async (addressOf) => {
-    mockScan(scan, { projects: [scan.project] });
+  it.each([() => `${scan.path}/components/7/0/unknown`, () => `/dashboard/file/${scan.build.id}`])(
+    'leaves an address irene draws as it is when the browser steps to it',
+    async (addressOf) => {
+      mockScan(scan, { projects: [scan.project] });
 
-    mountAt(scan.path);
-    await element('sbom-scan-details-page');
-    await stepTo(addressOf());
+      mountAt(scan.path);
+      await element('sbom-scan-details-page');
+      await stepTo(addressOf());
 
-    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
 
-    expect(askHost).not.toHaveBeenCalled();
-    expect(window.location.pathname).toBe(addressOf());
-  });
+      expect(askHost).not.toHaveBeenCalled();
+      expect(window.location.pathname).toBe(addressOf());
+    }
+  );
 });
 
 describe('handOverCrossing', () => {

@@ -421,7 +421,7 @@ The apps list drawn inside irene's own `/dashboard/sbom/apps` route, checked on 
 | Filter      | Choose a platform, type a search, go to page 2                  | The address carries `app_platform`, `app_query`, `app_offset`; no history entries are added   |
 | Open a scan | Click a row with a latest scan                                  | The React scan details page, on irene's own route (a history entry is added)                  |
 | Back        | Press Back from the scan                                        | The list with the same filters and page                                                       |
-| Row menu    | Choose "Past SCA Analyses", then Back; press "Component Search" | Past analyses and Ember's inventory open; Back returns to the list                            |
+| Row menu    | Choose "Past SCA Analyses", then Back; press "Component Search" | Past analyses and the component inventory open; Back returns to the list                      |
 | Reload      | Hard-reload `/dashboard/sbom/apps?app_platform=1&app_offset=10` | The same filtered page opens, styled                                                          |
 | Root crumb  | Open a scan, then use the trail's "SCA" crumb                   | The list opens                                                                                |
 
@@ -575,7 +575,7 @@ One component's vulnerabilities at `/dashboard/sbom/apps/:id/scans/:file/compone
 
 ## SBOM component inventory
 
-The components of every app at `/dashboard/sbom/component-inventory`, standalone; inside irene the address still opens the Ember page. It needs an account with the SBOM feature and several scanned apps that share components, one of them scanned more than once. No `?mock=` scenarios exist.
+The components of every app at `/dashboard/sbom/component-inventory`, standalone and inside irene; what only irene's side changes is under "SBOM component inventory embed". It needs an account with the SBOM feature and several scanned apps that share components, one of them scanned more than once. No `?mock=` scenarios exist.
 
 | Scenario             | How to get there                                                                                            | Expected                                                                                                                                                                |
 | -------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -604,6 +604,30 @@ The components of every app at `/dashboard/sbom/component-inventory`, standalone
 | Past the end         | Open `/dashboard/sbom/component-inventory?component_query=okhttp&component_offset=100000`                   | The table's header without rows, and the pages, not "No Components Found"                                                                                               |
 | App without an icon  | Open a component held by an app whose row carries no icon                                                   | The icon of the app's last uploaded file                                                                                                                                |
 | Narrow window        | Narrow the window until a vulnerable, outdated component's status no longer fits on a line                  | The two chips stand one above the other, inside the table                                                                                                               |
+
+## SBOM component inventory embed
+
+The inventory drawn inside irene's own `/dashboard/sbom/component-inventory` route, checked on `pnpm startprod` with an account that has the SBOM feature, several scanned apps and an SBOM component notification. No `?mock=` scenarios exist. The page's own behaviour is under "SBOM component inventory".
+
+| Scenario               | How to get there                                                                                            | Expected                                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Open                   | Hard-reload `/dashboard/sbom/component-inventory`                                                           | irene's skeleton, then the React page with no jump, no second loader and no second trail; the tab reads "Component Search \| SCA" |
+| Shared link            | Hard-reload it with `?component_query=okhttp&component_type=library&component_limit=10&component_offset=10` | The box, the filter, the page size, the page and the rows match the address                                                       |
+| Unknown type           | As above with `component_type=firmware`                                                                     | The address keeps it, and what the server answers is shown                                                                        |
+| Search                 | Search, choose a type, press "Next"                                                                         | The address follows, with no history entry; one request for each change                                                           |
+| An app, then Back      | Search, press a component, press an app, then Back                                                          | The drawer closes as the component opens; the same search, with no drawer, no overlay, and a page that scrolls                    |
+| "All Components" step  | As above, but press "All Components"; repeat for `1.10`, `a b` and `a&b`                                    | The search, type and page left, the text exactly as typed                                                                         |
+| Forward                | Press Back, search for something else, press Forward, then "All Components"                                 | The second search                                                                                                                 |
+| Drawer and Back        | Open the page from the apps list with a search, open a drawer, press Back                                   | The apps list; no drawer or overlay, and the page scrolls                                                                         |
+| Component Search       | Search, press "SCA" in the trail, then "Component Search"                                                   | The search left; after a reload, the search prompt                                                                                |
+| Notification elsewhere | Search with a type, go to page 2, open the apps list, press a component notification's "View component"     | Its component in the box, the address and the list, on the first page, still of that type                                         |
+| Notification here      | Press it with the inventory open; again after searching for something else; again on page 2                 | Its component in the box, the address and the list each time, on the first page; the notifications close                          |
+| Back from one          | After the second press above, press Back, then Forward                                                      | The search typed in between, then the notification's                                                                              |
+| Typed, then Back       | On a slow network, open it from a page of irene's, type a search and press Back at once                     | That page opens at its own address, and Forward returns to the inventory                                                          |
+| Version-like name      | Press a notification of a component named `1.10`, if there is one                                           | `1.10` in the box, not `1.1`, and the list searched for it                                                                        |
+| SCA in the sidebar     | Search, press "SCA" in the sidebar, then Back                                                               | The apps list; then the search                                                                                                    |
+| Export                 | Press "Download .xlsx" and wait; then again, leaving the page at once                                       | The file opens in a new tab; then no file opens                                                                                   |
+| Above irene's chrome   | Open the drawer, the type list and a refused search's toast, at a narrow width too                          | Each is above irene's top bar and side menu                                                                                       |
 
 ## SBOM component details embed
 

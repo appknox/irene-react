@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,8 +13,8 @@ import { Sbom } from '.';
 
 setUpScanDetailsSession();
 
-/* One page of irene's outside the SBOM module, and the one inside it that irene still draws. */
-const HOST_PAGES = ['/partner/clients', '/dashboard/sbom/component-inventory'];
+/* Two pages of irene's, one of them a file's, which the SBOM pages link to. */
+const HOST_PAGES = ['/partner/clients', `/dashboard/file/${faker.number.int({ max: 9999 })}`];
 
 const askHost = vi.fn<(address: string) => void>();
 const pathname = () => window.location.pathname;

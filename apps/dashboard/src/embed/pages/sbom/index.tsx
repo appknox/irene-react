@@ -3,17 +3,26 @@ import {
   sbomAppScansTitle,
   sbomAppsCrumb,
   sbomAppsTitle,
+  sbomComponentInventoryCrumb,
+  sbomComponentInventoryTitle,
   sbomScanDetailsRouteCrumb,
   sbomScanDetailsTitle,
 } from '@/features/sbom/utils/crumbs';
 
 import { loadSbomAppName, loadSbomScanDetails } from '@/features/sbom/queries/app-name';
 
+import {
+  SbomApps,
+  SbomAppScans,
+  SbomComponentInventory,
+  SbomComponentWait,
+  SbomScanDetails,
+} from './pages';
+
 import { createEmbeddedScreen } from '../create-screen';
 import { createComponentRoutes } from './component-routes';
 import { handOverCrossing, type RouteCrossing } from './host-crossing';
 import { MountPathContext } from './mount-path';
-import { SbomApps, SbomAppScans, SbomComponentWait, SbomScanDetails } from './pages';
 import { SCREEN_ADDRESSES } from './screen-addresses';
 import { useHostMount } from './use-host-mount';
 
@@ -23,9 +32,8 @@ import { useHostMount } from './use-host-mount';
  * The host serves each page from a route of its own, so `hostRouteOf` is the
  * address itself: moving between pages pushes, and narrowing a page, which
  * keeps the address, replaces. Every page's `beforeLoad` starts with
- * `handOverCrossing`, so a move between pages is the host's to make. The apps
- * list, past analyses, scan details, component details and component insights are
- * here; the rest are still the host's.
+ * `handOverCrossing`, so a move between pages is the host's to make. Every SBOM
+ * page but the upselling is here.
  */
 const SbomScreen = createEmbeddedScreen({
   ...SCREEN_ADDRESSES,
@@ -40,6 +48,15 @@ const SbomScreen = createEmbeddedScreen({
       staticData: {
         pageTitle: sbomAppsTitle,
         breadcrumb: sbomAppsCrumb,
+      },
+    },
+    {
+      path: 'component-inventory',
+      component: SbomComponentInventory,
+      beforeLoad: handOverCrossing,
+      staticData: {
+        pageTitle: sbomComponentInventoryTitle,
+        breadcrumb: sbomComponentInventoryCrumb,
       },
     },
     {

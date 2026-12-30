@@ -19,10 +19,13 @@ import {
 
 import {
   appsSearch,
+  inventorySearch,
   readAppScansParams,
   readAppsParams,
+  readInventoryParams,
   type AppScansParams,
   type AppsParams,
+  type InventoryParams,
   type ScanDetailsSearch,
 } from '@/features/sbom/utils/list-params';
 
@@ -32,15 +35,19 @@ import { SbomAppsPage } from '@/features/sbom/pages/apps';
 import { SbomComponentDetailsPage } from '@/features/sbom/pages/component-details';
 import { SbomComponentPageSkeleton } from '@/features/sbom/pages/component-details/page-skeleton';
 import { SbomComponentInsightsPage } from '@/features/sbom/pages/component-insights';
+import { SbomComponentInventoryPage } from '@/features/sbom/pages/component-inventory';
 import { SbomScanDetailsPage } from '@/features/sbom/pages/scan-details';
 import { appScansSearchSchema } from '@/features/sbom/utils/app-scans-search-schema';
 import { appsSearchSchema } from '@/features/sbom/utils/apps-search-schema';
 import { sbomInsightsSearchSchema } from '@/features/sbom/utils/insights-search-schema';
+import { inventorySearchSchema } from '@/features/sbom/utils/inventory-search-schema';
 import { sbomPath } from '@/features/sbom/utils/paths';
 import { scanDetailsSearchSchema } from '@/features/sbom/utils/scan-details-search-schema';
 
-import { claimMove } from './in-place-moves';
+import { isAddressOf } from './host-crossing';
+import { claimMove, writeScreenAddress } from './in-place-moves';
 import { useInsightsStep } from './insights-step';
+import { rememberedInventorySearch, useInventoryStep } from './inventory-step';
 import { MountPathContext } from './mount-path';
 
 /* The path segment the past analyses route is declared with; its page is only rendered under it. */
@@ -58,6 +65,7 @@ const componentParamsSchema = scanParamsSchema.extend({
 /* The targets this screen has a page for; every other one is drawn by the host. */
 const SCREEN_PAGES: ReadonlySet<SbomTarget['page']> = new Set([
   'apps',
+  'inventory',
   'appScans',
   'scanDetails',
   'componentDetails',
@@ -70,6 +78,7 @@ const SCREEN_PAGES: ReadonlySet<SbomTarget['page']> = new Set([
  * A page this screen holds is opened by its own router, whose `beforeLoad`
  * hands the crossing to the host where there is one (`handOverCrossing`); a move
  * about one component is claimed first, so it stays on the screen (`claimMove`).
+ * The inventory opens at the search it was last left at, as irene's button does.
  * Any other page goes to the host straight away, or, with no host to ask, the
  * document moves to the address itself.
  *
@@ -89,7 +98,11 @@ function useEmbeddedSbomNavigation(): SbomNavigation {
         if (SCREEN_PAGES.has(target.page)) {
           claimMove(path, { mountedAt, isReplace: opts?.replace ?? false });
 
-          void router.navigate({ to: path, replace: opts?.replace });
+          void router.navigate({
+            to: path,
+            replace: opts?.replace,
+            search: target.page === 'inventory' ? rememberedInventorySearch() : undefined,
+          });
 
           return;
         }
@@ -115,13 +128,61 @@ export function SbomApps() {
   const navigate = useNavigate();
   const search = useSearch({ strict: false });
 
-  const changeParams = (next: AppsParams) =>
-    void navigate({ to: '/dashboard/sbom/apps', replace: true, search: appsSearch(next) });
+  const changeParams = (next: AppsParams) => {
+    const to = sbomPath({ page: 'apps' });
+
+    if (isAddressOf(to)) {
+      void navigate({ to, replace: true, search: appsSearch(next) });
+    }
+  };
 
   return (
     <SbomNavigationProvider value={navigation}>
       <SbomAppsPage
         params={readAppsParams(appsSearchSchema.parse(search))}
+        onParamsChange={changeParams}
+      />
+    </SbomNavigationProvider>
+  );
+}
+
+/**
+ * The component inventory, routed by the screen's own router.
+ *
+ * The search, the type and the page are in the address. A change replaces it and
+ * the host is not told, so the entry's state is made to name the address too:
+ * irene writes no address that state already names, and a notification may ask it
+ * for the one it opened the page at.
+ */
+export function SbomComponentInventory() {
+  const navigation = useEmbeddedSbomNavigation();
+  const router = useRouter();
+  const search = inventorySearchSchema.parse(useSearch({ strict: false }));
+
+  useInventoryStep(search);
+
+  const changeParams = (next: InventoryParams) => {
+    const to = sbomPath({ page: 'inventory' });
+
+    if (!isAddressOf(to)) {
+      return;
+    }
+
+    const change = {
+      to,
+      replace: true,
+      /* Read back through the route's schema, which is what a typed address holds. */
+      search: inventorySearchSchema.parse(inventorySearch(next)),
+    };
+
+    writeScreenAddress(router.buildLocation(change).href, true);
+    void router.navigate(change);
+  };
+
+  return (
+    <SbomNavigationProvider value={navigation}>
+      <SbomComponentInventoryPage
+        params={readInventoryParams(search)}
         onParamsChange={changeParams}
       />
     </SbomNavigationProvider>
@@ -140,12 +201,13 @@ export function SbomAppScans() {
   const { sbomProjectId: projectId } = appScansParamsSchema.parse(useParams({ strict: false }));
   const search = useSearch({ strict: false });
 
-  const changeParams = ({ limit, offset }: Pick<AppScansParams, 'limit' | 'offset'>) =>
-    void navigate({
-      to: sbomPath({ page: 'appScans', projectId }),
-      replace: true,
-      search: { scan_limit: limit, scan_offset: offset },
-    });
+  const changeParams = ({ limit, offset }: Pick<AppScansParams, 'limit' | 'offset'>) => {
+    const to = sbomPath({ page: 'appScans', projectId });
+
+    if (isAddressOf(to)) {
+      void navigate({ to, replace: true, search: { scan_limit: limit, scan_offset: offset } });
+    }
+  };
 
   return (
     <SbomNavigationProvider value={navigation}>
@@ -170,13 +232,14 @@ export function SbomScanDetails() {
   const { sbomProjectId, sbomFileId } = scanParamsSchema.parse(useParams({ strict: false }));
   const search = useSearch({ strict: false });
 
-  const changeSearch = (next: ScanDetailsSearch) =>
-    void navigate({
-      to: sbomPath({ page: 'scanDetails', projectId: sbomProjectId, fileId: sbomFileId }),
-      replace: true,
+  const changeSearch = (next: ScanDetailsSearch) => {
+    const to = sbomPath({ page: 'scanDetails', projectId: sbomProjectId, fileId: sbomFileId });
+
+    if (isAddressOf(to)) {
       /* Read back through the route's schema, which is what a typed address holds. */
-      search: scanDetailsSearchSchema.parse(next),
-    });
+      void navigate({ to, replace: true, search: scanDetailsSearchSchema.parse(next) });
+    }
+  };
 
   return (
     <SbomNavigationProvider value={navigation}>
@@ -247,20 +310,26 @@ export function SbomComponentInsights() {
 
   useInsightsStep({ ...address, vulnerabilityId: vuln });
 
+  const changeVulnerability = (vulnerabilityId: string) => {
+    const to = sbomPath({ page: 'componentInsights', ...address });
+
+    if (isAddressOf(to)) {
+      void navigate({
+        to,
+        replace: true,
+        resetScroll: false,
+        search: { vuln: vulnerabilityId },
+      });
+    }
+  };
+
   return (
     <SbomNavigationProvider value={navigation}>
       <SbomComponentInsightsPage
         key={`${sbomComponentId}:${sbomComponentParentId}`}
         {...address}
         vulnerabilityId={vuln}
-        onVulnerabilityChange={(vulnerabilityId) =>
-          void navigate({
-            to: sbomPath({ page: 'componentInsights', ...address }),
-            replace: true,
-            resetScroll: false,
-            search: { vuln: vulnerabilityId },
-          })
-        }
+        onVulnerabilityChange={changeVulnerability}
       />
     </SbomNavigationProvider>
   );
