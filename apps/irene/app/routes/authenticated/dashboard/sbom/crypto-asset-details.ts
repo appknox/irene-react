@@ -1,10 +1,12 @@
 import { service } from '@ember/service';
 import type Controller from '@ember/controller';
+import type RouterService from '@ember/routing/router-service';
 import type Transition from '@ember/routing/transition';
 import type Store from 'ember-data/store';
 
 import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
 import { ScrollToTop } from 'irene/utils/scroll-to-top';
+import type AkBreadcrumbsService from 'irene/services/ak-breadcrumbs';
 import type OrganizationService from 'irene/services/organization';
 
 export interface SbomCryptoAssetDetailsParams {
@@ -19,7 +21,9 @@ export default class AuthenticatedDashboardSbomCryptoAssetDetailsRoute extends S
   AkBreadcrumbsRoute
 ) {
   @service declare store: Store;
+  @service declare router: RouterService;
   @service declare organization: OrganizationService;
+  @service('ak-breadcrumbs') declare bCS: AkBreadcrumbsService;
 
   /** Without the feature there is no CBOM to read, so the link leads to what the scan does have. */
   beforeModel() {
