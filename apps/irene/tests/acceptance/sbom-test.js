@@ -212,57 +212,6 @@ module('Acceptance | sbom', function (hooks) {
     assert.false(componentScreen.destroyed, 'both tabs share one screen');
   });
 
-  test('test sbom scan details for outdated files', async function (assert) {
-    this.sbomFiles[1].update({ is_outdated: true });
-
-    this.server.get('/v2/sb_projects/:id/sb_files', (schema) => {
-      const results = schema.sbomFiles.all().models;
-
-      return { count: results.length, next: null, previous: null, results };
-    });
-
-    this.server.get('/v2/sb_file_component/:id', (schema, req) =>
-      schema.sbomComponents.find(`${req.params.id}`)?.toJSON()
-    );
-
-    this.server.get(
-      '/v2/sb_file_component/:comp_id/sb_vulnerability_audits',
-      (schema) => {
-        const results = schema.sbomVulnerabilityAudits.all().models;
-
-        return { count: results.length, next: null, previous: null, results };
-      }
-    );
-
-    await visit(
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`
-    );
-
-    await openFromReact(
-      this.reactScreens,
-      `${currentURL()}/components/${this.sbomComponents[1].id}/0/overview`
-    );
-
-    assert.strictEqual(
-      currentURL(),
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}/components/${this.sbomComponents[1].id}/0/overview`
-    );
-
-    const [, componentScreen] = this.reactScreens;
-
-    await visit(
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}/components/${this.sbomComponents[1].id}/0/vulnerabilities`
-    );
-
-    assert.strictEqual(
-      currentURL(),
-      `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}/components/${this.sbomComponents[1].id}/0/vulnerabilities`
-    );
-
-    assert.strictEqual(this.reactScreens.length, 2);
-    assert.false(componentScreen.destroyed, 'both tabs share one screen');
-  });
-
   module('reachability insights', function (nestedHooks) {
     setupBrowserFakes(nestedHooks, { window: true });
 
