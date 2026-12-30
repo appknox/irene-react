@@ -14,6 +14,8 @@ These files exist only because irene still owns the address:
 | `screen-addresses.ts` | Which addresses are the screen's, for its declaration and for `useHostMount`       |
 | `insights-step.ts`    | Leaves the open vulnerability in the recorded trail, for irene to read             |
 | `inventory-step.ts`   | Leaves the inventory's search there too, and remembers it for the apps list        |
+| `list-step.ts`        | Leaves the apps list's and past analyses' view for irene, and remembers the latter |
+| `use-stepped-away.ts` | Runs as Back or Forward leaves a page, before irene hears of the step              |
 | `*.test.tsx`          | Mount the screen the way the host does; `component-moves` under a stand-in router  |
 
 Every SBOM page is React's. The upselling is a mount of its own, `../sbom-upselling.tsx`, which
@@ -108,6 +110,36 @@ does. With the page already open:
 - irene writes no address its entry's `state.path` already names, so a change writes that too
   (`writeScreenAddress`).
 
+### The apps list and past analyses
+
+A filter, a search or a page replaces the address and irene is not told, as in the inventory. What
+the "SCA" step, the past analyses step and the sidebar return to is read back into irene's
+controllers as either route is left (`resetController`):
+
+- left by a move irene makes, from the address, which is still the list's;
+- left by Back or Forward, when the address is already another page's, from session storage, under
+  `irene:sbom-list-left`. `list-step.ts` writes the address there before irene hears of the step, and
+  irene forgets it once read.
+
+It is not left in the recorded trail, as the inventory's search is: the apps list is the top of the
+trail, so the record made for it is empty and has no step to hold an address.
+
+irene's `utils/sbom-list-view.ts` reads both lists, and the inventory's view shares its code. Every
+SBOM route below the apps list, scan details included, is an `SbomTrailRoute`, which writes the view
+into the step.
+
+**Past analyses are per app.** irene keeps a page for each app, and the step takes it only where the
+controller's app is the step's. "Past SCA Analyses" on a scan and in a row of the apps list ask irene
+by address, for which Ember remembers no params, so `list-step.ts` remembers the page of each app
+until a reload.
+
+**"SCA" pressed with the list open.** The route's model is a new object for each move irene makes, and
+the template keys the mount by it, so the list is mounted again at the address irene has just written.
+A change made in React makes no move and keeps the mount. Where irene believes it is already at the
+address asked for, its router does nothing: the list and its address stay as they are, and agree. The
+entry's `state.path` is written with each change, or irene would leave the old address in place on
+returning to the one the entry was opened at.
+
 ### Addresses this screen has no page for
 
 Back or Forward to an address below a component that no page has can reach a screen that is still
@@ -117,7 +149,7 @@ screen's redirect to the apps list, and irene draws its not-found page.
 irene mounts the screen again when the scan or app changes on the same route: its templates
 key `<ReactComponent>` by the record's id, and by the parent's too on a component. The scan
 details controller reads the view back from the address when its route is left
-(`resetController`), and the component details, insights and past analyses routes record it in the
+(`resetController`), and the scan details, component details, insights and past analyses routes record it in the
 trail (`SbomTrailRoute`), so the scan's crumb returns to the view the reader had. Left by Back or
 Forward, the address is already another page's, so the scan's controller keeps what irene set on
 entry.
@@ -131,8 +163,10 @@ Of irene's `components/sbom/`, these are drawn by nothing now. They can go in on
 not the embed does, with their tests and their variables in `styles/_component-variables.scss`:
 
 - `app-list` (all but `filter-selected-item`), `app-platform`, `app-scan`, `scan-status` and
-  `summary-header`;
-- `scan-details` (all but `skeleton-loader`, `skeleton-loader-list` and `skeleton-loader-tree`);
+  `summary-header`. The types `SbomAppQueryParam` and `SbomAppScanQueryParam` are all the apps and
+  app-scans routes still export for them;
+- `scan-details` (all but `skeleton-loader`, `skeleton-loader-list` and `skeleton-loader-tree`), with
+  `services/sbom-scan-details.ts` and its test, which only its components use;
 - `scan-report-drawer` and its `app-details`, but not its `report-list`;
 - `component-details` (all but `skeleton-loader`) and `component-insights`;
 - `component-inventory`, whose type `SbomComponentInventoryQueryParam` is all the inventory route
@@ -188,12 +222,13 @@ The hand-over to irene stays while irene owns the routes and the trail, although
 React's. Without those routes, moving between pages can be the router's own push again:
 
 - `host-crossing.ts` and its `beforeLoad` calls go, with `in-place-moves.ts`, `mount-path.ts`,
-  `use-host-mount.ts`, `screen-addresses.ts`, `insights-step.ts`, `inventory-step.ts` and
-  `tests/sbom-embed-host.tsx`, as does the placeholder `components/*` page. "All Components" and
-  "Component Search" then need the search from somewhere else.
-- irene's inventory, app-scans, scan details, component details and insights routes, controllers,
+  `use-host-mount.ts`, `screen-addresses.ts`, `insights-step.ts`, `inventory-step.ts`,
+  `list-step.ts`, `use-stepped-away.ts` and `tests/sbom-embed-host.tsx`, as does the placeholder
+  `components/*` page. "All Components", "Component Search", the "SCA" step and "Past SCA Analyses"
+  then need the view from somewhere else.
+- irene's apps, inventory, app-scans, scan details, component details and insights routes, controllers,
   templates, the keyed mounts, `utils/sbom-scan-details-view.ts`, `utils/sbom-insights-vuln.ts`,
-  `utils/sbom-inventory-view.ts`, `utils/sbom-trail-route.ts` and the trail service's
+  `utils/sbom-inventory-view.ts`, `utils/sbom-list-view.ts`, `utils/sbom-trail-route.ts` and the trail service's
   `recordStepAddresses` and `recordedStepSearch` go. `services/sbom-inventory.ts` stays for the
   notifications, reduced to opening the address. What the host has to keep of
   the trail and the page titles then comes from the React pages.

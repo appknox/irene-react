@@ -14,6 +14,10 @@ export default class AuthenticatedDashboardSbomAppScansController extends Contro
     projectLastFile: FileModel;
   };
 
+  // The query params, which the route declares and Ember keeps here
+  declare scan_limit?: string;
+  declare scan_offset?: string;
+
   get breadcrumbs(): AkBreadcrumbsItemProps {
     return {
       title: `${this.intl.t('sbomModule.pastSbomAnalyses')} (${this.model.projectLastFile?.get('name')})`,

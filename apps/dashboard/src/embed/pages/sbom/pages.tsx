@@ -48,6 +48,7 @@ import { isAddressOf } from './host-crossing';
 import { claimMove, writeScreenAddress } from './in-place-moves';
 import { useInsightsStep } from './insights-step';
 import { rememberedInventorySearch, useInventoryStep } from './inventory-step';
+import { rememberedAppScansSearch, useAppScansStep, useAppsStep } from './list-step';
 import { MountPathContext } from './mount-path';
 
 /* The path segment the past analyses route is declared with; its page is only rendered under it. */
@@ -72,13 +73,28 @@ const SCREEN_PAGES: ReadonlySet<SbomTarget['page']> = new Set([
   'componentInsights',
 ]);
 
+/** What a page is opened narrowed to: where the reader last left it, as irene's own links do. */
+function rememberedSearchOf(target: SbomTarget) {
+  switch (target.page) {
+    case 'inventory':
+      return rememberedInventorySearch();
+
+    case 'appScans':
+      return rememberedAppScansSearch(target.projectId);
+
+    default:
+      return undefined;
+  }
+}
+
 /**
  * How the embedded screen links to and opens SBOM pages.
  *
  * A page this screen holds is opened by its own router, whose `beforeLoad`
  * hands the crossing to the host where there is one (`handOverCrossing`); a move
  * about one component is claimed first, so it stays on the screen (`claimMove`).
- * The inventory opens at the search it was last left at, as irene's button does.
+ * The inventory and an app's past analyses open where they were last left, as
+ * irene's buttons do.
  * Any other page goes to the host straight away, or, with no host to ask, the
  * document moves to the address itself.
  *
@@ -101,7 +117,7 @@ function useEmbeddedSbomNavigation(): SbomNavigation {
           void router.navigate({
             to: path,
             replace: opts?.replace,
-            search: target.page === 'inventory' ? rememberedInventorySearch() : undefined,
+            search: rememberedSearchOf(target),
           });
 
           return;
@@ -121,27 +137,33 @@ function useEmbeddedSbomNavigation(): SbomNavigation {
  *
  * The filters and page are read from the search params and written back to
  * them. Filtering keeps the pathname, so the address is replaced rather than
- * pushed and Back leaves the list instead of replaying every keystroke.
+ * pushed and Back leaves the list instead of replaying every keystroke. The
+ * host is not told, so the entry's state is made to name the address too: the
+ * sidebar may ask irene for the one the entry was opened at.
  */
 export function SbomApps() {
   const navigation = useEmbeddedSbomNavigation();
-  const navigate = useNavigate();
-  const search = useSearch({ strict: false });
+  const router = useRouter();
+  const search = appsSearchSchema.parse(useSearch({ strict: false }));
+
+  useAppsStep(search);
 
   const changeParams = (next: AppsParams) => {
     const to = sbomPath({ page: 'apps' });
 
-    if (isAddressOf(to)) {
-      void navigate({ to, replace: true, search: appsSearch(next) });
+    if (!isAddressOf(to)) {
+      return;
     }
+
+    const change = { to, replace: true, search: appsSearch(next) };
+
+    writeScreenAddress(router.buildLocation(change).href, true);
+    void router.navigate(change);
   };
 
   return (
     <SbomNavigationProvider value={navigation}>
-      <SbomAppsPage
-        params={readAppsParams(appsSearchSchema.parse(search))}
-        onParamsChange={changeParams}
-      />
+      <SbomAppsPage params={readAppsParams(search)} onParamsChange={changeParams} />
     </SbomNavigationProvider>
   );
 }
@@ -199,7 +221,9 @@ export function SbomAppScans() {
   const navigation = useEmbeddedSbomNavigation();
   const navigate = useNavigate();
   const { sbomProjectId: projectId } = appScansParamsSchema.parse(useParams({ strict: false }));
-  const search = useSearch({ strict: false });
+  const search = appScansSearchSchema.parse(useSearch({ strict: false }));
+
+  useAppScansStep(projectId, search);
 
   const changeParams = ({ limit, offset }: Pick<AppScansParams, 'limit' | 'offset'>) => {
     const to = sbomPath({ page: 'appScans', projectId });
@@ -213,7 +237,7 @@ export function SbomAppScans() {
     <SbomNavigationProvider value={navigation}>
       <SbomAppScansPage
         projectId={projectId}
-        params={readAppScansParams(appScansSearchSchema.parse(search))}
+        params={readAppScansParams(search)}
         onParamsChange={changeParams}
       />
     </SbomNavigationProvider>
@@ -327,7 +351,7 @@ export function SbomComponentInsights() {
     <SbomNavigationProvider value={navigation}>
       <SbomComponentInsightsPage
         key={`${sbomComponentId}:${sbomComponentParentId}`}
-        {...address}
+        componentId={sbomComponentId}
         vulnerabilityId={vuln}
         onVulnerabilityChange={changeVulnerability}
       />

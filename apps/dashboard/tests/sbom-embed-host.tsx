@@ -8,6 +8,8 @@ import { Sbom } from '@/embed/pages/sbom';
 import { renderWithProviders } from '@tests/render';
 import { INVENTORY, inventoryPath } from '@tests/sbom-component-inventory';
 
+const APPS = '/dashboard/sbom/apps';
+
 const COMPONENT_PAGE = /\/components\/([^/]+)\/([^/]+)\/(?:overview|vulnerabilities)$/;
 
 /** Whether irene draws the page at an address itself. */
@@ -15,12 +17,12 @@ const isDrawnByHost = (pathname: string) => !pathname.startsWith('/dashboard/sbo
 
 /**
  * What irene keys its mount by: the component and parent for both tabs of the details, the move
- * that led there for the inventory, else the page.
+ * that led there for the inventory and the apps list, else the page.
  */
 const mountKeyOf = (pathname: string, moves: number) => {
   const [, componentId, parentId] = COMPONENT_PAGE.exec(pathname) ?? [];
 
-  if (pathname === INVENTORY) {
+  if (pathname === INVENTORY || pathname === APPS) {
     return `${pathname}:${moves}`;
   }
 
@@ -51,7 +53,7 @@ const currentAddress = () => `${window.location.pathname}${window.location.searc
  *
  * @param address - Where irene is when it mounts the screen.
  * @returns What irene believes, what it was asked for, how often it mounted the screen and what
- * presses a notification of a component.
+ * presses a notification of a component or "SCA" in the sidebar.
  */
 export function mountUnderHost(address: string) {
   let believed = address;
@@ -75,11 +77,13 @@ export function mountUnderHost(address: string) {
     act(() => enter(next));
   };
 
-  const asked = vi.fn((next: string) => {
+  const open = (next: string) => {
     if (next !== believed) {
       moveTo(next);
     }
-  });
+  };
+
+  const asked = vi.fn(open);
 
   const followBrowser = () => {
     if (currentAddress() !== believed) {
@@ -123,6 +127,9 @@ export function mountUnderHost(address: string) {
 
     /** Presses irene's notification of a component, which searches the inventory for it (`services/sbom-inventory.ts`). */
     pressNotification: (component: string) => moveTo(inventoryPath(asAddressText(component))),
+
+    /** Presses "SCA" in irene's sidebar, which asks for the first page of the filters irene holds. */
+    pressSca: (address = `${APPS}?app_offset=0`) => open(address),
 
     /** Takes irene and the screen down. */
     leave: () => {

@@ -3,6 +3,13 @@
   React screen writes the same names into the address, so they are read back from there.
 */
 
+import {
+  heldView,
+  searchAt,
+  viewFromAddress,
+  type SbomListView,
+} from 'irene/utils/sbom-list-view';
+
 const VIEW_PARAMS = [
   'component_limit',
   'component_offset',
@@ -13,31 +20,16 @@ const VIEW_PARAMS = [
 const INVENTORY_ADDRESS = '/dashboard/sbom/component-inventory';
 
 /** The search, the type and the page, each left out where the address names none. */
-export type SbomInventoryView = Partial<
-  Record<(typeof VIEW_PARAMS)[number], string>
->;
-
-/** A view with every param, so that one the source leaves out clears what is held. */
-const viewOf = (read: (param: keyof SbomInventoryView) => string | undefined) =>
-  Object.fromEntries(
-    VIEW_PARAMS.map((param) => [param, read(param)])
-  ) as SbomInventoryView;
+export type SbomInventoryView = SbomListView<(typeof VIEW_PARAMS)[number]>;
 
 /**
- * The view an address asks for.
- *
- * A text is kept exactly as the address holds it, quotes included: the React router quotes a text
- * that reads as JSON, such as `"1.10"`, and a link irene writes has to carry the quotes for React
- * to read the same text.
+ * The view an address asks for, each text as the address holds it (`viewFromAddress`).
  *
  * @param search - The address's query string.
  * @returns A value for every param, undefined where the address has none.
  */
-export function inventoryViewFromAddress(search: string): SbomInventoryView {
-  const params = new URLSearchParams(search);
-
-  return viewOf((param) => params.get(param) ?? undefined);
-}
+export const inventoryViewFromAddress = (search: string): SbomInventoryView =>
+  viewFromAddress(VIEW_PARAMS, search);
 
 /**
  * The query string of the open address, where that is the inventory's.
@@ -48,11 +40,9 @@ export function inventoryViewFromAddress(search: string): SbomInventoryView {
  * @param location - The browser's location.
  * @returns The query string, or undefined on another page's address.
  */
-export const openInventorySearch = ({
-  pathname,
-  search,
-}: Pick<Location, 'pathname' | 'search'>): string | undefined =>
-  pathname.replace(/\/$/, '') === INVENTORY_ADDRESS ? search : undefined;
+export const openInventorySearch = (
+  location: Pick<Location, 'pathname' | 'search'>
+): string | undefined => searchAt(location, INVENTORY_ADDRESS);
 
 /**
  * A text as the address has to hold it for the React router to read that very text.
@@ -79,4 +69,4 @@ export function inventoryAddressText(text: string): string {
  * @returns A value for every param, undefined where it holds none.
  */
 export const inventoryViewOf = (holder: SbomInventoryView): SbomInventoryView =>
-  viewOf((param) => holder[param]);
+  heldView(VIEW_PARAMS, holder);

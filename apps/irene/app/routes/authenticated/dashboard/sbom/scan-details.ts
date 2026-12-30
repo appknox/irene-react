@@ -2,8 +2,8 @@ import { service } from '@ember/service';
 import type Store from 'ember-data/store';
 import type Transition from '@ember/routing/transition';
 
-import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
 import { scanDetailsViewFromAddress } from 'irene/utils/sbom-scan-details-view';
+import SbomTrailRoute from 'irene/utils/sbom-trail-route';
 import type AuthenticatedDashboardSbomScanDetailsController from 'irene/controllers/authenticated/dashboard/sbom/scan-details';
 
 export interface SbomComponentQueryParam {
@@ -26,7 +26,7 @@ export interface SbomScanDetailParam extends SbomComponentQueryParam {
   sbom_file_id: string;
 }
 
-export default class AuthenticatedDashboardSbomScanDetailsRoute extends AkBreadcrumbsRoute {
+export default class AuthenticatedDashboardSbomScanDetailsRoute extends SbomTrailRoute {
   @service declare store: Store;
   @service('browser/window') declare window: Window;
 
