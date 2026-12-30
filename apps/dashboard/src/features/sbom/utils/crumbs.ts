@@ -145,6 +145,24 @@ export const sbomComponentInsightsCrumb = (
   parentCrumb: completeViewCrumb(projectId, fileId, appName),
 });
 
+/** The browser tab's name for the component inventory. */
+export const sbomComponentInventoryTitle = () =>
+  `${akMT('sbomModule.componentInventory.title')} | ${akMT('SBOM')}`;
+
+/**
+ * The components of every app, under the list of apps. irene's controller calls
+ * the step above "Component Search", but its trail draws the apps route's own.
+ *
+ * @returns The step the page stands for.
+ */
+export const sbomComponentInventoryCrumb = (): RouteBreadcrumb => ({
+  title: akMT('sbomModule.allComponents'),
+  route: 'authenticated.dashboard.sbom.component-inventory',
+  to: sbomPath({ page: 'inventory' }),
+  routeGroup: ROUTE_GROUP,
+  parentCrumb: sbomAppsCrumb(),
+});
+
 /** A text a route's `beforeLoad` or loader put under a key, if it did. */
 const contextValue = (context: unknown, key: string) => {
   const value =
@@ -188,6 +206,7 @@ export const sbomScanDetailsRouteCrumb = ({ params, context }: RouteCrumbContext
 */
 registerCrumbs(([projectId, fileId, componentId, parentId]) => [
   sbomAppsCrumb(),
+  sbomComponentInventoryCrumb(),
   ...(projectId ? [sbomAppScansCrumb(projectId)] : []),
   ...(projectId && fileId ? [sbomScanDetailsCrumb(projectId, fileId)] : []),
   ...(projectId && fileId && componentId

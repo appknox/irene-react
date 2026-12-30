@@ -2,10 +2,13 @@ import { useChildMatches, useNavigate, useParams, useSearch } from '@tanstack/re
 
 import {
   appsSearch,
+  inventorySearch,
   readAppScansParams,
   readAppsParams,
+  readInventoryParams,
   type AppScansParams,
   type AppsParams,
+  type InventoryParams,
   type ScanDetailsSearch,
 } from '@/features/sbom/utils/list-params';
 
@@ -15,7 +18,9 @@ import { SbomAppScansPage } from '@/features/sbom/pages/app-scans';
 import { SbomAppsPage } from '@/features/sbom/pages/apps';
 import { SbomComponentDetailsPage } from '@/features/sbom/pages/component-details';
 import { SbomComponentInsightsPage } from '@/features/sbom/pages/component-insights';
+import { SbomComponentInventoryPage } from '@/features/sbom/pages/component-inventory';
 import { SbomScanDetailsPage } from '@/features/sbom/pages/scan-details';
+import { inventorySearchSchema } from '@/features/sbom/utils/inventory-search-schema';
 import { scanDetailsSearchSchema } from '@/features/sbom/utils/scan-details-search-schema';
 
 const APP_SCANS_ROUTE = '/_authenticated/dashboard/sbom/apps_/$sbomProjectId/scans';
@@ -177,6 +182,35 @@ export function SbomComponentInsightsRouteScreen() {
             { replace: true }
           )
         }
+      />
+    </SbomNavigationProvider>
+  );
+}
+
+/**
+ * The component inventory as this app's own route draws it.
+ *
+ * The search, the type and the page are in the address, so a reload or a shared
+ * link opens the same list. A change replaces the entry rather than adding one.
+ */
+export function SbomComponentInventoryRouteScreen() {
+  const navigation = useRouterSbomNavigation();
+  const navigate = useNavigate();
+  const search = useSearch({ from: '/_authenticated/dashboard/sbom/component-inventory' });
+
+  const changeParams = (next: InventoryParams) =>
+    void navigate({
+      to: '/dashboard/sbom/component-inventory',
+      replace: true,
+      /* Read back through the route's schema, which is what a typed address holds. */
+      search: inventorySearchSchema.parse(inventorySearch(next)),
+    });
+
+  return (
+    <SbomNavigationProvider value={navigation}>
+      <SbomComponentInventoryPage
+        params={readInventoryParams(search)}
+        onParamsChange={changeParams}
       />
     </SbomNavigationProvider>
   );

@@ -14,7 +14,7 @@ interface SbomListStateProps {
   isPending: boolean;
   emptyTitle: string;
   /** The title's type style, `h5` by default. */
-  emptyTitleVariant?: 'h5' | 'h6';
+  emptyTitleVariant?: 'h5' | 'h6' | 'body1';
   /** Classes for the text under the illustration, such as its distance from it. */
   emptyTextClassName?: string;
   emptyDescription?: string;

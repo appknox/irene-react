@@ -16,6 +16,15 @@ export const hasSbomScan = (project: Pick<SbomProject, 'latestSbFile'>) =>
 export const isSbomScanCompleted = (project: Pick<SbomProject, 'latestSbFile'>) =>
   project.latestSbFile?.status === SBOM_SCAN_STATUS.COMPLETED;
 
+/** How the app depends on the component it is listed for, its first letter capitalised; a dash when unknown. */
+export const dependencyTypeLabel = ({ dependencyType }: Pick<SbomProject, 'dependencyType'>) =>
+  dependencyType ? dependencyType.charAt(0).toUpperCase() + dependencyType.slice(1) : '-';
+
+/** When the app was last analysed: a past scan carries its own date, else the date of the latest analysis. */
+export const lastAnalysedAt = (
+  project: Pick<SbomProject, 'vulnerabilityScanCompletedAt' | 'lastScaAnalysisOn'>
+) => project.vulnerabilityScanCompletedAt || project.lastScaAnalysisOn;
+
 /**
  * Whether a field a list draws is missing from the SBOM project, so the app
  * itself has to be read for it: its platform, package name, file name or icon.

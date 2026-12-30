@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
@@ -12,9 +13,11 @@ import { buildProject, buildSbomFile, buildSbomProject } from '@tests/factories'
 import { buildAPITestURL, server } from '@tests/server';
 
 import {
+  dependencyTypeLabel,
   hasSbomScan,
   isSbomProjectVulnerable,
   isSbomScanCompleted,
+  lastAnalysedAt,
   sbomProjectNeedsApp,
   useSbomProject,
 } from './project';
@@ -46,6 +49,26 @@ describe('isSbomScanCompleted', () => {
     expect(isSbomScanCompleted(scan(SBOM_SCAN_STATUS.COMPLETED))).toBe(true);
     expect(isSbomScanCompleted(scan(SBOM_SCAN_STATUS.IN_PROGRESS))).toBe(false);
     expect(isSbomScanCompleted(buildSbomProject({ latestSbFile: null }))).toBe(false);
+  });
+});
+
+describe('dependencyTypeLabel', () => {
+  it('capitalises the type, and dashes a missing one', () => {
+    expect(dependencyTypeLabel(buildSbomProject({ dependencyType: 'direct' }))).toBe('Direct');
+    expect(dependencyTypeLabel(buildSbomProject({ dependencyType: null }))).toBe('-');
+  });
+});
+
+describe('lastAnalysedAt', () => {
+  it("takes a past scan's own date over the latest analysis", () => {
+    const [scannedAt, analysedAt] = [faker.date.past(), faker.date.past()].map((date) =>
+      date.toISOString()
+    );
+
+    const project = buildSbomProject({ lastScaAnalysisOn: analysedAt });
+
+    expect(lastAnalysedAt({ ...project, vulnerabilityScanCompletedAt: scannedAt })).toBe(scannedAt);
+    expect(lastAnalysedAt({ ...project, vulnerabilityScanCompletedAt: null })).toBe(analysedAt);
   });
 });
 

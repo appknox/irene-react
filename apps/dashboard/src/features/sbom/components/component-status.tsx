@@ -3,6 +3,7 @@ import { akMT, getIntl } from '@irene/translations/intl';
 import { AkChip } from '@irene/ui/ak-chip';
 import { AkIcon } from '@irene/ui/ak-icon';
 import { AkTooltip } from '@irene/ui/ak-tooltip';
+import { cn } from '@irene/ui/cn';
 import type { SbomComponent, SbomInventoryComponent } from '@irene/api/services/sbom';
 
 import { componentStatusChip, isComponentOutdated } from '@/relations/sbom';
@@ -29,10 +30,12 @@ const STATUS_COLOR = { unknown: 'default', vulnerable: 'primary', secure: 'succe
  * shows those icons.
  *
  * @param props.component - A scan's component or an inventory row.
+ * @param props.className - Classes for the line of chips, such as whether it wraps.
  */
 export function SbomComponentStatus({
   component,
-}: Readonly<{ component: SbomComponent | SbomInventoryComponent }>) {
+  className,
+}: Readonly<{ component: SbomComponent | SbomInventoryComponent; className?: string }>) {
   const status = componentStatusChip(component);
 
   const statusLabel = akMT(STATUS_LABEL_KEY[status]);
@@ -42,7 +45,7 @@ export function SbomComponentStatus({
   const isStaleVersionData = 'isStaleVersionData' in component && component.isStaleVersionData;
 
   return (
-    <div className="flex items-center gap-1.75">
+    <div className={cn('flex items-center gap-1.75', className)}>
       <AkChip
         variant="semi-filled"
         size="small"

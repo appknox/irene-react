@@ -1,12 +1,24 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { z } from 'zod';
 
-import { akMT } from '@irene/translations/intl';
-import { RouteShell } from '@/components/route-shell';
+import {
+  sbomComponentInventoryCrumb,
+  sbomComponentInventoryTitle,
+} from '@/features/sbom/utils/crumbs';
 
-/* A shell until this screen is migrated; the SBOM notifications link here. */
+import { SbomComponentInventoryRouteScreen } from '@/features/sbom/route-screens';
+import { inventorySearchSchema } from '@/features/sbom/utils/inventory-search-schema';
+import { recordInventorySearch } from '@/features/sbom/utils/inventory-step';
+
+/* The components of every app, searched, narrowed and paged through the address. */
 export const Route = createFileRoute('/_authenticated/dashboard/sbom/component-inventory')({
-  validateSearch: z.object({ component_query: z.string().optional() }),
-  staticData: { pageTitle: () => akMT('SBOM') },
-  component: () => <RouteShell name={akMT('SBOM')} />,
+  staticData: {
+    pageTitle: sbomComponentInventoryTitle,
+    breadcrumb: sbomComponentInventoryCrumb,
+  },
+
+  validateSearch: inventorySearchSchema,
+
+  onLeave: ({ search }) => recordInventorySearch(search),
+
+  component: SbomComponentInventoryRouteScreen,
 });

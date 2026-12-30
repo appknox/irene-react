@@ -10,6 +10,8 @@ import {
   sbomAppsCrumb,
   sbomComponentInsightsRouteCrumb,
   sbomComponentInsightsTitle,
+  sbomComponentInventoryCrumb,
+  sbomComponentInventoryTitle,
   sbomScanDetailsRouteCrumb,
   sbomScanDetailsTitle,
 } from './crumbs';
@@ -112,6 +114,28 @@ describe('the scan details step', () => {
     });
 
     expect(sbomScanDetailsTitle()).toBe(`${akMT('scanDetails')} | ${akMT('SBOM')}`);
+  });
+});
+
+describe('the component inventory step', () => {
+  const route = 'authenticated.dashboard.sbom.component-inventory';
+
+  it('names every component, under the SBOM apps list', () => {
+    expect(sbomComponentInventoryCrumb()).toEqual({
+      title: akMT('sbomModule.allComponents'),
+      route,
+      to: '/dashboard/sbom/component-inventory',
+      routeGroup: 'sbom',
+      parentCrumb: sbomAppsCrumb(),
+    });
+
+    expect(sbomComponentInventoryTitle()).toBe(
+      `${akMT('sbomModule.componentInventory.title')} | ${akMT('SBOM')}`
+    );
+  });
+
+  it('is declared for a step the host recorded under its route', () => {
+    expect(declaredCrumb(route)?.to).toBe('/dashboard/sbom/component-inventory');
   });
 });
 
