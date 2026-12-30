@@ -31,6 +31,7 @@ class WindowStub extends Service {
 const selectors = {
   primaryMessage: '[data-test-nf-sbom-vuln-update-primary-message]',
   componentName: '[data-test-nf-sbom-vuln-update-component-name]',
+  source: '[data-test-nf-sbom-vuln-update-source]',
   advisory: '[data-test-nf-sbom-vuln-update-advisory]',
   fixedVersion: '[data-test-nf-sbom-vuln-update-fixed-version]',
   affects: '[data-test-nf-sbom-vuln-update-affects]',
@@ -141,6 +142,30 @@ module(
       }
     );
 
+    test.each(
+      'it shows where the advisories come from',
+      [
+        [{ sources: ['NVD'], ghsa_ids: ['CVE-2026-1111'] }, 'NVD'],
+        [
+          { sources: ['NVD', 'GitHub Security Advisory'] },
+          'NVD, GitHub Security Advisory',
+        ],
+        [{ ghsa_ids: ['CVE-2026-1111'] }, 'NVD'],
+        [
+          { ghsa_ids: ['GHSA-aaaa-bbbb-cccc', 'GHSA-dddd-eeee-ffff'] },
+          'GitHub Security Advisory',
+        ],
+        [{ ghsa_ids: ['GHSA-1111'] }, 'GitHub Security Advisory'],
+      ],
+      async function (assert, [overrides, expectedSource]) {
+        await this.renderMessage({ ...baseContext, ...overrides });
+
+        assert
+          .dom(selectors.source)
+          .hasText(`${t('source')}: ${expectedSource}`);
+      }
+    );
+
     // ─── Actions ───────────────────────────────────────────────────────────────
 
     test('it navigates to the component inventory', async function (assert) {
@@ -167,18 +192,29 @@ module(
       assert.strictEqual(window.target, '_blank');
     });
 
-    test('it falls back to the github advisory url', async function (assert) {
-      await this.renderMessage({ ...baseContext, advisory_urls: [] });
+    test.each(
+      'it falls back to the exact advisory page',
+      [
+        [
+          'GHSA-aaaa-bbbb-cccc',
+          'https://github.com/advisories/GHSA-aaaa-bbbb-cccc',
+        ],
+        ['CVE-2026-1111', 'https://nvd.nist.gov/vuln/detail/CVE-2026-1111'],
+      ],
+      async function (assert, [advisoryId, expectedUrl]) {
+        await this.renderMessage({
+          ...baseContext,
+          ghsa_ids: [advisoryId],
+          advisory_urls: [],
+        });
 
-      await click(selectors.viewDirectoryBtn);
+        await click(selectors.viewDirectoryBtn);
 
-      const window = this.owner.lookup('service:browser/window');
+        const window = this.owner.lookup('service:browser/window');
 
-      assert.strictEqual(
-        window.url,
-        'https://github.com/advisories/GHSA-1111-2222-3333'
-      );
-      assert.strictEqual(window.target, '_blank');
-    });
+        assert.strictEqual(window.url, expectedUrl);
+        assert.strictEqual(window.target, '_blank');
+      }
+    );
   }
 );

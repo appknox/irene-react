@@ -3,6 +3,11 @@ import { service } from '@ember/service';
 import { action } from '@ember/object';
 import type RouterService from '@ember/routing/router-service';
 
+import {
+  GITHUB_SOURCE_NAME,
+  sbomAdvisoryLinks,
+} from 'irene/utils/sbom-advisory-links';
+
 import { type NfSbomVulnUpdateContext } from './context';
 
 export interface NotificationsPageMessagesNfSbomVulnUpdateComponentArgs {
@@ -39,12 +44,29 @@ export default class NotificationsPageMessagesNfSbomVulnUpdateComponent extends 
 
     return ghsa_ids.map((id) => ({
       label: id,
-      url: `https://github.com/advisories/${id}`,
+      url:
+        sbomAdvisoryLinks({ vulnerabilityId: id })[0]?.url ??
+        `https://github.com/advisories/${id}`,
     }));
   }
 
   get ghsaIdsDisplay() {
     return this.args.context.ghsa_ids.join(', ');
+  }
+
+  /** Alerts sent before `sources` existed get it from their advisory ids. */
+  get sourcesDisplay() {
+    const { ghsa_ids, sources } = this.args.context;
+
+    const names = sources.length
+      ? sources
+      : ghsa_ids.map(
+          (id) =>
+            sbomAdvisoryLinks({ vulnerabilityId: id })[0]?.name ??
+            GITHUB_SOURCE_NAME
+        );
+
+    return [...new Set(names)].join(', ');
   }
 
   @action

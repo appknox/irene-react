@@ -5,8 +5,10 @@ import {
   waitFor,
   waitUntil,
   find,
+  triggerEvent,
 } from '@ember/test-helpers';
 
+import { faker } from '@faker-js/faker';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
@@ -17,6 +19,12 @@ import {
   ReachabilityVerdict,
 } from 'irene/models/sbom-file';
 import { reachabilityLabelKey } from 'irene/utils/sbom-reachability';
+
+const selectors = {
+  tree: '[data-test-component-tree]',
+  chipTooltip: '[data-test-sbomReachability-tooltip]',
+  tooltipContent: '[data-test-ak-tooltip-content]',
+};
 
 module(
   'Integration | Component | sbom/scan-details/component-tree',
@@ -414,6 +422,57 @@ module(
       assert
         .dom('[data-test-sbomReachability-status]', nodes[0])
         .hasText(t(reachabilityLabelKey(ReachabilityVerdict.UNKNOWN)));
+    });
+
+    test('it shows the reason on hover for an unsupported tree node', async function (assert) {
+      const summary = faker.lorem.sentence();
+
+      this.sbomComponents[0].update({
+        reachability: {
+          verdict: ReachabilityVerdict.UNSUPPORTED,
+          path_found_count: 0,
+          advisory_count: 1,
+          unknown_count: 1,
+          unsupported_count: 1,
+          summary,
+        },
+      });
+
+      this.server.get(
+        '/v2/sb_files/:id/sb_file_components',
+        (schema, request) => {
+          const results = schema.sbomComponents.all().models;
+          const retdata = results.slice(
+            request.queryParams.offset,
+            Number(request.queryParams.offset) +
+              Number(request.queryParams.limit)
+          );
+
+          return {
+            count: results.length,
+            next: null,
+            previous: null,
+            results: retdata,
+          };
+        }
+      );
+
+      await render(hbs`
+        <Sbom::ScanDetails::ComponentTree
+          @sbomProject={{this.sbomProject}}
+          @sbomFile={{this.sbomFile}}
+          @packageName={{this.packageName}}
+          @updateExpandedNodes={{this.updateExpandedNodes}}
+          @expandedNodes={{this.expandedNodes}}
+          @treeNodes={{this.treeNodes}}
+          @updateTreeNodes={{this.updateTreeNodes}}
+        />
+      `);
+
+      await waitFor(selectors.tree, { timeout: 500 });
+      await triggerEvent(find(selectors.chipTooltip), 'mouseenter');
+
+      assert.dom(selectors.tooltipContent).hasText(summary);
     });
   }
 );

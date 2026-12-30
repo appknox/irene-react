@@ -37,6 +37,75 @@ replaced wholesale.
 | `app/components/sbom/component-details/vulnerabilities/detail-wrapper/reachability/index.ts` | Annotates the mapped segment as `ReasoningSegmentView`                            |
 | `tests/integration/components/cyod/device-table-test.js`                                     | Waits on the row with `waitFor` and `settled` rather than polling the loader away |
 
+### SBOM work built here
+
+The SBOM pages and the vulnerability alert are changed in this repo, not in
+irene. The files under "changed" are reset by the sync, so save and re-apply
+them in steps 2 and 4 like the table above; a sync leaves the "added" ones alone.
+
+<details><summary>41 changed, 8 added</summary>
+
+Changed:
+
+```
+app/components/notifications-page/messages/nf-sbom-vuln-update/context.ts
+app/components/notifications-page/messages/nf-sbom-vuln-update/index.hbs
+app/components/notifications-page/messages/nf-sbom-vuln-update/index.ts
+app/components/sbom/app-list/index.ts
+app/components/sbom/app-scan/list/index.ts
+app/components/sbom/component-details/index.ts
+app/components/sbom/component-details/overview/index.ts
+app/components/sbom/component-details/summary/reachability/index.ts
+app/components/sbom/component-details/vulnerabilities/detail-wrapper/index.hbs
+app/components/sbom/component-details/vulnerabilities/detail-wrapper/remediation/index.hbs
+app/components/sbom/component-details/vulnerabilities/detail-wrapper/remediation/index.ts
+app/components/sbom/component-insights/vulnerabilities/index.ts
+app/components/sbom/component-status/index.ts
+app/components/sbom/scan-details/component-list/index.hbs
+app/components/sbom/scan-details/component-list/index.ts
+app/components/sbom/scan-details/component-list/reachability-counts/index.ts
+app/components/sbom/scan-details/component-list/reachability/index.hbs
+app/components/sbom/scan-details/component-tree/index.hbs
+app/components/sbom/scan-details/component-tree/index.ts
+app/components/sbom/scan-details/index.ts
+app/models/sbom-file.ts
+app/models/sbom-vulnerability.ts
+app/utils/sbom-reachability.ts
+tests/acceptance/sbom-test.js
+tests/integration/components/notifications-page/messages/nf-sbom-vuln-update-test.js
+tests/integration/components/sbom/component-details/index-test.js
+tests/integration/components/sbom/component-details/summary/reachability-test.js
+tests/integration/components/sbom/component-details/vulnerabilities/detail-wrapper/index-test.js
+tests/integration/components/sbom/component-details/vulnerabilities/detail-wrapper/remediation-test.js
+tests/integration/components/sbom/scan-details/component-list-test.js
+tests/integration/components/sbom/scan-details/component-list/reachability-counts-test.js
+tests/integration/components/sbom/scan-details/component-list/reachability-test.js
+tests/integration/components/sbom/scan-details/component-tree-test.js
+tests/integration/components/sbom/scan-details/index-test.js
+tests/integration/components/sbom/scan-status-test.js
+tests/unit/models/sbom-file-test.js
+tests/unit/models/sbom-vulnerability-test.js
+tests/unit/utils/sbom-reachability-test.js
+translations/en.json
+translations/ja.json
+types/ak-svg.d.ts
+```
+
+Added:
+
+```
+app/components/ak-svg/no-reachability-findings.hbs
+app/utils/bom-ref.ts
+app/utils/sbom-advisory-links.ts
+app/utils/sbom-scan-landing-query.ts
+app/utils/sbom-version.ts
+tests/unit/utils/bom-ref-test.js
+tests/unit/utils/sbom-advisory-links-test.js
+tests/unit/utils/sbom-version-test.js
+```
+
+</details>
+
 ---
 
 ## 1. Find the release to move to

@@ -6,7 +6,18 @@ import { setupIntl, t } from 'ember-intl/test-support';
 import { setupRenderingTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 import { capitalize } from '@ember/string';
-import { ReachabilityScanStatus } from 'irene/models/sbom-file';
+import {
+  ReachabilityRunState,
+  ReachabilityScanStatus,
+} from 'irene/models/sbom-file';
+
+const selectors = {
+  insightsEmptyTitle: '[data-test-sbomComponent-insightsEmptyTitle]',
+  insightsEmptyDescription:
+    '[data-test-sbomComponent-insightsEmptyDescription]',
+  noReachabilityFindingsSvg:
+    '[data-test-sbomComponent-noReachabilityFindingsSvg]',
+};
 
 module(
   'Integration | Component | sbom/scan-details/component-list',
@@ -356,7 +367,9 @@ module(
         .dom('[data-test-sbomComponent-insightsEmptyDescription]')
         .hasText(t('sbomModule.reachabilityInsights.emptyDescription'));
 
-      assert.dom('[data-test-sbomComponent-emptySvg]').exists();
+      assert.dom(selectors.noReachabilityFindingsSvg).exists();
+
+      assert.dom('[data-test-sbomComponent-emptySvg]').doesNotExist();
       assert.dom('[data-test-sbomComponent-emptyTextTitle]').doesNotExist();
 
       // one clean container: no table or pagination, a single empty view
@@ -372,6 +385,39 @@ module(
       await click('[data-test-sbomComponent-insightsEmptyViewComplete]');
 
       assert.strictEqual(this.clicks, 1);
+    });
+
+    test('insights empty state says when there are no vulnerable components to check', async function (assert) {
+      this.server.get('/v2/sb_files/:scan_id/sb_file_components', () => ({
+        count: 0,
+        next: null,
+        previous: null,
+        results: [],
+      }));
+
+      await this.sbomService.reload();
+      this.sbomFile.reachabilityStatus = ReachabilityScanStatus.COMPLETED;
+      this.sbomFile.reachabilityRunState = ReachabilityRunState.NOT_APPLICABLE;
+
+      await render(hbs`
+        <Sbom::ScanDetails::ComponentList
+          @sbomProject={{this.sbomProject}}
+          @sbomFile={{this.sbomFile}}
+          @sbomScanSummary={{this.sbomScanSummary}}
+          @view='insights'
+          @showReachability={{true}}
+        />
+      `);
+
+      assert
+        .dom(selectors.insightsEmptyTitle)
+        .hasText(t('sbomModule.reachabilityInsights.emptyTitle'));
+
+      assert
+        .dom(selectors.insightsEmptyDescription)
+        .hasText(t('sbomModule.reachabilityInsights.noVulnerableDescription'));
+
+      assert.dom(selectors.noReachabilityFindingsSvg).exists();
     });
 
     test('insights empty state says the analysis is in progress while the run is pending', async function (assert) {

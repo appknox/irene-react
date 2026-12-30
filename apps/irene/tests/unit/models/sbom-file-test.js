@@ -2,7 +2,11 @@ import { module, test } from 'qunit';
 import { setupTest } from 'ember-qunit';
 
 import { setupMirage } from 'ember-cli-mirage/test-support';
-import { ReachabilityScanStatus } from 'irene/models/sbom-file';
+import {
+  ReachabilityRunState,
+  ReachabilityScanStatus,
+  SbomScanStatus,
+} from 'irene/models/sbom-file';
 
 module('Unit | Model | sbom file', function (hooks) {
   setupTest(hooks);
@@ -67,6 +71,52 @@ module('Unit | Model | sbom file', function (hooks) {
       const model = this.pushFile({ reachability_status: status });
 
       assert.strictEqual(model.isReachabilityNotRun, expected);
+    }
+  );
+
+  test.each(
+    'hasNothingToTrace is true only for a completed scan the engine had nothing to run on',
+    [
+      [
+        ReachabilityScanStatus.COMPLETED,
+        ReachabilityRunState.NOT_APPLICABLE,
+        true,
+      ],
+      [ReachabilityScanStatus.COMPLETED, null, false],
+      [
+        ReachabilityScanStatus.FAILED,
+        ReachabilityRunState.NOT_APPLICABLE,
+        false,
+      ],
+      [null, null, false],
+    ],
+    function (assert, [status, runState, expected]) {
+      const model = this.pushFile({
+        reachability_status: status,
+        reachability_run_state: runState,
+      });
+
+      assert.strictEqual(model.hasNothingToTrace, expected);
+    }
+  );
+
+  test.each(
+    'isPartiallyCompleted is true only when the SBOM is done and its reachability run did not finish',
+    [
+      [SbomScanStatus.COMPLETED, ReachabilityScanStatus.FAILED, true],
+      [SbomScanStatus.COMPLETED, ReachabilityScanStatus.TIMED_OUT, true],
+      [SbomScanStatus.COMPLETED, ReachabilityScanStatus.SKIPPED, false],
+      [SbomScanStatus.COMPLETED, ReachabilityScanStatus.COMPLETED, false],
+      [SbomScanStatus.COMPLETED, null, false],
+      [SbomScanStatus.FAILED, ReachabilityScanStatus.FAILED, false],
+    ],
+    function (assert, [status, reachabilityStatus, expected]) {
+      const model = this.pushFile({
+        status,
+        reachability_status: reachabilityStatus,
+      });
+
+      assert.strictEqual(model.isPartiallyCompleted, expected);
     }
   );
 });

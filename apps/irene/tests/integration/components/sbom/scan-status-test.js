@@ -5,7 +5,9 @@ import { setupIntl, t } from 'ember-intl/test-support';
 import { setupRenderingTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 
-import { SbomScanStatus } from 'irene/models/sbom-file';
+import { ReachabilityScanStatus, SbomScanStatus } from 'irene/models/sbom-file';
+
+const selectors = { status: '[data-test-sbom-scanStatus]' };
 
 module('Integration | Component | sbom/scan-status', function (hooks) {
   setupRenderingTest(hooks);
@@ -55,6 +57,33 @@ module('Integration | Component | sbom/scan-status', function (hooks) {
         .hasText(
           status ? this.sbomFile.statusValue : t('chipStatus.neverInitiated')
         );
+    }
+  );
+
+  test.each(
+    'it combines the SBOM and reachability statuses',
+    [
+      ['COMPLETED', 'PENDING', 'inProgress', 'warn'],
+      ['COMPLETED', 'IN_PROGRESS', 'inProgress', 'warn'],
+      ['COMPLETED', 'COMPLETED', 'completed', 'success'],
+      ['COMPLETED', 'FAILED', 'partial', 'warn'],
+      ['COMPLETED', 'TIMED_OUT', 'partial', 'warn'],
+      ['COMPLETED', 'SKIPPED', 'completed', 'success'],
+      ['FAILED', 'FAILED', 'failed', 'error'],
+      ['FAILED', 'IN_PROGRESS', 'failed', 'error'],
+    ],
+    async function (assert, [status, reachability, label, color]) {
+      this.sbomFile.status = SbomScanStatus[status];
+      this.sbomFile.reachabilityStatus = ReachabilityScanStatus[reachability];
+
+      await render(hbs`
+        <Sbom::ScanStatus @sbomFile={{this.sbomFile}} />
+      `);
+
+      assert
+        .dom(selectors.status)
+        .hasText(t(`chipStatus.${label}`))
+        .hasClass(RegExp(`ak-chip-color-${color}`));
     }
   );
 });

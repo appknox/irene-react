@@ -18,6 +18,7 @@ import {
   splitWitnessNarrative,
   shouldShowReachabilityDetail,
   splitFindingTargets,
+  unresolvedReachabilityCounts,
 } from 'irene/utils/sbom-reachability';
 
 module('Unit | Utility | sbom-reachability', function (hooks) {
@@ -106,6 +107,23 @@ module('Unit | Utility | sbom-reachability', function (hooks) {
     assert.true(isQuietReachabilityVerdict(ReachabilityVerdict.UNSUPPORTED));
     assert.true(isQuietReachabilityVerdict(null));
   });
+
+  test.each(
+    'unresolved findings split into inconclusive and unsupported',
+    [
+      [{ unknown_count: 3, unsupported_count: 2 }, 1, 2],
+      [{ unknown_count: 3, unsupported_count: 0 }, 3, 0],
+      [{ unknown_count: 2, verdict: ReachabilityVerdict.UNSUPPORTED }, 0, 2],
+      [{ unknown_count: 2, verdict: ReachabilityVerdict.UNKNOWN }, 2, 0],
+      [null, 0, 0],
+    ],
+    function (assert, [reachability, inconclusive, unsupported]) {
+      assert.deepEqual(unresolvedReachabilityCounts(reachability), {
+        inconclusive,
+        unsupported,
+      });
+    }
+  );
 
   test('unrecognized verdicts fall back to inconclusive', function (assert) {
     assert.strictEqual(
