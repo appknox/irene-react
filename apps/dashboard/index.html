@@ -8,8 +8,13 @@
     <!--
       Blocking on purpose, and never a module. A server route shadows this file
       to inject per-deployment config, so it must run before the bundle.
+
+      The query is a cache buster, not a parameter the server reads. An earlier
+      deployment served this file with a two year max-age, so browsers that
+      loaded it then hold an empty placeholder and resolve every key to its
+      fallback. A URL they have never seen is the only way to reach them.
     -->
-    <script src="/runtimeconfig.js"></script>
+    <script src="/runtimeconfig.js?v=2"></script>
   </head>
   <body>
     <div id="root"></div>
