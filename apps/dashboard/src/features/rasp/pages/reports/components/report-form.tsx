@@ -271,7 +271,7 @@ function ReportForm({ report: saved, onClose, onSaved }: Readonly<ReportFormProp
           {saved ? akMT('rasp.reports.form.save') : akMT('rasp.reports.schedule')}
         </AkButton>
 
-        <AkButton variant="outlined" color="neutral" onClick={onClose}>
+        <AkButton type="button" variant="outlined" color="neutral" onClick={onClose}>
           {akMT('cancel')}
         </AkButton>
       </AkDrawerFooter>

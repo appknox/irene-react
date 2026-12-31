@@ -275,6 +275,18 @@ describe('ReportFormDrawer', () => {
     ]);
   });
 
+  it('saves nothing when a filled in form is cancelled', async () => {
+    const { writes } = mockRaspReports();
+
+    await openForm();
+    await userEvent.type(nameField(), 'Board');
+    await userEvent.type(recipientsField(), 'ana@example.com{Enter}');
+    await userEvent.click(form().getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(writes).toEqual([]);
+  });
+
   it('asks for a day only when the frequency has one', async () => {
     mockRaspReports();
     await openForm();
