@@ -337,6 +337,18 @@ describe('RaspService reads', () => {
       'evals/compare',
       { baseline_run_id: 'run-1', candidate_run_id: 'run-2' },
     ],
+    [
+      'getAppSettings',
+      () => RaspService.getAppSettings(organizationId, 'com.acme'),
+      'apps/com.acme/settings',
+      {},
+    ],
+    [
+      'getAppKeys',
+      () => RaspService.getAppKeys(organizationId, 'com.acme'),
+      'apps/com.acme/keys',
+      {},
+    ],
   ])('%s sends only the filters that carry a value', async (_, call, path, query) => {
     await call();
 
@@ -615,6 +627,27 @@ describe('RaspService writes', () => {
       () => RaspService.deleteIntegration(organizationId, 'int-1'),
       'DELETE',
       'integrations/int-1',
+      null,
+    ],
+    [
+      'updateAppSettings',
+      () => RaspService.updateAppSettings(organizationId, 'com.acme', { sampleVpn: true }),
+      'PATCH',
+      'apps/com.acme/settings',
+      { sampleVpn: true },
+    ],
+    [
+      'createAppKey',
+      () => RaspService.createAppKey(organizationId, 'com.acme', 'CI'),
+      'POST',
+      'apps/com.acme/keys',
+      { name: 'CI' },
+    ],
+    [
+      'revokeAppKey',
+      () => RaspService.revokeAppKey(organizationId, 'com.acme', 'k-1'),
+      'DELETE',
+      'apps/com.acme/keys/k-1',
       null,
     ],
   ])('%s sends %s to %s with its body', async (_, call, method, path, body) => {
