@@ -17,11 +17,6 @@ const settingsTabs = () => [
     link: linkOptions({ to: '/dashboard/rasp/settings' }),
   },
   {
-    id: 'licensing',
-    label: akMT('rasp.settings.tabs.licensing'),
-    link: linkOptions({ to: '/dashboard/rasp/settings/licensing' }),
-  },
-  {
     id: 'audit',
     label: akMT('rasp.settings.tabs.audit'),
     link: linkOptions({ to: '/dashboard/rasp/settings/audit' }),

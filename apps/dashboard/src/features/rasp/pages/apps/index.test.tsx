@@ -77,32 +77,6 @@ describe('RaspAppsPage', () => {
       expect(screen.getAllByRole('status').length).toBeGreaterThan(0);
     });
 
-    it('offers to protect a build to a member who may enrol', async () => {
-      mockRaspAppsSection();
-
-      const { router } = await openApps();
-
-      await userEvent.click(
-        await screen.findByRole('link', { name: akMT('rasp.apps.protect.title') })
-      );
-
-      await waitFor(() =>
-        expect(router.state.location.pathname).toBe('/dashboard/rasp/apps/protect')
-      );
-    });
-
-    it('offers no protect action to a member without enrollments:write', async () => {
-      mockRaspMe({ scopes: ['apps:read'] });
-      mockRaspAppsSection();
-
-      await openApps();
-      await screen.findByRole('table');
-
-      expect(
-        screen.queryByRole('link', { name: akMT('rasp.apps.protect.title') })
-      ).not.toBeInTheDocument();
-    });
-
     it('reads the registry, the digest and the window again on refresh', async () => {
       let reads = 0;
 

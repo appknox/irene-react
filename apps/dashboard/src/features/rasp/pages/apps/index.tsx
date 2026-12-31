@@ -1,9 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 
 import { akMT } from '@irene/translations/intl';
-import { AkButton } from '@irene/ui/ak-button';
-import { AkIcon } from '@irene/ui/ak-icon';
 
 import {
   RaspEmptyState,
@@ -14,7 +11,6 @@ import {
 import { RaspPage } from '@/features/rasp/components/rasp-page';
 import { RaspPanel } from '@/features/rasp/components/rasp-panel';
 import { RaspSectionHeader } from '@/features/rasp/components/rasp-section-header';
-import { useRaspCan } from '@/features/rasp/hooks/use-rasp-me';
 import { useRaspOrganizationId } from '@/features/rasp/hooks/use-rasp-organization-id';
 import { raspEventsDigestOptions, raspOverviewOptions } from '@/features/rasp/queries/apps';
 import { raspAppsOptions } from '@/features/rasp/queries/common';
@@ -29,14 +25,13 @@ import { RaspAppsTiles } from './components/apps-tiles';
  *
  * The registry, the digest and the production window are read on their own,
  * so a refusal of one leaves the others showing; the digest is read again
- * every 30 seconds. Protecting a build is offered to a member who may enrol.
+ * every 30 seconds. Protecting an app is offered by the top bar.
  */
 export function RaspAppsPage() {
   const organizationId = useRaspOrganizationId();
   const apps = useQuery(raspAppsOptions(organizationId));
   const digest = useQuery(raspEventsDigestOptions(organizationId));
   const overview = useQuery(raspOverviewOptions(organizationId));
-  const canProtect = useRaspCan('enrollments:write');
 
   const rows = apps.data ?? [];
 
@@ -50,16 +45,6 @@ export function RaspAppsPage() {
             : akMT('rasp.apps.list.subtitle', { count: rows.length })
         }
         freshness={raspFreshnessOf(apps, digest, overview)}
-        actions={
-          canProtect && (
-            <AkButton asChild data-test-rasp-protect-action>
-              <Link to="/dashboard/rasp/apps/protect">
-                <AkIcon name="material-symbols:add" />
-                {akMT('rasp.apps.protect.title')}
-              </Link>
-            </AkButton>
-          )
-        }
       />
 
       <RaspAppsTiles appCount={rows.length} digest={digest} overview={overview} />

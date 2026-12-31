@@ -12,13 +12,16 @@ import {
 } from '@/features/rasp/components/rasp-states';
 
 import { RaspKeyValues } from '@/features/rasp/components/rasp-key-values';
+import { RaspPage } from '@/features/rasp/components/rasp-page';
 import { RaspPanel, RaspPanelBody } from '@/features/rasp/components/rasp-panel';
+import { RaspSectionHeader } from '@/features/rasp/components/rasp-section-header';
 import { RaspStatTile, RaspStatTiles } from '@/features/rasp/components/rasp-stat-tile';
 import { useRaspCan } from '@/features/rasp/hooks/use-rasp-me';
 import { useRaspOrganizationId } from '@/features/rasp/hooks/use-rasp-organization-id';
 import { RASP_SCHEDULE_REPORT_ID } from '@/features/rasp/pages/integrations/anchors';
 import { raspReportsOptions } from '@/features/rasp/queries/integrations';
 import { formatRaspCount } from '@/features/rasp/utils/format';
+import { raspFreshnessOf } from '@/features/rasp/utils/freshness';
 
 import { RaspReportsTable } from './components/reports-table';
 import { RaspScheduleReportForm } from './components/schedule-report-form';
@@ -72,7 +75,13 @@ export function RaspReportsPage() {
   const cadences = countCadences(rows.map((report) => report.cadence));
 
   return (
-    <>
+    <RaspPage>
+      <RaspSectionHeader
+        title={akMT('rasp.integrations.reports.title')}
+        subtitle={akMT('rasp.integrations.reports.subtitle')}
+        freshness={raspFreshnessOf(reports)}
+      />
+
       <RaspStatTiles>
         <RaspStatTile
           label={akMT('rasp.integrations.reports.scheduled')}
@@ -94,7 +103,7 @@ export function RaspReportsPage() {
         actions={
           canWrite && (
             <AkButton asChild size="sm" data-test-rasp-schedule-report-action>
-              <Link to="/dashboard/rasp/integrations/reports" hash={RASP_SCHEDULE_REPORT_ID}>
+              <Link to="/dashboard/rasp/reports" hash={RASP_SCHEDULE_REPORT_ID}>
                 <AkIcon name="material-symbols:add" />
                 {akMT('rasp.integrations.reports.schedule')}
               </Link>
@@ -128,6 +137,6 @@ export function RaspReportsPage() {
           <RaspKeyValues rows={honestyRows()} />
         </RaspPanelBody>
       </RaspPanel>
-    </>
+    </RaspPage>
   );
 }

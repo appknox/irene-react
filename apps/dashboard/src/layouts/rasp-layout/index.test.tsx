@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -9,6 +9,8 @@ import { buildSession } from '@tests/factories';
 import { mockOrganizationFeatures } from '@tests/organization';
 import { mockRaspAppsSection } from '@tests/rasp/apps';
 import { mockRaspMe } from '@tests/rasp/common';
+import { mockRaspIntegrationsSection } from '@tests/rasp/integrations';
+import { mockRaspSettingsSection } from '@tests/rasp/settings';
 import { renderAtRoute } from '@tests/render';
 
 import { buildRaspNavItems } from './nav-items';
@@ -16,7 +18,7 @@ import { buildRaspNavItems } from './nav-items';
 const RASP_APPS = '/dashboard/rasp/apps';
 
 describe('buildRaspNavItems', () => {
-  it('lists the eight RASP sections, in order, each with its own icon', () => {
+  it("lists the design's sections first, then those still without a replacement", () => {
     expect(buildRaspNavItems().map(({ label, icon, to }) => ({ label, icon, to }))).toEqual([
       {
         label: akMT('rasp.apps.title'),
@@ -29,24 +31,34 @@ describe('buildRaspNavItems', () => {
         to: '/dashboard/rasp/threats',
       },
       {
-        label: akMT('rasp.installs.title'),
-        icon: 'material-symbols:mobile',
-        to: '/dashboard/rasp/installs',
-      },
-      {
         label: akMT('rasp.policy.title'),
         icon: 'material-symbols:assignment',
         to: '/dashboard/rasp/policy',
       },
       {
-        label: akMT('rasp.approvals.title'),
-        icon: 'material-symbols:beenhere',
-        to: '/dashboard/rasp/approvals',
+        label: akMT('rasp.integrations.reports.title'),
+        icon: 'material-symbols:description',
+        to: '/dashboard/rasp/reports',
       },
       {
         label: akMT('rasp.integrations.title'),
         icon: 'material-symbols:integration-instructions',
         to: '/dashboard/rasp/integrations',
+      },
+      {
+        label: akMT('rasp.settings.licensing.title'),
+        icon: 'material-symbols:license-outline-rounded',
+        to: '/dashboard/rasp/licensing',
+      },
+      {
+        label: akMT('rasp.installs.title'),
+        icon: 'material-symbols:mobile',
+        to: '/dashboard/rasp/installs',
+      },
+      {
+        label: akMT('rasp.approvals.title'),
+        icon: 'material-symbols:beenhere',
+        to: '/dashboard/rasp/approvals',
       },
       {
         label: akMT('rasp.assistant.title'),
@@ -108,6 +120,72 @@ describe('RaspLayout', () => {
 
     expect(await screen.findByRole('link', { name: akMT('vapt') })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: akMT('rasp.title') })).not.toBeInTheDocument();
+  });
+
+  it('opens the page of the item picked, and marks it as the current one', async () => {
+    mockRaspIntegrationsSection();
+
+    const { router } = await renderAtRoute(RASP_APPS);
+    const reports = akMT('rasp.integrations.reports.title');
+
+    await userEvent.click(await screen.findByRole('link', { name: reports }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard/rasp/reports'));
+
+    expect(screen.getByRole('link', { name: reports })).toHaveAttribute('data-status', 'active');
+  });
+
+  it('keeps Apps marked on a page below it', async () => {
+    await renderAtRoute('/dashboard/rasp/apps/protect');
+
+    /* The page's trail links to Apps too, so the item is read from the navigation. */
+    await waitFor(() =>
+      expect(document.querySelector('[data-test-side-nav-item="rasp-apps"]')).toHaveAttribute(
+        'data-status',
+        'active'
+      )
+    );
+  });
+
+  describe('the "Protect an app" action', () => {
+    it.each(['/dashboard/rasp/reports', '/dashboard/rasp/licensing', RASP_APPS])(
+      'opens the protect flow from %s',
+      async (path) => {
+        mockRaspIntegrationsSection();
+        mockRaspSettingsSection();
+
+        const { router } = await renderAtRoute(path);
+
+        await userEvent.click(await screen.findByRole('link', { name: akMT('rasp.protectAnApp') }));
+
+        await waitFor(() =>
+          expect(router.state.location.pathname).toBe('/dashboard/rasp/apps/protect')
+        );
+      }
+    );
+
+    it('is not offered to a member without enrollments:write', async () => {
+      mockRaspMe({ scopes: ['apps:read'] });
+
+      await renderAtRoute(RASP_APPS);
+      await screen.findByRole('table');
+
+      expect(
+        screen.queryByRole('link', { name: akMT('rasp.protectAnApp') })
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it.each([
+    ['/dashboard/rasp/integrations/reports', '/dashboard/rasp/reports'],
+    ['/dashboard/rasp/settings/licensing', '/dashboard/rasp/licensing'],
+  ])('leads the saved address %s to %s', async (saved, replacement) => {
+    mockRaspIntegrationsSection();
+    mockRaspSettingsSection();
+
+    const { router } = await renderAtRoute(saved);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(replacement));
   });
 
   describe('the /dashboard/rasp route guard', () => {

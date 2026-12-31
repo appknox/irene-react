@@ -14,7 +14,7 @@ import { mockRaspSettingsSection, RASP_SETTINGS_URLS } from '@tests/rasp/setting
 import { renderAtRoute } from '@tests/render';
 import { server } from '@tests/server';
 
-const LICENSING = '/dashboard/rasp/settings/licensing';
+const LICENSING = '/dashboard/rasp/licensing';
 
 /** Every licence scope, as the tenant's licensing admin holds them. */
 const LICENCE_ADMIN = ['licence:read', 'licence:issue', 'licence:revoke'];
@@ -51,6 +51,10 @@ describe('RaspLicensingPage', () => {
     mockRaspSettingsSection();
 
     await openLicensing();
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: akMT('rasp.settings.licensing.title') })
+    ).toBeInTheDocument();
 
     expect(screen.getByText(akMT('rasp.settings.licensing.ladder'))).toBeInTheDocument();
   });

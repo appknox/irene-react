@@ -2749,6 +2749,7 @@
     "title": "RASP",
     "description": "Protect apps at runtime. Wrap a finished APK or AAB, or add the SDK build plugin. Same protections either way.",
     "screenComesNext": "This screen comes next.",
+    "protectAnApp": "Protect an app",
     "apps": {
       "title": "Apps",
       "subtitle": "Protected apps, and how each one is protected at runtime.",
@@ -2946,7 +2947,7 @@
       }
     },
     "threats": {
-      "title": "Threats",
+      "title": "Threat Center",
       "subtitle": "What attackers are doing across every protected app, and what the policy did about it, live from the devices.",
       "sections": "Threats sections",
       "tabs": {
@@ -3404,11 +3405,6 @@
     "integrations": {
       "title": "Integrations",
       "subtitle": "Where the events go besides the console. The payload is the wire event verbatim.",
-      "sections": "Integrations sections",
-      "tabs": {
-        "sinks": "Sinks",
-        "reports": "Reports"
-      },
       "addSink": "Add a sink",
       "sinks": {
         "signingNote": "A webhook signs every delivery with HMAC-SHA256. A failing sink pauses itself and never blocks ingestion: events stay buffered and reach the console as usual.",
@@ -3493,6 +3489,8 @@
         "footnote": "The secret is written once and never shown again; it is stored sealed, never in the clear. Verify deliveries with HMAC-SHA256(body, secret) against X-Appknox-Signature."
       },
       "reports": {
+        "title": "Reports",
+        "subtitle": "Scheduled summaries of the events of your protected apps, sent to the people you name.",
         "scheduled": "Scheduled reports",
         "cadenceSummary": "{daily} daily, {weekly} weekly, {monthly} monthly",
         "neverSent": "Never sent",
@@ -3593,11 +3591,10 @@
     },
     "settings": {
       "title": "Settings",
-      "subtitle": "Enroll Android SDK releases, review licensing, read the audit log and run evaluations for this tenant.",
+      "subtitle": "Enroll Android SDK releases, read the audit log and run evaluations for this tenant.",
       "sections": "Settings sections",
       "tabs": {
         "sdkEnrollment": "SDK enrollment",
-        "licensing": "Licensing",
         "audit": "Audit log",
         "evaluations": "Evaluations"
       },
@@ -3637,6 +3634,8 @@
         }
       },
       "licensing": {
+        "title": "Licensing",
+        "subtitle": "What each app is licensed for, until when, and the keys that sign it.",
         "ladder": "The ladder: an expired licence stops new wraps and telemetry ingest for that app. Apps already in the field keep protecting. The runtime on the device never stops defending; expiry is a state on every report, never a kill switch.",
         "tiles": {
           "active": "Active entitlements",

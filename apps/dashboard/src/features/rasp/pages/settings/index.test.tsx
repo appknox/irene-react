@@ -36,7 +36,7 @@ describe('RaspSettingsLayout', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('opens on SDK enrollment, with the four tabs in order', async () => {
+  it('opens on SDK enrollment, with the three tabs in order', async () => {
     await renderAtRoute('/dashboard/rasp/settings');
 
     expect(
@@ -45,7 +45,6 @@ describe('RaspSettingsLayout', () => {
 
     expect(screen.getAllByRole('tab').map((element) => element.textContent)).toEqual([
       akMT('rasp.settings.tabs.sdkEnrollment'),
-      akMT('rasp.settings.tabs.licensing'),
       akMT('rasp.settings.tabs.audit'),
       akMT('rasp.settings.tabs.evaluations'),
     ]);
@@ -54,7 +53,6 @@ describe('RaspSettingsLayout', () => {
   });
 
   it.each([
-    ['licensing', 'rasp.settings.tabs.licensing'],
     ['audit', 'rasp.settings.tabs.audit'],
     ['evaluations', 'rasp.settings.tabs.evaluations'],
   ] as const)('moves to %s when the member picks its tab', async (path, label) => {

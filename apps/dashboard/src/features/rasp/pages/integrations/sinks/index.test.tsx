@@ -67,26 +67,6 @@ describe('RaspIntegrationsLayout', () => {
 
     expect(screen.getByText(akMT('rasp.integrations.subtitle'))).toBeInTheDocument();
     expect(screen.getByText(akMT('rasp.common.live'))).toBeInTheDocument();
-
-    const tabs = screen.getByRole('tablist', { name: akMT('rasp.integrations.sections') });
-
-    expect(
-      within(tabs).getByRole('tab', { name: akMT('rasp.integrations.tabs.sinks') })
-    ).toHaveAttribute('aria-selected', 'true');
-  });
-
-  it('moves to the reports through its tab', async () => {
-    mockRaspIntegrationsSection();
-
-    const { router } = await openSinks();
-
-    await userEvent.click(
-      screen.getByRole('tab', { name: akMT('rasp.integrations.tabs.reports') })
-    );
-
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe('/dashboard/rasp/integrations/reports')
-    );
   });
 
   it('leads to the add-a-sink form from the header', async () => {

@@ -300,7 +300,7 @@ organization with `features.rasp`.
 | RASP alone still reaches home        | An organization whose only product besides Appknox is RASP, open `/` | The home page with the RASP card, not a redirect to projects                                              |
 | Unknown is not zero                  | `/dashboard/rasp/apps` on a tenant whose runtime reports no receipts | Denied effects and active installs read "unknown", never 0                                                |
 | Refusals are quoted                  | Any RASP read the member's role lacks the scope for                  | "Something refused." with the status, the `reason` and the sentence rasp-api sent                         |
-| Protect needs `enrollments:write`    | A member without it, `/dashboard/rasp/apps`                          | No "Protect a build" action; on `/dashboard/rasp/apps/protect` a notice, and Start build disabled         |
+| Protect needs `enrollments:write`    | A member without it, `/dashboard/rasp/apps`                          | No "Protect an app" in the top bar; on `/dashboard/rasp/apps/protect` a notice, and Start build disabled  |
 | A retried upload is the same build   | Start a build, let it fail on the network, press Start build again   | Both requests carry the same `X-Idempotency-Key`; changing the file, app, profile or mode draws a new key |
 | A build survives a refresh           | Start a build, reload the page                                       | The address carries `?build=`, and the page resumes polling that build                                    |
 | A licence refusal names its verdict  | Start a build on a tenant whose licence expired                      | The error reads `license_expired — <sentence>`                                                            |
@@ -342,7 +342,8 @@ tabs. Every scenario needs an organization with `features.rasp`.
 
 ## RASP integrations
 
-The Integrations section of `/dashboard/rasp`: the Sinks and Reports tabs.
+The Integrations section of `/dashboard/rasp`: the sinks
+events go to. Reports has its own page, `/dashboard/rasp/reports`.
 Every scenario needs an organization with `features.rasp`.
 
 | Scenario                                | How to get there                                         | Expected                                                                                     |
@@ -351,9 +352,9 @@ Every scenario needs an organization with `features.rasp`.
 | A paused sink resumes                   | A sink that paused itself after failing, Resume          | Its state reads Connected and its failures 0                                                 |
 | The egress wall's refusal is quoted     | Add a sink whose endpoint host the tenant does not allow | The form says `reason — sentence` as rasp-api sent it, and the sink is not listed            |
 | The delivery log counts every state     | Delivery log on any sink, then the dead filter           | Four counts, zero included; the rows are read with `state=dead`                              |
-| A report downloads with the session     | Reports tab, Render now                                  | A CSV is saved; the request carries the Authorization header; Last sent moves to now         |
+| A report downloads with the session     | Reports, Render now                                      | A CSV is saved; the request carries the Authorization header; Last sent moves to now         |
 | A PDF report is refused, not faked      | A report scheduled in pdf, Render now                    | A notification reading `pdf_renderer_not_built — csv only in v1`                             |
-| Scheduling needs `policy:write`         | A member without it, the Reports tab                     | Render now on every row; no Schedule action, form or Delete                                  |
+| Scheduling needs `policy:write`         | A member without it, Reports                             | Render now on every row; no Schedule action, form or Delete                                  |
 
 ## RASP assistant
 

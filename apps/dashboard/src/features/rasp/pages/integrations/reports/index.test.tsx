@@ -15,7 +15,7 @@ import { mockRaspIntegrationsSection, RASP_INTEGRATIONS_URLS } from '@tests/rasp
 import { renderAtRoute } from '@tests/render';
 import { server } from '@tests/server';
 
-const REPORTS = '/dashboard/rasp/integrations/reports';
+const REPORTS = '/dashboard/rasp/reports';
 
 /** A member who reads events and writes policy, which scheduling a report needs. */
 const WRITER = ['events:read', 'policy:write'];
@@ -54,20 +54,18 @@ describe('RaspReportsPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('keeps the section header and marks the Reports tab', async () => {
+  it('heads its own page, and says how fresh the reports are', async () => {
     mockRaspIntegrationsSection();
 
     await openReports();
 
     expect(
-      screen.getByRole('heading', { level: 1, name: akMT('rasp.integrations.title') })
+      screen.getByRole('heading', { level: 1, name: akMT('rasp.integrations.reports.title') })
     ).toBeInTheDocument();
 
     expect(screen.getByText(akMT('rasp.common.live'))).toBeInTheDocument();
 
-    expect(
-      screen.getByRole('tab', { name: akMT('rasp.integrations.tabs.reports') })
-    ).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText(akMT('rasp.integrations.reports.subtitle'))).toBeInTheDocument();
   });
 
   it('counts the reports by cadence, and those never sent', async () => {

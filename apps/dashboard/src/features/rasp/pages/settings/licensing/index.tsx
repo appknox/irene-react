@@ -6,7 +6,9 @@ import { AkTable } from '@irene/ui/ak-table';
 import { createAkTableColumns } from '@irene/ui/ak-table/helpers';
 import { AkTypography } from '@irene/ui/ak-typography';
 
+import { RaspPage } from '@/features/rasp/components/rasp-page';
 import { RaspPanel } from '@/features/rasp/components/rasp-panel';
+import { RaspSectionHeader } from '@/features/rasp/components/rasp-section-header';
 import { RaspStatTile, RaspStatTiles } from '@/features/rasp/components/rasp-stat-tile';
 import { useRaspCan } from '@/features/rasp/hooks/use-rasp-me';
 import { useRaspOrganizationId } from '@/features/rasp/hooks/use-rasp-organization-id';
@@ -66,7 +68,12 @@ export function RaspLicensingPage() {
     licences.isSuccess ? formatRaspCount(count) : akMT('rasp.common.unknown');
 
   return (
-    <>
+    <RaspPage>
+      <RaspSectionHeader
+        title={akMT('rasp.settings.licensing.title')}
+        subtitle={akMT('rasp.settings.licensing.subtitle')}
+      />
+
       <AkAlert variant="info" role="note" data-test-rasp-licence-ladder>
         <AkAlertDescription>{akMT('rasp.settings.licensing.ladder')}</AkAlertDescription>
       </AkAlert>
@@ -123,6 +130,6 @@ export function RaspLicensingPage() {
           {akMT('rasp.settings.licensing.refusals.footnote')}
         </AkTypography>
       </RaspPanel>
-    </>
+    </RaspPage>
   );
 }
