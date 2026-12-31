@@ -34,7 +34,7 @@ const NothingDetected = () => (
 
 /** The detections seen most; each opens its events. */
 export function TopDetectionsCard() {
-  const { search, scope } = useThreatsSearch();
+  const { search, scope, ofApp } = useThreatsSearch();
   const { range, app, platform } = search;
   const detections = useQuery(raspTopDetectionsOptions(useRaspOrganizationId(), scope));
 
@@ -55,10 +55,16 @@ export function TopDetectionsCard() {
               name: raspDetectionName(detection),
               count,
               fill: SEVERITY_FILL[severity],
-              link: linkOptions({
-                to: '/dashboard/rasp/threats/events',
-                search: { range, app, platform, detection },
-              }),
+              link: ofApp
+                ? linkOptions({
+                    to: '/dashboard/rasp/apps/$appId/threats',
+                    params: { appId: ofApp },
+                    search: { range, detection },
+                  })
+                : linkOptions({
+                    to: '/dashboard/rasp/threats/events',
+                    search: { range, app, platform, detection },
+                  }),
             }))}
           />
         )
@@ -125,7 +131,7 @@ export function TopAppsCard() {
 
 /** The few devices of highest risk; each opens in the drawer. */
 export function RiskiestDevicesCard() {
-  const { search, scope, openDrawer } = useThreatsSearch();
+  const { search, scope, ofApp, openDrawer } = useThreatsSearch();
   const { range, app, platform } = search;
   const devices = useQuery(raspRiskiestDevicesOptions(useRaspOrganizationId(), scope));
 
@@ -133,9 +139,19 @@ export function RiskiestDevicesCard() {
     <ThreatCard
       title={akMT('rasp.threats.risky.title')}
       actions={
-        <AkRouterLink to="/dashboard/rasp/threats/devices" search={{ range, app, platform }}>
-          {akMT('rasp.threats.risky.all')}
-        </AkRouterLink>
+        ofApp ? (
+          <AkRouterLink
+            to="/dashboard/rasp/apps/$appId/threats"
+            params={{ appId: ofApp }}
+            search={{ range, view: 'devices' }}
+          >
+            {akMT('rasp.threats.risky.all')}
+          </AkRouterLink>
+        ) : (
+          <AkRouterLink to="/dashboard/rasp/threats/devices" search={{ range, app, platform }}>
+            {akMT('rasp.threats.risky.all')}
+          </AkRouterLink>
+        )
       }
       query={devices}
       loadingLabel={akMT('rasp.threats.risky.loading')}

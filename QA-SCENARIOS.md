@@ -311,23 +311,39 @@ organization with `features.rasp`.
 | A licence refusal names its verdict  | Start a build on a tenant whose licence expired                                                    | The error reads `license_expired — <sentence>`                                                            |
 | A build behind its profile is marked | A build pinned to a profile revision older than the profile's now                                  | "behind: the profile moved past this artefact" beside the profile                                         |
 
+## RASP app details
+
+One app's page, `/dashboard/rasp/apps/<app>`: its Overview, Builds and Threats
+tabs. Every scenario needs an organization with `features.rasp`.
+
+| Scenario                               | How to get there                             | Expected                                                                                                             |
+| -------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| An expired license stops new builds    | An app whose license has ended               | "Protect new build" is disabled and says why; the Overview names the date and shows "No telemetry", not empty charts |
+| An SDK app gets no wrapper build       | An app that integrated the SDK               | "Change protections" opens its policy; the Builds tab says its builds are not reported yet                           |
+| A rollout is under way                 | A policy at 10%                              | The Overview says how far it reached and links to the policy                                                         |
+| Added size is judged                   | A wrapped build that grew by more than 5 MB  | A red bar that says it is over the budget; amber from 85% of it                                                      |
+| What is not measured is said           | Any wrapped app                              | "Cold start: not measured yet.", never 0                                                                             |
+| A link opens a build                   | Open a build, copy the address, open it anew | The same filter, page and open drawer                                                                                |
+| A failed build has nothing to download | A failed build's drawer                      | What the wrapper said, and no download                                                                               |
+| The newest good build is marked        | A failed build after a good one              | "Latest" stays on the good one                                                                                       |
+
 ## RASP threats
 
 Threat Center, `/dashboard/rasp/threats`: the Overview, Events and Devices tabs.
 Every scenario needs an organization with `features.rasp`.
 
-| Scenario                              | How to get there                                                       | Expected                                                                                |
-| ------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| An app's Threats tab opens on the app | An app's page, its Threats tab                                         | `/dashboard/rasp/threats?app=<app>`, every card of the Overview narrowed to it          |
-| A link reproduces the investigation   | Choose a range, filters and an event, copy the address, open it anew   | The same tab, range, filters and open drawer                                            |
-| The tabs share their filters          | Narrow the Overview to an app and 24 h, open Events                    | Events of that app in the last 24 hours                                                 |
-| A filter change starts over           | Go to the next page, then change a filter                              | The address drops `offset` and `until`, and the first page of the new filters is shown  |
-| New events move no row                | Go to page two while events arrive                                     | The page is read with the `until` of page one                                           |
-| A card fails alone                    | One of the Overview's reads answers 500                                | That card says so and offers a retry; the others are drawn                              |
-| What no phone reports is not a zero   | Protection health with an organization of today                        | "Not known" and why, never 0                                                            |
-| An empty list says why                | No events in range, or none for the filters                            | A longer range is suggested, or "Clear filters" is offered                              |
-| An event leads to its device          | Open an event, "View device"                                           | The same drawer shows the device; closing it returns the focus to the row               |
-| A block is a request                  | A device's drawer, "Request block", as a member who may write installs | The approval it opened, for a different member to decide; the device is not blocked yet |
+| Scenario                                | How to get there                                                       | Expected                                                                                            |
+| --------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| An app's Threats tab is Threat Center's | An app's page, its Threats tab                                         | Only that app's events and devices, without an App column, and without the App and Platform filters |
+| A link reproduces the investigation     | Choose a range, filters and an event, copy the address, open it anew   | The same tab, range, filters and open drawer                                                        |
+| The tabs share their filters            | Narrow the Overview to an app and 24 h, open Events                    | Events of that app in the last 24 hours                                                             |
+| A filter change starts over             | Go to the next page, then change a filter                              | The address drops `offset` and `until`, and the first page of the new filters is shown              |
+| New events move no row                  | Go to page two while events arrive                                     | The page is read with the `until` of page one                                                       |
+| A card fails alone                      | One of the Overview's reads answers 500                                | That card says so and offers a retry; the others are drawn                                          |
+| What no phone reports is not a zero     | Protection health with an organization of today                        | "Not known" and why, never 0                                                                        |
+| An empty list says why                  | No events in range, or none for the filters                            | A longer range is suggested, or "Clear filters" is offered                                          |
+| An event leads to its device            | Open an event, "View device"                                           | The same drawer shows the device; closing it returns the focus to the row                           |
+| A block is a request                    | A device's drawer, "Request block", as a member who may write installs | The approval it opened, for a different member to decide; the device is not blocked yet             |
 
 ## RASP installs
 

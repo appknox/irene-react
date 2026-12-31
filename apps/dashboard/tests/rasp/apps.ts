@@ -2,12 +2,11 @@ import { http, HttpResponse } from 'msw';
 
 import {
   RaspEndpoints,
-  type ApiRaspAppBuildRow,
+  type ApiRaspAppBuildsPage,
   type ApiRaspAppOverviewRow,
   type ApiRaspAppRow,
   type ApiRaspBuildRow,
   type ApiRaspCapabilitiesRow,
-  type ApiRaspCursorPage,
   type ApiRaspEventsDigest,
   type ApiRaspProfileRow,
 } from '@irene/api/services/rasp';
@@ -42,7 +41,7 @@ export interface RaspAppsScenario {
   digest?: ApiRaspEventsDigest;
   profiles?: ApiRaspProfileRow[];
   appOverview?: ApiRaspAppOverviewRow;
-  appBuilds?: ApiRaspCursorPage<ApiRaspAppBuildRow>;
+  appBuilds?: ApiRaspAppBuildsPage;
   capabilities?: ApiRaspCapabilitiesRow;
   build?: ApiRaspBuildRow;
 }

@@ -10,7 +10,7 @@ import { RASP_THREATS_PAGE_SIZES, useThreatsSearch } from './use-threats-search'
 
 /** The Events tab: every event that matches the range and the filters. */
 export function RaspThreatEventsPage() {
-  const { search, scope, openDrawer } = useThreatsSearch();
+  const { search, scope, ofApp, openDrawer } = useThreatsSearch();
 
   const events = useQuery(
     raspThreatEventsOptions(useRaspOrganizationId(), {
@@ -25,7 +25,7 @@ export function RaspThreatEventsPage() {
   );
 
   const open = useMemo(() => (event: string) => openDrawer({ event }), [openDrawer]);
-  const columns = useMemo(() => eventColumns(open), [open]);
+  const columns = useMemo(() => eventColumns(open, { withApp: !ofApp }), [open, ofApp]);
 
   return (
     <section className="min-w-0 overflow-hidden rounded-lg border border-border bg-background">

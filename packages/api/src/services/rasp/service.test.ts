@@ -257,9 +257,14 @@ describe('RaspService reads', () => {
     ],
     [
       'getAppBuilds',
-      () => RaspService.getAppBuilds(organizationId, 'com.acme', 10, 'next'),
+      () =>
+        RaspService.getAppBuilds(organizationId, 'com.acme', {
+          status: 'failed',
+          limit: 10,
+          offset: 20,
+        }),
       'apps/com.acme/builds',
-      { limit: '10', cursor: 'next' },
+      { status: 'failed', limit: '10', offset: '20' },
     ],
     [
       'getCapabilities',

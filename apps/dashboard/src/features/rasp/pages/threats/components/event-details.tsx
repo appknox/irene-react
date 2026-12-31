@@ -57,7 +57,7 @@ function EventRecord({ record }: Readonly<{ record: Record<string, unknown> }>) 
  * @param props.event - The event, with the phone's own message.
  */
 export function EventDetails({ event }: Readonly<{ event: ApiRaspThreatEventDetail }>) {
-  const { openDrawer } = useThreatsSearch();
+  const { ofApp, openDrawer } = useThreatsSearch();
   const none = akMT('rasp.common.none');
 
   const detection = [
@@ -76,11 +76,7 @@ export function EventDetails({ event }: Readonly<{ event: ApiRaspThreatEventDeta
       label: akMT('rasp.threats.drawer.evidence'),
       value: describeEvidence(event.evidence) || akMT('rasp.threats.drawer.noEvidence'),
     },
-    {
-      id: 'app',
-      label: akMT('rasp.threats.drawer.app'),
-      value: event.appId,
-    },
+    ...(ofApp ? [] : [{ id: 'app', label: akMT('rasp.threats.drawer.app'), value: event.appId }]),
     {
       id: 'appVersion',
       label: akMT('rasp.threats.drawer.appVersion'),

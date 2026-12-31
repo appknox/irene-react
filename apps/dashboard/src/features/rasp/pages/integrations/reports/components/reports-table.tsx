@@ -16,22 +16,7 @@ import { RaspTimestamp } from '@/features/rasp/components/rasp-timestamp';
 import { useRaspOrganizationId } from '@/features/rasp/hooks/use-rasp-organization-id';
 import { raspIntegrationsKeys } from '@/features/rasp/queries/integrations';
 import { raspRefusalText } from '@/features/rasp/utils/refusal';
-
-/**
- * Saves a file the browser holds under a name, as a download.
- *
- * @param file - The bytes.
- * @param name - The file name to save it as.
- */
-function saveAs(file: Blob, name: string) {
-  const url = URL.createObjectURL(file);
-  const anchor = document.createElement('a');
-
-  anchor.href = url;
-  anchor.download = name;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
+import { saveAs } from '@/features/rasp/utils/save-as';
 
 const reportColumn = createAkTableColumns<ApiRaspReportRow>();
 

@@ -19,22 +19,7 @@ import { raspProfilesOptions } from '@/features/rasp/queries/common';
 import { isRaspBuildBehind, raspBuildStatus, raspStageStatus } from '@/features/rasp/utils/builds';
 import { shortenRaspDigest } from '@/features/rasp/utils/format';
 import { raspRefusalText } from '@/features/rasp/utils/refusal';
-
-/**
- * Saves a binary the browser holds under a name, as a download.
- *
- * @param binary - The bytes.
- * @param name - The file name to save it as.
- */
-function saveAs(binary: Blob, name: string) {
-  const url = URL.createObjectURL(binary);
-  const anchor = document.createElement('a');
-
-  anchor.href = url;
-  anchor.download = name;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
+import { saveAs } from '@/features/rasp/utils/save-as';
 
 /**
  * Says what the wrapper is doing when it reports no stages of its own.

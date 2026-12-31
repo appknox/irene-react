@@ -2,12 +2,12 @@ import { faker } from '@faker-js/faker';
 
 import type {
   ApiRaspAppBuildRow,
+  ApiRaspAppBuildsPage,
   ApiRaspAppOverviewRow,
   ApiRaspAppRow,
   ApiRaspBuildRow,
   ApiRaspCapabilitiesRow,
   ApiRaspCapabilityRow,
-  ApiRaspCursorPage,
   ApiRaspEventsDigest,
   ApiRaspMeRow,
   ApiRaspProfileRow,
@@ -151,8 +151,8 @@ export const buildRaspAppBuildRow = (
 
 /** A page of an app's wrap jobs. */
 export const buildRaspAppBuildsPage = (
-  overrides: Partial<ApiRaspCursorPage<ApiRaspAppBuildRow>> = {}
-): ApiRaspCursorPage<ApiRaspAppBuildRow> => ({
+  overrides: Partial<ApiRaspAppBuildsPage> = {}
+): ApiRaspAppBuildsPage => ({
   items: [buildRaspAppBuildRow()],
   nextCursor: null,
   asOf: new Date().toISOString(),

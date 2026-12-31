@@ -16,6 +16,7 @@ import { osName, raspDetectionName } from '@/features/rasp/pages/threats/utils';
 import { raspInstallsKeys } from '@/features/rasp/queries/installs';
 import { formatRaspCount } from '@/features/rasp/utils/format';
 
+import { useThreatsSearch } from '../use-threats-search';
 import { DetailsSection, DeviceEvents } from './details-parts';
 import { SeverityPill } from './severity-pill';
 
@@ -44,6 +45,7 @@ function useBlockRequest(device: ApiRaspThreatDevice) {
  * @param props.device - The device.
  */
 export function DeviceDetails({ device }: Readonly<{ device: ApiRaspThreatDevice }>) {
+  const { ofApp } = useThreatsSearch();
   const canBlock = useRaspCan('installs:write');
   const request = useBlockRequest(device);
   const none = akMT('rasp.common.none');
@@ -62,7 +64,7 @@ export function DeviceDetails({ device }: Readonly<{ device: ApiRaspThreatDevice
           ? none
           : akMT('rasp.threats.drawer.riskOf', { risk: device.sessionRisk }),
     },
-    { id: 'app', label: akMT('rasp.threats.drawer.app'), value: device.appId },
+    ...(ofApp ? [] : [{ id: 'app', label: akMT('rasp.threats.drawer.app'), value: device.appId }]),
     {
       id: 'appVersion',
       label: akMT('rasp.threats.drawer.appVersion'),

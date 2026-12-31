@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { RASP_THREAT_RANGES, RASP_THREAT_SEVERITIES } from '@irene/api/services/rasp';
 import { akMT } from '@irene/translations/intl';
@@ -53,53 +53,75 @@ function ThreatSearch() {
   );
 }
 
+/** How far back the page looks. */
+export function ThreatRange() {
+  const { range, changeRange } = useThreatsSearch();
+
+  return (
+    <AkTabs
+      value={range}
+      onValueChange={(next) => {
+        const chosen = RASP_THREAT_RANGES.find((offered) => offered === next);
+
+        if (chosen) {
+          changeRange(chosen);
+        }
+      }}
+    >
+      <AkTabsList variant="segmented" aria-label={akMT('rasp.threats.rangeLabel')}>
+        {RASP_THREAT_RANGES.map((offered) => (
+          <AkTabsTrigger key={offered} value={offered}>
+            {akMT(`rasp.threats.range.${offered}`)}
+          </AkTabsTrigger>
+        ))}
+      </AkTabsList>
+    </AkTabs>
+  );
+}
+
 /**
  * The range and the filters. The app and platform narrow every tab; severity,
  * detection and the search narrow the two lists alone.
  *
+ * An app's own page is narrowed to that app already, so it offers neither the
+ * app nor the platform.
+ *
  * @param props.isList - Whether a list is shown rather than the Overview.
+ * @param props.children - A control that comes before the range.
  */
-export function ThreatFilters({ isList }: Readonly<{ isList: boolean }>) {
-  const { search, range, changeRange, changeFilters } = useThreatsSearch();
+export function ThreatFilters({
+  isList,
+  children,
+}: Readonly<{ isList: boolean; children?: ReactNode }>) {
+  const { search, ofApp, changeFilters } = useThreatsSearch();
   const apps = useQuery(raspAppsOptions(useRaspOrganizationId()));
   const appIds = [...new Set(apps.data?.map((app) => app.appId))];
 
   return (
     <div className="flex flex-wrap items-center gap-3" data-test-rasp-threat-filters>
-      <AkTabs
-        value={range}
-        onValueChange={(next) => {
-          const chosen = RASP_THREAT_RANGES.find((offered) => offered === next);
+      {children}
 
-          if (chosen) {
-            changeRange(chosen);
-          }
-        }}
-      >
-        <AkTabsList variant="segmented" aria-label={akMT('rasp.threats.rangeLabel')}>
-          {RASP_THREAT_RANGES.map((offered) => (
-            <AkTabsTrigger key={offered} value={offered}>
-              {akMT(`rasp.threats.range.${offered}`)}
-            </AkTabsTrigger>
-          ))}
-        </AkTabsList>
-      </AkTabs>
+      <ThreatRange />
 
-      <RaspFilterSelect
-        label={akMT('rasp.threats.filters.app')}
-        anyLabel={akMT('rasp.threats.filters.allApps')}
-        value={search.app ?? ''}
-        options={appIds.map((appId) => ({ value: appId, label: appId }))}
-        onChange={(app) => changeFilters({ app: app || undefined })}
-      />
+      {!ofApp && (
+        <>
+          <RaspFilterSelect
+            label={akMT('rasp.threats.filters.app')}
+            anyLabel={akMT('rasp.threats.filters.allApps')}
+            value={search.app ?? ''}
+            options={appIds.map((appId) => ({ value: appId, label: appId }))}
+            onChange={(app) => changeFilters({ app: app || undefined })}
+          />
 
-      <RaspFilterSelect
-        label={akMT('rasp.threats.filters.platform')}
-        anyLabel={akMT('rasp.threats.filters.allPlatforms')}
-        value={search.platform ?? ''}
-        options={RASP_APP_PLATFORMS.map((value) => ({ value, label: akMT(value) }))}
-        onChange={(platform) => changeFilters({ platform: platform || undefined })}
-      />
+          <RaspFilterSelect
+            label={akMT('rasp.threats.filters.platform')}
+            anyLabel={akMT('rasp.threats.filters.allPlatforms')}
+            value={search.platform ?? ''}
+            options={RASP_APP_PLATFORMS.map((value) => ({ value, label: akMT(value) }))}
+            onChange={(platform) => changeFilters({ platform: platform || undefined })}
+          />
+        </>
+      )}
 
       {isList && (
         <>

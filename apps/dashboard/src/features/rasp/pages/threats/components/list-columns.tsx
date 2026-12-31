@@ -28,9 +28,10 @@ const event = createAkTableColumns<ApiRaspThreatEvent>();
  * The columns of the Events table, each with its own placeholder.
  *
  * @param onOpen - Opens the event whose `id` it is given.
+ * @param options.withApp - Whether to name each row's app; off on an app's own page.
  * @returns The columns.
  */
-export const eventColumns = (onOpen: (id: string) => void) =>
+export const eventColumns = (onOpen: (id: string) => void, { withApp = true } = {}) =>
   event.columns([
     event.accessor('receivedAt', {
       header: () => akMT('rasp.threats.events.detectedOn'),
@@ -50,11 +51,15 @@ export const eventColumns = (onOpen: (id: string) => void) =>
       cell: ({ getValue }) => <SeverityPill severity={getValue()} />,
     }),
 
-    event.accessor('appId', {
-      header: () => akMT('rasp.threats.events.app'),
-      meta: { width: '21%' },
-      cell: ({ getValue }) => <CutText text={getValue()} />,
-    }),
+    ...(withApp
+      ? [
+          event.accessor('appId', {
+            header: () => akMT('rasp.threats.events.app'),
+            meta: { width: '21%' },
+            cell: ({ getValue }) => <CutText text={getValue()} />,
+          }),
+        ]
+      : []),
 
     event.accessor('model', {
       header: () => akMT('rasp.threats.events.device'),
@@ -97,9 +102,10 @@ const device = createAkTableColumns<ApiRaspThreatDevice>();
  * The columns of the Devices table, each with its own placeholder.
  *
  * @param onOpen - Opens the device whose `id` it is given.
+ * @param options.withApp - Whether to name each row's app; off on an app's own page.
  * @returns The columns.
  */
-export const deviceColumns = (onOpen: (id: string) => void) =>
+export const deviceColumns = (onOpen: (id: string) => void, { withApp = true } = {}) =>
   device.columns([
     device.accessor('installId', {
       header: () => akMT('rasp.threats.devices.installId'),
@@ -117,11 +123,15 @@ export const deviceColumns = (onOpen: (id: string) => void) =>
       ),
     }),
 
-    device.accessor('appId', {
-      header: () => akMT('rasp.threats.devices.app'),
-      meta: { width: '18%' },
-      cell: ({ getValue }) => <CutText text={getValue()} />,
-    }),
+    ...(withApp
+      ? [
+          device.accessor('appId', {
+            header: () => akMT('rasp.threats.devices.app'),
+            meta: { width: '18%' },
+            cell: ({ getValue }) => <CutText text={getValue()} />,
+          }),
+        ]
+      : []),
 
     device.accessor('model', {
       header: () => akMT('rasp.threats.devices.device'),

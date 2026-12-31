@@ -1,3 +1,5 @@
+import type { RaspBuildStatus } from './builds';
+
 /**
  * The shapes the RASP console reads and sends, as rasp-api serves them under
  * `/v1/console`. Ported from the standalone RASP console's client; each name
@@ -357,6 +359,10 @@ export interface ApiRaspBuildRow {
   profileRevision: number;
   /** The digest of the exact revision content the build was made from. */
   profileRevisionHash: string;
+
+  /** How large the uploaded and the protected file are; null once the file is gone. */
+  sourceBytes?: number | null;
+  outputBytes?: number | null;
 }
 
 /** The profile revision a build pins. */
@@ -662,7 +668,19 @@ export interface ApiRaspEvalRunsFilter {
  */
 
 export interface ApiRaspAppOverviewRow {
-  app: { appId: string; platform: string | null; createdAt: string | null };
+  app: {
+    appId: string;
+    platform: string | null;
+    createdAt: string | null;
+
+    /** How the app is protected; missing from a rasp-api older than the fields below. */
+    path?: ApiRaspAppRow['path'];
+  };
+
+  /** Every build of the app, and its detections of the last seven days. */
+  counts?: { builds: number; detections: number };
+
+  /** The newest build that did not fail. */
   latestBuild: null | {
     id: string;
     status: string;
@@ -670,6 +688,13 @@ export interface ApiRaspAppOverviewRow {
     outputSha256: string | null;
     profileRevision: number;
     provenanceState: string;
+    kind?: string;
+    profile?: string | null;
+    createdAt?: string | null;
+
+    /** How large the uploaded and the protected file are; null once the file is gone. */
+    sourceBytes?: number | null;
+    outputBytes?: number | null;
   };
   sdkReceipt: null;
   currentPolicy: null | {
@@ -678,7 +703,14 @@ export interface ApiRaspAppOverviewRow {
     signed: boolean;
     servedAt: null;
   };
-  licence: { state: string; operationVerdict: string; asOf: string };
+  licence: {
+    state: string;
+    operationVerdict: string;
+    asOf: string;
+
+    /** When the licence ends or ended; null when it has no end, or there is none. */
+    endsAt?: string | null;
+  };
   metrics: {
     acceptedDetections: number;
     uniqueInstalls: number;
@@ -704,6 +736,21 @@ export interface ApiRaspAppBuildRow {
   startedAt: string | null;
   finishedAt: string | null;
   provenanceState: string;
+  profile?: string | null;
+}
+
+/** Which of an app's builds are read, and which page of them. */
+export interface ApiRaspAppBuildsRequest {
+  status?: RaspBuildStatus;
+  limit?: number;
+  offset?: number;
+}
+
+/** One page of an app's builds. */
+export interface ApiRaspAppBuildsPage extends ApiRaspCursorPage<ApiRaspAppBuildRow> {
+  /** How many builds match the status asked for, and how many the app has. */
+  count?: number;
+  total?: number;
 }
 
 export interface ApiRaspOverviewRow {

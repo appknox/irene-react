@@ -10,7 +10,7 @@ export interface RankedRow {
   name: string;
   count: number;
   fill: string;
-  link: Pick<LinkOptions, 'to' | 'search'>;
+  link: Pick<LinkOptions, 'to' | 'params' | 'search'>;
 }
 
 /**

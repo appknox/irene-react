@@ -35,11 +35,13 @@ export { raspRefusalText, readRaspRefusal, type RaspRefusal } from './utils/refu
 
 export { RaspAppsPage } from './pages/apps';
 export { RaspAppDetailLayout } from './pages/app-detail';
-export { RaspAppOverview } from './pages/app-detail/components/app-overview';
-export { RaspAppBuildsPanel } from './pages/app-detail/components/app-builds-panel';
+export { RaspAppOverview } from './pages/app-detail/overview';
+export { RaspAppBuilds } from './pages/app-detail/builds';
+export { RaspAppThreats } from './pages/app-detail/threats';
 export { RaspProtectPage } from './pages/protect';
 
 export { RaspThreatCenterLayout } from './pages/threats';
+export { raspThreatsSearch } from './pages/threats/search';
 export { RaspThreatOverviewPage } from './pages/threats/overview';
 export { RaspThreatEventsPage } from './pages/threats/events';
 export { RaspThreatDevicesPage } from './pages/threats/devices';

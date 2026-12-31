@@ -10,7 +10,7 @@ import { RASP_THREATS_PAGE_SIZES, useThreatsSearch } from './use-threats-search'
 
 /** The Devices tab: every device that matches the range and the filters. */
 export function RaspThreatDevicesPage() {
-  const { search, scope, openDrawer } = useThreatsSearch();
+  const { search, scope, ofApp, openDrawer } = useThreatsSearch();
 
   const devices = useQuery(
     raspThreatDevicesOptions(useRaspOrganizationId(), {
@@ -24,7 +24,7 @@ export function RaspThreatDevicesPage() {
   );
 
   const open = useMemo(() => (device: string) => openDrawer({ device }), [openDrawer]);
-  const columns = useMemo(() => deviceColumns(open), [open]);
+  const columns = useMemo(() => deviceColumns(open, { withApp: !ofApp }), [open, ofApp]);
 
   return (
     <section className="min-w-0 overflow-hidden rounded-lg border border-border bg-background">

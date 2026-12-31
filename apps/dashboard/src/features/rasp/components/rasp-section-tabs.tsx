@@ -1,10 +1,13 @@
 import { Link, useMatchRoute, type LinkOptions } from '@tanstack/react-router';
-import { AkTabs, AkTabsList, AkTabsTrigger } from '@irene/ui/ak-tabs';
+import { AkTabs, AkTabsBadge, AkTabsList, AkTabsTrigger } from '@irene/ui/ak-tabs';
 
 /** One tab of a section: its label, and the route it opens. */
 export interface RaspSectionTab {
   id: string;
   label: string;
+
+  /** How many things the tab holds, drawn beside its label. */
+  count?: string;
 
   /** Where the tab leads, built with `linkOptions` so the route is checked. */
   link: LinkOptions;
@@ -50,6 +53,7 @@ export function RaspSectionTabs({ label, tabs }: Readonly<RaspSectionTabsProps>)
           <AkTabsTrigger key={tab.id} value={tab.id} asChild>
             <Link {...tab.link} data-test-rasp-section-tab={tab.id}>
               {tab.label}
+              {tab.count && <AkTabsBadge>{tab.count}</AkTabsBadge>}
             </Link>
           </AkTabsTrigger>
         ))}

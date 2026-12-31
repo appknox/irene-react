@@ -21,7 +21,8 @@ import type {
 } from './threat-center';
 
 import type {
-  ApiRaspAppBuildRow,
+  ApiRaspAppBuildsPage,
+  ApiRaspAppBuildsRequest,
   ApiRaspAppOverviewRow,
   ApiRaspApprovalDecision,
   ApiRaspApprovalRow,
@@ -1035,20 +1036,17 @@ export default class RaspService {
    *
    * @param organizationId - The organization whose console it is.
    * @param appId - The app.
-   * @param limit - The page size.
-   * @param cursor - Where the page starts.
-   * @returns The builds and the next cursor.
+   * @param request - The state the builds are in, and the page.
+   * @returns The builds, and how many there are.
    */
   public static readonly getAppBuilds = (
     organizationId: number | string,
     appId: string,
-    limit = 50,
-    cursor = ''
+    { status, limit, offset }: ApiRaspAppBuildsRequest = {}
   ) =>
-    apiRequest.get<ApiRaspCursorPage<ApiRaspAppBuildRow>>(
-      RaspEndpoints.appBuilds(organizationId, appId),
-      { params: _withoutEmpty({ limit, cursor }) }
-    );
+    apiRequest.get<ApiRaspAppBuildsPage>(RaspEndpoints.appBuilds(organizationId, appId), {
+      params: _withoutEmpty({ status, limit, offset }),
+    });
 
   /**
    * Fetches an app's capability catalog, or one build's.

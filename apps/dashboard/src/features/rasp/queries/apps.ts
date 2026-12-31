@@ -1,6 +1,11 @@
-import { queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
-import { RaspService, type ApiRaspBuildRow } from '@irene/api/services/rasp';
+import {
+  RaspService,
+  type ApiRaspAppBuildsRequest,
+  type ApiRaspBuildRow,
+} from '@irene/api/services/rasp';
+
 import { raspKeys } from '@/features/rasp/queries/keys';
 
 /** How often a build is read while the wrapper works on it. */
@@ -11,6 +16,9 @@ export const RASP_BUILD_POLL_MS = 1000;
  * one read a second, as the console it replaces waited.
  */
 export const RASP_BUILD_POLL_LIMIT = 120;
+
+/** How often a list of builds is read while the wrapper works on one of them. */
+const RASP_BUILDS_REFRESH_MS = 5000;
 
 /** The build states the wrapper does not leave. */
 const SETTLED_BUILD_STATUSES = new Set(['ok', 'warn', 'failed']);
@@ -45,8 +53,8 @@ export const raspAppsKeys = {
     [...raspKeys.apps(organizationId), appId] as const,
   appOverview: (organizationId: string, appId: string) =>
     [...raspAppsKeys.app(organizationId, appId), 'overview'] as const,
-  appBuilds: (organizationId: string, appId: string, cursor: string) =>
-    [...raspAppsKeys.app(organizationId, appId), 'builds', cursor] as const,
+  appBuilds: (organizationId: string, appId: string, request: ApiRaspAppBuildsRequest) =>
+    [...raspAppsKeys.app(organizationId, appId), 'builds', request] as const,
   appCapabilities: (organizationId: string, appId: string) =>
     [...raspAppsKeys.app(organizationId, appId), 'capabilities'] as const,
   build: (organizationId: string, buildId: string) =>
@@ -69,18 +77,27 @@ export const raspAppOverviewOptions = (organizationId: string, appId: string) =>
   });
 
 /**
- * Builds the query for one page of an app's wrap jobs, newest first.
+ * Builds the query for one page of an app's builds, newest first. The page on
+ * screen stays until the next one arrives, and is read again while the wrapper
+ * works on a build it shows.
  *
  * @param organizationId - The organization whose console it is.
  * @param appId - The app.
- * @param cursor - Where the page starts; empty for the first.
- * @returns Query options resolving to the page and the next cursor.
+ * @param request - The state the builds are in, and the page.
+ * @returns Query options resolving to the page and how many builds there are.
  */
-export const raspAppBuildsOptions = (organizationId: string, appId: string, cursor: string) =>
+export const raspAppBuildsOptions = (
+  organizationId: string,
+  appId: string,
+  request: ApiRaspAppBuildsRequest
+) =>
   queryOptions({
-    queryKey: raspAppsKeys.appBuilds(organizationId, appId, cursor),
-    queryFn: () => RaspService.getAppBuilds(organizationId, appId, 50, cursor),
+    queryKey: raspAppsKeys.appBuilds(organizationId, appId, request),
+    queryFn: () => RaspService.getAppBuilds(organizationId, appId, request),
     enabled: Boolean(organizationId && appId),
+    placeholderData: keepPreviousData,
+    refetchInterval: ({ state }) =>
+      state.data?.items.every(isRaspBuildSettled) === false && RASP_BUILDS_REFRESH_MS,
   });
 
 /**

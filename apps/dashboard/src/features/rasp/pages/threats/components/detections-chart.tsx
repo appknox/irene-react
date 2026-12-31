@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
+import type { ReactNode } from 'react';
 
 import {
   RASP_THREAT_SEVERITIES,
@@ -219,15 +220,19 @@ const ChartSkeleton = () => (
   </div>
 );
 
-/** The detections of the range by severity, per hour of a day or per day. */
-export function DetectionsChart({ className }: Readonly<{ className?: string }>) {
+/**
+ * The detections of the range by severity, per hour of a day or per day.
+ *
+ * @param props.actions - Controls beside the heading, such as the range.
+ */
+export function DetectionsChart({ actions }: Readonly<{ actions?: ReactNode }>) {
   const { scope } = useThreatsSearch();
   const chart = useQuery(raspThreatChartOptions(useRaspOrganizationId(), scope));
 
   return (
     <ThreatCard
       title={akMT('rasp.threats.chart.title')}
-      className={className}
+      actions={actions}
       query={chart}
       loadingLabel={akMT('rasp.threats.chart.loading')}
       skeleton={<ChartSkeleton />}
