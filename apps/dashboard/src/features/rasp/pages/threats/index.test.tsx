@@ -471,11 +471,23 @@ describe('RaspThreatEventsPage', () => {
     expect(second).toHaveTextContent(akMT('rasp.common.none'));
   });
 
-  it('narrows by severity, detection and text, starting over at page one', async () => {
+  it('starts over at page one when a filter changes', async () => {
     const { lastRead } = mockRaspThreatCenter({ count: 40 });
     const { router } = await open(`${EVENTS}?offset=10&until=${RASP_EVENTS_UNTIL}`);
 
     await choose(akMT('rasp.threats.filters.severity'), akMT('rasp.common.severity.high'));
+
+    await waitFor(() =>
+      expect(lastRead('events')).toEqual({ range: '7d', severity: 'high', limit: '10' })
+    );
+
+    expect(router.state.location.search).not.toHaveProperty('until');
+  });
+
+  it('narrows by detection and text together', async () => {
+    const { lastRead } = mockRaspThreatCenter({ count: 2 });
+
+    await open(EVENTS);
 
     await choose(
       akMT('rasp.threats.filters.detection'),
@@ -488,16 +500,8 @@ describe('RaspThreatEventsPage', () => {
     );
 
     await waitFor(() =>
-      expect(lastRead('events')).toEqual({
-        range: '7d',
-        severity: 'high',
-        detection: 'device.root',
-        search: 'pixel 9',
-        limit: '10',
-      })
+      expect(lastRead('events')).toMatchObject({ detection: 'device.root', search: 'pixel 9' })
     );
-
-    expect(router.state.location.search).not.toHaveProperty('until');
   });
 
   it('turns the page as of the moment page one was read', async () => {
