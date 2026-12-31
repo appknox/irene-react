@@ -349,6 +349,30 @@ describe('RaspService reads', () => {
       'apps/com.acme/keys',
       {},
     ],
+    [
+      'getAppPolicy',
+      () => RaspService.getAppPolicy(organizationId, 'com.acme'),
+      'apps/com.acme/policy',
+      {},
+    ],
+    [
+      'getPolicyResponses',
+      () => RaspService.getPolicyResponses(organizationId, 'com.acme'),
+      'apps/com.acme/policy/responses',
+      {},
+    ],
+    [
+      'getPolicyVersions',
+      () => RaspService.getPolicyVersions(organizationId, 'com.acme', { limit: 10, offset: 20 }),
+      'apps/com.acme/policy/versions',
+      { limit: '10', offset: '20' },
+    ],
+    [
+      'getPolicyActivity',
+      () => RaspService.getPolicyActivity(organizationId, 'com.acme', { limit: 10, offset: 20 }),
+      'apps/com.acme/policy/activity',
+      { limit: '10', offset: '20' },
+    ],
   ])('%s sends only the filters that carry a value', async (_, call, path, query) => {
     await call();
 
@@ -649,6 +673,30 @@ describe('RaspService writes', () => {
       'DELETE',
       'apps/com.acme/keys/k-1',
       null,
+    ],
+    [
+      'publishPolicyResponses',
+      () =>
+        RaspService.publishPolicyResponses(organizationId, 'com.acme', 3, {
+          B13: { response: 'hard_block' },
+        }),
+      'POST',
+      'apps/com.acme/policy/publish',
+      { fromVersion: 3, changes: { B13: { response: 'hard_block' } } },
+    ],
+    [
+      'rollOutPolicy',
+      () => RaspService.rollOutPolicy(organizationId, 'com.acme', 3, 50),
+      'POST',
+      'apps/com.acme/policy/rollout',
+      { fromVersion: 3, toPercent: 50 },
+    ],
+    [
+      'rollBackPolicy',
+      () => RaspService.rollBackPolicy(organizationId, 'com.acme', 2),
+      'POST',
+      'apps/com.acme/policies/rollback-request',
+      { version: 2 },
     ],
   ])('%s sends %s to %s with its body', async (_, call, method, path, body) => {
     await call();
