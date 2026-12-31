@@ -866,6 +866,100 @@ export interface ApiRaspAppSettings {
   sampleVpn: boolean;
 }
 
+/** What a protection does once it detects something; `built_in` detects nothing to respond to. */
+export type RaspProtectionResponse = 'monitor' | 'soft_block' | 'hard_block' | 'built_in';
+
+/** What a soft block does. */
+export type RaspSoftBlockAction = 'warn' | 'restrict';
+
+/** What one protection of an app does in its live policy. */
+export interface ApiRaspPolicyResponseRow {
+  id: string;
+  name: string;
+  /** The part of the product it belongs to, e.g. `device_security`. */
+  module: string;
+  description: string;
+  response: RaspProtectionResponse;
+  /** Set for a soft block alone. */
+  softBlockAction: RaspSoftBlockAction | null;
+  /** The screens it works on; empty for all of them. */
+  screens: string[];
+}
+
+/** The responses of an app's live policy, and its version: 0 before the first. */
+export interface ApiRaspPolicyResponses {
+  version: number;
+  items: ApiRaspPolicyResponseRow[];
+}
+
+/** What a protection should do from the next version on. */
+export interface ApiRaspResponseChange {
+  response: Exclude<RaspProtectionResponse, 'built_in'>;
+  softBlockAction?: RaspSoftBlockAction;
+}
+
+/** What someone asked about an app's policy. */
+export interface ApiRaspPolicyRequestRow {
+  id: string;
+  /** The strong action, e.g. `policy.publish`. */
+  action: string;
+  /** The version it makes once it is approved. */
+  version: number | null;
+  rolloutPercent: number;
+  /** The version a rollback copies. */
+  rollbackFrom: number | null;
+  requestedAt: string;
+  /** Empty for somebody who is no member. */
+  requestedBy: string;
+}
+
+/** What is live of an app's policy, null before the first, and what waits for approval. */
+export interface ApiRaspAppPolicy {
+  policy: {
+    version: number;
+    status: 'active' | 'rolling_out';
+    rolloutPercent: number;
+    /** What the other installs run during a rollout. */
+    previousVersion: number | null;
+    publishedAt: string;
+    publishedBy: string;
+  } | null;
+  waiting: ApiRaspPolicyRequestRow[];
+}
+
+/** One version of an app's policy. */
+export interface ApiRaspPolicyVersionRow {
+  version: number;
+  status: 'active' | 'rolling_out' | 'replaced';
+  rolloutPercent: number;
+  rollbackFrom: number | null;
+  isFirst: boolean;
+  /** The protections that do something else than in the version before. */
+  changed: string[];
+  publishedAt: string;
+  publishedBy: string;
+  approvedBy: string;
+}
+
+/** A request about an app's policy, and what became of it. */
+export interface ApiRaspPolicyActivityRow extends ApiRaspPolicyRequestRow {
+  state: string;
+  decidedBy: string;
+  decidedAt: string | null;
+}
+
+/** One page of a list, and how long the whole list is. */
+export interface ApiRaspCountedPage<Row> {
+  items: Row[];
+  count: number;
+}
+
+/** Which page of a list to read. */
+export interface ApiRaspPageRequest {
+  limit: number;
+  offset: number;
+}
+
 /** A key a pipeline builds an app with, without the key itself. */
 export interface ApiRaspAppKeyRow {
   id: string;

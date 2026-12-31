@@ -1,27 +1,11 @@
-import { useId } from 'react';
-
 import { akMT } from '@irene/translations/intl';
-import { AkRadio, AkRadioGroup } from '@irene/ui/ak-radio';
 import { AkTypography } from '@irene/ui/ak-typography';
 import type { ApiRaspAppSettings, RaspProtectedVia } from '@irene/api/services/rasp';
 
 import { RaspPanel, RaspPanelBody } from '@/features/rasp/components/rasp-panel';
 
 import { useAppSetting } from '../use-app-setting';
-
-/** What each way is called, and what it asks of the customer. */
-const WAYS = [
-  {
-    via: 'wrapper',
-    name: () => akMT('rasp.apps.settings.via.wrapper'),
-    hint: () => akMT('rasp.apps.settings.via.wrapperHint'),
-  },
-  {
-    via: 'sdk',
-    name: () => akMT('rasp.apps.settings.via.sdk'),
-    hint: () => akMT('rasp.apps.settings.via.sdkHint'),
-  },
-] as const;
+import { ChoiceCards } from './choice-cards';
 
 /** Props for `ProtectedVia`. */
 interface ProtectedViaProps {
@@ -49,8 +33,6 @@ const builtVia = (path: string | undefined): RaspProtectedVia | null => {
  * @param props.canChange - Whether the member may choose.
  */
 export function ProtectedVia({ appId, settings, path, canChange }: Readonly<ProtectedViaProps>) {
-  const id = useId();
-
   const { value, isSaving, save } = useAppSetting(
     appId,
     'protectedVia',
@@ -64,47 +46,25 @@ export function ProtectedVia({ appId, settings, path, canChange }: Readonly<Prot
   return (
     <RaspPanel title={akMT('rasp.apps.settings.via.title')}>
       <RaspPanelBody>
-        <AkRadioGroup
-          aria-label={akMT('rasp.apps.settings.via.title')}
-          value={value ?? ''}
-          disabled={!canChange || isSaving}
-          onValueChange={(next) => save(next === 'sdk' ? 'sdk' : 'wrapper')}
-          className="grid items-stretch gap-3 sm:grid-cols-2"
-        >
-          {WAYS.map(({ via, name, hint }) => (
-            <label
-              key={via}
-              htmlFor={`${id}-${via}`}
-              className="
-                flex cursor-pointer items-start gap-3 rounded-lg border border-border p-4
-                has-data-disabled:cursor-default
-                has-data-[state=checked]:border-primary
-              "
-            >
-              <AkRadio
-                id={`${id}-${via}`}
-                value={via}
-                aria-labelledby={`${id}-${via}-name`}
-                aria-describedby={`${id}-${via}-hint`}
-              />
-
-              <span className="flex min-w-0 flex-col gap-1">
-                <AkTypography tag="span" id={`${id}-${via}-name`} variant="subtitle2">
-                  {name()}
-                </AkTypography>
-
-                <AkTypography
-                  tag="span"
-                  id={`${id}-${via}-hint`}
-                  variant="body2"
-                  color="textSecondary"
-                >
-                  {hint()}
-                </AkTypography>
-              </span>
-            </label>
-          ))}
-        </AkRadioGroup>
+        <ChoiceCards
+          label={akMT('rasp.apps.settings.via.title')}
+          value={value}
+          choices={[
+            {
+              value: 'wrapper',
+              name: akMT('rasp.apps.settings.via.wrapper'),
+              hint: akMT('rasp.apps.settings.via.wrapperHint'),
+            },
+            {
+              value: 'sdk',
+              name: akMT('rasp.apps.settings.via.sdk'),
+              hint: akMT('rasp.apps.settings.via.sdkHint'),
+            },
+          ]}
+          isDisabled={!canChange || isSaving}
+          className="sm:grid-cols-2"
+          onChange={save}
+        />
 
         <AkTypography variant="body2" color="textSecondary">
           {akMT('rasp.apps.settings.via.stays')}

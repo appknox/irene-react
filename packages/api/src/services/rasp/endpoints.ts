@@ -209,6 +209,34 @@ export const RaspEndpoints = {
   appSettings: (organizationId: number | string, appId: string) =>
     consolePath(organizationId, 'apps', appId, 'settings'),
 
+  /** What is live of the app's policy, and what waits. */
+  appPolicy: (organizationId: number | string, appId: string) =>
+    consolePath(organizationId, 'apps', appId, 'policy'),
+
+  /** What each protection does in the live policy. */
+  appPolicyResponses: (organizationId: number | string, appId: string) =>
+    consolePath(organizationId, 'apps', appId, 'policy', 'responses'),
+
+  /** The policy's versions. */
+  appPolicyVersions: (organizationId: number | string, appId: string) =>
+    consolePath(organizationId, 'apps', appId, 'policy', 'versions'),
+
+  /** Who asked for what about the policy. */
+  appPolicyActivity: (organizationId: number | string, appId: string) =>
+    consolePath(organizationId, 'apps', appId, 'policy', 'activity'),
+
+  /** Asks for a version with other responses. */
+  appPolicyPublish: (organizationId: number | string, appId: string) =>
+    consolePath(organizationId, 'apps', appId, 'policy', 'publish'),
+
+  /** Asks for the live responses on more installs. */
+  appPolicyRollout: (organizationId: number | string, appId: string) =>
+    consolePath(organizationId, 'apps', appId, 'policy', 'rollout'),
+
+  /** Asks for the settings of an earlier version. */
+  appPolicyRollback: (organizationId: number | string, appId: string) =>
+    consolePath(organizationId, 'apps', appId, 'policies', 'rollback-request'),
+
   /** The app's API keys; POST makes one. */
   appKeys: (organizationId: number | string, appId: string) =>
     consolePath(organizationId, 'apps', appId, 'keys'),

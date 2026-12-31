@@ -32,7 +32,7 @@ function AppAction({
     return (
       canWritePolicy && (
         <AkButton asChild>
-          <Link to="/dashboard/rasp/policy" search={{ app: appId }}>
+          <Link to="/dashboard/rasp/apps/$appId/policy" params={{ appId }}>
             {akMT('rasp.apps.detail.changeProtections')}
           </Link>
         </AkButton>

@@ -53,9 +53,10 @@ export function RaspApprovalsPage() {
       void queryClient.invalidateQueries({ queryKey: raspApprovalsKeys.all(organizationId) });
       void queryClient.invalidateQueries({ queryKey: raspSettingsKeys.audit(organizationId) });
 
-      if (executed?.policy) {
-        void queryClient.invalidateQueries({ queryKey: raspKeys.apps(organizationId) });
+      /* An app's Policy tab shows what waits, so a refusal changes it too. */
+      void queryClient.invalidateQueries({ queryKey: raspKeys.apps(organizationId) });
 
+      if (executed?.policy) {
         void queryClient.invalidateQueries({
           queryKey: raspPolicyKeys.currentPolicy(organizationId, executed.policy.appId),
         });

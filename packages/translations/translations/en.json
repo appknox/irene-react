@@ -3042,6 +3042,142 @@
           "revokeTitle": "Revoke this key?",
           "revoked": "Key “{name}” revoked"
         }
+      },
+      "policyTab": {
+        "title": "Policy v{version}",
+        "none": "No policy yet",
+        "noneHint": "Every protection monitors until the first policy is published.",
+        "status": {
+          "active": "Active",
+          "rolling_out": "Rolling out",
+          "replaced": "Replaced"
+        },
+        "published": "Published",
+        "by": "by {name}",
+        "unknownPerson": "an unknown person",
+        "loading": "Loading the policy",
+        "view": "Responses or history",
+        "views": {
+          "responses": "Responses",
+          "history": "History"
+        },
+        "more": "Screens, messages, composed risk and the default for new apps are set in the Policy section.",
+        "moreLink": "Open the Policy section",
+        "waiting": {
+          "publish": "Policy v{version} is waiting for approval, for {percent}% of installs.",
+          "rollback": "Going back to v{from}, as policy v{version}, is waiting for approval.",
+          "other": "“{action}” is waiting for approval.",
+          "askedBy": "Asked for by {name}.",
+          "open": "Open Approvals"
+        },
+        "asked": "Sent for approval. Nothing changes until someone else approves it.",
+        "draft": {
+          "count": "{count, plural, one {# protection changed} other {# protections changed}}",
+          "starts": "Starts at 10% of installs.",
+          "reachesAll": "The first policy reaches every install.",
+          "blocked": "Finish the rollout or roll back before you publish.",
+          "discard": "Discard",
+          "discarded": "Changes discarded",
+          "publish": "Ask to publish"
+        },
+        "rollout": {
+          "share": "{percent}% of installs",
+          "label": "Rollout",
+          "rest": "The rest run v{version}.",
+          "restNone": "The rest have no policy yet.",
+          "to": "Roll out to",
+          "option": "{percent}% of installs",
+          "ask": "Ask to roll out"
+        },
+        "responses": {
+          "caption": "What each protection does",
+          "label": "protections",
+          "module": "Module",
+          "allModules": "All modules",
+          "setAll": "Set all to…",
+          "columns": {
+            "protection": "Protection",
+            "module": "Module",
+            "response": "Response",
+            "screens": "Applies to",
+            "edit": "Edit"
+          },
+          "modules": {
+            "app_integrity": "App integrity",
+            "network_api": "Network and API",
+            "device_security": "Device security"
+          },
+          "names": {
+            "monitor": "Monitor",
+            "soft_block": "Soft block",
+            "hard_block": "Hard block",
+            "built_in": "Built in"
+          },
+          "soft": {
+            "warn": "Soft block · warn",
+            "restrict": "Soft block · restrict"
+          },
+          "allScreens": "All screens",
+          "screens": "{count, plural, one {# screen} other {# screens}}",
+          "wholeApp": "Whole app",
+          "edited": "Edited",
+          "open": "Edit {name}"
+        },
+        "drawer": {
+          "response": "Response",
+          "hints": {
+            "monitor": "Log it. The user is never interrupted.",
+            "soft_block": "Warn the user or limit a feature.",
+            "hard_block": "End the session and show your message."
+          },
+          "whenItFires": "When it fires",
+          "warn": "Warn the user",
+          "restrict": "Restrict the feature",
+          "restrictHint": "This protection has no screens chosen. Choose them in the Policy section to restrict a feature.",
+          "appliesTo": "Applies to",
+          "selected": "Selected screens · {count}: {names}",
+          "done": "Done"
+        },
+        "history": {
+          "versions": "Policy versions",
+          "versionsLabel": "versions",
+          "activity": "Activity",
+          "activityLabel": "requests",
+          "loading": "Loading",
+          "empty": "The first published policy is v1.",
+          "noActivity": "No changes yet.",
+          "columns": {
+            "version": "Version",
+            "status": "Status",
+            "change": "Change",
+            "published": "Published on",
+            "by": "By",
+            "rollBack": "Roll back",
+            "date": "Date",
+            "outcome": "Outcome"
+          },
+          "first": "First policy",
+          "rolledBack": "Went back to v{from}",
+          "rolledOut": "Rolled out to {percent}%",
+          "otherSettings": "Settings other than responses",
+          "approvedBy": "Approved by {name}",
+          "rollBack": "Roll back",
+          "rollBackLabel": "Roll back to v{version}",
+          "rollBackTitle": "Roll back to v{version}?",
+          "rollBackQuestion": "This asks for the settings of v{version} as a new policy for every install. Someone else has to approve it.",
+          "asks": {
+            "publish": "Asked for policy v{version} on {percent}% of installs",
+            "rollback": "Asked to go back to v{from}, as v{version}"
+          },
+          "states": {
+            "pending": "Waiting",
+            "approved": "Approved",
+            "refused": "Refused",
+            "expired": "Expired",
+            "outdated": "Outdated"
+          },
+          "decidedBy": "by {name}"
+        }
       }
     },
     "threats": {

@@ -211,7 +211,7 @@ describe('RaspAppDetailLayout', () => {
 
     expect(
       await screen.findByRole('link', { name: akMT('rasp.apps.detail.changeProtections') })
-    ).toHaveAttribute('href', `/dashboard/rasp/policy?app=${APP_ID}`);
+    ).toHaveAttribute('href', `/dashboard/rasp/apps/${APP_ID}/policy`);
 
     expect(
       screen.queryByRole('link', { name: akMT('rasp.apps.detail.protectNewBuild') })
@@ -229,7 +229,7 @@ describe('RaspAppDetailLayout', () => {
 
     expect(tab(akMT('rasp.apps.detail.tabs.policy'))).toHaveAttribute(
       'href',
-      `/dashboard/rasp/policy?app=${APP_ID}`
+      `/dashboard/rasp/apps/${APP_ID}/policy`
     );
   });
 

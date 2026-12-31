@@ -1,11 +1,15 @@
 import { faker } from '@faker-js/faker';
 
 import type {
+  ApiRaspAppPolicy,
   ApiRaspCurrentPolicy,
   ApiRaspDefaultPolicy,
   ApiRaspLocaleTableRow,
   ApiRaspMessageEntryRow,
+  ApiRaspPolicyActivityRow,
   ApiRaspPolicyPreview,
+  ApiRaspPolicyResponseRow,
+  ApiRaspPolicyVersionRow,
   ApiRaspThreatRow,
 } from '@irene/api/services/rasp';
 
@@ -78,4 +82,64 @@ export const buildRaspPolicyPreview = (
     expectedEtag: faker.string.hexadecimal({ length: 16, prefix: '', casing: 'lower' }),
     ...command,
   },
+});
+
+/** What one protection of an app does; it monitors every screen unless a test says otherwise. */
+export const buildRaspPolicyResponse = (
+  overrides: Partial<ApiRaspPolicyResponseRow> = {}
+): ApiRaspPolicyResponseRow => ({
+  id: `B${faker.string.numeric(6)}`,
+  name: `${faker.word.noun()} ${faker.string.alpha(6)}`,
+  module: 'device_security',
+  description: faker.lorem.sentence(),
+  response: 'monitor',
+  softBlockAction: null,
+  screens: [],
+  ...overrides,
+});
+
+/** A policy that is live for everybody. */
+export const buildRaspLivePolicy = (
+  overrides: Partial<NonNullable<ApiRaspAppPolicy['policy']>> = {}
+): NonNullable<ApiRaspAppPolicy['policy']> => ({
+  version: faker.number.int({ min: 2, max: 40 }),
+  status: 'active',
+  rolloutPercent: 100,
+  previousVersion: null,
+  publishedAt: faker.date.recent().toISOString(),
+  publishedBy: faker.internet.email(),
+  ...overrides,
+});
+
+/** A request about an app's policy that nobody decided yet. */
+export const buildRaspPolicyActivity = (
+  overrides: Partial<ApiRaspPolicyActivityRow> = {}
+): ApiRaspPolicyActivityRow => ({
+  id: faker.string.uuid(),
+  action: 'policy.publish',
+  version: faker.number.int({ min: 2, max: 40 }),
+  rolloutPercent: 10,
+  rollbackFrom: null,
+  requestedAt: faker.date.recent().toISOString(),
+  requestedBy: faker.internet.email(),
+  state: 'pending',
+  decidedBy: '',
+  decidedAt: null,
+  ...overrides,
+});
+
+/** A version of an app's policy that a later one replaced. */
+export const buildRaspPolicyVersion = (
+  overrides: Partial<ApiRaspPolicyVersionRow> = {}
+): ApiRaspPolicyVersionRow => ({
+  version: faker.number.int({ min: 2, max: 40 }),
+  status: 'replaced',
+  rolloutPercent: 100,
+  rollbackFrom: null,
+  isFirst: false,
+  changed: [],
+  publishedAt: faker.date.recent().toISOString(),
+  publishedBy: faker.internet.email(),
+  approvedBy: faker.internet.email(),
+  ...overrides,
 });

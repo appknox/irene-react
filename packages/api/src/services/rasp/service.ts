@@ -26,6 +26,7 @@ import type {
   ApiRaspAppBuildsRequest,
   ApiRaspAppKeyRow,
   ApiRaspAppOverviewRow,
+  ApiRaspAppPolicy,
   ApiRaspApprovalDecision,
   ApiRaspApprovalRow,
   ApiRaspAppRow,
@@ -36,6 +37,7 @@ import type {
   ApiRaspBuildAccepted,
   ApiRaspBuildRow,
   ApiRaspCapabilitiesRow,
+  ApiRaspCountedPage,
   ApiRaspCurrentPolicy,
   ApiRaspCursorPage,
   ApiRaspDefaultPolicy,
@@ -69,8 +71,13 @@ import type {
   ApiRaspMessageEntryRequest,
   ApiRaspMessageEntryRow,
   ApiRaspOverviewRow,
+  ApiRaspPageRequest,
   ApiRaspPatternsPage,
+  ApiRaspPolicyActivityRow,
   ApiRaspPolicyPreview,
+  ApiRaspPolicyRequestRow,
+  ApiRaspPolicyResponses,
+  ApiRaspPolicyVersionRow,
   ApiRaspProfileRevision,
   ApiRaspProfileRow,
   ApiRaspProtectionMode,
@@ -80,6 +87,7 @@ import type {
   ApiRaspReportPeriod,
   ApiRaspReportRequest,
   ApiRaspReportRow,
+  ApiRaspResponseChange,
   ApiRaspRiskPage,
   ApiRaspSdkEnrollRequest,
   ApiRaspSdkIntegrationRow,
@@ -1282,6 +1290,120 @@ export default class RaspService {
     apiRequest.patch<{ settings: ApiRaspAppSettings }>(
       RaspEndpoints.appSettings(organizationId, appId),
       changes
+    );
+
+  /**
+   * Fetches what is live of an app's policy, and what waits for approval.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @returns The live version, null before the first, and the requests.
+   */
+  public static readonly getAppPolicy = (organizationId: number | string, appId: string) =>
+    apiRequest.get<ApiRaspAppPolicy>(RaspEndpoints.appPolicy(organizationId, appId));
+
+  /**
+   * Fetches what each protection of an app does in its live policy.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @returns The responses, and the version they are of.
+   */
+  public static readonly getPolicyResponses = (organizationId: number | string, appId: string) =>
+    apiRequest.get<ApiRaspPolicyResponses>(RaspEndpoints.appPolicyResponses(organizationId, appId));
+
+  /**
+   * Fetches a page of the versions of an app's policy.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param request - Which page.
+   * @returns The versions, newest first.
+   */
+  public static readonly getPolicyVersions = (
+    organizationId: number | string,
+    appId: string,
+    request: ApiRaspPageRequest
+  ) =>
+    apiRequest.get<ApiRaspCountedPage<ApiRaspPolicyVersionRow>>(
+      RaspEndpoints.appPolicyVersions(organizationId, appId),
+      { params: request }
+    );
+
+  /**
+   * Fetches a page of what was asked about an app's policy.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param request - Which page.
+   * @returns The requests, newest first.
+   */
+  public static readonly getPolicyActivity = (
+    organizationId: number | string,
+    appId: string,
+    request: ApiRaspPageRequest
+  ) =>
+    apiRequest.get<ApiRaspCountedPage<ApiRaspPolicyActivityRow>>(
+      RaspEndpoints.appPolicyActivity(organizationId, appId),
+      { params: request }
+    );
+
+  /**
+   * Asks for a version in which some protections respond otherwise.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param fromVersion - The version the changes are made to, 0 for none.
+   * @param changes - Only what changes, by protection.
+   * @returns The request, which someone else has to approve.
+   */
+  public static readonly publishPolicyResponses = (
+    organizationId: number | string,
+    appId: string,
+    fromVersion: number,
+    changes: Record<string, ApiRaspResponseChange>
+  ) =>
+    apiRequest.post<{ request: ApiRaspPolicyRequestRow }>(
+      RaspEndpoints.appPolicyPublish(organizationId, appId),
+      { fromVersion, changes }
+    );
+
+  /**
+   * Asks for the live policy on more installs.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param fromVersion - The live version.
+   * @param toPercent - The share of the installs it should reach.
+   * @returns The request, which someone else has to approve.
+   */
+  public static readonly rollOutPolicy = (
+    organizationId: number | string,
+    appId: string,
+    fromVersion: number,
+    toPercent: number
+  ) =>
+    apiRequest.post<{ request: ApiRaspPolicyRequestRow }>(
+      RaspEndpoints.appPolicyRollout(organizationId, appId),
+      { fromVersion, toPercent }
+    );
+
+  /**
+   * Asks for the settings of an earlier version, as a new one for every install.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param version - The version whose settings to use.
+   * @returns The approval it opened.
+   */
+  public static readonly rollBackPolicy = (
+    organizationId: number | string,
+    appId: string,
+    version: number
+  ) =>
+    apiRequest.post<{ approval: ApiRaspApprovalRow }>(
+      RaspEndpoints.appPolicyRollback(organizationId, appId),
+      { version }
     );
 
   /**

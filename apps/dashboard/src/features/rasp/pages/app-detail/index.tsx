@@ -21,8 +21,7 @@ const tabCount = (count: number | undefined) => (count ? formatRaspCompactCount(
  * One app: its trail, its header, its tabs and the tab that is open.
  *
  * Builds counts every build, and Threats the detections of the last seven days
- * whatever range that tab shows. The policy keeps a section of its own, opened
- * on this app.
+ * whatever range that tab shows.
  *
  * @param props.appId - The app, from the route.
  */
@@ -73,7 +72,7 @@ export function RaspAppDetailLayout({ appId }: Readonly<{ appId: string }>) {
           {
             id: 'policy',
             label: akMT('rasp.apps.detail.tabs.policy'),
-            link: linkOptions({ to: '/dashboard/rasp/policy', search: { app: appId } }),
+            link: linkOptions({ to: '/dashboard/rasp/apps/$appId/policy', params: { appId } }),
           },
           {
             id: 'threats',

@@ -37,6 +37,7 @@ export { RaspAppsPage } from './pages/apps';
 export { RaspAppDetailLayout } from './pages/app-detail';
 export { RaspAppOverview } from './pages/app-detail/overview';
 export { RaspAppBuilds } from './pages/app-detail/builds';
+export { RaspAppPolicy } from './pages/app-detail/policy';
 export { RaspAppThreats } from './pages/app-detail/threats';
 export { RaspAppSettings } from './pages/app-detail/settings';
 export { RaspProtectPage } from './pages/protect';

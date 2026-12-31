@@ -26,9 +26,7 @@ interface RaspSectionTabsProps {
  *
  * Every tab is a link to its own route, so a sub-page has an address, the
  * browser's back steps between them, and the active tab is whichever route is
- * open rather than state of its own. A tab may lead out of its section, as an
- * app's Policy tab opens the Policy section for that app; it is then never
- * active.
+ * open rather than state of its own.
  *
  * @example
  * <RaspSectionTabs

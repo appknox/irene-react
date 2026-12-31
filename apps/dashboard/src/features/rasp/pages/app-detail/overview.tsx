@@ -61,7 +61,7 @@ function AppNotices({
               })}
             </span>
 
-            <AkRouterLink to="/dashboard/rasp/policy" search={{ app: appId }}>
+            <AkRouterLink to="/dashboard/rasp/apps/$appId/policy" params={{ appId }}>
               {akMT('rasp.apps.overview.manageRollout')}
             </AkRouterLink>
           </AkAlertDescription>
