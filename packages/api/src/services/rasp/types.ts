@@ -122,17 +122,16 @@ export interface ApiRaspAssistantAnswer {
  */
 
 export interface ApiRaspAppRow {
-  path?: 'wrapped' | 'sdk';
+  path?: 'wrapped' | 'sdk' | 'unknown';
   appId: string;
   platform: string;
   createdAt: string;
 
-  /*
-    NOT AGREED. The backend's proposal for the list of apps; rasp-api sends
-    none of these yet, so every one of them may be missing.
-  */
+  /* NOT AGREED. The backend proposes these two and sends neither yet. */
   name?: string | null;
   iconUrl?: string | null;
+
+  /* Missing from a rasp-api older than its list of apps with these facts. */
   production?: RaspAppProduction | null;
   policy?: RaspAppPolicy | null;
   detections?: { total: number; days: number[] } | null;
@@ -144,7 +143,8 @@ export type RaspAppProductionStatus = 'protected' | 'protected_with_warnings' | 
 
 /** The newest good build of an app. */
 export interface RaspAppProduction {
-  version: string;
+  /** The version inside the file; null while rasp-api does not record it. */
+  version: string | null;
   status: RaspAppProductionStatus;
 }
 

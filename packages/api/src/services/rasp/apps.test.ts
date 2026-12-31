@@ -40,7 +40,8 @@ describe('toRaspAppListItem', () => {
   it.each([
     ['wrapped', 'wrapper'],
     ['sdk', 'sdk'],
-  ] as const)('reads an app recorded as %s as protected via the %s', (path, protectedVia) => {
+    ['unknown', null],
+  ] as const)('reads an app recorded as %s as protected via %s', (path, protectedVia) => {
     expect(toRaspAppListItem(buildRaspAppRow({ path }))).toMatchObject({ protectedVia });
   });
 

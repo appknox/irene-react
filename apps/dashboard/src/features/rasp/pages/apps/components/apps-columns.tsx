@@ -114,9 +114,11 @@ export const RASP_APP_COLUMNS = column.columns([
 
       return production ? (
         <span className="flex min-w-0 flex-col items-start gap-0.5">
-          <span className="max-w-full truncate leading-4" title={production.version}>
-            {production.version}
-          </span>
+          {production.version && (
+            <span className="max-w-full truncate leading-4" title={production.version}>
+              {production.version}
+            </span>
+          )}
 
           <RaspStatusChip
             status={PRODUCTION_STATUS[production.status]}

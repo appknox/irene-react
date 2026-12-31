@@ -151,6 +151,16 @@ describe('RaspAppsPage', () => {
       expect(cells[6].querySelector('[data-test-rasp-app-detections]')).toHaveTextContent(/^0$/);
     });
 
+    it('shows how a build stands when its version is not recorded', async () => {
+      await openApps([
+        buildRaspListedAppRow({ production: { version: null, status: 'license_expired' } }),
+      ]);
+
+      expect(cellsOf(appRows()[0])[4].textContent).toBe(
+        akMT('rasp.apps.list.production.license_expired')
+      );
+    });
+
     it('names an app by its package and reads a dash for whatever rasp-api does not send', async () => {
       const app = buildRaspAppRow({ path: undefined, platform: 'harmony' });
 

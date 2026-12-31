@@ -1,7 +1,7 @@
 import type { ApiRaspAppRow, RaspAppListItem } from './types';
 
 /** What the list of apps calls each way rasp-api records an app as protected. */
-const PROTECTED_VIA = { wrapped: 'wrapper', sdk: 'sdk' } as const;
+const PROTECTED_VIA = { wrapped: 'wrapper', sdk: 'sdk', unknown: null } as const;
 
 /**
  * Reads one of rasp-api's app rows as the list of apps shows it, so the fields
