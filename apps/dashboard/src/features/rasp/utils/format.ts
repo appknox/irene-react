@@ -9,6 +9,18 @@ import { getIntl } from '@irene/translations/intl';
 export const formatRaspCount = (value: number) => getIntl().formatNumber(value);
 
 /**
+ * Formats a count for a narrow cell: grouped up to a million, and shortened
+ * from there, e.g. `1,284` and `14M`. The full count goes in the element's title.
+ *
+ * @param value - The count.
+ * @returns The count, no longer than seven characters below a billion.
+ */
+export const formatRaspCompactCount = (value: number) =>
+  value < 1_000_000
+    ? formatRaspCount(value)
+    : getIntl().formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 });
+
+/**
  * States a metric the server may not measure: null is unknown, never zero, so
  * a denominator nobody can compute is said to be unknown rather than shown as 0.
  *

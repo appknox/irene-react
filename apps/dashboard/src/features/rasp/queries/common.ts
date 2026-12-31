@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { RaspService } from '@irene/api/services/rasp';
+import { RaspService, toRaspAppListItem, type ApiRaspAppRow } from '@irene/api/services/rasp';
 import { raspKeys } from '@/features/rasp/queries/keys';
 
 /**
@@ -34,6 +34,19 @@ export const raspAppsOptions = (organizationId: string) =>
     queryFn: async () => (await RaspService.getApps(organizationId)).apps,
     enabled: Boolean(organizationId),
   });
+
+/** Outside the query options, so the rows are converted again only when they change. */
+const toRaspAppList = (rows: ApiRaspAppRow[]) => rows.map(toRaspAppListItem);
+
+/**
+ * Builds the query for the list of apps: the read of `raspAppsOptions`, shared
+ * with every page that asks for the enrolled apps, as the list shows them.
+ *
+ * @param organizationId - The organization whose console it is, empty until one is selected.
+ * @returns Query options resolving to the apps the list shows.
+ */
+export const raspAppListOptions = (organizationId: string) =>
+  queryOptions({ ...raspAppsOptions(organizationId), select: toRaspAppList });
 
 /**
  * Builds the query for the organization's protection profiles, which a build

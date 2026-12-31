@@ -27,7 +27,7 @@ interface RaspSectionHeaderProps {
  * @example
  * <RaspSectionHeader
  *   title={akMT('rasp.apps.title')}
- *   subtitle={akMT('rasp.apps.list.subtitle', { count })}
+ *   subtitle={akMT('rasp.apps.subtitle')}
  *   freshness={raspFreshnessOf(apps, digest)}
  *   actions={<AkButton asChild><Link to="/dashboard/rasp/apps/protect">…</Link></AkButton>}
  * />

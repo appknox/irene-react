@@ -32,18 +32,22 @@ export function RaspLoadingState({ label, rows = 3 }: Readonly<{ label?: string;
  *
  * @param props.title - That it is empty, e.g. "No apps yet".
  * @param props.hint - What fills it, or why nothing does.
+ * @param props.picture - An illustration above the title.
  * @param props.action - A control that fills it, when the member may.
  */
 export function RaspEmptyState({
   title,
   hint,
+  picture,
   action,
-}: Readonly<{ title: ReactNode; hint?: ReactNode; action?: ReactNode }>) {
+}: Readonly<{ title: ReactNode; hint?: ReactNode; picture?: ReactNode; action?: ReactNode }>) {
   return (
     <div
       className="flex flex-col items-center gap-2 px-4 py-10 text-center"
       data-test-rasp-empty-state
     >
+      {picture}
+
       <AkTypography tag="h3" variant="subtitle2">
         {title}
       </AkTypography>

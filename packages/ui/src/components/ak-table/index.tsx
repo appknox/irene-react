@@ -2,6 +2,7 @@ import { useTable, type RowData } from '@tanstack/react-table';
 import { type VariantProps } from 'class-variance-authority';
 import { type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 
+import { AkSkeleton } from '@irene/ui/ak-skeleton';
 import { cn } from '@irene/ui/cn';
 
 import { AK_TABLE_FEATURES, type AkTableColumn } from './helpers';
@@ -13,6 +14,7 @@ type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'childr
     data: TData[];
     caption?: ReactNode;
     emptyState?: ReactNode;
+    placeholderRows?: number;
     getRowId?: (row: TData, index: number) => string;
     wrapperClassName?: string;
     onRowClick?: (
@@ -37,6 +39,8 @@ type AkTableProps<TData extends RowData> = Omit<ComponentProps<'table'>, 'childr
  * @param props.dense - Tightens the cells.
  * @param props.caption - Names the table for a screen reader, and on screen unless hidden.
  * @param props.emptyState - Shown in place of the body when there are no rows.
+ * @param props.placeholderRows - How many placeholder rows to draw in place of the body while the
+ * rows are read, each cell as its column's `meta.placeholder` draws it.
  * @param props.getRowId - Identifies a row, so React keeps its element across a reorder.
  * @param props.wrapperClassName - Classes for the element that scrolls.
  * @param props.onRowClick - Called with the row behind the one acted on, which also makes the
@@ -53,6 +57,7 @@ function AkTable<TData extends RowData>({
   dense,
   caption,
   emptyState,
+  placeholderRows = 0,
   getRowId,
   className,
   wrapperClassName,
@@ -62,6 +67,7 @@ function AkTable<TData extends RowData>({
   const table = useTable({ features: AK_TABLE_FEATURES, columns, data, getRowId });
   const rows = table.getRowModel().rows;
   const leafColumns = table.getAllLeafColumns();
+  const isAwaitingRows = placeholderRows > 0;
 
   /* A table that sets any width lays out fixed, so every width is honoured exactly. */
   const hasColumnWidths = leafColumns.some((column) => column.columnDef.meta?.width);
@@ -115,39 +121,56 @@ function AkTable<TData extends RowData>({
         </thead>
 
         <tbody data-slot="table-body">
-          {rows.map((row) => (
-            <tr
-              key={row.id}
-              data-slot="table-row"
-              className={cn(onRowClick && 'cursor-pointer')}
-              tabIndex={onRowClick && 0}
-              onClick={onRowClick && ((event) => onRowClick(row.original, event))}
-              /* Enter and Space act on the focused row, as they do on a control. */
-              onKeyDown={
-                onRowClick &&
-                ((event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    onRowClick(row.original, event);
-                  }
-                })
-              }
-            >
-              {row.getAllCells().map((cell) => (
+          {Array.from({ length: placeholderRows }, (_, index) => (
+            <tr key={`placeholder-${index}`} data-slot="table-placeholder-row">
+              {leafColumns.map(({ id, columnDef: { meta } }) => (
                 <td
-                  key={cell.id}
+                  key={id}
                   className={cn(
-                    cell.column.columnDef.meta?.align === 'center' && 'text-center',
-                    cell.column.columnDef.meta?.align === 'right' && 'text-right'
+                    meta?.align === 'center' && 'text-center',
+                    meta?.align === 'right' && 'text-right'
                   )}
                 >
-                  <table.FlexRender cell={cell} />
+                  {meta?.placeholder ? meta.placeholder(index) : <AkSkeleton width="80%" />}
                 </td>
               ))}
             </tr>
           ))}
 
-          {rows.length === 0 && emptyState && (
+          {!isAwaitingRows &&
+            rows.map((row) => (
+              <tr
+                key={row.id}
+                data-slot="table-row"
+                className={cn(onRowClick && 'cursor-pointer')}
+                tabIndex={onRowClick && 0}
+                onClick={onRowClick && ((event) => onRowClick(row.original, event))}
+                /* Enter and Space act on the focused row, as they do on a control. */
+                onKeyDown={
+                  onRowClick &&
+                  ((event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onRowClick(row.original, event);
+                    }
+                  })
+                }
+              >
+                {row.getAllCells().map((cell) => (
+                  <td
+                    key={cell.id}
+                    className={cn(
+                      cell.column.columnDef.meta?.align === 'center' && 'text-center',
+                      cell.column.columnDef.meta?.align === 'right' && 'text-right'
+                    )}
+                  >
+                    <table.FlexRender cell={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+
+          {!isAwaitingRows && rows.length === 0 && emptyState && (
             <tr data-slot="table-empty">
               <td colSpan={columns.length} className="text-center">
                 {emptyState}

@@ -295,16 +295,21 @@ The Apps section of `/dashboard/rasp`, read through mycroft's
 `api/organizations/<id>/rasp/` pass-through. Every scenario needs an
 organization with `features.rasp`.
 
-| Scenario                             | How to get there                                                     | Expected                                                                                                  |
-| ------------------------------------ | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| RASP alone still reaches home        | An organization whose only product besides Appknox is RASP, open `/` | The home page with the RASP card, not a redirect to projects                                              |
-| Unknown is not zero                  | `/dashboard/rasp/apps` on a tenant whose runtime reports no receipts | Denied effects and active installs read "unknown", never 0                                                |
-| Refusals are quoted                  | Any RASP read the member's role lacks the scope for                  | "Something refused." with the status, the `reason` and the sentence rasp-api sent                         |
-| Protect needs `enrollments:write`    | A member without it, `/dashboard/rasp/apps`                          | No "Protect an app" in the top bar; on `/dashboard/rasp/apps/protect` a notice, and Start build disabled  |
-| A retried upload is the same build   | Start a build, let it fail on the network, press Start build again   | Both requests carry the same `X-Idempotency-Key`; changing the file, app, profile or mode draws a new key |
-| A build survives a refresh           | Start a build, reload the page                                       | The address carries `?build=`, and the page resumes polling that build                                    |
-| A licence refusal names its verdict  | Start a build on a tenant whose licence expired                      | The error reads `license_expired — <sentence>`                                                            |
-| A build behind its profile is marked | A build pinned to a profile revision older than the profile's now    | "behind: the profile moved past this artefact" beside the profile                                         |
+| Scenario                             | How to get there                                                                                   | Expected                                                                                                  |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| RASP alone still reaches home        | An organization whose only product besides Appknox is RASP, open `/`                               | The home page with the RASP card, not a redirect to projects                                              |
+| Unknown is not zero                  | `/dashboard/rasp/apps` on today's rasp-api, which sends no build, policy or detections in the list | Those columns read "—"; an app with seven quiet days reads 0                                              |
+| One app, two platforms               | The same package protected for Android and for iOS                                                 | Two rows; both open the same app page, whose address carries only the package                             |
+| The list is shareable                | Search, pick a platform, turn the page, then refresh or send the address                           | The same search, filters and page; changing the search or a filter returns to the first page              |
+| Nothing matches                      | Search the apps for a name none has                                                                | "No results found", "Showing 0 of N apps" and "Clear filter", which brings every app back                 |
+| No apps yet                          | `/dashboard/rasp/apps` on an organization that protects none                                       | "Protect an App", without a search, filters or page bar                                                   |
+| The list holds still                 | `/dashboard/rasp/apps` with the network throttled                                                  | Real headings over five placeholder rows, and nothing moves when the apps arrive                          |
+| Refusals are quoted                  | Any RASP read the member's role lacks the scope for                                                | "Something refused." with the status, the `reason` and the sentence rasp-api sent                         |
+| Protect needs `enrollments:write`    | A member without it, `/dashboard/rasp/apps`                                                        | No "Protect an app" in the top bar; on `/dashboard/rasp/apps/protect` a notice, and Start build disabled  |
+| A retried upload is the same build   | Start a build, let it fail on the network, press Start build again                                 | Both requests carry the same `X-Idempotency-Key`; changing the file, app, profile or mode draws a new key |
+| A build survives a refresh           | Start a build, reload the page                                                                     | The address carries `?build=`, and the page resumes polling that build                                    |
+| A licence refusal names its verdict  | Start a build on a tenant whose licence expired                                                    | The error reads `license_expired — <sentence>`                                                            |
+| A build behind its profile is marked | A build pinned to a profile revision older than the profile's now                                  | "behind: the profile moved past this artefact" beside the profile                                         |
 
 ## RASP threats
 

@@ -126,6 +126,53 @@ export interface ApiRaspAppRow {
   appId: string;
   platform: string;
   createdAt: string;
+
+  /*
+    NOT AGREED. The backend's proposal for the list of apps; rasp-api sends
+    none of these yet, so every one of them may be missing.
+  */
+  name?: string | null;
+  iconUrl?: string | null;
+  production?: RaspAppProduction | null;
+  policy?: RaspAppPolicy | null;
+  detections?: { total: number; days: number[] } | null;
+  lastActiveAt?: string | null;
+}
+
+/** How the newest good build of an app stands. */
+export type RaspAppProductionStatus = 'protected' | 'protected_with_warnings' | 'license_expired';
+
+/** The newest good build of an app. */
+export interface RaspAppProduction {
+  version: string;
+  status: RaspAppProductionStatus;
+}
+
+/** The newest live policy of an app; a rollout of 100 has reached every install. */
+export interface RaspAppPolicy {
+  version: number;
+  rolloutPercent: number;
+}
+
+/**
+ * One app as the list of apps shows it, whatever rasp-api calls its fields. A
+ * null is a value the app does not have, or that rasp-api did not send.
+ */
+export interface RaspAppListItem {
+  id: string;
+  name: string | null;
+  packageName: string;
+  platform: string;
+  iconUrl: string | null;
+  protectedVia: 'wrapper' | 'sdk' | null;
+  production: RaspAppProduction | null;
+  policy: RaspAppPolicy | null;
+
+  /** Detections on each of the last seven days, oldest first. */
+  dailyDetections: number[] | null;
+
+  /** When the app was last active, or enrolled when that is not known. */
+  lastActiveAt: string;
 }
 
 export interface ApiRaspInstallRow {

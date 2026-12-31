@@ -101,6 +101,33 @@ describe('empty data', () => {
   });
 });
 
+describe('placeholder rows', () => {
+  it('renders the real headings over the number of placeholder rows asked for', () => {
+    renderTable({ data: [], placeholderRows: 4, emptyState: 'No findings' });
+
+    expect(screen.getByRole('columnheader', { name: 'Title' })).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-slot="table-placeholder-row"]')).toHaveLength(4);
+    expect(screen.queryByText('No findings')).not.toBeInTheDocument();
+  });
+
+  it("draws a column's own placeholder, and a bar for a column without one", () => {
+    const shaped = column.columns([
+      column.accessor('title', {
+        header: 'Title',
+        meta: { align: 'right', placeholder: (row) => <span>placeholder {row}</span> },
+      }),
+      column.accessor('severity', { header: 'Severity', meta: { align: 'center' } }),
+    ]);
+
+    render(<AkTable columns={shaped} data={FINDINGS} placeholderRows={2} />);
+
+    expect(screen.getByText('placeholder 0')).toBeInTheDocument();
+    expect(screen.getByText('placeholder 1')).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(2);
+    expect(screen.queryByText('Hardcoded secret')).not.toBeInTheDocument();
+  });
+});
+
 describe('variants', () => {
   it('renders a bottom border on each row by default', () => {
     renderTable();

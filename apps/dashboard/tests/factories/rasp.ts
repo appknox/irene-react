@@ -10,7 +10,6 @@ import type {
   ApiRaspCursorPage,
   ApiRaspEventsDigest,
   ApiRaspMeRow,
-  ApiRaspOverviewRow,
   ApiRaspProfileRow,
 } from '@irene/api/services/rasp';
 
@@ -35,6 +34,22 @@ export const buildRaspAppRow = (overrides: Partial<ApiRaspAppRow> = {}): ApiRasp
   ...overrides,
 });
 
+/** An app with every field the list of apps shows, as the backend proposes to send it. */
+export const buildRaspListedAppRow = (overrides: Partial<ApiRaspAppRow> = {}): ApiRaspAppRow => {
+  const days = faker.helpers.multiple(() => faker.number.int({ min: 0, max: 400 }), { count: 7 });
+
+  return {
+    ...buildRaspAppRow(),
+    name: faker.company.name(),
+    iconUrl: null,
+    production: { version: faker.system.semver(), status: 'protected' },
+    policy: { version: faker.number.int({ min: 1, max: 90 }), rolloutPercent: 100 },
+    detections: { total: days.reduce((sum, day) => sum + day, 0), days },
+    lastActiveAt: faker.date.recent().toISOString(),
+    ...overrides,
+  };
+};
+
 /** The last day's detections, in total and for the apps a test names. */
 export const buildRaspEventsDigest = (
   overrides: Partial<ApiRaspEventsDigest> = {}
@@ -44,24 +59,6 @@ export const buildRaspEventsDigest = (
   blockedShare: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
   devices24h: faker.number.int({ min: 1, max: 900 }),
   byApp: [],
-  ...overrides,
-});
-
-/** The organization's production window, with every unknown left unknown. */
-export const buildRaspOverview = (
-  overrides: Partial<ApiRaspOverviewRow> = {}
-): ApiRaspOverviewRow => ({
-  window: { from: faker.date.recent().toISOString(), to: new Date().toISOString() },
-  metrics: {
-    acceptedDetections: faker.number.int({ min: 1, max: 5000 }),
-    observedDeniedEffects: null,
-    uniqueInstalls: faker.number.int({ min: 1, max: 900 }),
-    activeInstalls: null,
-    telemetryCompleteness: null,
-  },
-  series: [],
-  asOf: new Date().toISOString(),
-  sourceVersions: { wire: 1 },
   ...overrides,
 });
 

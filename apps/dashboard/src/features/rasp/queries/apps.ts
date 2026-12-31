@@ -46,7 +46,6 @@ export function raspBuildPollInterval({
 export const raspAppsKeys = {
   digest: (organizationId: string) =>
     [...raspKeys.all(organizationId), 'events', 'digest'] as const,
-  overview: (organizationId: string) => [...raspKeys.all(organizationId), 'overview'] as const,
   app: (organizationId: string, appId: string) =>
     [...raspKeys.apps(organizationId), appId] as const,
   appOverview: (organizationId: string, appId: string) =>
@@ -72,20 +71,6 @@ export const raspEventsDigestOptions = (organizationId: string) =>
     queryFn: () => RaspService.getEventsDigest(organizationId),
     enabled: Boolean(organizationId),
     refetchInterval: DIGEST_REFRESH_MS,
-  });
-
-/**
- * Builds the query for the organization's production window: detections,
- * installs and denied effects, each null while no contract measures it.
- *
- * @param organizationId - The organization whose console it is.
- * @returns Query options resolving to the window.
- */
-export const raspOverviewOptions = (organizationId: string) =>
-  queryOptions({
-    queryKey: raspAppsKeys.overview(organizationId),
-    queryFn: () => RaspService.getOverview(organizationId),
-    enabled: Boolean(organizationId),
   });
 
 /**

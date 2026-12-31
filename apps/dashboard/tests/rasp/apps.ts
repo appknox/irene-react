@@ -9,7 +9,6 @@ import {
   type ApiRaspCapabilitiesRow,
   type ApiRaspCursorPage,
   type ApiRaspEventsDigest,
-  type ApiRaspOverviewRow,
   type ApiRaspProfileRow,
 } from '@irene/api/services/rasp';
 
@@ -20,7 +19,6 @@ import {
   buildRaspBuildRow,
   buildRaspCapabilities,
   buildRaspEventsDigest,
-  buildRaspOverview,
 } from '@tests/factories';
 
 import { raspUrl } from '@tests/rasp/common';
@@ -30,7 +28,6 @@ import { server } from '@tests/server';
 export const RASP_APPS_URLS = {
   apps: raspUrl(RaspEndpoints.apps('*')),
   digest: raspUrl(RaspEndpoints.eventsDigest('*')),
-  overview: raspUrl(RaspEndpoints.overview('*')),
   profiles: raspUrl(RaspEndpoints.profiles('*')),
   appOverview: raspUrl(RaspEndpoints.appOverview('*', '*')),
   appBuilds: raspUrl(RaspEndpoints.appBuilds('*', '*')),
@@ -43,7 +40,6 @@ export const RASP_APPS_URLS = {
 export interface RaspAppsScenario {
   apps?: ApiRaspAppRow[];
   digest?: ApiRaspEventsDigest;
-  overview?: ApiRaspOverviewRow;
   profiles?: ApiRaspProfileRow[];
   appOverview?: ApiRaspAppOverviewRow;
   appBuilds?: ApiRaspCursorPage<ApiRaspAppBuildRow>;
@@ -63,7 +59,6 @@ export function mockRaspAppsSection(scenario: RaspAppsScenario = {}) {
   const answers = {
     apps: scenario.apps ?? [buildRaspAppRow()],
     digest: scenario.digest ?? buildRaspEventsDigest(),
-    overview: scenario.overview ?? buildRaspOverview(),
     profiles: scenario.profiles ?? [],
     appOverview: scenario.appOverview ?? buildRaspAppOverview(),
     appBuilds: scenario.appBuilds ?? buildRaspAppBuildsPage(),
@@ -74,7 +69,6 @@ export function mockRaspAppsSection(scenario: RaspAppsScenario = {}) {
   server.use(
     http.get(RASP_APPS_URLS.apps, () => HttpResponse.json({ apps: answers.apps })),
     http.get(RASP_APPS_URLS.digest, () => HttpResponse.json(answers.digest)),
-    http.get(RASP_APPS_URLS.overview, () => HttpResponse.json(answers.overview)),
     http.get(RASP_APPS_URLS.profiles, () => HttpResponse.json({ profiles: answers.profiles })),
     http.get(RASP_APPS_URLS.appOverview, () => HttpResponse.json(answers.appOverview)),
     http.get(RASP_APPS_URLS.appBuilds, () => HttpResponse.json(answers.appBuilds)),

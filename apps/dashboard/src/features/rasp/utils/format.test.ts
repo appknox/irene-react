@@ -1,11 +1,25 @@
 import { faker } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 
-import { formatRaspCount, formatRaspMetric, shortenRaspDigest } from './format';
+import {
+  formatRaspCompactCount,
+  formatRaspCount,
+  formatRaspMetric,
+  shortenRaspDigest,
+} from './format';
 
 describe('formatRaspCount', () => {
   it('groups the thousands of a count', () => {
     expect(formatRaspCount(1284)).toBe('1,284');
+  });
+});
+
+describe('formatRaspCompactCount', () => {
+  it('keeps every digit below a million and shortens from there', () => {
+    expect(formatRaspCompactCount(0)).toBe('0');
+    expect(formatRaspCompactCount(999_999)).toBe('999,999');
+    expect(formatRaspCompactCount(14_000_000)).toBe('14M');
+    expect(formatRaspCompactCount(1_250_000)).toBe('1.3M');
   });
 });
 
