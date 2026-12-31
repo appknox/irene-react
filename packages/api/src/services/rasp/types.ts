@@ -854,6 +854,30 @@ export interface ApiRaspAppBuildsPage extends ApiRaspCursorPage<ApiRaspAppBuildR
   total?: number;
 }
 
+/** How an app is protected, once someone chose. */
+export type RaspProtectedVia = 'wrapper' | 'sdk';
+
+/** An app's settings. */
+export interface ApiRaspAppSettings {
+  /** Null until someone chose; what the app has built says it until then. */
+  protectedVia: RaspProtectedVia | null;
+  sendEvents: boolean;
+  /** Whether VPN and proxy detections are kept for one phone in ten. */
+  sampleVpn: boolean;
+}
+
+/** A key a pipeline builds an app with, without the key itself. */
+export interface ApiRaspAppKeyRow {
+  id: string;
+  name: string;
+  /** Its first characters. */
+  start: string;
+  createdAt: string;
+  /** The address of whoever made it, empty when rasp-api does not know it. */
+  createdBy: string;
+  lastUsedAt: string | null;
+}
+
 export interface ApiRaspOverviewRow {
   window: { from: string; to: string };
   metrics: {

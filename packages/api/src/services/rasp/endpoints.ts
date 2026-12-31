@@ -205,6 +205,18 @@ export const RaspEndpoints = {
   appBuilds: (organizationId: number | string, appId: string) =>
     consolePath(organizationId, 'apps', appId, 'builds'),
 
+  /** The app's settings; PATCH changes them. */
+  appSettings: (organizationId: number | string, appId: string) =>
+    consolePath(organizationId, 'apps', appId, 'settings'),
+
+  /** The app's API keys; POST makes one. */
+  appKeys: (organizationId: number | string, appId: string) =>
+    consolePath(organizationId, 'apps', appId, 'keys'),
+
+  /** DELETE revokes one API key. */
+  appKey: (organizationId: number | string, appId: string, keyId: string) =>
+    consolePath(organizationId, 'apps', appId, 'keys', keyId),
+
   /** The app's latest build, policy, licence and window of events, joined. */
   appOverview: (organizationId: number | string, appId: string) =>
     consolePath(organizationId, 'apps', appId, 'overview'),

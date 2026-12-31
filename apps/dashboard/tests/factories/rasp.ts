@@ -3,8 +3,10 @@ import { faker } from '@faker-js/faker';
 import type {
   ApiRaspAppBuildRow,
   ApiRaspAppBuildsPage,
+  ApiRaspAppKeyRow,
   ApiRaspAppOverviewRow,
   ApiRaspAppRow,
+  ApiRaspAppSettings,
   ApiRaspBuildRow,
   ApiRaspCapabilitiesRow,
   ApiRaspCapabilityRow,
@@ -234,5 +236,26 @@ export const buildRaspCapabilities = (
   manifest: { present: false, reason: faker.lorem.sentence() },
   carrierState: 'derived',
   asOf: new Date().toISOString(),
+  ...overrides,
+});
+
+/** An app's settings, as they are before anybody changes them. */
+export const buildRaspAppSettings = (
+  overrides: Partial<ApiRaspAppSettings> = {}
+): ApiRaspAppSettings => ({
+  protectedVia: null,
+  sendEvents: true,
+  sampleVpn: false,
+  ...overrides,
+});
+
+/** A key a pipeline builds an app with, not used yet. */
+export const buildRaspAppKey = (overrides: Partial<ApiRaspAppKeyRow> = {}): ApiRaspAppKeyRow => ({
+  id: faker.string.uuid(),
+  name: `${faker.word.noun()} ${faker.string.alpha(6)}`,
+  start: `rasp_${faker.string.alphanumeric(7)}`,
+  createdAt: faker.date.recent().toISOString(),
+  createdBy: faker.internet.email(),
+  lastUsedAt: null,
   ...overrides,
 });

@@ -55,6 +55,10 @@ export const raspAppsKeys = {
     [...raspAppsKeys.app(organizationId, appId), 'overview'] as const,
   appBuilds: (organizationId: string, appId: string, request: ApiRaspAppBuildsRequest) =>
     [...raspAppsKeys.app(organizationId, appId), 'builds', request] as const,
+  appSettings: (organizationId: string, appId: string) =>
+    [...raspAppsKeys.app(organizationId, appId), 'settings'] as const,
+  appKeys: (organizationId: string, appId: string) =>
+    [...raspAppsKeys.app(organizationId, appId), 'keys'] as const,
   appCapabilities: (organizationId: string, appId: string) =>
     [...raspAppsKeys.app(organizationId, appId), 'capabilities'] as const,
   build: (organizationId: string, buildId: string) =>
@@ -98,6 +102,34 @@ export const raspAppBuildsOptions = (
     placeholderData: keepPreviousData,
     refetchInterval: ({ state }) =>
       state.data?.items.every(isRaspBuildSettled) === false && RASP_BUILDS_REFRESH_MS,
+  });
+
+/**
+ * Builds the query for an app's settings.
+ *
+ * @param organizationId - The organization whose console it is.
+ * @param appId - The app.
+ * @returns Query options resolving to the settings.
+ */
+export const raspAppSettingsOptions = (organizationId: string, appId: string) =>
+  queryOptions({
+    queryKey: raspAppsKeys.appSettings(organizationId, appId),
+    queryFn: async () => (await RaspService.getAppSettings(organizationId, appId)).settings,
+    enabled: Boolean(organizationId),
+  });
+
+/**
+ * Builds the query for the API keys of an app that work, newest first.
+ *
+ * @param organizationId - The organization whose console it is.
+ * @param appId - The app.
+ * @returns Query options resolving to the keys.
+ */
+export const raspAppKeysOptions = (organizationId: string, appId: string) =>
+  queryOptions({
+    queryKey: raspAppsKeys.appKeys(organizationId, appId),
+    queryFn: async () => (await RaspService.getAppKeys(organizationId, appId)).keys,
+    enabled: Boolean(organizationId),
   });
 
 /**

@@ -24,10 +24,12 @@ import type {
 import type {
   ApiRaspAppBuildsPage,
   ApiRaspAppBuildsRequest,
+  ApiRaspAppKeyRow,
   ApiRaspAppOverviewRow,
   ApiRaspApprovalDecision,
   ApiRaspApprovalRow,
   ApiRaspAppRow,
+  ApiRaspAppSettings,
   ApiRaspAssistantIntent,
   ApiRaspAssistantLocale,
   ApiRaspAuditRow,
@@ -1251,6 +1253,77 @@ export default class RaspService {
     apiRequest.get<ApiRaspAppBuildsPage>(RaspEndpoints.appBuilds(organizationId, appId), {
       params: _withoutEmpty({ status, limit, offset }),
     });
+
+  /**
+   * Fetches an app's settings.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @returns The settings.
+   */
+  public static readonly getAppSettings = (organizationId: number | string, appId: string) =>
+    apiRequest.get<{ settings: ApiRaspAppSettings }>(
+      RaspEndpoints.appSettings(organizationId, appId)
+    );
+
+  /**
+   * Changes an app's settings, at once.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param changes - Only what changes.
+   * @returns The settings after it.
+   */
+  public static readonly updateAppSettings = (
+    organizationId: number | string,
+    appId: string,
+    changes: Partial<ApiRaspAppSettings>
+  ) =>
+    apiRequest.patch<{ settings: ApiRaspAppSettings }>(
+      RaspEndpoints.appSettings(organizationId, appId),
+      changes
+    );
+
+  /**
+   * Fetches the API keys of an app that work.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @returns The keys, newest first.
+   */
+  public static readonly getAppKeys = (organizationId: number | string, appId: string) =>
+    apiRequest.get<{ keys: ApiRaspAppKeyRow[] }>(RaspEndpoints.appKeys(organizationId, appId));
+
+  /**
+   * Makes an API key for an app's pipeline.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param name - What people call it.
+   * @returns The key's row, and the key itself. No later answer holds it.
+   */
+  public static readonly createAppKey = (
+    organizationId: number | string,
+    appId: string,
+    name: string
+  ) =>
+    apiRequest.post<{ key: ApiRaspAppKeyRow; secret: string }>(
+      RaspEndpoints.appKeys(organizationId, appId),
+      { name }
+    );
+
+  /**
+   * Revokes an API key. Its next request is refused.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param appId - The app.
+   * @param keyId - The key.
+   */
+  public static readonly revokeAppKey = (
+    organizationId: number | string,
+    appId: string,
+    keyId: string
+  ) => apiRequest.delete<{ revoked: string }>(RaspEndpoints.appKey(organizationId, appId, keyId));
 
   /**
    * Fetches an app's capability catalog, or one build's.

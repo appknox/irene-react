@@ -2821,7 +2821,8 @@
           "overview": "Overview",
           "builds": "Builds",
           "policy": "Policy",
-          "threats": "Threats"
+          "threats": "Threats",
+          "settings": "Settings"
         }
       },
       "overview": {
@@ -2990,6 +2991,57 @@
         "over": "Over the budget",
         "sizeUnknown": "Added size: not known, because the files of this build are no longer kept.",
         "coldStartUnknown": "Cold start: not measured yet."
+      },
+      "settings": {
+        "loading": "Loading the settings",
+        "saved": "Saved",
+        "via": {
+          "title": "Protected via",
+          "wrapper": "Wrapper",
+          "wrapperHint": "Upload a finished build and we add the protection.",
+          "sdk": "SDK",
+          "sdkHint": "Your developers add our SDK to the app.",
+          "stays": "This applies to your next build. The policy, builds and detections stay.",
+          "toSdk": "Switched to SDK. Add the build plugin before your next build.",
+          "toWrapper": "Switched to Wrapper. Upload or pipeline-wrap your next build."
+        },
+        "telemetry": {
+          "title": "Telemetry",
+          "sendEvents": "Send detection events",
+          "sendEventsHint": "While this is off, new detections are not stored, shown or sent to integrations. Devices stay protected.",
+          "sampleVpn": "Sample 10% of events on VPN or proxy",
+          "sampleVpnHint": "Keeps VPN and proxy detections from one device in ten. Other detections are not affected."
+        },
+        "keys": {
+          "title": "API keys",
+          "note": "For the pipeline that builds this app",
+          "caption": "API keys",
+          "loading": "Loading the API keys",
+          "empty": "No API keys yet.",
+          "columns": {
+            "name": "Name",
+            "start": "Key",
+            "created": "Created",
+            "lastUsed": "Last used",
+            "revoke": "Revoke"
+          },
+          "never": "never",
+          "nameLabel": "Key name",
+          "create": "Create key",
+          "nameNeeded": "Give the key a name first",
+          "created": "Key “{name}” created",
+          "copyTitle": "Copy the key",
+          "copyNow": "Copy the key now. It is shown only once.",
+          "copyHint": "It can upload builds of this app and read them, and nothing else.",
+          "copy": "Copy the key",
+          "copied": "Key copied",
+          "done": "Done",
+          "revoke": "Revoke",
+          "revokeNamed": "Revoke key “{name}”",
+          "revokeQuestion": "Pipelines that use “{name}” stop working at once. This cannot be undone.",
+          "revokeTitle": "Revoke this key?",
+          "revoked": "Key “{name}” revoked"
+        }
       }
     },
     "threats": {

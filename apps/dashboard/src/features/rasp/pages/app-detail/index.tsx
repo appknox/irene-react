@@ -81,6 +81,11 @@ export function RaspAppDetailLayout({ appId }: Readonly<{ appId: string }>) {
             count: tabCount(counts?.detections),
             link: linkOptions({ to: '/dashboard/rasp/apps/$appId/threats', params: { appId } }),
           },
+          {
+            id: 'settings',
+            label: akMT('rasp.apps.detail.tabs.settings'),
+            link: linkOptions({ to: '/dashboard/rasp/apps/$appId/settings', params: { appId } }),
+          },
         ]}
       />
 
