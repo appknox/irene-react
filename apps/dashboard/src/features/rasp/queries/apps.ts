@@ -3,9 +3,6 @@ import { queryOptions } from '@tanstack/react-query';
 import { RaspService, type ApiRaspBuildRow } from '@irene/api/services/rasp';
 import { raspKeys } from '@/features/rasp/queries/keys';
 
-/** How often the last day's detections are read again while the apps are open. */
-const DIGEST_REFRESH_MS = 30_000;
-
 /** How often a build is read while the wrapper works on it. */
 export const RASP_BUILD_POLL_MS = 1000;
 
@@ -44,8 +41,6 @@ export function raspBuildPollInterval({
 
 /** The cache keys of the Apps section, beneath the organization's RASP root. */
 export const raspAppsKeys = {
-  digest: (organizationId: string) =>
-    [...raspKeys.all(organizationId), 'events', 'digest'] as const,
   app: (organizationId: string, appId: string) =>
     [...raspKeys.apps(organizationId), appId] as const,
   appOverview: (organizationId: string, appId: string) =>
@@ -57,21 +52,6 @@ export const raspAppsKeys = {
   build: (organizationId: string, buildId: string) =>
     [...raspKeys.all(organizationId), 'builds', buildId] as const,
 };
-
-/**
- * Builds the query for the last day's detections, in total and per app. It is
- * read again every 30 seconds while a page shows it.
- *
- * @param organizationId - The organization whose console it is.
- * @returns Query options resolving to the digest.
- */
-export const raspEventsDigestOptions = (organizationId: string) =>
-  queryOptions({
-    queryKey: raspAppsKeys.digest(organizationId),
-    queryFn: () => RaspService.getEventsDigest(organizationId),
-    enabled: Boolean(organizationId),
-    refetchInterval: DIGEST_REFRESH_MS,
-  });
 
 /**
  * Builds the query for one app's latest build, policy, licence and window of

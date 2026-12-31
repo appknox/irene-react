@@ -39,9 +39,10 @@ export { RaspAppOverview } from './pages/app-detail/components/app-overview';
 export { RaspAppBuildsPanel } from './pages/app-detail/components/app-builds-panel';
 export { RaspProtectPage } from './pages/protect';
 
-export { RASP_EVENT_SEVERITIES } from './queries/threats';
-export { RaspThreatEventsPage } from './pages/threats';
-export { RaspThreatPatternsPage } from './pages/threat-patterns';
+export { RaspThreatCenterLayout } from './pages/threats';
+export { RaspThreatOverviewPage } from './pages/threats/overview';
+export { RaspThreatEventsPage } from './pages/threats/events';
+export { RaspThreatDevicesPage } from './pages/threats/devices';
 
 export { RaspInstallsPage } from './pages/installs';
 export { RaspQuarantinePage } from './pages/quarantine';

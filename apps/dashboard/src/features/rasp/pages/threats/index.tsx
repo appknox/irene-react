@@ -1,184 +1,133 @@
-import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, Outlet, useMatchRoute } from '@tanstack/react-router';
 
 import { akMT } from '@irene/translations/intl';
-import type { ApiRaspAppRow, ApiRaspEventRow } from '@irene/api/services/rasp';
+import { AkButton } from '@irene/ui/ak-button';
+import { AkSkeleton } from '@irene/ui/ak-skeleton';
+import { AkTabs, AkTabsBadge, AkTabsList, AkTabsTrigger } from '@irene/ui/ak-tabs';
 
 import {
-  RASP_EVENT_SEVERITIES,
-  raspEventOptions,
-  raspEventsOptions,
-  type RaspEventFilters,
-  type RaspEventSeverity,
+  raspRiskiestDevicesOptions,
+  raspThreatsKey,
+  raspThreatSummaryOptions,
 } from '@/features/rasp/queries/threats';
 
 import { RaspPage } from '@/features/rasp/components/rasp-page';
+import { RaspSectionHeader } from '@/features/rasp/components/rasp-section-header';
 import { useRaspOrganizationId } from '@/features/rasp/hooks/use-rasp-organization-id';
-import { raspEventsDigestOptions } from '@/features/rasp/queries/apps';
-import { raspAppsOptions } from '@/features/rasp/queries/common';
-import { raspFreshnessOf } from '@/features/rasp/utils/freshness';
+import { formatRaspCompactCount } from '@/features/rasp/utils/format';
 
-import { RaspEventDetail } from './components/event-detail';
-import { RaspEventsAlerts } from './components/events-alerts';
-import { RaspEventsFilter, type RaspFilterOption } from './components/events-filter';
-import { RaspEventsPanel } from './components/events-panel';
-import { RaspEventsTiles } from './components/events-tiles';
-import { RaspThreatsHeader } from './components/threats-header';
-import { isRaspRenderableEvent, partitionRaspEvents } from './utils';
+import { ThreatDrawer } from './components/threat-drawer';
+import { ThreatFilters } from './components/threat-filters';
+import { useThreatsSearch } from './use-threats-search';
 
-/** The Events tab's address: the stream's filters, its cursor and the event a link opens. */
-export interface RaspThreatsSearch extends RaspEventFilters {
-  event?: string;
-}
+const TABS = [
+  { id: 'overview', to: '/dashboard/rasp/threats' },
+  { id: 'events', to: '/dashboard/rasp/threats/events' },
+  { id: 'devices', to: '/dashboard/rasp/threats/devices' },
+] as const;
 
-/**
- * The apps the stream can be narrowed to, once each, with every platform the
- * app is enrolled on.
- *
- * @param apps - The enrolled apps.
- * @returns The app filter's choices.
- */
-function appOptionsOf(apps: ApiRaspAppRow[]): RaspFilterOption[] {
-  const platforms = new Map<string, string[]>();
-
-  for (const app of apps) {
-    platforms.set(app.appId, [...(platforms.get(app.appId) ?? []), app.platform]);
+/** How many rows a tab holds; nothing when it could not be counted. */
+function TabCount({ query }: Readonly<{ query: { isPending: boolean; count?: string } }>) {
+  if (query.isPending) {
+    return <AkSkeleton className="h-5 w-6" />;
   }
 
-  return [...platforms].map(([appId, onPlatforms]) => ({
-    value: appId,
-    label: `${appId} · ${onPlatforms.join(', ')}`,
-  }));
+  return query.count === undefined ? null : <AkTabsBadge>{query.count}</AkTabsBadge>;
 }
 
 /**
- * The event shown beside the stream, in the order the console it replaces
- * chose it: the linked event when it is the one chosen, else the chosen row,
- * else the linked event, else the newest row.
- *
- * @param rows - The complete events of the page that match the severity.
- * @param selectedId - The event chosen.
- * @param linked - The event a link named, when it is complete.
- * @returns The event to show, undefined when there is none.
+ * The three tabs. They share the range and the filters, so each link carries
+ * them; the page and the drawer belong to the tab they were opened on.
  */
-/**
- * Whether a filter's value is a severity the stream is filtered by.
- *
- * @param value - The value chosen.
- * @returns True for critical, high, medium and low.
- */
-const isEventSeverity = (value: string | undefined): value is RaspEventSeverity =>
-  RASP_EVENT_SEVERITIES.some((severity) => severity === value);
-
-const detailOf = (rows: ApiRaspEventRow[], selectedId?: string, linked?: ApiRaspEventRow) =>
-  (linked?.eventId === selectedId ? linked : undefined) ??
-  rows.find((row) => row.eventId === selectedId) ??
-  linked ??
-  rows[0];
-
-/**
- * The Events tab of Threats: what the devices reported, newest first, and what
- * the policy did about each on the device, with one event's detail beside it.
- *
- * The address carries the filters, the cursor and a linked event, so a link
- * reproduces the investigation; changing a filter returns to the first page,
- * since a cursor belongs to the filters it was minted under. The page and the
- * digest are read again every 20 and 30 seconds.
- *
- * @param props.search - The tab's address, from the route.
- */
-export function RaspThreatEventsPage({ search }: Readonly<{ search: RaspThreatsSearch }>) {
+function ThreatTabs() {
+  const { search, scope } = useThreatsSearch();
+  const { range, app, platform, severity, detection, query } = search;
   const organizationId = useRaspOrganizationId();
-  const navigate = useNavigate({ from: '/dashboard/rasp/threats/' });
-  const [selectedId, setSelectedId] = useState(search.event);
+  const summary = useQuery(raspThreatSummaryOptions(organizationId, scope));
+  const devices = useQuery(raspRiskiestDevicesOptions(organizationId, scope));
+  const matchRoute = useMatchRoute();
+  const active = TABS.find(({ to }) => matchRoute({ to, fuzzy: false }));
 
-  const { event: linkedId, ...filters } = search;
-  const apps = useQuery(raspAppsOptions(organizationId));
-  const events = useQuery(raspEventsOptions(organizationId, filters));
-  const linked = useQuery(raspEventOptions(organizationId, linkedId ?? ''));
-  const digest = useQuery(raspEventsDigestOptions(organizationId));
+  const counts = {
+    overview: undefined,
+    events: {
+      isPending: summary.isPending,
+      count: summary.data && formatRaspCompactCount(summary.data.detections),
+    },
+    devices: {
+      isPending: devices.isPending,
+      count:
+        devices.data &&
+        (devices.data.countIsExact
+          ? formatRaspCompactCount(devices.data.count)
+          : akMT('rasp.threats.atLeast', { count: formatRaspCompactCount(devices.data.count) })),
+    },
+  };
 
-  const { complete, incomplete } = useMemo(
-    () => partitionRaspEvents(events.data?.events ?? []),
-    [events.data]
+  return (
+    <AkTabs value={active?.id ?? ''} activationMode="manual">
+      <AkTabsList aria-label={akMT('rasp.threats.sections')}>
+        {TABS.map(({ id, to }) => (
+          <AkTabsTrigger key={id} value={id} asChild>
+            <Link
+              to={to}
+              search={{ range, app, platform, severity, detection, query }}
+              data-test-rasp-section-tab={id}
+            >
+              {akMT(`rasp.threats.tabs.${id}`)}
+              {counts[id] && <TabCount query={counts[id]} />}
+            </Link>
+          </AkTabsTrigger>
+        ))}
+      </AkTabsList>
+    </AkTabs>
   );
+}
 
-  /* The server filters by severity too; the page holds to it as the console it replaces did. */
-  const rows = complete.filter(
-    (row) => !filters.severity || row.severity.toLowerCase() === filters.severity
-  );
+/**
+ * Threat Center: what attackers are doing across every protected app, and what
+ * the policy did about it. Holds what its three tabs share: the header, the
+ * range and the filters, and the drawer any of them opens.
+ */
+export function RaspThreatCenterLayout() {
+  const queryClient = useQueryClient();
+  const matchRoute = useMatchRoute();
+  const queryKey = raspThreatsKey(useRaspOrganizationId());
+  const isRefreshing = useIsFetching({ queryKey }) > 0;
+  const isOverview = Boolean(matchRoute({ to: '/dashboard/rasp/threats', fuzzy: false }));
 
-  const linkedEvent = linked.data?.event;
-  const linkedRow = isRaspRenderableEvent(linkedEvent) ? linkedEvent : undefined;
-  const threats = [...new Set(complete.map((row) => row.threatId))].sort();
-
-  const detail = detailOf(rows, selectedId, linkedRow);
-
-  const setFilters = (next: Omit<RaspEventFilters, 'cursor'>) =>
-    void navigate({ search: { ...search, ...next, cursor: undefined }, replace: true });
-
-  const select = useCallback((eventId: string) => setSelectedId(eventId), []);
+  /* The page is as fresh as the oldest answer on it. */
+  const arrivals = queryClient
+    .getQueryCache()
+    .findAll({ queryKey, type: 'active' })
+    .map((query) => query.state.dataUpdatedAt)
+    .filter((at) => at > 0);
 
   return (
     <RaspPage>
-      <RaspThreatsHeader freshness={raspFreshnessOf(events, digest)} />
-
-      <RaspEventsAlerts
-        incomplete={incomplete}
-        isLinkedEventIncomplete={Boolean(linkedEvent) && !linkedRow}
-        linkedEventError={linked.error}
+      <RaspSectionHeader
+        title={akMT('rasp.threats.title')}
+        subtitle={akMT('rasp.threats.subtitle')}
+        freshness={{
+          updatedAt: arrivals.length > 0 ? Math.min(...arrivals) : 0,
+          isRefreshing,
+          onRefresh: () => void queryClient.invalidateQueries({ queryKey }),
+        }}
+        actions={
+          <AkButton variant="outlined" color="neutral" asChild>
+            <Link to="/dashboard/rasp/integrations">{akMT('rasp.threats.integrations')}</Link>
+          </AkButton>
+        }
       />
 
-      <RaspEventsTiles digest={digest} />
+      <ThreatTabs />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <RaspEventsPanel
-          events={events}
-          rows={rows}
-          selectedId={detail?.eventId}
-          onSelect={select}
-          hasCursor={Boolean(filters.cursor)}
-          onPage={(cursor) => void navigate({ search: { ...search, cursor } })}
-          filters={
-            <>
-              <RaspEventsFilter
-                id="rasp-events-app"
-                label={akMT('rasp.threats.events.appLabel')}
-                anyLabel={akMT('rasp.threats.events.allApps')}
-                value={filters.app}
-                options={appOptionsOf(apps.data ?? [])}
-                onChange={(app) => setFilters({ app })}
-              />
+      <ThreatFilters isList={!isOverview} />
 
-              <RaspEventsFilter
-                id="rasp-events-threat"
-                label={akMT('rasp.threats.events.threatLabel')}
-                anyLabel={akMT('rasp.threats.events.anyThreat')}
-                value={filters.threat}
-                options={threats.map((threat) => ({ value: threat, label: threat }))}
-                onChange={(threat) => setFilters({ threat })}
-              />
+      <Outlet />
 
-              <RaspEventsFilter
-                id="rasp-events-severity"
-                label={akMT('rasp.threats.events.severityLabel')}
-                anyLabel={akMT('rasp.threats.events.anySeverity')}
-                value={filters.severity}
-                options={RASP_EVENT_SEVERITIES.map((severity) => ({
-                  value: severity,
-                  label: akMT(`rasp.common.severity.${severity}`),
-                }))}
-                onChange={(severity) =>
-                  setFilters({ severity: isEventSeverity(severity) ? severity : undefined })
-                }
-              />
-            </>
-          }
-        />
-
-        <RaspEventDetail event={detail} />
-      </div>
+      <ThreatDrawer />
     </RaspPage>
   );
 }

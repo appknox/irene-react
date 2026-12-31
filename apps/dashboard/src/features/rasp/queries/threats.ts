@@ -1,97 +1,133 @@
-import { queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
-import { RaspService, type ApiRaspEventsRequest } from '@irene/api/services/rasp';
+import {
+  RaspService,
+  type ApiRaspThreatListRequest,
+  type ApiRaspThreatScope,
+} from '@irene/api/services/rasp';
+
 import { raspKeys } from '@/features/rasp/queries/keys';
 
-/** How often the events and the patterns are read again while a Threats tab shows them. */
+/** How often what Threat Center shows is read again. */
 const THREATS_REFRESH_MS = 20_000;
 
-/** How many events a page of the stream holds. */
-export const RASP_EVENTS_PAGE_SIZE = 100;
+/** How many devices the Overview calls the riskiest. */
+const RISKIEST_DEVICES = 4;
 
-/** The windows, in hours, the patterns are clustered over. */
-export const RASP_PATTERN_WINDOWS = [24, 72, 168] as const;
+/** The cache key every Threat Center read sits beneath, which refreshes them all. */
+export const raspThreatsKey = (organizationId: string) =>
+  [...raspKeys.all(organizationId), 'threat-center'] as const;
 
-/** A window, in hours, the patterns are clustered over. */
-export type RaspPatternWindow = (typeof RASP_PATTERN_WINDOWS)[number];
+/** The cache key of one read. */
+const threatKey = (organizationId: string, read: string, params: object | string) =>
+  [...raspThreatsKey(organizationId), read, params] as const;
 
-/** The severities the event stream is filtered by, most severe first. */
-export const RASP_EVENT_SEVERITIES = ['critical', 'high', 'medium', 'low'] as const;
+/** What every read here shares: it waits for the organization, and is read again as it ages. */
+const whileOpen = (organizationId: string) => ({
+  enabled: Boolean(organizationId),
+  refetchInterval: THREATS_REFRESH_MS,
+});
 
-/** A severity the event stream is filtered by. */
-export type RaspEventSeverity = (typeof RASP_EVENT_SEVERITIES)[number];
-
-/** The filters of the event stream, as the Events tab reads them from its address. */
-export interface RaspEventFilters {
-  app?: string;
-  threat?: string;
-  severity?: RaspEventSeverity;
-  cursor?: string;
-}
-
-/** The cache keys of the Threats section, beneath the organization's RASP root. */
-export const raspThreatsKeys = {
-  events: (organizationId: string, filters: RaspEventFilters) =>
-    [...raspKeys.all(organizationId), 'events', 'page', filters] as const,
-  event: (organizationId: string, eventId: string) =>
-    [...raspKeys.all(organizationId), 'events', 'one', eventId] as const,
-  patterns: (organizationId: string, windowHours: RaspPatternWindow) =>
-    [...raspKeys.all(organizationId), 'patterns', windowHours] as const,
-};
-
-/**
- * Builds the query for one page of the event stream, newest first, narrowed by
- * the filters. It is read again every 20 seconds, as the console it replaces
- * read it.
- *
- * @param organizationId - The organization whose console it is.
- * @param filters - The app, threat, severity and cursor of the page.
- * @returns Query options resolving to the page, its total and the next cursor.
- */
-export const raspEventsOptions = (organizationId: string, filters: RaspEventFilters) => {
-  const params: ApiRaspEventsRequest = {
-    app_id: filters.app,
-    threat_id: filters.threat,
-    severity: filters.severity,
-    cursor: filters.cursor,
-    limit: RASP_EVENTS_PAGE_SIZE,
-  };
-
-  return queryOptions({
-    queryKey: raspThreatsKeys.events(organizationId, filters),
-    queryFn: () => RaspService.getEvents(organizationId, params),
-    enabled: Boolean(organizationId),
-    refetchInterval: THREATS_REFRESH_MS,
-  });
-};
-
-/**
- * Builds the query for the one event a link names, so the link opens that
- * event even when it is not on the page of the stream shown.
- *
- * @param organizationId - The organization whose console it is.
- * @param eventId - The event's wire id, empty when the link names none.
- * @returns Query options resolving to the event as stored.
- */
-export const raspEventOptions = (organizationId: string, eventId: string) =>
+/** Builds the query for the figures, and those of the period before. */
+export const raspThreatSummaryOptions = (organizationId: string, scope: ApiRaspThreatScope) =>
   queryOptions({
-    queryKey: raspThreatsKeys.event(organizationId, eventId),
-    queryFn: () => RaspService.getEvent(organizationId, eventId),
-    enabled: Boolean(organizationId && eventId),
+    ...whileOpen(organizationId),
+    queryKey: threatKey(organizationId, 'summary', scope),
+    queryFn: () => RaspService.getThreatSummary(organizationId, scope),
   });
 
-/**
- * Builds the query for the patterns clustered from a window of events. It is
- * read again every 20 seconds.
- *
- * @param organizationId - The organization whose console it is.
- * @param windowHours - How many hours of events are clustered.
- * @returns Query options resolving to the patterns, the threshold and how they were labelled.
- */
-export const raspPatternsOptions = (organizationId: string, windowHours: RaspPatternWindow) =>
+/** Builds the query for the detections by severity, per hour or per day. */
+export const raspThreatChartOptions = (organizationId: string, scope: ApiRaspThreatScope) =>
   queryOptions({
-    queryKey: raspThreatsKeys.patterns(organizationId, windowHours),
-    queryFn: () => RaspService.getPatterns(organizationId, windowHours),
-    enabled: Boolean(organizationId),
-    refetchInterval: THREATS_REFRESH_MS,
+    ...whileOpen(organizationId),
+    queryKey: threatKey(organizationId, 'chart', scope),
+    queryFn: () => RaspService.getThreatChart(organizationId, scope),
+  });
+
+/** Builds the query for the detections seen most. */
+export const raspTopDetectionsOptions = (organizationId: string, scope: ApiRaspThreatScope) =>
+  queryOptions({
+    ...whileOpen(organizationId),
+    queryKey: threatKey(organizationId, 'top-detections', scope),
+    queryFn: async () => (await RaspService.getTopDetections(organizationId, scope)).results,
+  });
+
+/** Builds the query for the apps, or their versions, with the most detections. */
+export const raspTopAppsOptions = (
+  organizationId: string,
+  params: ApiRaspThreatScope & { by: 'app' | 'version' }
+) =>
+  queryOptions({
+    ...whileOpen(organizationId),
+    queryKey: threatKey(organizationId, 'top-apps', params),
+    queryFn: async () => (await RaspService.getTopApps(organizationId, params)).results,
+  });
+
+/** Builds the query for the detections that rose in the last 24 hours, whatever the range. */
+export const raspThreatPatternsOptions = (
+  organizationId: string,
+  { app_id, platform }: ApiRaspThreatScope
+) =>
+  queryOptions({
+    ...whileOpen(organizationId),
+    queryKey: threatKey(organizationId, 'patterns', { app_id, platform }),
+    queryFn: async () =>
+      (await RaspService.getThreatPatterns(organizationId, { app_id, platform })).results,
+  });
+
+/** Builds the query for how the installs did in the last 24 hours, whatever the range. */
+export const raspThreatHealthOptions = (
+  organizationId: string,
+  { app_id, platform }: ApiRaspThreatScope
+) =>
+  queryOptions({
+    ...whileOpen(organizationId),
+    queryKey: threatKey(organizationId, 'health', { app_id, platform }),
+    queryFn: () => RaspService.getThreatHealth(organizationId, { app_id, platform }),
+  });
+
+/** Builds the query for a page of events. The page on screen stays until the next one arrives. */
+export const raspThreatEventsOptions = (organizationId: string, params: ApiRaspThreatListRequest) =>
+  queryOptions({
+    ...whileOpen(organizationId),
+    queryKey: threatKey(organizationId, 'events', params),
+    queryFn: () => RaspService.getThreatEvents(organizationId, params),
+    placeholderData: keepPreviousData,
+  });
+
+/** Builds the query for a page of devices. The page on screen stays until the next one arrives. */
+export const raspThreatDevicesOptions = (
+  organizationId: string,
+  params: ApiRaspThreatListRequest
+) =>
+  queryOptions({
+    ...whileOpen(organizationId),
+    queryKey: threatKey(organizationId, 'devices', params),
+    queryFn: () => RaspService.getThreatDevices(organizationId, params),
+    placeholderData: keepPreviousData,
+  });
+
+/** Builds the query for the few devices of highest risk, which also counts every device. */
+export const raspRiskiestDevicesOptions = (organizationId: string, scope: ApiRaspThreatScope) =>
+  queryOptions({
+    ...whileOpen(organizationId),
+    queryKey: threatKey(organizationId, 'riskiest', scope),
+    queryFn: () =>
+      RaspService.getThreatDevices(organizationId, { ...scope, limit: RISKIEST_DEVICES }),
+  });
+
+/** Builds the query for one event with the phone's own message. */
+export const raspThreatEventOptions = (organizationId: string, id: string) =>
+  queryOptions({
+    queryKey: threatKey(organizationId, 'event', id),
+    queryFn: () => RaspService.getThreatEvent(organizationId, id),
+    enabled: Boolean(organizationId && id),
+  });
+
+/** Builds the query for one device. */
+export const raspThreatDeviceOptions = (organizationId: string, id: string) =>
+  queryOptions({
+    queryKey: threatKey(organizationId, 'device', id),
+    queryFn: () => RaspService.getThreatDevice(organizationId, id),
+    enabled: Boolean(organizationId && id),
   });

@@ -3,6 +3,17 @@ import { API_NAMESPACES } from '@irene/api/namespaces';
 /** Which half of the assistant answers: live production events, or the imported evals. */
 export type RaspAssistantScope = 'production' | 'evals';
 
+/** What Threat Center reads, each an address of its own so that each card waits on its own. */
+export type RaspThreatCenterRead =
+  | 'summary'
+  | 'chart'
+  | 'top-detections'
+  | 'top-apps'
+  | 'patterns'
+  | 'health'
+  | 'events'
+  | 'devices';
+
 /**
  * A path on the RASP console of one organization.
  *
@@ -47,6 +58,12 @@ export const RaspEndpoints = {
     consolePath(organizationId, 'assistant', scope, 'ask'),
 
   apps: (organizationId: number | string) => consolePath(organizationId, 'apps'),
+
+  /** One of Threat Center's reads: a figure, a chart, a ranking or a list. */
+  threatCenter: (
+    organizationId: number | string,
+    ...read: [RaspThreatCenterRead] | ['events' | 'devices', string]
+  ) => consolePath(organizationId, 'threat-center', ...read),
 
   installs: (organizationId: number | string) => consolePath(organizationId, 'installs'),
 

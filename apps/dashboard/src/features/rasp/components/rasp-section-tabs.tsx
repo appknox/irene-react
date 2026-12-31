@@ -17,8 +17,7 @@ interface RaspSectionTabsProps {
 }
 
 /**
- * The tab row of a section with sub-pages (IA.md): Threats' Events and
- * Patterns, Installs' Installs, Quarantine and Health, an app's Overview and
+ * The tab row of a section with sub-pages (IA.md): Installs' Installs, Quarantine and Health, an app's Overview and
  * Builds. It sits directly under `RaspSectionHeader`, and is the only tab row
  * RASP draws.
  *
@@ -30,10 +29,10 @@ interface RaspSectionTabsProps {
  *
  * @example
  * <RaspSectionTabs
- *   label={akMT('rasp.threats.sections')}
+ *   label={akMT('rasp.installs.sections')}
  *   tabs={[
- *     { id: 'events', label: akMT('rasp.threats.events'), link: linkOptions({ to: '/dashboard/rasp/threats' }) },
- *     { id: 'patterns', label: akMT('rasp.threats.patterns'), link: linkOptions({ to: '/dashboard/rasp/threats/patterns' }) },
+ *     { id: 'installs', label: akMT('rasp.installs.tabs.installs'), link: linkOptions({ to: '/dashboard/rasp/installs' }) },
+ *     { id: 'health', label: akMT('rasp.installs.tabs.health'), link: linkOptions({ to: '/dashboard/rasp/installs/health' }) },
  *   ]}
  * />
  *

@@ -313,19 +313,21 @@ organization with `features.rasp`.
 
 ## RASP threats
 
-The Threats section of `/dashboard/rasp`: the Events and Patterns tabs. Every
-scenario needs an organization with `features.rasp`.
+Threat Center, `/dashboard/rasp/threats`: the Overview, Events and Devices tabs.
+Every scenario needs an organization with `features.rasp`.
 
-| Scenario                            | How to get there                                                     | Expected                                                                                        |
-| ----------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| An app's Threats tab filters events | An app's page, its Threats tab                                       | `/dashboard/rasp/threats?app=<app>`, the App filter set to it and only its events listed        |
-| A link reproduces the filters       | Choose an app, threat and severity, copy the address, open it anew   | The same filters and the same events                                                            |
-| A filter change starts over         | Go to the next page, then change a filter                            | The address drops `cursor`, and the first page of the new filters is shown                      |
-| Incomplete events are not threats   | A page holding a stored event that lacks a required field            | A warning counting them, their ids under "Show incomplete event IDs"; they are not in the table |
-| A linked event opens itself         | `/dashboard/rasp/threats?event=<id>` for an event not on the page    | Its detail beside the stream; a refused or incomplete one says so above the key figures         |
-| Monitoring is its own reaction      | An event whose action is `LOG`                                       | A blue "Monitoring" chip, never Blocked, Warned or Closed                                       |
-| A pattern drills to its events      | `/dashboard/rasp/threats/patterns`, "Drill into the events" on a row | The Events tab filtered by that pattern's threat and app                                        |
-| Patterns follow the window          | Change the window to "last 3 days"                                   | The patterns are read with `window=72`; no pattern names the threshold it did not reach         |
+| Scenario                              | How to get there                                                       | Expected                                                                                |
+| ------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| An app's Threats tab opens on the app | An app's page, its Threats tab                                         | `/dashboard/rasp/threats?app=<app>`, every card of the Overview narrowed to it          |
+| A link reproduces the investigation   | Choose a range, filters and an event, copy the address, open it anew   | The same tab, range, filters and open drawer                                            |
+| The tabs share their filters          | Narrow the Overview to an app and 24 h, open Events                    | Events of that app in the last 24 hours                                                 |
+| A filter change starts over           | Go to the next page, then change a filter                              | The address drops `offset` and `until`, and the first page of the new filters is shown  |
+| New events move no row                | Go to page two while events arrive                                     | The page is read with the `until` of page one                                           |
+| A card fails alone                    | One of the Overview's reads answers 500                                | That card says so and offers a retry; the others are drawn                              |
+| What no phone reports is not a zero   | Protection health with an organization of today                        | "Not known" and why, never 0                                                            |
+| An empty list says why                | No events in range, or none for the filters                            | A longer range is suggested, or "Clear filters" is offered                              |
+| An event leads to its device          | Open an event, "View device"                                           | The same drawer shows the device; closing it returns the focus to the row               |
+| A block is a request                  | A device's drawer, "Request block", as a member who may write installs | The approval it opened, for a different member to decide; the device is not blocked yet |
 
 ## RASP installs
 

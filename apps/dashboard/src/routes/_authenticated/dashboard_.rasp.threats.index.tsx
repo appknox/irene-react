@@ -1,9 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { RaspThreatEventsPage } from '@/features/rasp';
+import { RaspThreatOverviewPage } from '@/features/rasp';
 
-/* The events tab, which the section opens on. */
+/* The Overview tab, which Threat Center opens on. */
 export const Route = createFileRoute('/_authenticated/dashboard_/rasp/threats/')({
-  component: function ThreatEventsRoute() {
-    return <RaspThreatEventsPage search={Route.useSearch()} />;
-  },
+  component: RaspThreatOverviewPage,
 });

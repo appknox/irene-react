@@ -18,7 +18,7 @@ import { RaspStatTile, RaspStatTiles } from '@/features/rasp/components/rasp-sta
 import { useRaspCan, useRaspMe } from '@/features/rasp/hooks/use-rasp-me';
 import { useRaspOrganizationId } from '@/features/rasp/hooks/use-rasp-organization-id';
 import { raspApprovalsKeys, raspApprovalsOptions } from '@/features/rasp/queries/approvals';
-import { raspAppsKeys } from '@/features/rasp/queries/apps';
+import { raspKeys } from '@/features/rasp/queries/keys';
 import { raspPolicyKeys } from '@/features/rasp/queries/policy';
 import { raspSettingsKeys } from '@/features/rasp/queries/settings';
 import { formatRaspCount } from '@/features/rasp/utils/format';
@@ -54,7 +54,7 @@ export function RaspApprovalsPage() {
       void queryClient.invalidateQueries({ queryKey: raspSettingsKeys.audit(organizationId) });
 
       if (executed?.policy) {
-        void queryClient.invalidateQueries({ queryKey: raspAppsKeys.digest(organizationId) });
+        void queryClient.invalidateQueries({ queryKey: raspKeys.apps(organizationId) });
 
         void queryClient.invalidateQueries({
           queryKey: raspPolicyKeys.currentPolicy(organizationId, executed.policy.appId),

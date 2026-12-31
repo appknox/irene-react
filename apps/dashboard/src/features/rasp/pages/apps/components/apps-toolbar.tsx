@@ -18,44 +18,10 @@ import {
   type RaspAppListFilters,
 } from '@/features/rasp/utils/app-list';
 
-/** The value of a filter that narrows nothing, since a select's item cannot be empty. */
-const ANY = 'any';
+import { RaspFilterSelect } from '@/features/rasp/components/rasp-filter-select';
 
 /** The one order the list has. */
 const LAST_ACTIVITY = 'lastActivity';
-
-/** One of the toolbar's selects, with its first option narrowing nothing. */
-function ToolbarFilter({
-  label,
-  anyLabel,
-  value,
-  options,
-  onChange,
-}: Readonly<{
-  label: string;
-  anyLabel: string;
-  value: string;
-  options: Array<{ value: string; label: string }>;
-  onChange: (value: string) => void;
-}>) {
-  return (
-    <AkSelect value={value || ANY} onValueChange={(next) => onChange(next === ANY ? '' : next)}>
-      <AkSelectTrigger aria-label={label} className="h-9 w-44">
-        <AkSelectValue />
-      </AkSelectTrigger>
-
-      <AkSelectContent position="popper">
-        <AkSelectItem value={ANY}>{anyLabel}</AkSelectItem>
-
-        {options.map((option) => (
-          <AkSelectItem key={option.value} value={option.value}>
-            {option.label}
-          </AkSelectItem>
-        ))}
-      </AkSelectContent>
-    </AkSelect>
-  );
-}
 
 /** Props for `RaspAppsToolbar`. */
 interface RaspAppsToolbarProps {
@@ -100,7 +66,7 @@ export function RaspAppsToolbar({
           }
         />
 
-        <ToolbarFilter
+        <RaspFilterSelect
           label={akMT('rasp.apps.list.platformLabel')}
           anyLabel={akMT('rasp.apps.list.allPlatforms')}
           value={filters.platform}
@@ -108,7 +74,7 @@ export function RaspAppsToolbar({
           onChange={(platform) => onChange({ platform })}
         />
 
-        <ToolbarFilter
+        <RaspFilterSelect
           label={akMT('rasp.apps.list.protectedViaLabel')}
           anyLabel={akMT('rasp.apps.list.allProtectedVia')}
           value={filters.protectedVia}

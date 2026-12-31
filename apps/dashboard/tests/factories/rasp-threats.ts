@@ -1,79 +1,136 @@
 import { faker } from '@faker-js/faker';
 
-import type {
-  ApiRaspEventRow,
-  ApiRaspEventsPage,
-  ApiRaspPatternRow,
-  ApiRaspPatternsPage,
+import {
+  RASP_THREAT_SEVERITIES,
+  type ApiRaspThreatBucket,
+  type ApiRaspThreatDevice,
+  type ApiRaspThreatEventDetail,
+  type ApiRaspThreatHealth,
+  type ApiRaspThreatPattern,
+  type ApiRaspThreatSummary,
 } from '@irene/api/services/rasp';
 
-/** A threat id as the wire names one, e.g. `frida` or `tamper.signature_mismatch`. */
-const buildThreatId = () =>
-  `${faker.word.noun()}.${faker.string.alpha({ length: 8, casing: 'lower' })}`;
+const buildCount = () => faker.number.int({ min: 1, max: 900 });
+const buildSeverity = () => faker.helpers.arrayElement(RASP_THREAT_SEVERITIES);
+const buildDetection = () => faker.helpers.arrayElement(['device.root', 'instr.frida', 'net.vpn']);
 
 /** An app id as the tenant enrols one. */
 const buildAppId = () =>
   `com.${faker.word.noun()}.${faker.string.alpha({ length: 8, casing: 'lower' })}`;
 
-/** One event a device reported, with every field a threat is shown with. */
-export const buildRaspEventRow = (overrides: Partial<ApiRaspEventRow> = {}): ApiRaspEventRow => ({
-  seq: faker.number.int({ min: 1, max: 100_000 }),
-  appId: buildAppId(),
-  action: faker.helpers.arrayElement(['TERMINATE', 'RESTRICT', 'WARN', 'LOG']),
-  buildId: `b-${faker.string.alphanumeric({ length: 10, casing: 'lower' })}`,
-  eventId: `evt_${faker.string.alphanumeric({ length: 13, casing: 'lower' })}`,
-  category: faker.word.noun(),
-  evidence: { signature: faker.word.noun(), port: faker.internet.port() },
-  severity: faker.helpers.arrayElement(['critical', 'high', 'medium', 'low']),
-  threatId: buildThreatId(),
-  installId: `inst_${faker.string.hexadecimal({ length: 16, prefix: '', casing: 'lower' })}`,
-  osVersion: `Android ${faker.number.int({ min: 10, max: 15 })}`,
-  riskScore: faker.number.int({ min: 0, max: 100 }),
-  timestamp: faker.date.recent().toISOString(),
-  ...overrides,
-});
+const buildInstallId = () =>
+  `inst_${faker.string.hexadecimal({ length: 16, prefix: '', casing: 'lower' })}`;
 
-/** A page of the event stream holding the events a test names. */
-export const buildRaspEventsPage = (
-  overrides: Partial<ApiRaspEventsPage> = {}
-): ApiRaspEventsPage => {
-  const events = overrides.events ?? [buildRaspEventRow(), buildRaspEventRow()];
-
-  return {
-    events,
-    total: events.length,
-    totalKind: 'exact',
-    ...overrides,
-  };
-};
-
-/** A pattern clustered from the events of a window. */
-export const buildRaspPatternRow = (
-  overrides: Partial<ApiRaspPatternRow> = {}
-): ApiRaspPatternRow => ({
-  id: faker.string.uuid(),
-  title: faker.lorem.sentence({ min: 4, max: 8 }),
-  severity: faker.helpers.arrayElement(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']),
-  count: faker.number.int({ min: 20, max: 500 }),
-  deviceCount: faker.number.int({ min: 1, max: 300 }),
-  firstSeen: faker.date.recent({ days: 2 }).toISOString(),
-  lastSeen: faker.date.recent().toISOString(),
-  drillFilter: {
-    threatId: buildThreatId(),
-    appId: buildAppId(),
-    toolSignature: faker.helpers.arrayElement([null, faker.word.noun()]),
+/** Threat Center's figures, with a period before to compare with. */
+export const buildRaspThreatSummary = (
+  overrides: Partial<ApiRaspThreatSummary> = {}
+): ApiRaspThreatSummary => ({
+  detections: buildCount(),
+  blockedShare: 40,
+  devicesAffected: buildCount(),
+  installsAffectedShare: 12.5,
+  newDevices: buildCount(),
+  latestPolicyShare: 90,
+  previous: {
+    detections: buildCount(),
+    blockedShare: 30,
+    devicesAffected: buildCount(),
+    newDevices: buildCount(),
   },
   ...overrides,
 });
 
-/** The patterns of a window, with the threshold and labelling the server sent. */
-export const buildRaspPatternsPage = (
-  overrides: Partial<ApiRaspPatternsPage> = {}
-): ApiRaspPatternsPage => ({
-  patterns: [buildRaspPatternRow()],
-  windowHours: 24,
-  threshold: faker.number.int({ min: 2, max: 30 }),
-  labelling: `clustered by ${faker.word.noun()} and ${faker.word.noun()}`,
-  note: faker.lorem.sentence(),
+/** One bar of the detections chart. */
+export const buildRaspThreatBucket = (
+  overrides: Partial<ApiRaspThreatBucket> = {}
+): ApiRaspThreatBucket => ({
+  start: faker.date.recent().toISOString(),
+  critical: buildCount(),
+  high: buildCount(),
+  medium: buildCount(),
+  low: buildCount(),
+  ...overrides,
+});
+
+/** A detection that rose in the last 24 hours. */
+export const buildRaspThreatPattern = (
+  overrides: Partial<ApiRaspThreatPattern> = {}
+): ApiRaspThreatPattern => ({
+  id: faker.string.uuid(),
+  detection: buildDetection(),
+  severity: buildSeverity(),
+  appId: buildAppId(),
+  platform: 'android',
+  events: buildCount(),
+  devices: buildCount(),
+  blockedShare: 75,
+  startedAt: faker.date.recent().toISOString(),
+  trend: Array.from({ length: 8 }, buildCount),
+  appVersion: faker.system.semver(),
+  model: `Pixel ${faker.number.int({ min: 5, max: 11 })}`,
+  osVersion: `Android ${faker.number.int({ min: 10, max: 17 })}`,
+  ...overrides,
+});
+
+/** How the installs did, with what today's phones do not report left unknown. */
+export const buildRaspThreatHealth = (
+  overrides: Partial<ApiRaspThreatHealth> = {}
+): ApiRaspThreatHealth => ({
+  installsReporting: buildCount(),
+  installsRegistered: buildCount(),
+  startedCleanlyShare: null,
+  failedStarts: null,
+  policyFetchedShare: null,
+  badSignatures: null,
+  goneQuiet: null,
+  ...overrides,
+});
+
+/** One event, with the phone's own message. */
+export const buildRaspThreatEvent = (
+  overrides: Partial<ApiRaspThreatEventDetail> = {}
+): ApiRaspThreatEventDetail => ({
+  id: faker.string.numeric({ length: 9, allowLeadingZeros: false }),
+  eventId: `evt_${faker.string.alphanumeric({ length: 13, casing: 'lower' })}`,
+  detection: buildDetection(),
+  severity: buildSeverity(),
+  response: faker.helpers.arrayElement(['monitor', 'soft_block', 'hard_block']),
+  appId: buildAppId(),
+  platform: 'android',
+  appVersion: faker.system.semver(),
+  policyVersion: buildCount(),
+  deviceId: faker.string.uuid(),
+  installId: buildInstallId(),
+  model: `Pixel ${faker.number.int({ min: 5, max: 11 })}`,
+  osVersion: `Android ${faker.number.int({ min: 10, max: 17 })}`,
+  region: null,
+  evidence: { signature: faker.word.noun() },
+  supportCode: null,
+  receivedAt: faker.date.recent().toISOString(),
+  detectedAt: faker.date.recent().toISOString(),
+  record: { nonce: faker.string.uuid() },
+  ...overrides,
+});
+
+/** One app on one phone, with at least one detection. */
+export const buildRaspThreatDevice = (
+  overrides: Partial<ApiRaspThreatDevice> = {}
+): ApiRaspThreatDevice => ({
+  id: faker.string.uuid(),
+  installId: buildInstallId(),
+  appId: buildAppId(),
+  platform: 'android',
+  appVersion: faker.system.semver(),
+  model: `Pixel ${faker.number.int({ min: 5, max: 11 })}`,
+  osVersion: `Android ${faker.number.int({ min: 10, max: 17 })}`,
+  region: null,
+  topDetection: buildDetection(),
+  severity: buildSeverity(),
+  events: buildCount(),
+  risk: faker.number.int({ min: 1, max: 100 }),
+  sessionRisk: faker.number.int({ min: 1, max: 100 }),
+  firstSeenAt: faker.date.past().toISOString(),
+  lastSeenAt: faker.date.recent().toISOString(),
+  blocked: false,
   ...overrides,
 });

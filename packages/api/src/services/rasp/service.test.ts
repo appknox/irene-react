@@ -123,6 +123,16 @@ describe('RaspService reads', () => {
       'quarantine/summary',
     ],
     ['getThreats', () => RaspService.getThreats(organizationId), 'threats'],
+    [
+      'getThreatEvent',
+      () => RaspService.getThreatEvent(organizationId, '7'),
+      'threat-center/events/7',
+    ],
+    [
+      'getThreatDevice',
+      () => RaspService.getThreatDevice(organizationId, 'dev-1'),
+      'threat-center/devices/dev-1',
+    ],
     ['getApprovals', () => RaspService.getApprovals(organizationId), 'approvals'],
     ['getLicences', () => RaspService.getLicences(organizationId), 'licensing'],
     [
@@ -184,6 +194,54 @@ describe('RaspService reads', () => {
     ],
     ['getAudit', () => RaspService.getAudit(organizationId, 10), 'audit', { limit: '10' }],
     ['getPatterns', () => RaspService.getPatterns(organizationId), 'patterns', { window: '24' }],
+    [
+      'getThreatSummary',
+      () => RaspService.getThreatSummary(organizationId, { range: '24h', platform: '' }),
+      'threat-center/summary',
+      { range: '24h' },
+    ],
+    [
+      'getThreatChart',
+      () => RaspService.getThreatChart(organizationId, { range: '24h', platform: '' }),
+      'threat-center/chart',
+      { range: '24h' },
+    ],
+    [
+      'getTopDetections',
+      () => RaspService.getTopDetections(organizationId, { range: '24h', platform: '' }),
+      'threat-center/top-detections',
+      { range: '24h' },
+    ],
+    [
+      'getThreatPatterns',
+      () => RaspService.getThreatPatterns(organizationId, { range: '24h', platform: '' }),
+      'threat-center/patterns',
+      { range: '24h' },
+    ],
+    [
+      'getThreatHealth',
+      () => RaspService.getThreatHealth(organizationId, { range: '24h', platform: '' }),
+      'threat-center/health',
+      { range: '24h' },
+    ],
+    [
+      'getThreatEvents',
+      () => RaspService.getThreatEvents(organizationId, { range: '24h', platform: '' }),
+      'threat-center/events',
+      { range: '24h' },
+    ],
+    [
+      'getThreatDevices',
+      () => RaspService.getThreatDevices(organizationId, { range: '24h', platform: '' }),
+      'threat-center/devices',
+      { range: '24h' },
+    ],
+    [
+      'getTopApps',
+      () => RaspService.getTopApps(organizationId, { by: 'version', app_id: undefined }),
+      'threat-center/top-apps',
+      { by: 'version' },
+    ],
     ['search', () => RaspService.search(organizationId, 'root'), 'search', { q: 'root' }],
     [
       'getDeliveries',

@@ -6,6 +6,21 @@ import { isAssistantAnswer, RaspAssistantContractError } from './assistant';
 import { RaspEndpoints } from './endpoints';
 
 import type {
+  ApiRaspThreatChart,
+  ApiRaspThreatDevice,
+  ApiRaspThreatEvent,
+  ApiRaspThreatEventDetail,
+  ApiRaspThreatHealth,
+  ApiRaspThreatListRequest,
+  ApiRaspThreatPage,
+  ApiRaspThreatPattern,
+  ApiRaspThreatScope,
+  ApiRaspThreatSummary,
+  ApiRaspTopApp,
+  ApiRaspTopDetection,
+} from './threat-center';
+
+import type {
   ApiRaspAppBuildRow,
   ApiRaspAppOverviewRow,
   ApiRaspApprovalDecision,
@@ -334,6 +349,163 @@ export default class RaspService {
    */
   public static readonly getRisk = (organizationId: number | string) =>
     apiRequest.get<ApiRaspRiskPage>(RaspEndpoints.installsRisk(organizationId));
+
+  /**
+   * Fetches the figures of Threat Center, and those of the period before.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param params - What to narrow it by; an empty value narrows nothing.
+   * @returns The figures.
+   */
+  public static readonly getThreatSummary = (
+    organizationId: number | string,
+    params: ApiRaspThreatScope = {}
+  ) =>
+    apiRequest.get<ApiRaspThreatSummary>(RaspEndpoints.threatCenter(organizationId, 'summary'), {
+      params: _withoutEmpty({ ...params }),
+    });
+
+  /**
+   * Fetches the detections by severity, per hour of a day or per day.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param params - What to narrow it by; an empty value narrows nothing.
+   * @returns The bars, and the policies published among them.
+   */
+  public static readonly getThreatChart = (
+    organizationId: number | string,
+    params: ApiRaspThreatScope = {}
+  ) =>
+    apiRequest.get<ApiRaspThreatChart>(RaspEndpoints.threatCenter(organizationId, 'chart'), {
+      params: _withoutEmpty({ ...params }),
+    });
+
+  /**
+   * Fetches the detections seen most.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param params - What to narrow it by; an empty value narrows nothing.
+   * @returns The detections, most seen first.
+   */
+  public static readonly getTopDetections = (
+    organizationId: number | string,
+    params: ApiRaspThreatScope = {}
+  ) =>
+    apiRequest.get<{ results: ApiRaspTopDetection[] }>(
+      RaspEndpoints.threatCenter(organizationId, 'top-detections'),
+      {
+        params: _withoutEmpty({ ...params }),
+      }
+    );
+
+  /**
+   * Fetches the apps, or their versions, with the most detections.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param params - What to narrow it by; an empty value narrows nothing.
+   * @returns The apps, most detections first.
+   */
+  public static readonly getTopApps = (
+    organizationId: number | string,
+    params: ApiRaspThreatScope & { by?: 'app' | 'version' } = {}
+  ) =>
+    apiRequest.get<{ results: ApiRaspTopApp[] }>(
+      RaspEndpoints.threatCenter(organizationId, 'top-apps'),
+      {
+        params: _withoutEmpty({ ...params }),
+      }
+    );
+
+  /**
+   * Fetches the detections that rose in the last 24 hours.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param params - What to narrow it by; an empty value narrows nothing.
+   * @returns The patterns, most severe first.
+   */
+  public static readonly getThreatPatterns = (
+    organizationId: number | string,
+    params: ApiRaspThreatScope = {}
+  ) =>
+    apiRequest.get<{ results: ApiRaspThreatPattern[] }>(
+      RaspEndpoints.threatCenter(organizationId, 'patterns'),
+      {
+        params: _withoutEmpty({ ...params }),
+      }
+    );
+
+  /**
+   * Fetches how the installs did in the last 24 hours.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param params - What to narrow it by; an empty value narrows nothing.
+   * @returns The figures.
+   */
+  public static readonly getThreatHealth = (
+    organizationId: number | string,
+    params: ApiRaspThreatScope = {}
+  ) =>
+    apiRequest.get<ApiRaspThreatHealth>(RaspEndpoints.threatCenter(organizationId, 'health'), {
+      params: _withoutEmpty({ ...params }),
+    });
+
+  /**
+   * Fetches a page of events, newest first.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param params - What to narrow it by; an empty value narrows nothing.
+   * @returns The page, and how many events match.
+   */
+  public static readonly getThreatEvents = (
+    organizationId: number | string,
+    params: ApiRaspThreatListRequest = {}
+  ) =>
+    apiRequest.get<ApiRaspThreatPage<ApiRaspThreatEvent>>(
+      RaspEndpoints.threatCenter(organizationId, 'events'),
+      {
+        params: _withoutEmpty({ ...params }),
+      }
+    );
+
+  /**
+   * Fetches a page of devices, highest risk first.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param params - What to narrow it by; an empty value narrows nothing.
+   * @returns The page, and how many devices match.
+   */
+  public static readonly getThreatDevices = (
+    organizationId: number | string,
+    params: ApiRaspThreatListRequest = {}
+  ) =>
+    apiRequest.get<ApiRaspThreatPage<ApiRaspThreatDevice>>(
+      RaspEndpoints.threatCenter(organizationId, 'devices'),
+      {
+        params: _withoutEmpty({ ...params }),
+      }
+    );
+
+  /**
+   * Fetches one event.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param id - The event's `id`, as the list gave it.
+   * @returns The event.
+   */
+  public static readonly getThreatEvent = (organizationId: number | string, id: string) =>
+    apiRequest.get<ApiRaspThreatEventDetail>(
+      RaspEndpoints.threatCenter(organizationId, 'events', id)
+    );
+
+  /**
+   * Fetches one device.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param id - The device's `id`, as the list gave it.
+   * @returns The device.
+   */
+  public static readonly getThreatDevice = (organizationId: number | string, id: string) =>
+    apiRequest.get<ApiRaspThreatDevice>(RaspEndpoints.threatCenter(organizationId, 'devices', id));
 
   /**
    * Fetches a page of events, newest first.
