@@ -1,6 +1,7 @@
 import type { RaspBuildStatus } from './builds';
+import type { RaspDeliveryStatus, RaspIntegrationStatus } from './integrations';
 import type { RaspReportCadence, RaspReportMonthDay } from './reports';
-import type { ApiRaspThreatBucket, ApiRaspTopDetection } from './threat-center';
+import type { ApiRaspThreatBucket, ApiRaspTopDetection, RaspThreatSeverity } from './threat-center';
 
 /**
  * The shapes the RASP console reads and sends, as rasp-api serves them under
@@ -494,23 +495,87 @@ export interface ApiRaspReportPeriod extends ApiRaspReportTotals, ApiRaspReportD
   apps: ApiRaspReportApp[];
 }
 
-export interface ApiRaspIntegrationRow {
+/** Which detections an integration gets, and whether they name the user and the session. */
+export interface ApiRaspIntegrationFilters {
+  /** The apps, empty for all of them. */
+  appIds: string[];
+  minSeverity: RaspThreatSeverity;
+  includeIds: boolean;
+}
+
+/** One place events go to besides the console. Its token or secret is never read. */
+export interface ApiRaspIntegrationRow extends ApiRaspIntegrationFilters {
   id: string;
   kind: string;
   name: string;
   url: string;
+  index: string;
   state: string;
+  status: RaspIntegrationStatus;
+  settingsRevision: number;
   failures: number;
   delivered: number;
-  lastError: string;
   lastAttemptAt: string | null;
+  lastErrorClass: string;
+  lastStatusCode: number | null;
+  failingSince: string | null;
+  createdAt: string;
+  /** The member's address, empty when rasp-api cannot name them. */
+  createdBy: string;
+  pausedAt: string | null;
+  /** Who paused it, empty when rasp-api cannot name them, null when it paused itself. */
+  pausedBy: string | null;
 }
 
-export interface ApiRaspIntegrationRequest {
-  kind: string;
-  name?: string;
+export interface ApiRaspIntegrationRequest extends ApiRaspIntegrationFilters {
+  kind: 'splunk' | 'webhook';
+  name: string;
   url: string;
+  index?: string;
+  /** Splunk's token. */
   secret?: string;
+  /** Asks rasp-api to make a webhook's signing secret, which only its answer holds. */
+  generateSecret?: boolean;
+}
+
+/** What changes, and the revision of the settings the change was made on. */
+export interface ApiRaspIntegrationPatch extends Partial<ApiRaspIntegrationFilters> {
+  settingsRevision: number;
+  name?: string;
+  url?: string;
+  index?: string;
+  token?: string;
+}
+
+/** How a receiver answered: its status when it sent one, and the kind of failure. */
+export interface ApiRaspIntegrationAnswer {
+  statusCode: number | null;
+  errorClass: string;
+}
+
+export interface ApiRaspSplunkCheck extends ApiRaspIntegrationAnswer {
+  accepted: boolean;
+}
+
+export interface ApiRaspIntegrationTest extends ApiRaspIntegrationAnswer {
+  ok: boolean;
+  tookMs: number;
+  /** Finds the test event in Splunk. */
+  theSearch: string;
+}
+
+export type ApiRaspDeliveryCounts = Record<RaspDeliveryStatus, number>;
+
+/** The last 24 hours of an integration, in steps that add up to its counts. */
+export interface ApiRaspIntegrationSummary extends ApiRaspDeliveryCounts {
+  lastDeliveredAt: string | null;
+  slots: Array<ApiRaspDeliveryCounts & { start: string }>;
+}
+
+/** An event as an integration would get it, and the headers sent with it. */
+export interface ApiRaspIntegrationSample {
+  headers: Record<string, string>;
+  body: Record<string, unknown>;
 }
 
 /** The app's whole locale table, with the digest of the exact bytes the wrap embeds. */
@@ -806,14 +871,24 @@ export interface ApiRaspOverviewRow {
 export interface ApiRaspDeliveryRow {
   id: string;
   eventId: number;
+  /** The event's own ID, which the receiver gets too. */
+  deviceEventId: string;
+  detection: string;
+  appId: string;
   state: 'pending' | 'delivered' | 'dead' | 'dropped';
   attempts: number;
   nextAttemptAt: string | null;
   deliveredAt: string | null;
   lastErrorClass: string;
   latencyMs: null;
-  lastStatusCode: null;
+  lastStatusCode: number | null;
   createdAt: string;
+}
+
+/** One delivery, and the event as it is sent. */
+export interface ApiRaspDeliveryDetails {
+  delivery: ApiRaspDeliveryRow;
+  body: Record<string, unknown>;
 }
 
 export interface ApiRaspDeliveriesRow extends ApiRaspCursorPage<ApiRaspDeliveryRow> {

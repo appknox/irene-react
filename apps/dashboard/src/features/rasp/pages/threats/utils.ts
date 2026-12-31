@@ -1,14 +1,8 @@
 import dayjs from 'dayjs';
 
-import {
-  RASP_THREAT_SEVERITIES,
-  type ApiRaspThreatBucket,
-  type RaspThreatResponse,
-  type RaspThreatSeverity,
-} from '@irene/api/services/rasp';
-
 import { akMT } from '@irene/translations/intl';
 import { cn } from '@irene/ui/cn';
+import { type RaspThreatResponse, type RaspThreatSeverity } from '@irene/api/services/rasp';
 
 import { formatRaspCount } from '@/features/rasp/utils/format';
 import type { RaspStatus } from '@/features/rasp/components/rasp-status-chip';
@@ -212,15 +206,6 @@ export function threatChange(
     tone: moved > 0 === isMoreBetter ? 'better' : 'worse',
   };
 }
-
-/**
- * How many detections a bar of the chart stands for.
- *
- * @param bucket - The bar's hour or day.
- * @returns The sum of its severities.
- */
-export const bucketTotal = (bucket: ApiRaspThreatBucket) =>
-  RASP_THREAT_SEVERITIES.reduce((sum, severity) => sum + bucket[severity], 0);
 
 /**
  * The top of the chart's axis: the first of 1, 2, 4, 5 or 10 times a power of

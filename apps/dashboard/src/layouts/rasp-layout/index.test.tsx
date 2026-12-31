@@ -9,7 +9,7 @@ import { buildSession } from '@tests/factories';
 import { mockOrganizationFeatures } from '@tests/organization';
 import { mockRaspAppsSection } from '@tests/rasp/apps';
 import { mockRaspMe } from '@tests/rasp/common';
-import { mockRaspIntegrationsSection } from '@tests/rasp/integrations';
+import { mockRaspIntegrations } from '@tests/rasp/integrations';
 import { mockRaspSettingsSection } from '@tests/rasp/settings';
 import { renderAtRoute } from '@tests/render';
 
@@ -123,7 +123,7 @@ describe('RaspLayout', () => {
   });
 
   it('opens the page of the item picked, and marks it as the current one', async () => {
-    mockRaspIntegrationsSection();
+    mockRaspIntegrations();
 
     const { router } = await renderAtRoute(RASP_APPS);
     const reports = akMT('rasp.reports.title');
@@ -151,7 +151,7 @@ describe('RaspLayout', () => {
     it.each(['/dashboard/rasp/reports', '/dashboard/rasp/licensing', RASP_APPS])(
       'opens the protect flow from %s',
       async (path) => {
-        mockRaspIntegrationsSection();
+        mockRaspIntegrations();
         mockRaspSettingsSection();
 
         const { router } = await renderAtRoute(path);
@@ -180,7 +180,7 @@ describe('RaspLayout', () => {
     ['/dashboard/rasp/integrations/reports', '/dashboard/rasp/reports'],
     ['/dashboard/rasp/settings/licensing', '/dashboard/rasp/licensing'],
   ])('leads the saved address %s to %s', async (saved, replacement) => {
-    mockRaspIntegrationsSection();
+    mockRaspIntegrations();
     mockRaspSettingsSection();
 
     const { router } = await renderAtRoute(saved);

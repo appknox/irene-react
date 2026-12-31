@@ -263,9 +263,38 @@ describe('RaspService reads', () => {
     ['search', () => RaspService.search(organizationId, 'root'), 'search', { q: 'root' }],
     [
       'getDeliveries',
-      () => RaspService.getDeliveries(organizationId, 'int-1', 'dead'),
+      () =>
+        RaspService.getDeliveries(organizationId, 'int-1', {
+          status: 'waiting',
+          limit: 10,
+          offset: 20,
+        }),
       'integrations/int-1/deliveries',
-      { state: 'dead', limit: '50' },
+      { state: 'pending', limit: '10', offset: '20' },
+    ],
+    [
+      'getDeliveries of every status',
+      () => RaspService.getDeliveries(organizationId, 'int-1', { limit: 10, offset: 0 }),
+      'integrations/int-1/deliveries',
+      { limit: '10', offset: '0' },
+    ],
+    [
+      'getDelivery',
+      () => RaspService.getDelivery(organizationId, 'int-1', 'd-1'),
+      'integrations/int-1/deliveries/d-1',
+      {},
+    ],
+    [
+      'getIntegrationSummary',
+      () => RaspService.getIntegrationSummary(organizationId, 'int-1'),
+      'integrations/int-1/summary',
+      {},
+    ],
+    [
+      'getIntegrationSample',
+      () => RaspService.getIntegrationSample(organizationId, 'int-1'),
+      'integrations/int-1/sample',
+      {},
     ],
     [
       'getAppOverview',
@@ -505,17 +534,80 @@ describe('RaspService writes', () => {
       () =>
         RaspService.createIntegration(organizationId, {
           kind: 'webhook',
+          name: 'SOC',
           url: 'https://soc.example.com',
+          appIds: [],
+          minSeverity: 'high',
+          includeIds: false,
+          generateSecret: true,
         }),
       'POST',
       'integrations',
-      { kind: 'webhook', url: 'https://soc.example.com' },
+      {
+        kind: 'webhook',
+        name: 'SOC',
+        url: 'https://soc.example.com',
+        appIds: [],
+        minSeverity: 'high',
+        includeIds: false,
+        generateSecret: true,
+      },
     ],
     [
-      'resumeIntegration',
-      () => RaspService.resumeIntegration(organizationId, 'int-1'),
+      'checkSplunk',
+      () =>
+        RaspService.checkSplunk(organizationId, {
+          url: 'https://splunk.example.com',
+          token: 'FAKE-TOKEN-NOT-REAL',
+        }),
+      'POST',
+      'integrations/check-splunk',
+      { url: 'https://splunk.example.com', token: 'FAKE-TOKEN-NOT-REAL' },
+    ],
+    [
+      'updateIntegration',
+      () =>
+        RaspService.updateIntegration(organizationId, 'int-1', {
+          settingsRevision: 3,
+          name: 'SOC',
+        }),
+      'PATCH',
+      'integrations/int-1',
+      { settingsRevision: 3, name: 'SOC' },
+    ],
+    [
+      'actOnIntegration',
+      () => RaspService.actOnIntegration(organizationId, 'int-1', 'resume'),
       'POST',
       'integrations/int-1/resume',
+      null,
+    ],
+    [
+      'testIntegration',
+      () => RaspService.testIntegration(organizationId, 'int-1'),
+      'POST',
+      'integrations/int-1/test',
+      null,
+    ],
+    [
+      'rotateIntegrationSecret',
+      () => RaspService.rotateIntegrationSecret(organizationId, 'int-1'),
+      'POST',
+      'integrations/int-1/rotate-secret',
+      null,
+    ],
+    [
+      'resendDelivery',
+      () => RaspService.resendDelivery(organizationId, 'int-1', 'd-1'),
+      'POST',
+      'integrations/int-1/outbox/d-1/replay',
+      null,
+    ],
+    [
+      'resendFailedDeliveries',
+      () => RaspService.resendFailedDeliveries(organizationId, 'int-1'),
+      'POST',
+      'integrations/int-1/resend-failed',
       null,
     ],
     [

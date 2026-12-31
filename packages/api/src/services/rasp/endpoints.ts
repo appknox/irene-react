@@ -168,13 +168,38 @@ export const RaspEndpoints = {
   integration: (organizationId: number | string, integrationId: string) =>
     consolePath(organizationId, 'integrations', integrationId),
 
-  /** Resumes an integration that paused itself after failing. */
-  integrationResume: (organizationId: number | string, integrationId: string) =>
-    consolePath(organizationId, 'integrations', integrationId, 'resume'),
+  /** POST says whether Splunk takes a token, and saves nothing. */
+  splunkCheck: (organizationId: number | string) =>
+    consolePath(organizationId, 'integrations', 'check-splunk'),
+
+  /** POST does one thing to an integration. */
+  integrationAction: (
+    organizationId: number | string,
+    integrationId: string,
+    action: 'pause' | 'resume' | 'test' | 'rotate-secret' | 'resend-failed'
+  ) => consolePath(organizationId, 'integrations', integrationId, action),
+
+  /** An integration's last 24 hours. */
+  integrationSummary: (organizationId: number | string, integrationId: string) =>
+    consolePath(organizationId, 'integrations', integrationId, 'summary'),
+
+  /** An event as an integration would get it. */
+  integrationSample: (organizationId: number | string, integrationId: string) =>
+    consolePath(organizationId, 'integrations', integrationId, 'sample'),
 
   /** An integration's outbox: what was delivered, what waits and what failed. */
   integrationDeliveries: (organizationId: number | string, integrationId: string) =>
     consolePath(organizationId, 'integrations', integrationId, 'deliveries'),
+
+  integrationDelivery: (
+    organizationId: number | string,
+    integrationId: string,
+    deliveryId: string
+  ) => consolePath(organizationId, 'integrations', integrationId, 'deliveries', deliveryId),
+
+  /** POST sends one delivery again. */
+  integrationReplay: (organizationId: number | string, integrationId: string, deliveryId: string) =>
+    consolePath(organizationId, 'integrations', integrationId, 'outbox', deliveryId, 'replay'),
 
   /** The app's wrap jobs; POST uploads a binary to wrap. */
   appBuilds: (organizationId: number | string, appId: string) =>

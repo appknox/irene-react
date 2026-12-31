@@ -10,7 +10,8 @@ import { describeBucket } from '@/features/rasp/pages/threats/utils';
 import { raspThreatChartOptions } from '@/features/rasp/queries/threats';
 
 import { useThreatsSearch } from '../use-threats-search';
-import { SeverityChart, SeverityChartSkeleton } from './severity-chart';
+import { SeverityChart } from './severity-chart';
+import { StackedChartSkeleton } from './stacked-chart';
 import { ThreatCard } from './threat-card';
 
 /** How many bars share one label below the axis: every 3 hours, every day, or every 4th day. */
@@ -51,7 +52,7 @@ export function DetectionsChart({ actions }: Readonly<{ actions?: ReactNode }>) 
       actions={actions}
       query={chart}
       loadingLabel={akMT('rasp.threats.chart.loading')}
-      skeleton={<SeverityChartSkeleton />}
+      skeleton={<StackedChartSkeleton />}
     >
       {(data) => (
         <SeverityChart

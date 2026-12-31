@@ -3627,89 +3627,286 @@
     },
     "integrations": {
       "title": "Integrations",
-      "subtitle": "Where the events go besides the console. The payload is the wire event verbatim.",
-      "addSink": "Add a sink",
-      "sinks": {
-        "signingNote": "A webhook signs every delivery with HMAC-SHA256. A failing sink pauses itself and never blocks ingestion: events stay buffered and reach the console as usual.",
-        "connected": "Connected sinks",
-        "connectedValue": "{connected} of {total}",
-        "needAttention": "{count, plural, =0 {none needs attention} one {# needs attention} other {# need attention}}",
-        "delivered": "Delivered",
-        "deliveredFootnote": "{count, plural, one {across # sink} other {across # sinks}}",
-        "failures": "Failures",
-        "failuresFootnote": "counted until a sink is resumed",
-        "panelTitle": "Sinks",
-        "panelNote": "status refreshed every 10 s",
-        "tableCaption": "Outbound sinks",
+      "subtitle": "Send detections to the systems your team already uses.",
+      "loading": "Loading integrations",
+      "splunk": {
+        "name": "Splunk",
+        "text": "Send detections to Splunk through its HTTP Event Collector."
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "text": "Send each detection to an address of your own, signed so that you can check it is from us.",
+        "tableCaption": "Webhooks",
+        "loading": "Loading webhooks",
+        "add": "Add webhook",
+        "emptyTitle": "No webhooks yet",
+        "emptyHint": "Add one to send events to your own system.",
         "columns": {
-          "sink": "Sink",
-          "state": "State",
+          "name": "Name",
+          "endpoint": "Endpoint",
+          "events": "Events",
           "lastAttempt": "Last attempt",
-          "delivered": "Delivered",
-          "failures": "Failures",
-          "lastError": "Last error",
+          "status": "Status",
           "actions": "Actions"
-        },
-        "state": {
-          "active": "Connected",
-          "paused": "Paused"
-        },
-        "noError": "none",
-        "never": "never",
-        "resume": "Resume",
-        "resumeLabel": "Resume {name}",
-        "openLog": "Delivery log",
-        "openLogLabel": "Open the delivery log of {name}",
-        "closeLog": "Close log",
-        "deleteLabel": "Delete {name}",
-        "emptyTitle": "No sink yet",
-        "emptyHint": "Add the SOC webhook below; it signs every delivery."
+        }
       },
-      "log": {
-        "title": "Delivery log: {name}",
-        "note": "newest first",
-        "filterLabel": "Filter by state",
-        "all": "all",
-        "count": "{state}: {count}",
-        "tableCaption": "Deliveries of {name}",
-        "columns": {
-          "state": "State",
-          "event": "Event",
-          "attempts": "Attempts",
-          "errorClass": "Error class",
-          "nextAttempt": "Next attempt",
-          "deliveredAt": "Delivered at"
-        },
-        "hints": {
-          "delivered": "the receiver confirmed it",
-          "pending": "the buffer holds it; a sink down never stopped ingestion",
-          "dead": "it kept failing and is no longer retried",
-          "dropped": "the queue was full at enqueue; the reason is audited"
-        },
-        "noAttemptYet": "no attempt yet",
-        "noneRecorded": "none recorded",
-        "emptyTitle": "No deliveries in this state",
-        "emptyHint": "A committed event always has its delivery owed; an empty state means none match the filter.",
-        "footnote": "The raw receiver body never travels here, only the sanitized error class. Latency and the receiver status code appear once a per-attempt worker records them."
+      "connect": "Connect",
+      "manage": "Manage",
+      "integrated": "Integrated",
+      "status": {
+        "active": "Active",
+        "failing": "Failing",
+        "paused": "Paused"
       },
-      "add": {
-        "title": "Add a sink",
-        "note": "one secret per sink",
-        "kind": "Kind",
+      "events": {
+        "low": "Detections",
+        "medium": "Detections, medium and above",
+        "high": "Detections, high and above",
+        "critical": "Detections, critical only"
+      },
+      "others": {
+        "title": "Added in the old console",
+        "note": "These still receive detections. New ones can only be Splunk or webhooks.",
         "kinds": {
-          "webhook": "Signed webhook",
-          "splunk": "Splunk HEC",
+          "splunk": "Splunk",
           "sentinel": "Microsoft Sentinel",
-          "slack": "Slack"
-        },
+          "slack": "Slack",
+          "kafka": "Kafka",
+          "rabbitmq": "RabbitMQ"
+        }
+      },
+      "unknown": {
+        "title": "This webhook does not exist",
+        "hint": "It may have been deleted.",
+        "back": "All webhooks"
+      },
+      "notConnected": {
+        "title": "Splunk is not connected",
+        "back": "All integrations"
+      },
+      "tabs": {
+        "label": "Integration sections",
+        "overview": "Overview",
+        "deliveries": "Deliveries"
+      },
+      "connectedOn": "Connected on {date}",
+      "connectedOnBy": "Connected on {date} by {name}",
+      "failingNote": {
+        "title": "{name} has not accepted events since {time}",
+        "view": "View failed"
+      },
+      "pausedNote": {
+        "by": "Paused by {name} on {time}.",
+        "itself": "Paused on {time} because its secret could not be read.",
+        "unknown": "This integration is paused.",
+        "text": "Events found while paused are not sent later.",
+        "on": "Paused on {time}."
+      },
+      "answer": {
+        "accepted": "Accepted",
+        "status": "Answered {status}",
+        "token-refused": "Refused the token",
+        "sink-refused": "Refused the event",
+        "sink-unreachable": "Could not be reached",
+        "sink-timeout": "Did not answer in time",
+        "sink-paused": "Not sent: the integration was paused",
+        "retention-expired": "Not sent: the event is no longer kept",
+        "replayed": "To be sent again",
+        "unknown": "Failed for an unknown reason",
+        "queue-full": "Not sent: too many events were waiting"
+      },
+      "summary": {
+        "title": "Last 24 hours",
+        "loading": "Loading the last 24 hours",
+        "delivered": "Delivered",
+        "deliveredNote": "events accepted",
+        "waiting": "Waiting",
+        "waitingNote": "events to be sent",
+        "failed": "Failed",
+        "failedNote": "events not accepted",
+        "lastDelivery": "Last delivery",
+        "never": "Never",
+        "neverNote": "nothing was accepted yet"
+      },
+      "chart": {
+        "title": "Events by time found",
+        "bar": "{time}: {total, plural, =0 {no events} one {# event} other {# events}}{parts}"
+      },
+      "settings": {
+        "title": "Settings",
+        "address": "Address",
+        "index": "Index",
+        "noIndex": "The token's own index",
+        "events": "Events",
+        "detections": "Detections",
+        "apps": "Apps",
+        "severity": "Severity",
+        "ids": "User and device IDs",
+        "included": "Included",
+        "leftOut": "Left out",
+        "secret": "Signing secret",
+        "secretHidden": "Shown only when it is made",
+        "viewSample": "View sample event"
+      },
+      "severity": {
+        "low": "All severities",
+        "medium": "Medium and above",
+        "high": "High and above",
+        "critical": "Critical only"
+      },
+      "actions": {
+        "menu": "Actions for {name}",
+        "edit": "Edit",
+        "test": "Send test event",
+        "pause": "Pause",
+        "resume": "Resume",
+        "undo": "Undo",
+        "rotate": "Rotate secret",
+        "delete": "Delete webhook",
+        "deleteOther": "Delete",
+        "disconnect": "Disconnect"
+      },
+      "done": {
+        "connected": "Splunk integrated",
+        "disconnected": "Splunk disconnected",
+        "saved": "Changes saved",
+        "paused": "{name} paused",
+        "pauseUndone": "Pause undone",
+        "resumed": "{name} resumed",
+        "deleted": "{name} deleted",
+        "resent": "The event will be sent again",
+        "resentAll": "{count, plural, =0 {No events could be sent again} one {# event will be sent again} other {# events will be sent again}}",
+        "tested": "Test event delivered",
+        "testRefused": "Test event not accepted",
+        "secretCopied": "Signing secret copied",
+        "searchCopied": "Search copied",
+        "sampleCopied": "Sample event copied",
+        "eventCopied": "Event copied"
+      },
+      "form": {
+        "connectTitle": "Connect Splunk",
+        "step": "Step {step} of 2",
+        "editSplunk": "Edit Splunk",
+        "addWebhook": "Add webhook",
+        "editWebhook": "Edit webhook",
         "name": "Name",
-        "namePlaceholder": "SOC relay",
-        "url": "Endpoint",
-        "urlPlaceholder": "https://soc.example.com/hook",
-        "secret": "Signing secret (write-once)",
-        "secretPlaceholder": "write-once",
-        "submit": "Add",
-        "footnote": "The secret is written once and never shown again; it is stored sealed, never in the clear. Verify deliveries with HMAC-SHA256(body, secret) against X-Appknox-Signature."
+        "namePlaceholder": "Fraud engine",
+        "splunkUrl": "HTTP Event Collector URL",
+        "splunkUrlPlaceholder": "https://splunk.example.com:8088/services/collector",
+        "url": "Endpoint URL",
+        "urlPlaceholder": "https://events.example.com/rasp",
+        "token": "Token",
+        "tokenKept": "Leave this empty to keep the current token.",
+        "index": "Index (optional)",
+        "indexHint": "Without one, events go to the token's own index.",
+        "whatIsSent": "Every detection the choices below let through is sent.",
+        "severity": "Severity",
+        "includeIds": "Include user and device IDs",
+        "includeIdsHint": "Without them, an event cannot be traced to one person or phone.",
+        "proceed": "Save and proceed",
+        "integrate": "Integrate",
+        "back": "Back",
+        "save": "Save",
+        "errors": {
+          "address": "Enter an address that starts with https://",
+          "token": "Enter the token",
+          "tokenAgain": "Enter the token again, because the address changed",
+          "name": "Enter a name",
+          "tokenRefused": "Splunk refused the token ({status}). Check it and try again.",
+          "splunkAnswer": "Splunk could not be checked: {answer}. Check the address and try again.",
+          "egressRefused": "Events cannot be sent to this address. Use a public address that starts with https://.",
+          "changedMeanwhile": "Someone else changed this integration. Close this and open it again to see the change.",
+          "splunkConnected": "Splunk is already connected. Close this and open its page."
+        }
+      },
+      "secret": {
+        "title": "Signing secret",
+        "copyNow": "Copy the signing secret now. It is shown only once.",
+        "howTo": "Each event carries X-Appknox-Signature: the HMAC-SHA256 of the body, made with this secret.",
+        "copy": "Copy the signing secret",
+        "done": "Done"
+      },
+      "rotateQuestion": {
+        "title": "Rotate secret",
+        "text": "{name} gets a new signing secret. The old one stops working at once, so update your system right after.",
+        "confirm": "Yes, rotate"
+      },
+      "deleteQuestion": {
+        "title": "Delete {name}?",
+        "text": "It stops receiving events, and its delivery history is removed. This cannot be undone.",
+        "keep": "Keep it",
+        "disconnectTitle": "Disconnect Splunk?",
+        "disconnectText": "Splunk stops receiving events, and the delivery history is removed. To connect again you need the token.",
+        "disconnect": "Yes, disconnect"
+      },
+      "test": {
+        "title": "Test event",
+        "sending": "Sending a test event",
+        "delivered": "Delivered",
+        "failed": "Not accepted",
+        "deliveredText": "{name} accepted the test event.",
+        "failedText": "{name} did not accept the test event. Check the address, and that it takes events from us.",
+        "failedSplunkText": "Splunk did not accept the test event. Check the address and the token.",
+        "address": "Address",
+        "answer": "Answer",
+        "took": "Time taken",
+        "tookValue": "{ms} ms",
+        "find": "Find it in Splunk",
+        "copySearch": "Copy the search",
+        "again": "Send again"
+      },
+      "sample": {
+        "title": "Sample event",
+        "loading": "Loading the sample event",
+        "text": "A made-up detection in the form this integration gets.",
+        "headers": "Headers",
+        "body": "Body",
+        "copy": "Copy the sample event"
+      },
+      "deliveries": {
+        "caption": "Deliveries",
+        "loading": "Loading deliveries",
+        "label": "deliveries",
+        "status": "Status",
+        "all": "All",
+        "statuses": {
+          "delivered": "Delivered",
+          "waiting": "Waiting",
+          "failed": "Failed"
+        },
+        "columns": {
+          "time": "Time",
+          "event": "Event",
+          "app": "App",
+          "attempts": "Attempts",
+          "status": "Status",
+          "details": "Details"
+        },
+        "resendAll": "{count, plural, one {Resend # failed event} other {Resend # failed events}}",
+        "empty": "No deliveries yet",
+        "emptyHint": "Detections show here once they are sent.",
+        "none": {
+          "delivered": "No delivered events",
+          "waiting": "No waiting events",
+          "failed": "No failed events"
+        },
+        "open": "Details of {event}, {time}"
+      },
+      "delivery": {
+        "title": "Delivery",
+        "loading": "Loading the delivery",
+        "event": "Event",
+        "app": "App",
+        "found": "Time found",
+        "deliveredAt": "Time delivered",
+        "nextAttempt": "Next attempt",
+        "attempts": "Attempts",
+        "status": "Status",
+        "answer": "Last answer",
+        "eventId": "Event ID",
+        "body": "Event body",
+        "copy": "Copy the event body",
+        "again": "Send again"
       }
     },
     "assistant": {

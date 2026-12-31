@@ -17,11 +17,6 @@ import {
 } from '@/features/rasp/pages/threats/components/ranked-list';
 
 import {
-  SeverityChart,
-  SeverityChartSkeleton,
-} from '@/features/rasp/pages/threats/components/severity-chart';
-
-import {
   raspDetectionName,
   SEVERITY_FILL,
   threatChange,
@@ -31,6 +26,8 @@ import { TableSkeleton } from '@/components/table-skeleton';
 import { RaspEmptyState } from '@/features/rasp/components/rasp-states';
 import { useRaspOrganizationId } from '@/features/rasp/hooks/use-rasp-organization-id';
 import { PlatformCell } from '@/features/rasp/pages/apps/components/apps-cells';
+import { SeverityChart } from '@/features/rasp/pages/threats/components/severity-chart';
+import { StackedChartSkeleton } from '@/features/rasp/pages/threats/components/stacked-chart';
 import { ThreatCard } from '@/features/rasp/pages/threats/components/threat-card';
 import { raspReportPeriodOptions } from '@/features/rasp/queries/reports';
 import { formatRaspCompactCount, formatRaspCount } from '@/features/rasp/utils/format';
@@ -184,7 +181,7 @@ export function PeriodCards({ reportId }: Readonly<{ reportId: string }>) {
               title={akMT('rasp.threats.chart.title')}
               query={period}
               loadingLabel={loadingLabel}
-              skeleton={<SeverityChartSkeleton />}
+              skeleton={<StackedChartSkeleton />}
             >
               {(data) => (
                 <SeverityChart

@@ -1,46 +1,59 @@
 import { faker } from '@faker-js/faker';
 
 import type {
-  ApiRaspDeliveriesRow,
   ApiRaspDeliveryRow,
   ApiRaspIntegrationRow,
+  ApiRaspIntegrationSummary,
 } from '@irene/api/services/rasp';
 
-/** A sink that is delivering: active, with no failures and no last error. */
-export const buildRaspSink = (
+/** A webhook that takes every detection. */
+export const buildRaspWebhook = (
   overrides: Partial<ApiRaspIntegrationRow> = {}
 ): ApiRaspIntegrationRow => ({
   id: faker.string.uuid(),
-  kind: faker.helpers.arrayElement(['webhook', 'splunk', 'sentinel', 'slack']),
-  name: `${faker.company.buzzNoun()} relay`,
-  url: faker.internet.url(),
+  kind: 'webhook',
+  name: `${faker.company.buzzNoun()} ${faker.string.alphanumeric(4)}`,
+  url: `https://${faker.internet.domainName()}/hook`,
+  index: '',
   state: 'active',
+  status: 'active',
+  settingsRevision: 1,
+  appIds: [],
+  minSeverity: 'low',
+  includeIds: true,
   failures: 0,
   delivered: faker.number.int({ min: 1, max: 50_000 }),
-  lastError: '',
   lastAttemptAt: faker.date.recent().toISOString(),
+  lastErrorClass: '',
+  lastStatusCode: null,
+  failingSince: null,
+  createdAt: faker.date.past().toISOString(),
+  createdBy: 'ana@example.com',
+  pausedAt: null,
+  pausedBy: null,
   ...overrides,
 });
 
-/** A sink that paused itself after failing, with the error it last met. */
-export const buildRaspPausedSink = (
-  overrides: Partial<ApiRaspIntegrationRow> = {}
-): ApiRaspIntegrationRow =>
-  buildRaspSink({
-    state: 'paused',
-    failures: faker.number.int({ min: 1, max: 50 }),
-    lastError: `receiver_5xx: ${faker.lorem.words(3)}`,
+/** The organization's Splunk, taking every detection. */
+export const buildRaspSplunk = (overrides: Partial<ApiRaspIntegrationRow> = {}) =>
+  buildRaspWebhook({
+    kind: 'splunk',
+    name: 'Splunk',
+    url: 'https://splunk.example.com:8088/services/collector',
     ...overrides,
   });
 
-/** One row of a sink's outbox. */
+/** An event an integration accepted. */
 export const buildRaspDelivery = (
   overrides: Partial<ApiRaspDeliveryRow> = {}
 ): ApiRaspDeliveryRow => ({
   id: faker.string.uuid(),
   eventId: faker.number.int({ min: 1, max: 1_000_000 }),
+  deviceEventId: faker.string.hexadecimal({ length: 32, prefix: '' }),
+  detection: 'device.root',
+  appId: 'com.example.wallet',
   state: 'delivered',
-  attempts: faker.number.int({ min: 1, max: 6 }),
+  attempts: 1,
   nextAttemptAt: null,
   deliveredAt: faker.date.recent().toISOString(),
   lastErrorClass: '',
@@ -50,18 +63,26 @@ export const buildRaspDelivery = (
   ...overrides,
 });
 
-/** A page of a sink's outbox, with the count in every state. */
-export const buildRaspDeliveriesPage = (
-  overrides: Partial<ApiRaspDeliveriesRow> = {}
-): ApiRaspDeliveriesRow => ({
-  items: [buildRaspDelivery()],
-  nextCursor: null,
-  asOf: new Date().toISOString(),
-  counts: {
-    pending: faker.number.int({ min: 0, max: 20 }),
-    delivered: faker.number.int({ min: 1, max: 5000 }),
-    dead: faker.number.int({ min: 0, max: 20 }),
-    dropped: faker.number.int({ min: 0, max: 20 }),
-  },
-  ...overrides,
-});
+/** The last 24 hours of an integration: twelve steps, all empty but those given. */
+export const buildRaspIntegrationSummary = (
+  steps: Array<Partial<ApiRaspIntegrationSummary['slots'][number]>> = [{ delivered: 3 }]
+): ApiRaspIntegrationSummary => {
+  const slots = Array.from({ length: 12 }, (_, at) => ({
+    start: new Date(Date.UTC(2026, 11, 30, at * 2)).toISOString(),
+    delivered: 0,
+    waiting: 0,
+    failed: 0,
+    ...steps[at],
+  }));
+
+  const sum = (status: 'delivered' | 'waiting' | 'failed') =>
+    slots.reduce((total, slot) => total + slot[status], 0);
+
+  return {
+    delivered: sum('delivered'),
+    waiting: sum('waiting'),
+    failed: sum('failed'),
+    lastDeliveredAt: sum('delivered') > 0 ? faker.date.recent().toISOString() : null,
+    slots,
+  };
+};

@@ -365,16 +365,21 @@ tabs. Every scenario needs an organization with `features.rasp`.
 
 ## RASP integrations
 
-The Integrations section of `/dashboard/rasp`: the sinks
-events go to. Reports has its own page, `/dashboard/rasp/reports`.
-Every scenario needs an organization with `features.rasp`.
+The Integrations page of `/dashboard/rasp/integrations`, the webhooks under
+`/webhooks`, and a page for Splunk and for each webhook. Every scenario needs an
+organization with `features.rasp`.
 
-| Scenario                                | How to get there                                         | Expected                                                                                     |
-| --------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Writing sinks needs `integration:write` | A member without it, `/dashboard/rasp/integrations`      | No "Add a sink" action or form, no Resume and no Delete on any row; Delivery log still opens |
-| A paused sink resumes                   | A sink that paused itself after failing, Resume          | Its state reads Connected and its failures 0                                                 |
-| The egress wall's refusal is quoted     | Add a sink whose endpoint host the tenant does not allow | The form says `reason — sentence` as rasp-api sent it, and the sink is not listed            |
-| The delivery log counts every state     | Delivery log on any sink, then the dead filter           | Four counts, zero included; the rows are read with `state=dead`                              |
+| Scenario                         | How to get there                                          | Expected                                                                                           |
+| -------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Changes need `integration:write` | A member without it                                       | Pages, deliveries and the sample open; no Connect, Add, Edit, test, menu or Resend                 |
+| A refused token connects nothing | Connect Splunk with a wrong token, Save and proceed       | Step 1 stays, "Splunk refused the token (403)"; nothing is listed as connected                     |
+| Back and Cancel save nothing     | Connect Splunk, reach step 2, then Back or Cancel         | Back keeps what was typed; Cancel closes, and Splunk is not connected                              |
+| A secret is shown once           | Add webhook, or Rotate secret                             | The secret, with Copy; Escape and a click outside keep the panel; after Done it is nowhere         |
+| The token is asked for again     | Edit Splunk, change the address only                      | "Enter the token again, because the address changed"; with the same address an empty token is kept |
+| A failing integration says why   | A receiver that answers 503 to every event                | Failing, since when, "Answered 503", and View failed opens Deliveries with Failed chosen           |
+| A pause can be taken back        | Menu, Pause, then Undo within six seconds                 | Paused with who and when, then active again; no test event can be sent while paused                |
+| Failed events are sent again     | Deliveries, Resend failed events, with more than one page | Every failed event is waiting again, not only those of the page                                    |
+| An old integration stays listed  | An organization with a Slack or Kafka integration         | It is under "Added in the old console", where it can be paused and deleted                         |
 
 ## RASP reports
 

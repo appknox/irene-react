@@ -50,8 +50,11 @@ export { RaspInstallsPage } from './pages/installs';
 export { RaspQuarantinePage } from './pages/quarantine';
 export { RaspHealthPage } from './pages/health';
 
-export { RaspIntegrationsLayout } from './pages/integrations';
-export { RaspSinksPage } from './pages/integrations/sinks';
+export { RaspIntegrationsPage } from './pages/integrations';
+export { raspIntegrationSearch } from './pages/integrations/search';
+export { RaspSplunkPage } from './pages/integrations/splunk';
+export { RaspWebhooksPage } from './pages/integrations/webhooks';
+export { RaspWebhookPage } from './pages/integrations/webhook';
 export { RaspReportsPage } from './pages/reports';
 export { RaspReportPage } from './pages/reports/report';
 export { RaspAssistantPage } from './pages/assistant';

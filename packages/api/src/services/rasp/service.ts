@@ -4,6 +4,7 @@ import { apiRequest } from '@irene/api/request';
 
 import { isAssistantAnswer, RaspAssistantContractError } from './assistant';
 import { RaspEndpoints } from './endpoints';
+import type { RaspDeliveryStatus } from './integrations';
 
 import type {
   ApiRaspThreatChart,
@@ -37,6 +38,7 @@ import type {
   ApiRaspCursorPage,
   ApiRaspDefaultPolicy,
   ApiRaspDeliveriesRow,
+  ApiRaspDeliveryDetails,
   ApiRaspEvalCaseDetail,
   ApiRaspEvalCaseRow,
   ApiRaspEvalCompareRow,
@@ -51,8 +53,12 @@ import type {
   ApiRaspHealthRow,
   ApiRaspInstallRow,
   ApiRaspInstallsRequest,
+  ApiRaspIntegrationPatch,
   ApiRaspIntegrationRequest,
   ApiRaspIntegrationRow,
+  ApiRaspIntegrationSample,
+  ApiRaspIntegrationSummary,
+  ApiRaspIntegrationTest,
   ApiRaspLicenceGrantRequest,
   ApiRaspLicenceKeyStatus,
   ApiRaspLicenceRow,
@@ -77,6 +83,7 @@ import type {
   ApiRaspSdkIntegrationRow,
   ApiRaspSdkPublicBundle,
   ApiRaspSearchResult,
+  ApiRaspSplunkCheck,
   ApiRaspTenantReadiness,
   ApiRaspThreatRow,
   ApiRaspWindow,
@@ -923,31 +930,93 @@ export default class RaspService {
    * Adds an integration.
    *
    * @param organizationId - The organization whose console it is.
-   * @param body - Its kind, name, URL and signing secret.
-   * @returns The integration.
+   * @param body - Its kind, name, address, secret and filters.
+   * @returns The integration, and the signing secret when one was made. No later answer holds it.
    */
   public static readonly createIntegration = (
     organizationId: number | string,
     body: ApiRaspIntegrationRequest
   ) =>
-    apiRequest.post<{ integration: ApiRaspIntegrationRow }>(
+    apiRequest.post<{ integration: ApiRaspIntegrationRow; secret?: string }>(
       RaspEndpoints.integrations(organizationId),
       body
     );
 
   /**
-   * Resumes an integration that paused itself after failing.
+   * Asks Splunk whether it takes a token. Nothing is saved.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param body - Splunk's address and the token.
+   * @returns Whether it does, and how it answered.
+   */
+  public static readonly checkSplunk = (
+    organizationId: number | string,
+    body: { url: string; token: string }
+  ) => apiRequest.post<ApiRaspSplunkCheck>(RaspEndpoints.splunkCheck(organizationId), body);
+
+  /**
+   * Changes an integration. It is refused when someone else changed it meanwhile.
    *
    * @param organizationId - The organization whose console it is.
    * @param integrationId - The integration.
+   * @param body - What changes, and the revision the change was made on.
    * @returns The integration.
    */
-  public static readonly resumeIntegration = (
+  public static readonly updateIntegration = (
+    organizationId: number | string,
+    integrationId: string,
+    body: ApiRaspIntegrationPatch
+  ) =>
+    apiRequest.patch<{ integration: ApiRaspIntegrationRow }>(
+      RaspEndpoints.integration(organizationId, integrationId),
+      body
+    );
+
+  /**
+   * Pauses an integration, or resumes it.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   * @param action - What to do.
+   * @returns The integration.
+   */
+  public static readonly actOnIntegration = (
+    organizationId: number | string,
+    integrationId: string,
+    action: 'pause' | 'resume'
+  ) =>
+    apiRequest.post<{ integration: ApiRaspIntegrationRow }>(
+      RaspEndpoints.integrationAction(organizationId, integrationId, action)
+    );
+
+  /**
+   * Sends an integration a test event, once.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   * @returns How the receiver answered.
+   */
+  public static readonly testIntegration = (
     organizationId: number | string,
     integrationId: string
   ) =>
-    apiRequest.post<{ integration: ApiRaspIntegrationRow }>(
-      RaspEndpoints.integrationResume(organizationId, integrationId)
+    apiRequest.post<ApiRaspIntegrationTest>(
+      RaspEndpoints.integrationAction(organizationId, integrationId, 'test')
+    );
+
+  /**
+   * Gives a webhook a new signing secret. The old one stops working.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   * @returns The integration and the secret. No later answer holds it.
+   */
+  public static readonly rotateIntegrationSecret = (
+    organizationId: number | string,
+    integrationId: string
+  ) =>
+    apiRequest.post<{ integration: ApiRaspIntegrationRow; secret: string }>(
+      RaspEndpoints.integrationAction(organizationId, integrationId, 'rotate-secret')
     );
 
   /**
@@ -962,25 +1031,107 @@ export default class RaspService {
   ) => apiRequest.delete<{ ok: boolean }>(RaspEndpoints.integration(organizationId, integrationId));
 
   /**
-   * Fetches a page of an integration's outbox.
+   * Fetches what became of an integration's events in the last 24 hours.
    *
    * @param organizationId - The organization whose console it is.
    * @param integrationId - The integration.
-   * @param state - The delivery state to narrow to, or every state when empty.
-   * @param limit - The page size.
-   * @param cursor - Where the page starts.
-   * @returns The deliveries, the count in each state and the next cursor.
+   * @returns The counts, and each count in steps of two hours.
+   */
+  public static readonly getIntegrationSummary = (
+    organizationId: number | string,
+    integrationId: string
+  ) =>
+    apiRequest.get<ApiRaspIntegrationSummary>(
+      RaspEndpoints.integrationSummary(organizationId, integrationId)
+    );
+
+  /**
+   * Fetches a made-up event as an integration would get it.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   * @returns The headers and the body.
+   */
+  public static readonly getIntegrationSample = (
+    organizationId: number | string,
+    integrationId: string
+  ) =>
+    apiRequest.get<ApiRaspIntegrationSample>(
+      RaspEndpoints.integrationSample(organizationId, integrationId)
+    );
+
+  /**
+   * Fetches a page of an integration's deliveries, newest first.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   * @param page.status - The status to narrow to, every one without it.
+   * @param page.limit - The page size.
+   * @param page.offset - How many deliveries come before the page.
+   * @returns The deliveries, and the count in each state whatever the status asked for.
    */
   public static readonly getDeliveries = (
     organizationId: number | string,
     integrationId: string,
-    state = '',
-    limit = 50,
-    cursor = ''
+    { status, limit, offset }: { status?: RaspDeliveryStatus; limit: number; offset: number }
   ) =>
     apiRequest.get<ApiRaspDeliveriesRow>(
       RaspEndpoints.integrationDeliveries(organizationId, integrationId),
-      { params: _withoutEmpty({ state, limit, cursor }) }
+      {
+        params: _withoutEmpty({
+          state: status === 'waiting' ? 'pending' : status,
+          limit,
+          offset,
+        }),
+      }
+    );
+
+  /**
+   * Fetches one delivery.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   * @param deliveryId - The delivery.
+   * @returns The delivery, and the event as it is sent.
+   */
+  public static readonly getDelivery = (
+    organizationId: number | string,
+    integrationId: string,
+    deliveryId: string
+  ) =>
+    apiRequest.get<ApiRaspDeliveryDetails>(
+      RaspEndpoints.integrationDelivery(organizationId, integrationId, deliveryId)
+    );
+
+  /**
+   * Sends one failed event again.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   * @param deliveryId - Its delivery.
+   */
+  public static readonly resendDelivery = (
+    organizationId: number | string,
+    integrationId: string,
+    deliveryId: string
+  ) =>
+    apiRequest.post<unknown>(
+      RaspEndpoints.integrationReplay(organizationId, integrationId, deliveryId)
+    );
+
+  /**
+   * Sends every failed event of an integration again, as far as its queue has room.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param integrationId - The integration.
+   * @returns How many will be sent.
+   */
+  public static readonly resendFailedDeliveries = (
+    organizationId: number | string,
+    integrationId: string
+  ) =>
+    apiRequest.post<{ count: number }>(
+      RaspEndpoints.integrationAction(organizationId, integrationId, 'resend-failed')
     );
 
   /**

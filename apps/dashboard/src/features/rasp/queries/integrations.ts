@@ -1,51 +1,68 @@
-import { queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
-import { RaspService } from '@irene/api/services/rasp';
+import { RaspService, type RaspDeliveryStatus } from '@irene/api/services/rasp';
 import { raspKeys } from '@/features/rasp/queries/keys';
 
-/** How often the sinks and an open delivery log are read again, as the console it replaces did. */
-const SINK_REFRESH_MS = 10_000;
+/** How often the integrations and what they delivered are read again. */
+const REFRESH_MS = 10_000;
 
-/** The cache keys of the Integrations section, beneath the organization's RASP root. */
-export const raspIntegrationsKeys = {
-  sinks: (organizationId: string) => [...raspKeys.all(organizationId), 'integrations'] as const,
-  deliveries: (organizationId: string, integrationId: string, state: string) =>
-    [...raspIntegrationsKeys.sinks(organizationId), integrationId, 'deliveries', state] as const,
-};
+/** The cache key every read of the integrations sits beneath, which refreshes them all. */
+export const raspIntegrationsKey = (organizationId: string) =>
+  [...raspKeys.all(organizationId), 'integrations'] as const;
 
-/**
- * Builds the query for where events go besides the console, each sink with its
- * state, counts and last error. It is read again every 10 seconds.
- *
- * @param organizationId - The organization whose console it is.
- * @returns Query options resolving to the sinks.
- */
-export const raspSinksOptions = (organizationId: string) =>
+/** The cache key of what one integration delivered. */
+const deliveredKey = (organizationId: string, integrationId: string) =>
+  [...raspIntegrationsKey(organizationId), 'one', integrationId] as const;
+
+/** Builds the query for every integration, with its settings and its status. */
+export const raspIntegrationsOptions = (organizationId: string) =>
   queryOptions({
-    queryKey: raspIntegrationsKeys.sinks(organizationId),
+    queryKey: [...raspIntegrationsKey(organizationId), 'list'],
     queryFn: async () => (await RaspService.getIntegrations(organizationId)).integrations,
     enabled: Boolean(organizationId),
-    refetchInterval: SINK_REFRESH_MS,
+    refetchInterval: REFRESH_MS,
   });
 
-/**
- * Builds the query for the first page of one sink's outbox, narrowed to a
- * delivery state, with the count in every state. It is read again every 10
- * seconds while the log is open.
- *
- * @param organizationId - The organization whose console it is.
- * @param integrationId - The sink.
- * @param state - The delivery state to narrow to; empty for every state.
- * @returns Query options resolving to the deliveries and the counts.
- */
+/** Builds the query for an integration's last 24 hours. */
+export const raspIntegrationSummaryOptions = (organizationId: string, integrationId: string) =>
+  queryOptions({
+    queryKey: [...deliveredKey(organizationId, integrationId), 'summary'],
+    queryFn: () => RaspService.getIntegrationSummary(organizationId, integrationId),
+    enabled: Boolean(organizationId),
+    refetchInterval: REFRESH_MS,
+  });
+
+/** Builds the query for a made-up event as an integration gets it. */
+export const raspIntegrationSampleOptions = (organizationId: string, integrationId: string) =>
+  queryOptions({
+    queryKey: [...deliveredKey(organizationId, integrationId), 'sample'],
+    queryFn: () => RaspService.getIntegrationSample(organizationId, integrationId),
+    enabled: Boolean(organizationId),
+  });
+
+/** Builds the query for a page of an integration's deliveries. */
 export const raspDeliveriesOptions = (
   organizationId: string,
   integrationId: string,
-  state: string
+  page: { status?: RaspDeliveryStatus; limit: number; offset: number }
 ) =>
   queryOptions({
-    queryKey: raspIntegrationsKeys.deliveries(organizationId, integrationId, state),
-    queryFn: () => RaspService.getDeliveries(organizationId, integrationId, state),
-    enabled: Boolean(organizationId && integrationId),
-    refetchInterval: SINK_REFRESH_MS,
+    queryKey: [...deliveredKey(organizationId, integrationId), 'deliveries', page],
+    queryFn: () => RaspService.getDeliveries(organizationId, integrationId, page),
+    enabled: Boolean(organizationId),
+    refetchInterval: REFRESH_MS,
+    placeholderData: keepPreviousData,
+  });
+
+/** Builds the query for one delivery, with the event as it is sent. */
+export const raspDeliveryOptions = (
+  organizationId: string,
+  integrationId: string,
+  deliveryId: string
+) =>
+  queryOptions({
+    queryKey: [...deliveredKey(organizationId, integrationId), 'delivery', deliveryId],
+    queryFn: () => RaspService.getDelivery(organizationId, integrationId, deliveryId),
+    enabled: Boolean(organizationId),
+    refetchInterval: REFRESH_MS,
   });

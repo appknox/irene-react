@@ -1,7 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { RaspSinksPage } from '@/features/rasp';
 
-/* Integrations opens on its sinks. */
+import { akMT } from '@irene/translations/intl';
+import { RaspIntegrationsPage } from '@/features/rasp';
+
+/* Splunk and the webhooks, a card each. */
 export const Route = createFileRoute('/_authenticated/dashboard_/rasp/integrations/')({
-  component: RaspSinksPage,
+  staticData: { pageTitle: () => akMT('rasp.integrations.title') },
+  component: RaspIntegrationsPage,
 });

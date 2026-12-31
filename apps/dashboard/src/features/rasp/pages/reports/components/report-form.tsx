@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useId, useState, type FormEvent } from 'react';
 
 import {
   RaspService,
@@ -20,22 +20,17 @@ import { AkAlert, AkAlertDescription } from '@irene/ui/ak-alert';
 import { AkButton } from '@irene/ui/ak-button';
 import { AkInput } from '@irene/ui/ak-input';
 import { AkLabel } from '@irene/ui/ak-label';
-import { AkTypography } from '@irene/ui/ak-typography';
 import { akNotify } from '@irene/ui/notify';
 
 import { useRaspOrganizationId } from '@/features/rasp/hooks/use-rasp-organization-id';
-import { raspAppsOptions } from '@/features/rasp/queries/common';
 import { raspReportsKey } from '@/features/rasp/queries/reports';
 import { raspRefusalText, readRaspRefusal } from '@/features/rasp/utils/refusal';
 
 import { addRecipients, isFullAddress, LONGEST_NAME, MOST_RECIPIENTS } from '../utils';
-import { Choice } from './choice';
+import { AppsChoice } from './apps-choice';
+import { FieldLine } from './field-line';
 import { RecipientsInput } from './recipients-input';
 import { ScheduleFields } from './schedule-fields';
-
-/** What the Apps field reads for every app, and for a choice of several it cannot make itself. */
-const ALL_APPS = 'all';
-const CURRENT_APPS = 'current';
 
 /** A new report: every app, each Monday at eight where the member is. */
 const newReport = (): ApiRaspReportRequest => ({
@@ -76,61 +71,6 @@ function checkReport({ name, recipients }: ApiRaspReportRequest): FormErrors {
 
   return errors;
 }
-
-/** The Apps field: every app, or one. */
-function AppsChoice({
-  appIds,
-  initial,
-  onChange,
-}: Readonly<{ appIds: string[]; initial: string[]; onChange: (appIds: string[]) => void }>) {
-  const apps = useQuery(raspAppsOptions(useRaspOrganizationId()));
-
-  const listed =
-    apps.data?.map(({ appId, name }) => ({ value: appId, label: name ?? appId })) ?? [];
-
-  const [chosen] = appIds;
-
-  /* An app the list does not hold, or not yet, is still the one the report covers. */
-  const isUnlisted = appIds.length === 1 && !listed.some(({ value }) => value === chosen);
-
-  return (
-    <Choice
-      label={akMT('rasp.reports.form.apps')}
-      value={appIds.length > 1 ? CURRENT_APPS : (chosen ?? ALL_APPS)}
-      options={[
-        { value: ALL_APPS, label: akMT('rasp.reports.allApps') },
-        ...(initial.length > 1
-          ? [
-              {
-                value: CURRENT_APPS,
-                label: akMT('rasp.reports.form.currentApps', { count: initial.length }),
-              },
-            ]
-          : []),
-        ...(isUnlisted ? [{ value: chosen, label: chosen }] : []),
-        ...listed,
-      ]}
-      onChange={(value) => {
-        if (value === CURRENT_APPS) {
-          onChange(initial);
-        } else {
-          onChange(value === ALL_APPS ? [] : [value]);
-        }
-      }}
-    />
-  );
-}
-
-/** A line under a field: what is wrong with it, or how to fill it in. */
-const FieldLine = ({
-  id,
-  error,
-  hint,
-}: Readonly<{ id: string; error?: ReactNode; hint?: ReactNode }>) => (
-  <AkTypography id={id} variant="body2" color={error ? 'error' : 'textSecondary'} breakWord>
-    {error ?? hint}
-  </AkTypography>
-);
 
 /** Props for `ReportForm`. */
 interface ReportFormProps {

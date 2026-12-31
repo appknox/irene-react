@@ -2,11 +2,9 @@ import dayjs from 'dayjs';
 import { describe, expect, it } from 'vitest';
 
 import { akMT } from '@irene/translations/intl';
-import { buildRaspThreatBucket } from '@tests/factories/rasp-threats';
 
 import {
   axisTop,
-  bucketTotal,
   describeBucket,
   describeEvidence,
   osName,
@@ -73,12 +71,6 @@ describe('axisTop', () => {
   ])('puts %i under %i', (tallest, top) => {
     expect(axisTop(tallest)).toBe(top);
   });
-});
-
-it('adds a bar up from its severities', () => {
-  const bucket = buildRaspThreatBucket({ critical: 1, high: 2, medium: 3, low: 4 });
-
-  expect(bucketTotal(bucket)).toBe(10);
 });
 
 it('reads evidence as words, nested values as JSON', () => {
