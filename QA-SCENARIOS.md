@@ -375,9 +375,23 @@ Every scenario needs an organization with `features.rasp`.
 | A paused sink resumes                   | A sink that paused itself after failing, Resume          | Its state reads Connected and its failures 0                                                 |
 | The egress wall's refusal is quoted     | Add a sink whose endpoint host the tenant does not allow | The form says `reason — sentence` as rasp-api sent it, and the sink is not listed            |
 | The delivery log counts every state     | Delivery log on any sink, then the dead filter           | Four counts, zero included; the rows are read with `state=dead`                              |
-| A report downloads with the session     | Reports, Render now                                      | A CSV is saved; the request carries the Authorization header; Last sent moves to now         |
-| A PDF report is refused, not faked      | A report scheduled in pdf, Render now                    | A notification reading `pdf_renderer_not_built — csv only in v1`                             |
-| Scheduling needs `policy:write`         | A member without it, Reports                             | Render now on every row; no Schedule action, form or Delete                                  |
+
+## RASP reports
+
+The Reports page of `/dashboard/rasp/reports`, and the page of one report.
+Every scenario needs an organization with `features.rasp`. rasp-api emails no
+report yet, and both pages say so.
+
+| Scenario                      | How to get there                                                      | Expected                                                                       |
+| ----------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| A new report opens            | Schedule report, fill in the form                                     | Its own page, with the latest period that ended                                |
+| The time zone is the member's | Schedule report on a computer set to another zone                     | The Time label names that zone; an edited report keeps the zone it has         |
+| A pasted list of addresses    | Paste addresses split by spaces, commas or semicolons into Recipients | One chip each, repeats dropped                                                 |
+| A name that is taken          | Schedule a second report under the name of the first, in capitals     | "A report with this name already exists" under Name; nothing filled in is lost |
+| Two people edit one report    | Open Edit in two windows, save both                                   | The second says that someone else changed the report                           |
+| A deleted report comes back   | Delete report, then Undo within six seconds                           | The report is listed again with its schedule                                   |
+| A download changes nothing    | Open a report, Download CSV                                           | A CSV named after the report; the request carries the Authorization header     |
+| Changes need `policy:write`   | A member without it                                                   | Reports open and download; no Schedule, Edit or menu                           |
 
 ## RASP assistant
 

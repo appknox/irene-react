@@ -36,7 +36,7 @@ describe('buildRaspNavItems', () => {
         to: '/dashboard/rasp/policy',
       },
       {
-        label: akMT('rasp.integrations.reports.title'),
+        label: akMT('rasp.reports.title'),
         icon: 'material-symbols:description',
         to: '/dashboard/rasp/reports',
       },
@@ -126,7 +126,7 @@ describe('RaspLayout', () => {
     mockRaspIntegrationsSection();
 
     const { router } = await renderAtRoute(RASP_APPS);
-    const reports = akMT('rasp.integrations.reports.title');
+    const reports = akMT('rasp.reports.title');
 
     await userEvent.click(await screen.findByRole('link', { name: reports }));
 

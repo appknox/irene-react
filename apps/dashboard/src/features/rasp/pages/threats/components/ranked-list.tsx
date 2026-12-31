@@ -4,13 +4,37 @@ import { AkSkeleton } from '@irene/ui/ak-skeleton';
 import { cn } from '@irene/ui/cn';
 import { formatRaspCompactCount, formatRaspCount } from '@/features/rasp/utils/format';
 
-/** One row of a ranking, which leads to what it counts. */
+/** One row of a ranking, which leads to what it counts when it has a link. */
 export interface RankedRow {
   id: string;
   name: string;
   count: number;
   fill: string;
-  link: Pick<LinkOptions, 'to' | 'params' | 'search'>;
+  link?: Pick<LinkOptions, 'to' | 'params' | 'search'>;
+}
+
+/** A row's name, count and bar. */
+function RankedBar({ row, most }: Readonly<{ row: RankedRow; most: number }>) {
+  const { name, count, fill } = row;
+
+  return (
+    <>
+      <span className="flex justify-between gap-3">
+        <span className="truncate" title={name}>
+          {name}
+        </span>
+
+        <span title={formatRaspCount(count)}>{formatRaspCompactCount(count)}</span>
+      </span>
+
+      <span aria-hidden className="block h-4.5 overflow-hidden rounded-sm bg-divider">
+        <span
+          className={cn('block h-full rounded-sm', fill)}
+          style={{ width: `${(count / most) * 100}%` }}
+        />
+      </span>
+    </>
+  );
 }
 
 /**
@@ -23,28 +47,21 @@ export function RankedList({ rows }: Readonly<{ rows: RankedRow[] }>) {
 
   return (
     <ol className="flex flex-col gap-3 p-4">
-      {rows.map(({ id, name, count, fill, link }) => (
-        <li key={id}>
-          <Link
-            {...link}
-            className="flex flex-col gap-1 rounded-sm hover:bg-hover-light"
-            data-test-rasp-ranked-row
-          >
-            <span className="flex justify-between gap-3">
-              <span className="truncate" title={name}>
-                {name}
-              </span>
-
-              <span title={formatRaspCount(count)}>{formatRaspCompactCount(count)}</span>
-            </span>
-
-            <span aria-hidden className="block h-4.5 overflow-hidden rounded-sm bg-divider">
-              <span
-                className={cn('block h-full rounded-sm', fill)}
-                style={{ width: `${(count / most) * 100}%` }}
-              />
-            </span>
-          </Link>
+      {rows.map((row) => (
+        <li key={row.id}>
+          {row.link ? (
+            <Link
+              {...row.link}
+              className="flex flex-col gap-1 rounded-sm hover:bg-hover-light"
+              data-test-rasp-ranked-row
+            >
+              <RankedBar row={row} most={most} />
+            </Link>
+          ) : (
+            <div className="flex flex-col gap-1" data-test-rasp-ranked-row>
+              <RankedBar row={row} most={most} />
+            </div>
+          )}
         </li>
       ))}
     </ol>

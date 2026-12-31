@@ -11,7 +11,6 @@ export const raspIntegrationsKeys = {
   sinks: (organizationId: string) => [...raspKeys.all(organizationId), 'integrations'] as const,
   deliveries: (organizationId: string, integrationId: string, state: string) =>
     [...raspIntegrationsKeys.sinks(organizationId), integrationId, 'deliveries', state] as const,
-  reports: (organizationId: string) => [...raspKeys.all(organizationId), 'reports'] as const,
 };
 
 /**
@@ -49,17 +48,4 @@ export const raspDeliveriesOptions = (
     queryFn: () => RaspService.getDeliveries(organizationId, integrationId, state),
     enabled: Boolean(organizationId && integrationId),
     refetchInterval: SINK_REFRESH_MS,
-  });
-
-/**
- * Builds the query for the scheduled reports.
- *
- * @param organizationId - The organization whose console it is.
- * @returns Query options resolving to the reports.
- */
-export const raspReportsOptions = (organizationId: string) =>
-  queryOptions({
-    queryKey: raspIntegrationsKeys.reports(organizationId),
-    queryFn: async () => (await RaspService.getReports(organizationId)).reports,
-    enabled: Boolean(organizationId),
   });

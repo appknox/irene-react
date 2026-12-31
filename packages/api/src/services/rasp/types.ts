@@ -1,4 +1,6 @@
 import type { RaspBuildStatus } from './builds';
+import type { RaspReportCadence, RaspReportMonthDay } from './reports';
+import type { ApiRaspThreatBucket, ApiRaspTopDetection } from './threat-center';
 
 /**
  * The shapes the RASP console reads and sends, as rasp-api serves them under
@@ -439,23 +441,57 @@ export interface ApiRaspRiskPage {
   note: string;
 }
 
-export interface ApiRaspReportRow {
-  id: string;
-  name: string;
-  appIds: string[];
-  platforms: string[];
-  cadence: string;
-  recipients: string[];
-  format: string;
-  lastSentAt: string | null;
-}
-
+/** What a member chooses for a report. `weekday` counts from Monday as 0. */
 export interface ApiRaspReportRequest {
   name: string;
-  appIds?: string[];
-  cadence: string;
+  /** The package names it covers; empty for every app. */
+  appIds: string[];
+  cadence: RaspReportCadence;
+  weekday: number;
+  monthDay: RaspReportMonthDay;
+  hour: number;
+  timezone: string;
   recipients: string[];
-  format: string;
+}
+
+/** What changes in a report, and the revision the change was made on. */
+export type ApiRaspReportPatch = Partial<ApiRaspReportRequest> & { revision: number };
+
+export interface ApiRaspReportRow extends ApiRaspReportRequest {
+  id: string;
+  revision: number;
+  paused: boolean;
+}
+
+/** The figures of a period, or of one app in it. The share is null without detections. */
+export interface ApiRaspReportTotals {
+  detections: number;
+  devicesAffected: number;
+  blocked: number;
+  blockedShare: number | null;
+}
+
+/** The first and the last day of a period, both part of it, in the report's time zone. */
+interface ApiRaspReportDays {
+  firstDay: string;
+  lastDay: string;
+}
+
+export interface ApiRaspReportApp extends ApiRaspReportTotals {
+  appId: string;
+  platform: string;
+  topDetection: string | null;
+}
+
+/** What a report says about one period. */
+export interface ApiRaspReportPeriod extends ApiRaspReportTotals, ApiRaspReportDays {
+  timezone: string;
+  cadence: RaspReportCadence;
+  /** The period before, null when RASP was not in use for all of it. */
+  previous: (ApiRaspReportTotals & ApiRaspReportDays) | null;
+  buckets: ApiRaspThreatBucket[];
+  topDetections: ApiRaspTopDetection[];
+  apps: ApiRaspReportApp[];
 }
 
 export interface ApiRaspIntegrationRow {

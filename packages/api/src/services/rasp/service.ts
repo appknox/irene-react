@@ -68,6 +68,8 @@ import type {
   ApiRaspProtectionMode,
   ApiRaspQuarantineRow,
   ApiRaspQuarantineSummary,
+  ApiRaspReportPatch,
+  ApiRaspReportPeriod,
   ApiRaspReportRequest,
   ApiRaspReportRow,
   ApiRaspRiskPage,
@@ -806,23 +808,64 @@ export default class RaspService {
     apiRequest.get<{ reports: ApiRaspReportRow[] }>(RaspEndpoints.reports(organizationId));
 
   /**
+   * Fetches one report.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param reportId - The report.
+   * @returns The report.
+   */
+  public static readonly getReport = (organizationId: number | string, reportId: string) =>
+    apiRequest.get<{ report: ApiRaspReportRow }>(RaspEndpoints.report(organizationId, reportId));
+
+  /**
    * Schedules a report.
    *
    * @param organizationId - The organization whose console it is.
-   * @param body - Its name, apps, cadence, recipients and format.
-   * @returns The report's id and name.
+   * @param body - Its name, apps, schedule and recipients.
+   * @returns The report.
    */
   public static readonly createReport = (
     organizationId: number | string,
     body: ApiRaspReportRequest
+  ) => apiRequest.post<{ report: ApiRaspReportRow }>(RaspEndpoints.reports(organizationId), body);
+
+  /**
+   * Changes a report. It is refused when someone else changed it meanwhile.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param reportId - The report.
+   * @param body - What changes, and the revision the change was made on.
+   * @returns The report.
+   */
+  public static readonly updateReport = (
+    organizationId: number | string,
+    reportId: string,
+    body: ApiRaspReportPatch
   ) =>
-    apiRequest.post<{ report: { id: string; name: string } }>(
-      RaspEndpoints.reports(organizationId),
+    apiRequest.patch<{ report: ApiRaspReportRow }>(
+      RaspEndpoints.report(organizationId, reportId),
       body
     );
 
   /**
-   * Removes a scheduled report.
+   * Pauses a report, resumes it, or brings a deleted one back.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param reportId - The report.
+   * @param action - What to do.
+   * @returns The report.
+   */
+  public static readonly actOnReport = (
+    organizationId: number | string,
+    reportId: string,
+    action: 'pause' | 'resume' | 'restore'
+  ) =>
+    apiRequest.post<{ report: ApiRaspReportRow }>(
+      RaspEndpoints.reportAction(organizationId, reportId, action)
+    );
+
+  /**
+   * Deletes a report, which can be brought back for 30 days.
    *
    * @param organizationId - The organization whose console it is.
    * @param reportId - The report.
@@ -831,7 +874,17 @@ export default class RaspService {
     apiRequest.delete<{ ok: boolean }>(RaspEndpoints.report(organizationId, reportId));
 
   /**
-   * Renders a scheduled report now, as a file, and marks it sent.
+   * Fetches what a report says about the latest period that ended.
+   *
+   * @param organizationId - The organization whose console it is.
+   * @param reportId - The report.
+   * @returns The period and its figures.
+   */
+  public static readonly getReportPeriod = (organizationId: number | string, reportId: string) =>
+    apiRequest.get<ApiRaspReportPeriod>(RaspEndpoints.reportPeriod(organizationId, reportId));
+
+  /**
+   * Fetches the latest period of a report as a CSV file.
    *
    * Read through the client rather than linked, since mycroft takes the
    * member's credential from a header an anchor cannot send. A refusal
@@ -840,14 +893,14 @@ export default class RaspService {
    *
    * @param organizationId - The organization whose console it is.
    * @param reportId - The report.
-   * @returns The rendered file.
+   * @returns The file.
    */
-  public static readonly renderReport = async (
+  public static readonly downloadReport = async (
     organizationId: number | string,
     reportId: string
   ) => {
     try {
-      return await apiRequest.get<Blob>(RaspEndpoints.reportRender(organizationId, reportId), {
+      return await apiRequest.get<Blob>(RaspEndpoints.reportDownload(organizationId, reportId), {
         responseType: 'blob',
       });
     } catch (error) {

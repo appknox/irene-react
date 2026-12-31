@@ -147,9 +147,20 @@ export const RaspEndpoints = {
   report: (organizationId: number | string, reportId: string) =>
     consolePath(organizationId, 'reports', reportId),
 
-  /** One report rendered as a file. */
-  reportRender: (organizationId: number | string, reportId: string) =>
-    consolePath(organizationId, 'reports', reportId, 'render'),
+  /** POST pauses a report, resumes it, or brings a deleted one back. */
+  reportAction: (
+    organizationId: number | string,
+    reportId: string,
+    action: 'pause' | 'resume' | 'restore'
+  ) => consolePath(organizationId, 'reports', reportId, action),
+
+  /** What a report says about the latest period that ended. */
+  reportPeriod: (organizationId: number | string, reportId: string) =>
+    consolePath(organizationId, 'reports', reportId, 'periods', 'latest'),
+
+  /** The same period as a file. */
+  reportDownload: (organizationId: number | string, reportId: string) =>
+    consolePath(organizationId, 'reports', reportId, 'periods', 'latest', 'download'),
 
   /** Where events go besides the console; POST adds one. */
   integrations: (organizationId: number | string) => consolePath(organizationId, 'integrations'),

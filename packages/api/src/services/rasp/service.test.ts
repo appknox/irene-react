@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { RaspEndpoints, RaspService } from '@irene/api/services/rasp';
+import { RaspEndpoints, RaspService, type ApiRaspReportRequest } from '@irene/api/services/rasp';
 import { getApiErrorPayload } from '@irene/api/utils/errors';
 import { buildRaspAppRow, buildRaspAssistantAnswer, buildRaspBuildRow } from '@tests/factories';
 import { buildAPITestURL, server } from '@tests/server';
@@ -60,6 +60,18 @@ afterEach(() => {
   captured = [];
 });
 
+/** A report every Monday at eight, about every app. */
+const WEEKLY_REPORT: ApiRaspReportRequest = {
+  name: 'Weekly',
+  appIds: [],
+  cadence: 'weekly',
+  weekday: 0,
+  monthDay: '1',
+  hour: 8,
+  timezone: 'Asia/Kolkata',
+  recipients: ['soc@example.com'],
+};
+
 describe('RaspEndpoints', () => {
   it('nests every console path under the organization in the URL', () => {
     expect(RaspEndpoints.apps(organizationId)).toBe(consolePath('apps'));
@@ -84,7 +96,7 @@ describe('RaspEndpoints', () => {
   });
 
   it.each([
-    ['reportRender', RaspEndpoints.reportRender, 'reports/7/render'],
+    ['reportDownload', RaspEndpoints.reportDownload, 'reports/7/periods/latest/download'],
     ['buildArtefact', RaspEndpoints.buildArtefact, 'builds/7/artefact'],
     ['sdkEnrollmentBundle', RaspEndpoints.sdkEnrollmentBundle, 'sdk/enrollments/7/bundle'],
   ])('builds the download path %s for one resource', (_, build, path) => {
@@ -158,6 +170,12 @@ describe('RaspService reads', () => {
     ],
     ['getHealth', () => RaspService.getHealth(organizationId), 'health'],
     ['getReports', () => RaspService.getReports(organizationId), 'reports'],
+    ['getReport', () => RaspService.getReport(organizationId, 'r-1'), 'reports/r-1'],
+    [
+      'getReportPeriod',
+      () => RaspService.getReportPeriod(organizationId, 'r-1'),
+      'reports/r-1/periods/latest',
+    ],
     ['getIntegrations', () => RaspService.getIntegrations(organizationId), 'integrations'],
     ['getBuild', () => RaspService.getBuild(organizationId, 'b-1'), 'builds/b-1'],
     ['getEvalRun', () => RaspService.getEvalRun(organizationId, 'run-1'), 'evals/runs/run-1'],
@@ -456,16 +474,24 @@ describe('RaspService writes', () => {
     ],
     [
       'createReport',
-      () =>
-        RaspService.createReport(organizationId, {
-          name: 'Weekly',
-          cadence: 'weekly',
-          recipients: ['soc@example.com'],
-          format: 'pdf',
-        }),
+      () => RaspService.createReport(organizationId, WEEKLY_REPORT),
       'POST',
       'reports',
-      { name: 'Weekly', cadence: 'weekly', recipients: ['soc@example.com'], format: 'pdf' },
+      WEEKLY_REPORT,
+    ],
+    [
+      'updateReport',
+      () => RaspService.updateReport(organizationId, 'r-1', { revision: 3, hour: 9 }),
+      'PATCH',
+      'reports/r-1',
+      { revision: 3, hour: 9 },
+    ],
+    [
+      'actOnReport',
+      () => RaspService.actOnReport(organizationId, 'r-1', 'restore'),
+      'POST',
+      'reports/r-1/restore',
+      null,
     ],
     [
       'deleteReport',
@@ -647,19 +673,21 @@ describe('RaspService.downloadBuildArtefact', () => {
   });
 });
 
-describe('RaspService.renderReport', () => {
-  it('reads the rendered report as a file, under the organization', async () => {
+describe('RaspService.downloadReport', () => {
+  it('reads the latest period as a file, under the organization', async () => {
     const reportId = faker.string.uuid();
     const csv = `threatId,events\n${faker.word.noun()},${faker.number.int({ max: 99 })}\n`;
 
     server.use(
       http.get(
-        buildAPITestURL(`api/organizations/${organizationId}/rasp/reports/${reportId}/render`),
+        buildAPITestURL(
+          `api/organizations/${organizationId}/rasp/reports/${reportId}/periods/latest/download`
+        ),
         () => new HttpResponse(csv, { headers: { 'Content-Type': 'text/csv' } })
       )
     );
 
-    const file = await RaspService.renderReport(organizationId, reportId);
+    const file = await RaspService.downloadReport(organizationId, reportId);
 
     expect(file).toBeInstanceOf(Blob);
     await expect(file.text()).resolves.toBe(csv);
@@ -671,16 +699,18 @@ describe('RaspService.renderReport', () => {
 
     server.use(
       http.get(
-        buildAPITestURL(`api/organizations/${organizationId}/rasp/reports/${reportId}/render`),
-        () => HttpResponse.json({ reason: 'pdf_renderer_not_built', detail }, { status: 400 })
+        buildAPITestURL(
+          `api/organizations/${organizationId}/rasp/reports/${reportId}/periods/latest/download`
+        ),
+        () => HttpResponse.json({ reason: 'report_unknown', detail }, { status: 404 })
       )
     );
 
-    const refusal = await RaspService.renderReport(organizationId, reportId).catch(
+    const refusal = await RaspService.downloadReport(organizationId, reportId).catch(
       (error: unknown) => error
     );
 
-    expect(getApiErrorPayload(refusal)).toEqual({ reason: 'pdf_renderer_not_built', detail });
+    expect(getApiErrorPayload(refusal)).toEqual({ reason: 'report_unknown', detail });
   });
 });
 

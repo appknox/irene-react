@@ -52,7 +52,8 @@ export { RaspHealthPage } from './pages/health';
 
 export { RaspIntegrationsLayout } from './pages/integrations';
 export { RaspSinksPage } from './pages/integrations/sinks';
-export { RaspReportsPage } from './pages/integrations/reports';
+export { RaspReportsPage } from './pages/reports';
+export { RaspReportPage } from './pages/reports/report';
 export { RaspAssistantPage } from './pages/assistant';
 
 export { RaspSettingsLayout } from './pages/settings';

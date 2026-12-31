@@ -3710,58 +3710,6 @@
         "secretPlaceholder": "write-once",
         "submit": "Add",
         "footnote": "The secret is written once and never shown again; it is stored sealed, never in the clear. Verify deliveries with HMAC-SHA256(body, secret) against X-Appknox-Signature."
-      },
-      "reports": {
-        "title": "Reports",
-        "subtitle": "Scheduled summaries of the events of your protected apps, sent to the people you name.",
-        "scheduled": "Scheduled reports",
-        "cadenceSummary": "{daily} daily, {weekly} weekly, {monthly} monthly",
-        "neverSent": "Never sent",
-        "neverSentFootnote": "not rendered or sent yet",
-        "panelTitle": "Scheduled reports",
-        "schedule": "Schedule a report",
-        "tableCaption": "Scheduled reports",
-        "columns": {
-          "name": "Name",
-          "cadence": "Cadence",
-          "recipients": "Recipients",
-          "format": "Format",
-          "lastSent": "Last sent",
-          "actions": "Actions"
-        },
-        "never": "never",
-        "render": "Render now",
-        "renderLabel": "Render {name} now",
-        "deleteLabel": "Delete {name}",
-        "emptyTitle": "No report scheduled",
-        "emptyHint": "Schedule the weekly one below; it renders on demand too.",
-        "form": {
-          "title": "Schedule a report",
-          "note": "new report",
-          "name": "Name",
-          "namePlaceholder": "Weekly SOC digest",
-          "cadence": "Cadence",
-          "cadences": {
-            "daily": "daily",
-            "weekly": "weekly",
-            "monthly": "monthly"
-          },
-          "recipients": "Recipients, comma separated",
-          "recipientsPlaceholder": "cs@example.com",
-          "format": "Format",
-          "submit": "Schedule",
-          "footnote": "A report renders on demand too."
-        },
-        "honesty": {
-          "title": "The honesty line",
-          "note": "footer of every report",
-          "measured": "Measured",
-          "measuredText": "Counts of accepted events per threat in the report's window.",
-          "notMeasured": "Not measured",
-          "notMeasuredText": "Manual findings, quarantined reports and threats no install measured.",
-          "protection": "Protection",
-          "protectionText": "Protection runs on the device. Nothing in this console suspends it."
-        }
       }
     },
     "assistant": {
@@ -4064,6 +4012,111 @@
         "medium": "Medium",
         "low": "Low",
         "info": "Info"
+      }
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "Summaries of what was detected in your protected apps, by day, week or month.",
+      "loading": "Loading reports",
+      "tableCaption": "Reports",
+      "schedule": "Schedule report",
+      "notEmailed": "Reports are not emailed yet. Open one here to read or download its latest period.",
+      "emptyTitle": "No reports yet",
+      "emptyHint": "Schedule one to get a daily, weekly or monthly threat summary.",
+      "paused": "Paused",
+      "allApps": "All apps",
+      "severalApps": "{count} apps",
+      "columns": {
+        "report": "Report",
+        "apps": "Apps",
+        "schedule": "Schedule",
+        "recipients": "Recipients",
+        "actions": "Actions"
+      },
+      "more": "+{count}",
+      "scheduleText": {
+        "daily": "Daily, {time}",
+        "weekly": "Weekly, {day}, {time}",
+        "monthly": "Monthly, {day}, {time}"
+      },
+      "cadence": {
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      },
+      "monthDay": {
+        "1": "1st",
+        "15": "15th",
+        "last": "Last day"
+      },
+      "actions": {
+        "menu": "Actions for {name}",
+        "edit": "Edit",
+        "pause": "Pause",
+        "resume": "Resume",
+        "delete": "Delete report",
+        "download": "Download CSV",
+        "undo": "Undo"
+      },
+      "deleteQuestion": {
+        "title": "Delete “{name}”?",
+        "text": "It is removed from this console for everyone in your organization.",
+        "keep": "Keep it"
+      },
+      "done": {
+        "scheduled": "Report scheduled",
+        "updated": "Report updated",
+        "paused": "Report paused",
+        "resumed": "Report resumed",
+        "deleted": "Report deleted",
+        "restored": "Report restored",
+        "downloaded": "Download started"
+      },
+      "form": {
+        "scheduleTitle": "Schedule a report",
+        "editTitle": "Edit report",
+        "save": "Save changes",
+        "name": "Name",
+        "namePlaceholder": "Weekly threat summary",
+        "apps": "Apps",
+        "currentApps": "The {count} apps it covers now",
+        "frequency": "Frequency",
+        "day": "Day",
+        "monthDay": "Day of the month",
+        "time": "Time ({zone})",
+        "recipients": "Recipients",
+        "recipientsHint": "Press Enter after each email address.",
+        "removeRecipient": "Remove {address}",
+        "errors": {
+          "nameRequired": "Name is required",
+          "nameTaken": "A report with this name already exists",
+          "notAnAddress": "{text} is not a full email address",
+          "recipientsRequired": "Add at least one recipient",
+          "tooManyRecipients": "A report goes to at most {count} people",
+          "changedMeanwhile": "Someone else changed this report. Close this and open it again to see the change."
+        }
+      },
+      "period": {
+        "loading": "Loading the figures",
+        "changeAgainst": "Changes are against {days}.",
+        "changeNone": "There is no earlier period to compare with yet.",
+        "acrossApps": "across {count, plural, one {# app} other {# apps}}",
+        "devicesNote": "with at least one detection",
+        "blockedNote": "{count, plural, one {# detection} other {# detections}}",
+        "appsCovered": "Apps covered",
+        "appsNote": "{count} without detections",
+        "figures": "Summary",
+        "topDetections": "Top detections",
+        "noDetections": "No detections in this period.",
+        "appsTitle": "By app",
+        "noApps": "No protected apps yet",
+        "columns": {
+          "app": "App",
+          "detections": "Detections",
+          "devices": "Devices affected",
+          "blocked": "Blocked",
+          "topDetection": "Top detection"
+        }
       }
     }
   },

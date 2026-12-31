@@ -4,7 +4,6 @@ import type {
   ApiRaspDeliveriesRow,
   ApiRaspDeliveryRow,
   ApiRaspIntegrationRow,
-  ApiRaspReportRow,
 } from '@irene/api/services/rasp';
 
 /** A sink that is delivering: active, with no failures and no last error. */
@@ -64,18 +63,5 @@ export const buildRaspDeliveriesPage = (
     dead: faker.number.int({ min: 0, max: 20 }),
     dropped: faker.number.int({ min: 0, max: 20 }),
   },
-  ...overrides,
-});
-
-/** A scheduled report that has been sent. */
-export const buildRaspReport = (overrides: Partial<ApiRaspReportRow> = {}): ApiRaspReportRow => ({
-  id: faker.string.uuid(),
-  name: faker.lorem.words(3),
-  appIds: [],
-  platforms: [],
-  cadence: faker.helpers.arrayElement(['daily', 'weekly', 'monthly']),
-  recipients: [faker.internet.email()],
-  format: 'csv',
-  lastSentAt: faker.date.recent().toISOString(),
   ...overrides,
 });

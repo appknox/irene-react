@@ -46,7 +46,7 @@ export function buildRaspNavItems(): RaspNavItem[] {
     },
     {
       id: 'rasp-reports',
-      label: akMT('rasp.integrations.reports.title'),
+      label: akMT('rasp.reports.title'),
       icon: 'material-symbols:description',
       to: '/dashboard/rasp/reports',
     },
